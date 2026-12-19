@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 100-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.34
+ * 106-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.35
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.34') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.34');
+  if (!rep.includes('v0.35') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.35');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -747,6 +747,136 @@ addCase(100, 'S17 clinician thrombophiliaConfirmed=true keeps VTE trigger active
   return s;
 }, (s, t, r, sum, issues) => {
   if (!t.vte.active || r.vte.provisionalCount !== 3) issues.push('Confirmed thrombophilia failed to activate VTE card');
+});
+
+// ==================== v0.35 HYBRID UI & SCANNABILITY TESTS (101–106) ====================
+addCase(101, 'v0.35 lactation (gyn.lactating) in Group 2, EMR & Annex ONLY (not Official/completion), clears on male', () => {
+  const s = baseHealthy(29, 'female', 58, 164, 'P101');
+  s.gyn.lactating = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('ლაქტაცია'))) issues.push('Lactation missing from Group 2 verify');
+  if (!sum.positives.some(x => x.includes('ლაქტაცია'))) issues.push('Lactation missing from Group 3 positives');
+  const rep = api.buildPlainTextReport();
+  if (!rep.includes('ლაქტაცია')) issues.push('Lactation missing from EMR report');
+  api.buildPrintArea('official');
+  if (els.printArea.innerHTML.includes('ლაქტაცია')) issues.push('Lactation MUST NOT appear on Official Form IV-300-7/a print');
+  api.buildPrintArea('full');
+  if (!els.printArea.innerHTML.includes('G3') || !els.printArea.innerHTML.includes('ლაქტაცია')) issues.push('Lactation G3 row missing from full Annex print');
+  const compWith = api.computeCompletion().total;
+  s.gyn.lactating = '';
+  const compWithout = api.computeCompletion().total;
+  if (compWith !== compWithout) issues.push('Lactation must be optional and not change completion total');
+  s.gyn.lactating = 'yes';
+  s.patient.sex = 'male';
+  api.clearDependentData('sex', 'sex', 'male');
+  if (s.gyn.lactating !== '') issues.push('gyn.lactating not cleared on sex->male');
+});
+
+addCase(102, 'v0.35 completed scales emit level + non-prescriptive rec; incomplete scales emit null/empty', () => {
+  const s = baseHealthy(68, 'male', 96, 174, 'P102');
+  s.officialAnswers.q4 = 'yes';
+  s.officialAnswers.q39 = 'yes';
+  s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['snore', 'tired'];
+  s.clinician.asaConfirmed = 'III';
+  s.clinician.postopOpioids = true;
+  s.clinician.confirmedIHD = true;
+  s.clinician.confirmedHF = false;
+  s.clinician.creatinineOver2 = false;
+  s.clinician.highRiskSurgery = true;
+  s.clinician.spo2Band = '91_95';
+  s.clinician.preopHbUnder10 = false;
+  s.clinician.incisionSite = 'upper_abd';
+  s.clinician.surgeryDuration = '2_3h';
+  s.clinician.emergency = false;
+  s.clinician.vteSurgeryBand = 'major45';
+  s.clinician.activeCancerConfirmed = false;
+  s.clinician.thrombophiliaConfirmed = false;
+  s.clinician.neckOver40 = true;
+  s.clinician.beard = false;
+  s.clinician.edentulous = false;
+  s.clinician.cfsConfirmed = 5;
+  return s;
+}, (s, t, r, sum, issues) => {
+  ['asa', 'apfel', 'rcri', 'ariscat', 'vte', 'stopBang', 'obese', 'cfs'].forEach(k => {
+    const sc = r[k];
+    if (sc.status !== 'complete') issues.push(`${k} expected complete`);
+    if (!['low', 'moderate', 'high', 'critical'].includes(sc.level)) issues.push(`${k} missing valid level: ${sc.level}`);
+    if (!sc.rec || sc.rec.length < 8) issues.push(`${k} missing non-prescriptive rec`);
+    if (/შეწყვიტეთ|დოზა\s*\d/i.test(sc.rec)) issues.push(`${k} rec contains prescriptive command: ${sc.rec}`);
+  });
+  const inc = baseHealthy(68, 'male', 96, 174, 'P102_inc');
+  api.setState(inc);
+  [api.calcASA(), api.calcApfel(), api.calcRCRI(), api.calcARISCAT(), api.calcVTEScreen(), api.calcStopBang(), api.calcOBESE(), api.calcCFS()].forEach(sc => {
+    if (sc.score !== null || sc.level !== null || sc.rec !== '') {
+      issues.push(`${sc.model} incomplete must have score=null, level=null, rec=''`);
+    }
+  });
+});
+
+addCase(103, 'v0.35 clinician dashboard renders metrics strip, #e8f1fa vent strip, risk grid & icon alerts', () => {
+  const s = baseHealthy(66, 'female', 82, 162, 'P103');
+  s.officialAnswers.q31 = 'yes'; s.texts.q31 = 'პენიცილინი';
+  s.modernAnswers.m3_vte = 'unknown';
+  return s;
+}, (s, t, r, sum, issues) => {
+  const dHtml = api.renderClinicianDashboard();
+  if (!dHtml.includes('id="clinCoreMetrics"') || !dHtml.includes('ფუნქციური METs')) issues.push('Core metrics strip missing');
+  if (!dHtml.includes('id="clinVentStrip"') || !dHtml.includes('bg-[#e8f1fa]') || !dHtml.includes('data-lucide="wind"')) issues.push('Branded #e8f1fa ventilation strip missing');
+  if (!dHtml.includes('id="clinRiskGrid"')) issues.push('3-column risk summary grid missing');
+  if (!dHtml.includes('data-lucide="alert-octagon"') || !dHtml.includes('data-lucide="alert-triangle"')) issues.push('Icon-badged Group 1/2 alert cards missing');
+});
+
+addCase(104, 'v0.35 patient Step 0, Step 5 & Step 6 visual upgrades stay calm & compliant', () => {
+  const s = baseHealthy(32, 'female', 110, 165, 'P104');
+  return s;
+}, (s, t, r, sum, issues) => {
+  const s0 = api.renderStep0();
+  if (!s0.includes('პაციენტის საყურადღებოდ') || !s0.includes('data-lucide="shield-alert"')) issues.push('Step 0 official legal notice missing');
+  if (!s0.includes('სიმსუქნე II–III') || s0.includes('bg-red-50')) issues.push('Step 0 BMI pill missing or uses alarming red');
+  const s5young = api.renderQuestionStep(5);
+  if (!s5young.includes('border-dashed') || !s5young.includes('card_gyn_lactating') || !s5young.includes('border-teal-200')) {
+    issues.push('Step 5 missing dashed SNAQ, teal modern styling, or lactation for 32F');
+  }
+  s.patient.age = '60';
+  api.setState(s);
+  const s5older = api.renderQuestionStep(5);
+  if (s5older.includes('card_gyn_lactating')) issues.push('Lactation should be hidden for age > 52');
+  const s6 = api.renderStep6ReviewAndSign();
+  ['border-red-200', 'border-amber-200', 'border-sky-200', 'border-teal-200', 'bg-[#e8f1fa]', 'data-lucide="clock"'].forEach(tok => {
+    if (!s6.includes(tok)) issues.push(`Step 6 fasting card missing ${tok}`);
+  });
+});
+
+addCase(105, 'v0.35 full Annex print renders 3-column summary table with IBW/VT & recommendations', () => {
+  const s = baseHealthy(50, 'female', 64, 165, 'P105');
+  s.clinician.asaConfirmed = 'II';
+  s.clinician.postopOpioids = true;
+  return s;
+}, (s, t, r, sum, issues) => {
+  api.buildPrintArea('full');
+  const pHtml = els.printArea.innerHTML;
+  if (!pHtml.includes('შკალა / პარამეტრი') || !pHtml.includes('ფაქტორები და კლინიკური მითითება')) {
+    issues.push('Annex 3-column header missing');
+  }
+  if (!pHtml.includes('IBW / LBW / AdjBW / VT') || !pHtml.includes('მითითება:')) {
+    issues.push('Annex 3-column IBW/VT row or recommendations missing');
+  }
+});
+
+addCase(106, 'v0.35 zero-regression guardrail check on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P106'), (s, t, r, sum, issues) => {
+  if (/ყველა\s*„?არა“?/.test(html)) issues.push('Forbidden "ყველა არა" button found');
+  if (/\blocalStorage\b/.test(html)) issues.push('Forbidden localStorage reference found');
+  if (/\.yn-btn\[data-active="yes"\][\s\S]{0,120}#dc2626/i.test(html)) issues.push('Forbidden red #dc2626 on .yn-btn yes');
+  const hIdx = html.indexOf('.hidden { display: none; }');
+  const fIdx = html.indexOf('.flex { display: flex; }');
+  const mIdx = html.indexOf('@media (min-width: 640px)');
+  if (hIdx === -1 || fIdx === -1 || mIdx === -1 || !(fIdx < hIdx && hIdx < mIdx)) {
+    issues.push('.hidden CSS cascade order violated');
+  }
+  if (/<script[^>]+src=["']https?:/i.test(html) || /<link[^>]+href=["']https?:/i.test(html)) {
+    issues.push('External CDN found in standalone HTML');
+  }
 });
 
 let passed = 0;

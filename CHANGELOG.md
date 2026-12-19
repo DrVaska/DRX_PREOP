@@ -1,5 +1,26 @@
 # Changelog
 
+## `v0.35` (2026-12-19) — Hybrid Visual Polish & Clinical Scannability Upgrade
+
+- **Clinician Dashboard Scannability:**
+  - Added 4-tile Core Metrics Strip (`BMI`, `SNAQ`, `STOP-Bang`, `METs`) and branded `#e8f1fa` Dosing & Protective Ventilation strip (`IBW`, `VT 6–8 mL/kg`, `LBW`, `AdjBW` + ASA badge + `ibwNote`) at the top of the clinician panel, removing the duplicate box in Group 4.
+  - Added `level` and non-prescriptive Georgian `rec` (only when `status === 'complete'`, zero drug-stopping commands) to all 8 calculators, plus `scoreColor(level)` / `scoreBadgeColor(level)` helpers.
+  - Added compact 3-column Risk Summary Grid (`#clinRiskGrid`) and color-coded inline calculator cards.
+  - Upgraded Group 1 and Group 2 alerts to individual icon-badged cards (`alert-octagon` / `alert-triangle`).
+- **Patient Mode Polish (Calm & Accessible):**
+  - Restored official Form №IV-300-7/ა `"პაციენტის საყურადღებოდ"` legal/confidentiality notice with `shield-alert` icon on Step 0, plus calm live BMI category pill (no red alarm badges).
+  - Applied teal (`#0d9488`) visual accent to Modern Annex header, badges, cards, and reused №34 chips; styled `SNAQ` block with dashed border (score stays hidden from patient).
+  - Color-coded the 4 ASA/ESAIC 8–6–2 fasting cards (`red`, `amber`, `sky`, `teal`) inside a branded `#e8f1fa` container with white confirmation bar.
+  - Restored subtle desktop auto-save status indicator (`ავტომატური შენახვა ჩართულია`) in the footer when the missing-items button is hidden.
+- **Lactation Annex Addition (`gyn.lactating`):**
+  - Added optional `3. ხართ თუ არა ლაქტაციაზე (ძუძუთი კვება)?` question for females `≤ 52` (or unspecified age) — excluded from Official Form №IV-300-7/ა print and completion count, cleared on `sex → male`, surfaced in Group 2, EMR text report, and full Anesthesiology Annex (`G3`).
+- **Print & Offline Assets:**
+  - Upgraded Anesthesiology Annex (`buildPrintArea('full')`) to a 3-column clinical summary table (`შკალა / პარამეტრი | შედეგი / სტატუსი | ფაქტორები და კლინიკური მითითება`) including an `IBW / LBW / AdjBW / VT` row.
+  - Added 4 inline SVG icons (`alert-octagon`, `clock`, `shield-alert`, `wind`) and offline CSS utility subset rules (preserving `.hidden` cascade order).
+- **Housekeeping & QA:**
+  - Added `.claude/` to `.gitignore` (`F9`).
+  - Expanded `tests/run_60_patient_simulations.js` from 100 to **106/106** passing tests.
+
 ## `v0.34` (2026-12-19) — Clinical QA Fixes from 50 Anesthesiology Simulations
 
 - **Anthropometrics & Age Safety:**
