@@ -1,0 +1,30 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+
+# Patient / PHI exports — NEVER commit exported questionnaire data
+todua_preop_*.json
+*.patient.json
+exports/

@@ -1,0 +1,578 @@
+#!/usr/bin/env node
+/**
+ * 80-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.33
+ * Usage: node tests/run_60_patient_simulations.js
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const srcPath = path.resolve(__dirname, '..', 'app', 'todua_preop_questionnaire_source.html');
+const htmlPath = path.resolve(__dirname, '..', 'app', 'todua_preop_questionnaire_standalone.html');
+const srcHtml = fs.readFileSync(srcPath, 'utf8');
+const html = fs.readFileSync(htmlPath, 'utf8');
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+if (!scriptMatch) throw new Error('No <script> block found in standalone HTML');
+
+const els = {};
+const makeEl = (id) => ({
+  id, value: '', textContent: '', innerHTML: '', checked: false, disabled: false,
+  style: {}, classList: { add(){}, remove(){}, toggle(){} },
+  getAttribute(){ return ''; },
+  getBoundingClientRect(){ return { width: 320, height: 144, left: 0, top: 0 }; },
+  getContext(){ return { scale(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){}, clearRect(){}, drawImage(){} }; },
+  toDataURL(){ return 'data:image/png;base64,AAA'; },
+  focus(){}, select(){}, scrollIntoView(){}, remove(){}
+});
+const storage = {};
+const sandbox = {
+  window: { scrollTo(){}, print(){}, devicePixelRatio: 1, lucide: { createIcons(){} } },
+  document: {
+    getElementById: (id) => (els[id] = els[id] || makeEl(id)),
+    querySelectorAll: () => [],
+    createElement: () => makeEl('dyn'),
+    body: { appendChild(){} }
+  },
+  sessionStorage: {
+    getItem: (k) => storage[k] || null,
+    setItem: (k, v) => { storage[k] = v; },
+    removeItem: (k) => { delete storage[k]; }
+  },
+  URL: { createObjectURL: () => 'blob:1', revokeObjectURL(){} },
+  Blob: class {},
+  Image: class {},
+  setTimeout: () => 0,
+  clearTimeout: () => {},
+  console
+};
+sandbox.window.window = sandbox.window;
+vm.runInNewContext(scriptMatch[1], sandbox);
+const api = sandbox.window.__TODUA_PREOP_V3__;
+
+function baseHealthy(age, sex, w, h, name) {
+  const s = api.defaultState();
+  s.patient.fullName = name;
+  s.patient.age = String(age);
+  s.patient.sex = sex;
+  s.patient.weight = String(w);
+  s.patient.height = String(h);
+  s.patient.cardNumber = 'C-' + age;
+  s.patient.wardNumber = 'W-' + (age % 10);
+  s.patient.npoAcknowledged = true;
+  api.OFFICIAL_ITEMS.forEach(i => {
+    if (!i.textOnly) s.officialAnswers[i.id] = 'no';
+    if (i.subs && i.alwaysShowSubs) i.subs.forEach(sub => s.officialAnswers[sub.id] = 'no');
+  });
+  api.SNAQ_ITEMS.forEach(i => s.snaqAnswers[i.id] = 'no');
+  api.MODERN_ITEMS.forEach(m => s.modernAnswers[m.id] = m.safeYes ? 'yes' : 'no');
+  if (sex === 'female') s.gyn.pregnant = 'no';
+  s.signature = { dataUrl: 'data:image/png;base64,AAA', strokeLengthPx: 90, strokePoints: 25, signedAt: '2026-12-19', signedPayloadHash: api.computePayloadHash(s), valid: true, invalidatedReason: '' };
+  return s;
+}
+
+const patients = [];
+const addCase = (id, label, buildFn, checkFn) => patients.push({ id, label, buildFn, checkFn });
+
+addCase(1, 'Healthy 24F', () => baseHealthy(24, 'female', 55, 165, 'P1'), (s, t, r, sum, issues) => {
+  if (t.ariscat.active || t.vte.active || t.rcri.active || t.stopBang.active || t.obese.active || t.cfs.active) issues.push('Over-triggered');
+});
+addCase(2, 'Healthy 32M', () => baseHealthy(32, 'male', 75, 180, 'P2'), (s, t, r, sum, issues) => {
+  if (t.ariscat.active || t.vte.active || t.rcri.active || t.stopBang.active || t.obese.active || t.cfs.active) issues.push('Over-triggered');
+});
+addCase(3, 'Healthy 54M', () => baseHealthy(54, 'male', 76, 178, 'P3'), (s, t, r, sum, issues) => {
+  if (t.ariscat.active || t.vte.active || t.rcri.active || t.obese.active) issues.push('Over-triggered');
+});
+addCase(4, 'Healthy 58F', () => baseHealthy(58, 'female', 62, 166, 'P4'), (s, t, r, sum, issues) => {
+  if (!t.obese.active || t.ariscat.active || t.vte.active) issues.push('Trigger mismatch');
+});
+addCase(5, 'Short stature 45F (146cm)', () => baseHealthy(45, 'female', 50, 146, 'P5'), (s, t, r, sum, issues) => {
+  if (!r.anthro.ibwNote || !r.anthro.ibwNote.includes('152')) issues.push('Missing <152cm Devine IBW clinical note');
+});
+addCase(6, '30M smoker', () => { const s = baseHealthy(30, 'male', 72, 176, 'P6'); s.officialAnswers.q39 = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.ariscat.active || r.apfel.provisionalCount !== 0) issues.push('Smoker logic failed');
+});
+addCase(7, '29F asthma', () => { const s = baseHealthy(29, 'female', 60, 165, 'P7'); s.officialAnswers.q13 = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.ariscat.active || t.vte.active) issues.push('Asthma trigger failed');
+});
+addCase(8, '42M COPD', () => { const s = baseHealthy(42, 'male', 74, 175, 'P8'); s.modernAnswers.m6_pulm_airway = 'yes'; s.modernChips.m6_pulm_airway = ['copd']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.ariscat.active || !t.vte.active || r.vte.provisionalCount !== 2) issues.push('COPD logic failed');
+});
+addCase(9, '35F recent COVID', () => { const s = baseHealthy(35, 'female', 58, 165, 'P9'); s.modernAnswers.m6_pulm_airway = 'yes'; s.modernChips.m6_pulm_airway = ['recent_uri']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.ariscat.active || r.ariscat.provisionalCount !== 17) issues.push('Recent URI ARISCAT failed');
+});
+addCase(10, '40M hemoptysis (q12_a)', () => { const s = baseHealthy(40, 'male', 75, 178, 'P10'); s.officialAnswers.q12 = 'yes'; s.officialAnswers.q12_a = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.ariscat.active || !sum.immediate.some(x => x.includes('სისხლიანი'))) issues.push('Hemoptysis must be in Immediate');
+});
+addCase(11, '38F varicose veins', () => { const s = baseHealthy(38, 'female', 62, 168, 'P11'); s.officialAnswers.q25 = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.vte.active || r.vte.provisionalCount !== 1) issues.push('Varicose Caprini failed');
+});
+addCase(12, '45F prior DVT/PE', () => { const s = baseHealthy(45, 'female', 64, 166, 'P12'); s.modernAnswers.m3_vte = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.vte.active || r.vte.provisionalCount !== 4) issues.push('DVT/PE Caprini failed');
+});
+addCase(13, '36M q43 bleeding', () => { const s = baseHealthy(36, 'male', 72, 177, 'P13'); s.officialAnswers.q43 = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (t.vte.active || r.vte.provisionalCount !== 0 || !sum.verify.some(x => x.includes('№43'))) issues.push('q43 logic failed');
+});
+addCase(14, '48F Port-a-Cath remission', () => { const s = baseHealthy(48, 'female', 64, 165, 'P14'); s.modernAnswers.m7_organ_onco = 'yes'; s.modernChips.m7_organ_onco = ['portacath']; return s; }, (s, t, r, sum, issues) => {
+  if (t.vte.active || r.vte.provisionalCount !== 1) issues.push('Port-a-Cath must not add cancer +2');
+});
+addCase(15, '52F active cancer + mastectomy', () => { const s = baseHealthy(52, 'female', 65, 165, 'P15'); s.modernAnswers.m7_organ_onco = 'yes'; s.modernChips.m7_organ_onco = ['active_cancer', 'mastectomy']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.vte.active || r.vte.provisionalCount !== 3 || !sum.immediate.some(x => x.includes('ლიმფოდისექცია'))) issues.push('Active cancer/mastectomy failed');
+});
+addCase(16, '31F pregnant', () => { const s = baseHealthy(31, 'female', 64, 165, 'P16'); s.gyn.pregnant = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.vte.active || !sum.immediate.some(x => x.includes('ორსულობა'))) issues.push('Pregnancy must be in Immediate');
+});
+addCase(17, '55M rest angina (q1_b)', () => { const s = baseHealthy(55, 'male', 76, 177, 'P17'); s.officialAnswers.q1 = 'yes'; s.officialAnswers.q1_b = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || !sum.immediate.some(x => x.includes('მოსვენებისას'))) issues.push('Rest angina must be in Immediate');
+});
+addCase(18, '50M epilepsy ONLY', () => { const s = baseHealthy(50, 'male', 76, 178, 'P18'); s.modernAnswers.m4_neuro = 'yes'; s.modernChips.m4_neuro = ['epilepsy']; return s; }, (s, t, r, sum, issues) => {
+  if (t.rcri.active || r.rcri.provisionalCount !== 0) issues.push('Epilepsy must not trigger/score RCRI');
+});
+addCase(19, '58M stroke/TIA', () => { const s = baseHealthy(58, 'male', 78, 176, 'P19'); s.modernAnswers.m4_neuro = 'yes'; s.modernChips.m4_neuro = ['stroke_tia']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || r.rcri.provisionalCount !== 1) issues.push('Stroke RCRI failed');
+});
+addCase(20, '52F <4 METs', () => { const s = baseHealthy(52, 'female', 66, 165, 'P20'); s.modernAnswers.m1_mets = 'no'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || !sum.verify.some(x => x.includes('METs'))) issues.push('<4 METs must be in Group 2 verify');
+});
+addCase(21, '62M ICD + stent', () => { const s = baseHealthy(62, 'male', 80, 176, 'P21'); s.modernAnswers.m2_cied = 'yes'; s.modernChips.m2_cied = ['icd', 'stent']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || !t.vte.active || !sum.immediate.some(x => x.includes('მოწყობილობა'))) issues.push('CIED failed');
+});
+addCase(22, '50M dialysis + AV fistula', () => { const s = baseHealthy(50, 'male', 74, 175, 'P22'); s.officialAnswers.q19 = 'yes'; s.modernAnswers.m7_organ_onco = 'yes'; s.modernChips.m7_organ_onco = ['dialysis']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || !sum.immediate.some(x => x.includes('ფისტულა'))) issues.push('Dialysis failed');
+});
+addCase(23, '48M myasthenia gravis', () => { const s = baseHealthy(48, 'male', 72, 176, 'P23'); s.modernAnswers.m4_neuro = 'yes'; s.modernChips.m4_neuro = ['neuromuscular']; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('მიასთენია'))) issues.push('Myasthenia must be in Immediate');
+});
+addCase(24, '45M obese BMI 36 + snoring + HTN', () => { const s = baseHealthy(45, 'male', 115, 178, 'P24'); s.officialAnswers.q4 = 'yes'; s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['snore', 'tired']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.stopBang.active || !t.obese.active || !t.vte.active || r.stopBang.status !== 'incomplete' || r.stopBang.provisionalCount !== 5 || !r.anthro.adjbw) issues.push('Obese OSA failed');
+});
+addCase(25, '55M HTN + >50 + male', () => { const s = baseHealthy(55, 'male', 76, 178, 'P25'); s.officialAnswers.q4 = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.stopBang.active) issues.push('HTN+55+M must trigger STOP-Bang');
+});
+addCase(26, '42F partial denture', () => { const s = baseHealthy(42, 'female', 62, 166, 'P26'); s.officialAnswers.q9_c = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.obese.active || r.obese.status !== 'incomplete') issues.push('Partial denture OBESE failed');
+});
+addCase(27, '40M limited neck/mouth', () => { const s = baseHealthy(40, 'male', 74, 176, 'P27'); s.modernAnswers.m6_pulm_airway = 'yes'; s.modernChips.m6_pulm_airway = ['limited_neck_mouth']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.obese.active || !sum.immediate.some(x => x.includes('კისრის'))) issues.push('Limited neck/mouth must be in Immediate');
+});
+addCase(28, '35F prior difficult intubation', () => { const s = baseHealthy(35, 'female', 60, 165, 'P28'); s.modernAnswers.m11_prev_anesth = 'yes'; s.modernChips.m11_prev_anesth = ['difficult_intubation']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.obese.active || r.apfel.provisionalCount !== 2 || !sum.immediate.some(x => x.includes('ინტუბაცია'))) issues.push('Difficult intubation failed');
+});
+addCase(29, '35F PONV + motion sickness', () => { const s = baseHealthy(35, 'female', 60, 165, 'P29'); s.modernAnswers.m11_prev_anesth = 'yes'; s.modernChips.m11_prev_anesth = ['ponv', 'motion_sickness']; return s; }, (s, t, r, sum, issues) => {
+  if (r.apfel.provisionalCount !== 3) issues.push('PONV+motion cap failed');
+});
+addCase(30, '44M super-obese BMI 52', () => baseHealthy(44, 'male', 165, 178, 'P30'), (s, t, r, sum, issues) => {
+  if (!t.stopBang.active || !t.obese.active || !t.vte.active || r.anthro.ibw > 76 || r.anthro.ibw < 72) issues.push('Super-obese failed');
+});
+addCase(31, '55F Ozempic weight loss', () => { const s = baseHealthy(55, 'female', 84, 165, 'P31'); s.officialAnswers.q34 = 'yes'; s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['glp1']; return s; }, (s, t, r, sum, issues) => {
+  if (t.rcri.active || !sum.immediate.some(x => x.includes('GLP-1'))) issues.push('GLP-1 failed');
+});
+addCase(32, '58M SGLT-2 + diabetes', () => { const s = baseHealthy(58, 'male', 82, 176, 'P32'); s.officialAnswers.q26 = 'yes'; s.officialAnswers.q34 = 'yes'; s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['sglt2']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || r.rcri.provisionalCount !== 0 || !sum.immediate.some(x => x.includes('SGLT-2'))) issues.push('SGLT-2 failed');
+});
+addCase(33, '52F Insulin diabetes', () => { const s = baseHealthy(52, 'female', 68, 165, 'P33'); s.officialAnswers.q26 = 'yes'; s.officialAnswers.q34 = 'yes'; s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['insulin']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || r.rcri.provisionalCount !== 1 || !sum.immediate.some(x => x.includes('ინსულინ'))) issues.push('Insulin failed');
+});
+addCase(34, '64M Eliquis DOAC', () => { const s = baseHealthy(64, 'male', 78, 175, 'P34'); s.officialAnswers.q34 = 'yes'; s.modernAnswers.m9_anticoag = 'yes'; s.modernChips.m9_anticoag = ['doac']; s.modernLastDose.m9_anticoag = 'yesterday'; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('ანტიკოაგულანტ'))) issues.push('DOAC failed');
+});
+addCase(35, '40F chronic steroids', () => { const s = baseHealthy(40, 'female', 62, 166, 'P35'); s.officialAnswers.q34 = 'yes'; s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['steroids']; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('სტეროიდები'))) issues.push('Steroids must be in Group 2 verify');
+});
+addCase(36, '38F Penicillin + Latex', () => { const s = baseHealthy(38, 'female', 60, 165, 'P36'); s.officialAnswers.q31 = 'yes'; s.texts.q31 = 'პენიცილინი'; s.modernAnswers.m_allergy_extra = 'yes'; s.modernChips.m_allergy_extra = ['latex']; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('ალერგია')) || !sum.immediate.some(x => x.includes('ლატექს'))) issues.push('Allergy failed');
+});
+addCase(37, '30M MH history', () => { const s = baseHealthy(30, 'male', 74, 178, 'P37'); s.modernAnswers.m11_prev_anesth = 'yes'; s.modernChips.m11_prev_anesth = ['mh_history']; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('MH'))) issues.push('MH failed');
+});
+addCase(38, '45F Blood refusal', () => { const s = baseHealthy(45, 'female', 62, 166, 'P38'); s.modernAnswers.m12_peri_safety = 'yes'; s.modernChips.m12_peri_safety = ['blood_refuse']; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('სისხლის გადასხმა'))) issues.push('Blood refusal failed');
+});
+addCase(39, '78F frail + SNAQ 4', () => { const s = baseHealthy(78, 'female', 52, 160, 'P39'); s.snaqAnswers.snaq1 = 'yes'; s.snaqAnswers.snaq3 = 'yes'; s.modernAnswers.m12_peri_safety = 'yes'; s.modernChips.m12_peri_safety = ['frailty_help']; return s; }, (s, t, r, sum, issues) => {
+  if (!t.cfs.active || r.cfs.status !== 'incomplete' || r.snaq.score !== 4) issues.push('Frail 78F failed');
+});
+addCase(40, '58M SNAQ 5', () => { const s = baseHealthy(58, 'male', 54, 175, 'P40'); s.snaqAnswers.snaq1 = 'yes'; s.snaqAnswers.snaq2 = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.cfs.active || r.cfs.status !== 'incomplete') issues.push('SNAQ >= 3 must trigger CFS with incomplete status');
+});
+addCase(41, '50M cirrhosis/liver', () => { const s = baseHealthy(50, 'male', 74, 176, 'P41'); s.modernAnswers.m7_organ_onco = 'yes'; s.modernChips.m7_organ_onco = ['liver']; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('ღვიძლის'))) issues.push('Liver disease must be in Group 2 verify');
+});
+addCase(42, '46M melena (q17)', () => { const s = baseHealthy(46, 'male', 74, 176, 'P42'); s.officialAnswers.q17 = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('მელენა'))) issues.push('Melena must be in Immediate');
+});
+addCase(43, '66M full clinician completion', () => {
+  const s = baseHealthy(66, 'male', 96, 175, 'P43');
+  s.officialAnswers.q4 = 'yes'; s.officialAnswers.q13 = 'yes'; s.officialAnswers.q25 = 'yes';
+  s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['snore', 'tired'];
+  s.clinician.confirmedIHD = true; s.clinician.confirmedHF = false; s.clinician.confirmedCVA = false; s.clinician.creatinineOver2 = false; s.clinician.highRiskSurgery = true;
+  s.clinician.postopOpioids = true; s.clinician.neckOver40 = true; s.clinician.beard = false; s.clinician.edentulous = false;
+  s.clinician.spo2Band = '91_95'; s.clinician.respInfection30d = false; s.clinician.preopHbUnder10 = false; s.clinician.incisionSite = 'upper_abd'; s.clinician.surgeryDuration = '2_3h'; s.clinician.emergency = false;
+  s.clinician.vteSurgeryBand = 'major45'; s.clinician.cfsConfirmed = 4; s.clinician.asaConfirmed = 'III';
+  return s;
+}, (s, t, r, sum, issues) => {
+  ['asa','apfel','rcri','ariscat','vte','stopBang','obese','cfs'].forEach(k => { if (r[k].status !== 'complete') issues.push(`${k} incomplete`); });
+});
+addCase(44, 'Contradiction q26 vs insulin', () => { const s = baseHealthy(44, 'male', 75, 178, 'P44'); s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['insulin']; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('№26'))) issues.push('q26 contradiction failed');
+});
+addCase(45, 'Contradiction q34 vs anticoag', () => { const s = baseHealthy(45, 'female', 62, 166, 'P45'); s.modernAnswers.m9_anticoag = 'yes'; s.modernChips.m9_anticoag = ['aspirin']; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('№34'))) issues.push('q34 contradiction failed');
+});
+addCase(46, '4 unknowns', () => { const s = baseHealthy(50, 'male', 75, 178, 'P46'); s.modernAnswers.m2_cied = 'unknown'; s.modernAnswers.m3_vte = 'unknown'; s.modernAnswers.m5_osa = 'unknown'; s.modernAnswers.m11_prev_anesth = 'unknown'; return s; }, (s, t, r, sum, issues) => {
+  if (sum.verify.length < 4 || r.apfel.status !== 'incomplete') issues.push('Unknowns failed');
+});
+addCase(47, 'Post-signature edit invalidation', () => { const s = baseHealthy(35, 'female', 60, 165, 'P47'); const h = s.signature.signedPayloadHash; s.officialAnswers.q31 = 'yes'; s.signature.valid = (api.computePayloadHash(s) === h); return s; }, (s, t, r, sum, issues) => {
+  if (s.signature.valid || !sum.immediate.some(x => x.includes('ხელმოწერა'))) issues.push('Signature invalidation failed');
+});
+addCase(48, 'Empty form', () => api.defaultState(), (s, t, r, sum, issues) => {
+  if (r.asa.score !== null || r.asa.status !== 'incomplete') issues.push('Empty form ASA failed');
+});
+addCase(49, 'v2 -> v3 migration', () => api.migrateV2toV3({ patient: { fullName: 'L', age: '64', sex: 'male', weight: '85', height: '175', cardNumber: '9', wardNumber: '2' }, answers: { q4: 'yes', q39: 'no', q43: 'yes', m_neuro: 'yes', m_onco: 'yes', m_insulin: 'yes', m_prev_anesth: 'yes' } }), (s, t, r, sum, issues) => {
+  if (s.legacyUnverified.length !== 5 || r.rcri.provisionalCount !== 0) issues.push('Migration failed');
+});
+addCase(50, 'Yes with ZERO chips selected', () => { const s = baseHealthy(45, 'male', 78, 178, 'P50'); s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = []; s.modernAnswers.m6_pulm_airway = 'yes'; s.modernChips.m6_pulm_airway = []; return s; }, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('A5')) || !sum.verify.some(x => x.includes('A6'))) issues.push('Empty chips on yes must trigger Group 2 verify');
+});
+addCase(51, 'Rest dyspnea (q2_b=yes)', () => { const s = baseHealthy(52, 'male', 76, 176, 'P51'); s.officialAnswers.q2 = 'yes'; s.officialAnswers.q2_b = 'yes'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || !sum.immediate.some(x => x.includes('ქოშინი'))) issues.push('Rest dyspnea must be in Immediate');
+});
+addCase(52, '82M multi-morbid', () => {
+  const s = baseHealthy(82, 'male', 92, 172, 'P52');
+  s.officialAnswers.q4 = 'yes'; s.officialAnswers.q25 = 'yes'; s.officialAnswers.q26 = 'yes'; s.officialAnswers.q34 = 'yes';
+  s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['snore', 'cpap'];
+  s.modernAnswers.m6_pulm_airway = 'yes'; s.modernChips.m6_pulm_airway = ['copd'];
+  s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['insulin'];
+  s.modernAnswers.m12_peri_safety = 'yes'; s.modernChips.m12_peri_safety = ['frailty_help'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  ['rcri','ariscat','vte','stopBang','obese','cfs'].forEach(k => { if (!t[k].active) issues.push(`82M multimorbid missed ${k}`); });
+});
+addCase(53, 'Manual override toggle on & off', () => { const s = baseHealthy(25, 'male', 70, 178, 'P53'); s.clinician.manualScales.ariscat = true; return s; }, (s, t, r, sum, issues) => {
+  if (!t.ariscat.active) issues.push('Manual ARISCAT open failed');
+  s.clinician.manualScales.ariscat = false;
+  if (api.getScaleTriggers().ariscat.active) issues.push('Manual ARISCAT close failed');
+});
+addCase(54, 'Manual Caprini override for arthroplasty on healthy 30M', () => { const s = baseHealthy(30, 'male', 72, 178, 'P54'); s.clinician.manualScales.vte = true; s.clinician.vteSurgeryBand = 'arthroplasty'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.vte.active || r.vte.status !== 'complete' || r.vte.score !== 5) issues.push('Arthroplasty Caprini failed');
+});
+addCase(55, 'Thoracic incision opens ARISCAT on healthy 30M', () => { const s = baseHealthy(30, 'male', 72, 178, 'P55'); s.clinician.incisionSite = 'intrathoracic'; return s; }, (s, t, r, sum, issues) => {
+  if (!t.ariscat.active) issues.push('Intrathoracic incision must open ARISCAT');
+});
+addCase(56, 'High-risk STOP-Bang complete (8/8)', () => {
+  const s = baseHealthy(60, 'male', 120, 175, 'P56');
+  s.officialAnswers.q4 = 'yes'; s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['snore', 'tired', 'observed_apnea'];
+  s.clinician.neckOver40 = true;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.stopBang.status !== 'complete' || r.stopBang.score !== 8) issues.push('STOP-Bang 8/8 failed');
+});
+addCase(57, 'Zero-risk Apfel complete (0/4)', () => {
+  const s = baseHealthy(35, 'male', 75, 178, 'P57');
+  s.officialAnswers.q39 = 'yes'; s.clinician.postopOpioids = false;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.apfel.status !== 'complete' || r.apfel.score !== 0) issues.push('Apfel 0/4 failed');
+});
+addCase(58, 'Max-risk Apfel complete (4/4)', () => {
+  const s = baseHealthy(35, 'female', 60, 165, 'P58');
+  s.officialAnswers.q39 = 'no'; s.modernAnswers.m11_prev_anesth = 'yes'; s.modernChips.m11_prev_anesth = ['ponv'];
+  s.clinician.postopOpioids = true;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.apfel.status !== 'complete' || r.apfel.score !== 4) issues.push('Apfel 4/4 failed');
+});
+addCase(59, 'OBESE complete (5/5)', () => {
+  const s = baseHealthy(60, 'male', 95, 175, 'P59');
+  s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['snore'];
+  s.clinician.beard = true; s.clinician.edentulous = true;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.obese.status !== 'complete' || r.obese.score !== 5) issues.push('OBESE 5/5 failed');
+});
+addCase(60, 'Official Form sub-question non-fabrication check', () => {
+  const s = baseHealthy(30, 'female', 60, 165, 'P60');
+  s.officialAnswers.q1 = 'no';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (s.officialAnswers.q1_a !== undefined || s.officialAnswers.q1_b !== undefined) issues.push('Conditional subs must NOT be auto-filled as no');
+});
+
+// ==================== v0.33 REGRESSION TESTS (61–80) ====================
+addCase(61, '<20% completion still renders Immediate flags in Clinician Dashboard', () => {
+  const s = api.defaultState();
+  s.mode = 'clinician';
+  s.officialAnswers.q1 = 'yes';
+  s.officialAnswers.q1_b = 'yes';
+  s.officialAnswers.q31 = 'yes';
+  s.texts.q31 = 'ამოქსიცილინი';
+  return s;
+}, (s, t, r, sum, issues) => {
+  const comp = api.computeCompletion();
+  const dash = api.renderClinicianDashboard();
+  if (comp.pct >= 20) issues.push(`Expected <20% completion, got ${comp.pct}%`);
+  if (!dash.includes('არასრულია')) issues.push('Missing incomplete warning banner');
+  if (!dash.includes('მოსვენებისას') || !dash.includes('ამოქსიცილინი')) issues.push('<20% dashboard hid Immediate red flags!');
+});
+
+addCase(62, 'Clinician confirmedCVA=false overrides patient stroke_tia in RCRI', () => {
+  const s = baseHealthy(58, 'male', 78, 176, 'P62');
+  s.modernAnswers.m4_neuro = 'yes'; s.modernChips.m4_neuro = ['stroke_tia'];
+  s.clinician.confirmedIHD = false; s.clinician.confirmedHF = false; s.clinician.confirmedCVA = false;
+  s.clinician.creatinineOver2 = false; s.clinician.highRiskSurgery = false;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.rcri.status !== 'complete' || r.rcri.score !== 0) issues.push(`Expected RCRI 0 complete after clinician override, got ${r.rcri.status} / ${r.rcri.score}`);
+});
+
+addCase(63, 'Clinician respInfection30d=false overrides patient recent_uri in ARISCAT', () => {
+  const s = baseHealthy(35, 'female', 58, 165, 'P63');
+  s.modernAnswers.m6_pulm_airway = 'yes'; s.modernChips.m6_pulm_airway = ['recent_uri'];
+  s.clinician.spo2Band = 'ge96'; s.clinician.respInfection30d = false; s.clinician.preopHbUnder10 = false;
+  s.clinician.incisionSite = 'peripheral'; s.clinician.surgeryDuration = 'lt2h'; s.clinician.emergency = false;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.ariscat.status !== 'complete' || r.ariscat.score !== 0) issues.push(`Expected ARISCAT 0 complete after override, got ${r.ariscat.status} / ${r.ariscat.score}`);
+});
+
+addCase(64, 'Unknown patient answers resolved by clinician overrides complete all scales', () => {
+  const s = baseHealthy(56, 'male', 96, 176, 'P64');
+  s.modernAnswers.m3_vte = 'unknown';
+  s.modernAnswers.m5_osa = 'unknown';
+  s.modernAnswers.m10_diabetes_weight = 'unknown';
+  s.modernAnswers.m11_prev_anesth = 'unknown';
+  s.clinician.confirmedIHD = false; s.clinician.confirmedHF = false; s.clinician.confirmedCVA = false;
+  s.clinician.confirmedInsulin = false; s.clinician.creatinineOver2 = false; s.clinician.highRiskSurgery = false;
+  s.clinician.confirmedPonvMotion = true; s.clinician.postopOpioids = false;
+  s.clinician.confirmedSnore = true; s.clinician.confirmedTired = false; s.clinician.confirmedApnea = false;
+  s.clinician.neckOver40 = false; s.clinician.beard = false; s.clinician.edentulous = false;
+  s.clinician.confirmedDvtPe = false; s.clinician.vteSurgeryBand = 'minor';
+  return s;
+}, (s, t, r, sum, issues) => {
+  ['rcri', 'apfel', 'stopBang', 'obese', 'vte'].forEach(k => {
+    if (r[k].status !== 'complete') issues.push(`${k} stayed incomplete despite clinician overrides`);
+  });
+});
+
+addCase(65, 'Manual CFS override on healthy 30M returns incomplete (not not_indicated)', () => {
+  const s = baseHealthy(30, 'male', 72, 178, 'P65');
+  s.clinician.manualScales.cfs = true;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!t.cfs.active || r.cfs.status !== 'incomplete') issues.push(`Expected CFS active+incomplete, got active=${t.cfs.active} status=${r.cfs.status}`);
+});
+
+addCase(66, 'A11 reused med:ოზემპიკი chip triggers Immediate and strips med: prefix', () => {
+  const s = baseHealthy(52, 'female', 82, 165, 'P66');
+  s.officialAnswers.q34 = 'yes'; s.texts.q34 = 'ოზემპიკი 1მგ';
+  s.modernAnswers.m10_diabetes_weight = 'yes';
+  s.modernChips.m10_diabetes_weight = ['med:ოზემპიკი 1მგ'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('ოზემპიკი 1მგ') && x.includes('კლასი დასაზუსტებელია'))) issues.push('Reused med chip without class failed to trigger Immediate');
+  const joined = [...sum.immediate, ...sum.verify, ...sum.positives].join('\n');
+  if (joined.includes('med:')) issues.push('Raw med: prefix leaked into clinician summary');
+});
+
+addCase(67, 'Per-chip last doses on A11 (glp1 + insulin) stay separate in summary & annex', () => {
+  const s = baseHealthy(54, 'male', 86, 176, 'P67');
+  s.officialAnswers.q26 = 'yes'; s.officialAnswers.q34 = 'yes';
+  s.modernAnswers.m10_diabetes_weight = 'yes';
+  s.modernChips.m10_diabetes_weight = ['glp1', 'insulin'];
+  s.modernChipLastDose = { 'm10_diabetes_weight:glp1': '2_3_days', 'm10_diabetes_weight:insulin': 'today' };
+  return s;
+}, (s, t, r, sum, issues) => {
+  const glpLine = sum.immediate.find(x => x.includes('GLP-1'));
+  const insLine = sum.immediate.find(x => x.includes('ინსულინ'));
+  if (!glpLine || !glpLine.includes('2–3 დღის წინ')) issues.push('GLP-1 per-chip last dose missing');
+  if (!insLine || !insLine.includes('დღეს')) issues.push('Insulin per-chip last dose missing');
+  api.buildPrintArea('full');
+  const pHtml = els.printArea.innerHTML;
+  if (!pHtml.includes('2–3 დღის წინ') || !pHtml.includes('დღეს')) issues.push('Annex missing per-chip last doses');
+});
+
+addCase(68, 'Dedicated A14 (m13_blood_refuse) triggers Immediate verification', () => {
+  const s = baseHealthy(42, 'female', 62, 166, 'P68');
+  s.modernAnswers.m13_blood_refuse = 'yes';
+  s.texts.m13_blood_refuse = 'რელიგიური მიზეზი';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('სისხლის გადასხმაზე უარი') && x.includes('რელიგიური'))) issues.push('Dedicated m13_blood_refuse failed');
+});
+
+addCase(69, 'A1 (<4 METs) limitation reason chip & unknown ("ვერ ვცდი") option', () => {
+  const s = baseHealthy(50, 'female', 66, 165, 'P69');
+  s.modernAnswers.m1_mets = 'no';
+  s.modernChips.m1_mets = ['joint_leg'];
+  api.setState(s);
+  const sum1 = api.buildClinicianSummary();
+  if (!sum1.verify.some(x => x.includes('ფეხის ან სახსრის ტკივილი'))) issues.push('METs joint_leg reason missing in Group 2');
+  s.modernAnswers.m1_mets = 'unknown';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!t.rcri.active || !sum.verify.some(x => x.includes('ვერ ვცდი'))) issues.push('m1_mets unknown ("ვერ ვცდი") failed');
+});
+
+addCase(70, 'home_o2 & recent_uri in Group 1; m3_vte in Group 2; Georgian allergy labels', () => {
+  const s = baseHealthy(48, 'male', 76, 176, 'P70');
+  s.modernAnswers.m6_pulm_airway = 'yes'; s.modernChips.m6_pulm_airway = ['home_o2', 'recent_uri'];
+  s.modernAnswers.m3_vte = 'yes';
+  s.modernAnswers.m_allergy_extra = 'yes'; s.modernChips.m_allergy_extra = ['latex', 'contrast'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('ჟანგბად'))) issues.push('home_o2 missing from Immediate');
+  if (!sum.immediate.some(x => x.includes('რესპირატორული ინფექცია'))) issues.push('recent_uri missing from Immediate');
+  if (!sum.verify.some(x => x.includes('DVT / PE'))) issues.push('m3_vte missing from Group 2 verify');
+  const allg = sum.immediate.find(x => x.includes('ლატექსი'));
+  if (!allg || allg.includes('latex') || !allg.includes('საკონტრასტო')) issues.push('Allergy labels not Georgian');
+});
+
+addCase(71, 'Yes->No and sex flip cleanly delete dependent answers/chips/text/gyn', () => {
+  const s = baseHealthy(34, 'female', 60, 165, 'P71');
+  s.officialAnswers.q1 = 'yes'; s.officialAnswers.q1_b = 'yes';
+  s.officialAnswers.q31 = 'yes'; s.texts.q31 = 'პენიცილინი';
+  s.modernAnswers.m9_anticoag = 'yes'; s.modernChips.m9_anticoag = ['doac'];
+  s.modernLastDose.m9_anticoag = 'yesterday';
+  s.modernChipLastDose = { 'm9_anticoag:doac': 'yesterday' };
+  s.gyn.pregnant = 'yes'; s.gyn.lastCycle = '01.12.2026';
+  api.setState(s);
+  s.officialAnswers.q1 = 'no'; api.clearDependentData('official', 'q1', 'no');
+  s.officialAnswers.q31 = 'no'; api.clearDependentData('official', 'q31', 'no');
+  s.modernAnswers.m9_anticoag = 'no'; api.clearDependentData('modern', 'm9_anticoag', 'no');
+  s.patient.sex = 'male'; api.clearDependentData('sex', 'sex', 'male');
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (s.officialAnswers.q1_b !== undefined) issues.push('q1_b not cleared');
+  if (s.texts.q31 !== undefined) issues.push('q31 text not cleared');
+  if (s.modernChips.m9_anticoag !== undefined || s.modernLastDose.m9_anticoag !== undefined || Object.keys(s.modernChipLastDose).length !== 0) issues.push('m9_anticoag dependent data not cleared');
+  if (s.gyn.pregnant !== '' || s.gyn.lastCycle !== '') issues.push('gyn not cleared on male switch');
+  if (sum.immediate.some(x => x.includes('მოსვენებისას') || x.includes('პენიცილინი') || x.includes('ანტიკოაგულანტ') || x.includes('ორსულობა'))) issues.push('Stale alerts remained after Yes->No flip');
+});
+
+addCase(72, 'Official print includes legal notice, wraps q35 once, hides male gyn, blocks XSS sig', () => {
+  const s = baseHealthy(45, 'male', 78, 178, 'P72');
+  s.texts.q35 = 'გადატანილი ოპერაცია 2018 — აპენდექტომია და ქოლეცისტექტომია';
+  s.signature.dataUrl = 'javascript:alert(1)';
+  return s;
+}, (s, t, r, sum, issues) => {
+  api.buildPrintArea('official');
+  const pHtml = els.printArea.innerHTML;
+  if (!pHtml.includes('პაციენტის საყურადღებოდ') || !pHtml.includes('კონფიდენციალური')) issues.push('Official print missing warning/confidentiality notice');
+  const q35Hits = pHtml.split('აპენდექტომია').length - 1;
+  if (q35Hits !== 1) issues.push(`q35 printed ${q35Hits} times (expected 1)`);
+  if (!pHtml.includes('მამრობითი სქესი — არ გამოიყენება')) issues.push('Male print should hide gyn answers');
+  if (pHtml.includes('javascript:alert')) issues.push('XSS signature dataUrl was NOT blocked!');
+});
+
+addCase(73, 'Full print includes SNAQ ageNote for 70yo and hides stale chips when modern=no', () => {
+  const s = baseHealthy(70, 'female', 64, 162, 'P73');
+  s.modernAnswers.m9_anticoag = 'no';
+  s.modernChips.m9_anticoag = ['warfarin']; // injected stale chip
+  return s;
+}, (s, t, r, sum, issues) => {
+  api.buildPrintArea('full');
+  const pHtml = els.printArea.innerHTML;
+  if (!pHtml.includes('65 წლამდე პაციენტებში')) issues.push('Full print missing SNAQ ageNote for 70yo');
+  const a10Row = pHtml.match(/<tr[^>]*>\s*<td[^>]*>A10<\/td>[\s\S]*?<\/tr>/);
+  const a10Cells = a10Row ? a10Row[0].match(/<td[^>]*>([\s\S]*?)<\/td>/g) : [];
+  const a10AnswerCell = a10Cells && a10Cells[2] ? a10Cells[2] : '';
+  if (!a10AnswerCell || a10AnswerCell.includes('ვარფარინი')) issues.push('Stale chip leaked into A10 Annex answer cell when answer is no');
+});
+
+addCase(74, 'computeCompletion() matches getMissingItems() on female gyn.pregnant', () => {
+  const s = baseHealthy(30, 'female', 60, 165, 'P74');
+  s.gyn.pregnant = '';
+  s.signature.signedPayloadHash = api.computePayloadHash(s);
+  return s;
+}, (s, t, r, sum, issues) => {
+  const comp = api.computeCompletion();
+  const miss = api.getMissingItems();
+  if (comp.pct === 100 || !miss.some(m => m.id === 'card_gyn_pregnant')) issues.push('Female missing pregnancy reported 100% complete');
+});
+
+addCase(75, 'migrateV2toV3() preserves all critical v2 keys (zero silent drops)', () => {
+  const migrated = api.migrateV2toV3({
+    patient: { fullName: 'T', age: '55', sex: 'male', weight: '80', height: '175' },
+    answers: {
+      m_anticoag: 'yes', m_glp1: 'yes', m_sglt2: 'yes', m_latex: 'yes',
+      m_blood_refuse: 'yes', m_airway: 'yes', m_dialysis: 'yes', m_steroids: 'yes'
+    }
+  });
+  return migrated;
+}, (s, t, r, sum, issues) => {
+  if (s.modernAnswers.m13_blood_refuse !== 'yes') issues.push('v2 m_blood_refuse not mapped to m13_blood_refuse');
+  const keys = (s.legacyUnverified || []).map(x => x.key);
+  ['m_anticoag', 'm_glp1', 'm_sglt2', 'm_latex', 'm_airway', 'm_dialysis', 'm_steroids'].forEach(k => {
+    if (!keys.includes(k)) issues.push(`v2 key dropped silently: ${k}`);
+  });
+});
+
+addCase(76, 'migrateV2toV3() invalidates tampered v3 import signature', () => {
+  const clean = baseHealthy(40, 'female', 62, 165, 'P76');
+  clean.officialAnswers.q31 = 'yes'; // tampered after signing
+  return api.migrateV2toV3(clean);
+}, (s, t, r, sum, issues) => {
+  if (s.signature.valid !== false) issues.push('Tampered v3 import kept valid signature!');
+});
+
+addCase(77, 'STOP-Bang empty chips on yes & VTE missing BMI/unknown stay incomplete', () => {
+  const s = baseHealthy(55, 'male', 95, 175, 'P77');
+  s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = [];
+  s.clinician.neckOver40 = true;
+  s.patient.weight = '';
+  s.modernAnswers.m3_vte = 'unknown';
+  s.clinician.vteSurgeryBand = 'major45';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.stopBang.status !== 'incomplete') issues.push('STOP-Bang with yes+0 chips must stay incomplete');
+  if (r.vte.status !== 'incomplete') issues.push('VTE without BMI / unknown DVT must stay incomplete');
+});
+
+addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
+  const s = baseHealthy(62, 'male', 92, 175, 'P78');
+  s.officialAnswers.q31 = 'yes'; s.texts.q31 = 'კეფზოლი';
+  s.officialAnswers.q34 = 'yes'; s.texts.q34 = 'ელიქვისი';
+  return s;
+}, (s, t, r, sum, issues) => {
+  const rep = api.buildPlainTextReport();
+  if (!rep.includes('v0.33') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.33');
+});
+
+addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
+  if (/<script[^>]+src=["']https?:/i.test(html) || /<link[^>]+href=["']https?:/i.test(html)) issues.push('External CDN reference found in standalone HTML');
+  if (/user-scalable\s*=\s*no/i.test(html)) issues.push('user-scalable=no still present');
+  if (html.includes('ობ-გინეკოლოგ')) issues.push('Unrefined Georgian term ობ-გინეკოლოგ still present');
+  const iconMatches = [...html.matchAll(/data-lucide="([^"]+)"/g)].map(m => m[1]);
+  iconMatches.forEach(name => {
+    if (!api.ICONS[name]) issues.push(`Icon missing from inline ICONS map: ${name}`);
+  });
+});
+
+addCase(80, 'Source vs Standalone HTML sync verification', () => baseHealthy(30, 'female', 60, 165, 'P80'), (s, t, r, sum, issues) => {
+  const srcNorm = srcHtml.replace(/\r\n/g, '\n').replace(/assets\/[^"' ]+/g, 'ASSET_IMG');
+  const stdNorm = html.replace(/\r\n/g, '\n').replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, 'ASSET_IMG');
+  if (srcNorm !== stdNorm) issues.push('source HTML and standalone HTML are out of sync');
+});
+
+let passed = 0;
+let findings = [];
+for (const tc of patients) {
+  const s = tc.buildFn();
+  api.setState(s);
+  const t = api.getScaleTriggers();
+  const r = {
+    anthro: api.calcAnthropometrics(), asa: api.calcASA(), apfel: api.calcApfel(),
+    rcri: api.calcRCRI(), ariscat: api.calcARISCAT(), vte: api.calcVTEScreen(),
+    stopBang: api.calcStopBang(), obese: api.calcOBESE(), cfs: api.calcCFS(), snaq: api.calcSNAQ()
+  };
+  const sum = api.buildClinicianSummary();
+  const issues = [];
+  tc.checkFn(s, t, r, sum, issues);
+  if (issues.length === 0) passed++;
+  else findings.push({ id: tc.id, label: tc.label, issues });
+}
+
+console.log(`SIMULATION_SUMMARY: ${passed}/${patients.length} passed without findings.`);
+if (findings.length) {
+  console.error('FINDINGS:', JSON.stringify(findings, null, 2));
+  process.exit(1);
+}

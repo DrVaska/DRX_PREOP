@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python build dependency
+        run: pip install -r requirements.txt
+
+      - name: Test committed standalone HTML (includes source/standalone sync check)
+        run: node tests/run_60_patient_simulations.js
+
+      - name: Rebuild standalone HTML & run offline/icon/CSS checks
+        run: python scripts/build_standalone.py
+
+      - name: Test freshly rebuilt standalone HTML
+        run: node tests/run_60_patient_simulations.js
