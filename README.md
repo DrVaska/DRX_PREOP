@@ -1,8 +1,8 @@
-# თოდუას კლინიკა — წინასაოპერაციო კითხვარი (ფორმა №IV-300-7/ა) • `v0.33`
+# თოდუას კლინიკა — წინასაოპერაციო კითხვარი (ფორმა №IV-300-7/ა) • `v0.34`
 
-**Todua Clinic Preoperative Questionnaire (Form №IV-300-7/a)** — ორრეჟიმიანი (პაციენტი + ანესთეზიოლოგი), **100% ოფლაინ** ერთფაილიანი ვებ-აპლიკაციის საპილოტე პროტოტიპი (`schemaVersion: 3`, **80/80** ავტომატური ტესტი).
+**Todua Clinic Preoperative Questionnaire (Form №IV-300-7/a)** — ორრეჟიმიანი (პაციენტი + ანესთეზიოლოგი), **100% ოფლაინ** ერთფაილიანი ვებ-აპლიკაციის საპილოტე პროტოტიპი (`schemaVersion: 3`, **100/100** ავტომატური ტესტი).
 
-> **საპილოტე პროტოტიპის შენიშვნა:** `v0.33` მუშაობს ლოკალურად ბრაუზერში (`sessionStorage`, სტატიკური პროტოტიპის PIN: `1234`). კლინიკურ პროდაქშენში გაშვებამდე სავალდებულოა სერვერული ავტორიზაციის, დაშიფრული API-სა და აუდიტ-ლოგის ინტეგრაცია (იხ. [HANDOFF_INSTRUCTIONS.md](HANDOFF_INSTRUCTIONS.md)).
+> **საპილოტე პროტოტიპის შენიშვნა:** `v0.34` მუშაობს ლოკალურად ბრაუზერში (`sessionStorage`, სტატიკური პროტოტიპის PIN: `1234`). კლინიკურ პროდაქშენში გაშვებამდე სავალდებულოა სერვერული ავტორიზაციის, დაშიფრული API-სა და აუდიტ-ლოგის ინტეგრაცია (იხ. [HANDOFF_INSTRUCTIONS.md](HANDOFF_INSTRUCTIONS.md)).
 
 ---
 
@@ -40,7 +40,7 @@ DRX_PREOP/
 ├── scripts/
 │   └── build_standalone.py                        # Offline/icon/CSS checks + base64 bundler
 ├── tests/
-│   └── run_60_patient_simulations.js              # 80-patient clinical & integrity test suite
+│   └── run_60_patient_simulations.js              # 100-patient clinical & integrity test suite
 ├── .github/workflows/ci.yml                       # GitHub Actions CI
 ├── CHANGELOG.md
 ├── HANDOFF_INSTRUCTIONS.md
@@ -61,7 +61,7 @@ pip install -r requirements.txt
 # 2. Standalone HTML-ის აწყობა (ამოწმებს 0 CDN ბმულს, 0 გამოტოვებულ CSS კლასს/SVG იკონს)
 python scripts/build_standalone.py
 
-# 3. 80-პაციენტიანი ავტომატური ტესტ-სუიტის გაშვება
+# 3. 100-პაციენტიანი ავტომატური ტესტ-სუიტის გაშვება
 npm test
 # ან პირდაპირ:
 node tests/run_60_patient_simulations.js

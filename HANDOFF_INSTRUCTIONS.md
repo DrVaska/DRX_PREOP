@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.33)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.34)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.33` (`schemaVersion: 3`, 80/80 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.34` (`schemaVersion: 3`, 100/100 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -51,7 +51,7 @@
 
 ---
 
-## 2. Current State (v0.33 — 100% Offline Pilot Package)
+## 2. Current State (v0.34 — 100% Offline Pilot Package)
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
 - **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~262 KB):**
@@ -89,7 +89,7 @@ todua_preop_handoff/
 ├── scripts/
 │   └── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 └── tests/
-    └── run_60_patient_simulations.js           # 80-patient automated clinical, integrity, offline & print suite
+    └── run_60_patient_simulations.js           # 100-patient automated clinical, integrity, offline & print suite
 ```
 
 ### Build & Test Commands
@@ -97,7 +97,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 80-patient clinical, integrity, offline & print simulation suite
+# 2. Run the 100-patient clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 ```
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 80-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.33
+ * 100-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.34
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.33') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.33');
+  if (!rep.includes('v0.34') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.34');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -551,6 +551,202 @@ addCase(80, 'Source vs Standalone HTML sync verification', () => baseHealthy(30,
   const srcNorm = srcHtml.replace(/\r\n/g, '\n').replace(/assets\/[^"' ]+/g, 'ASSET_IMG');
   const stdNorm = html.replace(/\r\n/g, '\n').replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, 'ASSET_IMG');
   if (srcNorm !== stdNorm) issues.push('source HTML and standalone HTML are out of sync');
+});
+
+// ==================== v0.34 CLINICAL QA TESTS (81–100) ====================
+addCase(81, 'S08 severe AS triad (syncope q7 + arrhythmia q3)', () => {
+  const s = baseHealthy(74, 'female', 66, 160, 'P81');
+  s.officialAnswers.q7 = 'yes'; s.officialAnswers.q3 = 'yes';
+  s.officialAnswers.q1 = 'yes'; s.officialAnswers.q1_a = 'yes';
+  s.officialAnswers.q2 = 'yes'; s.officialAnswers.q2_a = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('სინკოპე'))) issues.push('Syncope (q7) missing from Group 1');
+  if (!sum.verify.some(x => x.includes('არითმია'))) issues.push('Arrhythmia (q3) missing from Group 2');
+});
+
+addCase(82, 'S11 nocturnal dyspnea (q2_c) & nocturnal angina (q1_c) trigger Group 1', () => {
+  const s = baseHealthy(72, 'female', 72, 162, 'P82');
+  s.officialAnswers.q1 = 'yes'; s.officialAnswers.q1_b = 'no'; s.officialAnswers.q1_c = 'yes';
+  s.officialAnswers.q2 = 'yes'; s.officialAnswers.q2_b = 'no'; s.officialAnswers.q2_c = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('PND'))) issues.push('Nocturnal dyspnea/angina missing from Group 1');
+});
+
+addCase(83, 'S12 headache with vomiting (q6_b) triggers Group 1', () => {
+  const s = baseHealthy(47, 'male', 86, 178, 'P83');
+  s.officialAnswers.q4 = 'yes'; s.officialAnswers.q6 = 'yes'; s.officialAnswers.q6_b = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('თავის ტკივილი ღებინებით'))) issues.push('q6_b missing from Group 1');
+});
+
+addCase(84, 'S13 <4 METs from chest_pain/dyspnea triggers Group 1 (joint_leg stays Group 2)', () => {
+  const s1 = baseHealthy(61, 'male', 84, 174, 'P84a');
+  s1.modernAnswers.m1_mets = 'no'; s1.modernChips.m1_mets = ['joint_leg'];
+  api.setState(s1);
+  if (api.buildClinicianSummary().immediate.some(x => x.includes('METs'))) throw new Error('joint_leg METs must NOT be in Group 1');
+  const s2 = baseHealthy(61, 'male', 84, 174, 'P84b');
+  s2.modernAnswers.m1_mets = 'no'; s2.modernChips.m1_mets = ['chest_pain', 'dyspnea'];
+  return s2;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('METs'))) issues.push('chest_pain/dyspnea METs missing from Group 1');
+});
+
+addCase(85, 'S03 dysphagia (q10) in Group 1; loose teeth (q9_a) & GERD (q18) in Group 2', () => {
+  const s = baseHealthy(55, 'female', 68, 164, 'P85');
+  s.officialAnswers.q10 = 'yes'; s.officialAnswers.q18 = 'yes'; s.officialAnswers.q9_a = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('დისფაგია'))) issues.push('Dysphagia q10 missing from Group 1');
+  if (!sum.verify.some(x => x.includes('მერყევი კბილები'))) issues.push('Loose teeth q9_a missing from Group 2');
+  if (!sum.verify.some(x => x.includes('GERD'))) issues.push('GERD q18 missing from Group 2');
+});
+
+addCase(86, 'S04 confirmed OSA/CPAP appears in Group 2', () => {
+  const s = baseHealthy(62, 'male', 138, 177, 'P86');
+  s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['cpap'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('CPAP'))) issues.push('CPAP reminder missing from Group 2');
+});
+
+addCase(87, 'S06 purulent sputum (q12_b) triggers Group 1', () => {
+  const s = baseHealthy(51, 'female', 64, 165, 'P87');
+  s.officialAnswers.q12 = 'yes'; s.officialAnswers.q12_b = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('ჩირქოვანი ნახველი'))) issues.push('Purulent sputum q12_b missing from Group 1');
+});
+
+addCase(88, 'S50 implausible weight/height (500kg/30cm & 1.70m) return incomplete', () => {
+  const s1 = baseHealthy(40, 'male', 75, 1.70, 'P88a');
+  api.setState(s1);
+  if (api.calcAnthropometrics().status !== 'incomplete') throw new Error('height=1.70m should be rejected');
+  return baseHealthy(40, 'male', 500, 30, 'P88b');
+}, (s, t, r, sum, issues) => {
+  if (r.anthro.status !== 'incomplete' || r.anthro.score !== null) issues.push('Extreme 500kg/30cm must return incomplete');
+});
+
+addCase(89, 'S44 pediatric age=14 triggers pediatric warning in Group 2', () => {
+  return baseHealthy(14, 'female', 45, 158, 'P89');
+}, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('პედიატრიული'))) issues.push('Pediatric age <18 warning missing from Group 2');
+});
+
+addCase(90, 'S46 severe cachexia (BMI 12.2) & S43 super-obesity (BMI 64.8) trigger Group 1 alerts', () => {
+  const s1 = baseHealthy(22, 'female', 36, 172, 'P90a');
+  api.setState(s1);
+  const a1 = api.calcAnthropometrics();
+  if (!a1.ibwNote.includes('BMI < 16') || !api.buildClinicianSummary().immediate.some(x => x.includes('კახექსია'))) {
+    throw new Error('Cachexia BMI < 16 alert/note missing');
+  }
+  return baseHealthy(40, 'male', 210, 180, 'P90b');
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('სუპერ-სიმსუქნე'))) issues.push('Super-obesity BMI >= 40 alert missing from Group 1');
+});
+
+addCase(91, 'S32 ESRD dialysis & S27 COPD+home_o2 prioritize ASA III over ASA II', () => {
+  const s1 = baseHealthy(54, 'male', 76, 174, 'P91a');
+  s1.officialAnswers.q4 = 'yes'; s1.modernAnswers.m7_organ_onco = 'yes'; s1.modernChips.m7_organ_onco = ['dialysis'];
+  api.setState(s1);
+  if (!api.calcASA().label.includes('ASA III')) throw new Error(`Dialysis ASA hint wrong: ${api.calcASA().label}`);
+  const s2 = baseHealthy(71, 'male', 72, 174, 'P91b');
+  s2.officialAnswers.q39 = 'yes'; s2.modernAnswers.m6_pulm_airway = 'yes'; s2.modernChips.m6_pulm_airway = ['copd', 'home_o2'];
+  return s2;
+}, (s, t, r, sum, issues) => {
+  if (!r.asa.label.includes('ASA III')) issues.push(`COPD+home_o2 ASA hint wrong: ${r.asa.label}`);
+});
+
+addCase(92, 'S21 non-diabetic SGLT-2 shows neutral indication check (not contradiction)', () => {
+  const s = baseHealthy(63, 'female', 68, 162, 'P92');
+  s.officialAnswers.q26 = 'no'; s.officialAnswers.q34 = 'yes';
+  s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['sglt2'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (sum.verify.some(x => x.includes('წინააღმდეგობა'))) issues.push('Non-diabetic SGLT-2 should NOT say წინააღმდეგობა');
+  if (!sum.verify.some(x => x.includes('SGLT-2 ჩვენება'))) issues.push('Neutral SGLT-2 indication check missing');
+});
+
+addCase(93, 'LAST_DOSE_OPTIONS includes 4–7d & >7d, legacy gt_3_days still renders', () => {
+  const ids = api.LAST_DOSE_OPTIONS.map(o => o.id);
+  if (!ids.includes('4_7_days') || !ids.includes('gt_7_days')) throw new Error('Missing 4_7_days or gt_7_days');
+  const s = baseHealthy(50, 'female', 88, 165, 'P93');
+  s.officialAnswers.q34 = 'yes';
+  s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['glp1'];
+  s.modernChipLastDose = { 'm10_diabetes_weight:glp1': 'gt_3_days' };
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('>3 დღის წინ'))) issues.push('Legacy gt_3_days dose failed to render');
+});
+
+addCase(94, 'A2 splits PM/ICD, stent (+text), and valve alerts specifically', () => {
+  const s = baseHealthy(68, 'male', 84, 175, 'P94');
+  s.modernAnswers.m2_cied = 'yes'; s.modernChips.m2_cied = ['pacemaker', 'stent', 'valve'];
+  s.texts.m2_cied = '2 თვის წინ';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('მაგნიტის რეჟმი'))) issues.push('PM/ICD magnet alert missing');
+  if (!sum.immediate.some(x => x.includes('DAPT') && x.includes('2 თვის წინ'))) issues.push('Stent DAPT+text alert missing');
+  if (!sum.immediate.some(x => x.includes('ენდოკარდიტის'))) issues.push('Valve bridging/endocarditis alert missing');
+});
+
+addCase(95, 'A7 dialysis alert includes K+, last dialysis, and patient text', () => {
+  const s = baseHealthy(54, 'male', 76, 174, 'P95');
+  s.modernAnswers.m7_organ_onco = 'yes'; s.modernChips.m7_organ_onco = ['dialysis'];
+  s.texts.m7_organ_onco = 'მარცხენა AV ფისტულა';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('K+') && x.includes('მარცხენა AV ფისტულა'))) issues.push('Dialysis K+/text missing');
+});
+
+addCase(96, 'S36 A8 (spine_fixation, metal_implant, difficult_iv) surface in Group 2', () => {
+  const s = baseHealthy(70, 'female', 72, 160, 'P96');
+  s.modernAnswers.m8_implants_iv = 'yes'; s.modernChips.m8_implants_iv = ['spine_fixation', 'metal_implant', 'difficult_iv'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('ხერხემლის ფიქსაცია'))) issues.push('spine_fixation missing from Group 2');
+  if (!sum.verify.some(x => x.includes('მეტალის იმპლანტი'))) issues.push('metal_implant missing from Group 2');
+  if (!sum.verify.some(x => x.includes('რთული ვენური წვდომა'))) issues.push('difficult_iv missing from Group 2');
+});
+
+addCase(97, 'S24 q41 (narcotics) in Group 1; q40 (alcohol) in Group 2', () => {
+  const s = baseHealthy(38, 'male', 70, 178, 'P97');
+  s.officialAnswers.q41 = 'yes'; s.officialAnswers.q40 = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('ნარკოტიკული'))) issues.push('q41 narcotics missing from Group 1');
+  if (!sum.verify.some(x => x.includes('ალკოჰოლის'))) issues.push('q40 alcohol missing from Group 2');
+});
+
+addCase(98, 'S45 m1_mets unknown ("ვერ ვცდი") appears only ONCE in Group 2', () => {
+  const s = baseHealthy(81, 'male', 80, 172, 'P98');
+  s.modernAnswers.m1_mets = 'unknown'; s.modernChips.m1_mets = ['joint_leg'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  const hits = sum.verify.filter(x => x.includes('ვერ ვცდი')).length;
+  if (hits !== 1) issues.push(`Expected 1 "ვერ ვცდი" entry in Group 2, got ${hits}`);
+});
+
+addCase(99, 'S26/S42 thyroid (q27), glaucoma (q8_a), no_escort, accessories in Group 2', () => {
+  const s = baseHealthy(86, 'female', 50, 155, 'P99');
+  s.officialAnswers.q27 = 'yes'; s.officialAnswers.q8_a = 'yes';
+  s.modernAnswers.m12_peri_safety = 'yes'; s.modernChips.m12_peri_safety = ['no_escort', 'accessories'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.verify.some(x => x.includes('ფარისებური'))) issues.push('q27 thyroid missing');
+  if (!sum.verify.some(x => x.includes('გლაუკომა'))) issues.push('q8_a glaucoma missing');
+  if (!sum.verify.some(x => x.includes('თანმხლები პირი'))) issues.push('no_escort missing');
+  if (!sum.verify.some(x => x.includes('აქსესუარები'))) issues.push('accessories missing');
+});
+
+addCase(100, 'S17 clinician thrombophiliaConfirmed=true keeps VTE trigger active', () => {
+  const s = baseHealthy(36, 'female', 60, 166, 'P100');
+  s.clinician.thrombophiliaConfirmed = true;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!t.vte.active || r.vte.provisionalCount !== 3) issues.push('Confirmed thrombophilia failed to activate VTE card');
 });
 
 let passed = 0;

@@ -1,5 +1,23 @@
 # Changelog
 
+## `v0.34` (2026-12-19) — Clinical QA Fixes from 50 Anesthesiology Simulations
+
+- **Anthropometrics & Age Safety:**
+  - Enforced plausible weight (`20–300 kg`) and height (`100–230 cm`) validation in `calcAnthropometrics()` (prevents meter-typed `1.70` or `500/30` bogus BMI).
+  - Added severe cachexia (`BMI < 16`) `ibwNote` + Group 1 alert, super-obesity (`BMI >= 40`) Group 1 alert, and pediatric/adolescent (`age < 18`) Group 2 warning.
+- **`calcASA()` Severity Priority:** Sorted `≥ ASA III` hints (`BMI >= 40`, `dialysis`, `home_o2`, `copd`, `liver`, `<4 METs`, `ICD`, `stroke/TIA`) ahead of `≥ ASA II` hints so severe conditions are never masked.
+- **Expanded Group 1 (Immediate) Red Flags:**
+  - Added nocturnal angina/dyspnea (`q1_c`/`q2_c`, PND), syncope (`q7`), headache with vomiting (`q6_b`), `<4 METs` due to `chest_pain`/`dyspnea`, purulent sputum (`q12_b`), dysphagia (`q10`), and narcotics (`q41`).
+  - Split `A2` (`m2_cied`) into specific alerts for `PM/ICD` (interrogation/magnet), `stent` (date/DAPT), and `valve` (bridging/endocarditis), appending patient free text.
+  - Split `A7` (`dialysis` with K+/last dialysis vs `mastectomy`), appending patient free text; appended `texts.m11_prev_anesth` to `A12` alerts.
+- **Expanded Group 2 (Verify) & Drug Timing:**
+  - Added `cpap`, `q3` (arrhythmia), `q9_a` (loose teeth), `q18` (GERD), `q27` (thyroid), `q8_a` (glaucoma), `q40` (alcohol), `A8` (`spine_fixation`, `metal_implant`, `difficult_iv`), and `A13` (`no_escort`, `accessories`).
+  - Fixed non-diabetic `SGLT-2` (`q26=no + sglt2`) to show a neutral indication check instead of a false contradiction.
+  - Split `>3 days ago` in `LAST_DOSE_OPTIONS` into `4–7 days ago` (`4_7_days`) and `>7 days ago` (`gt_7_days`), preserving legacy `gt_3_days` rendering.
+  - Deduplicated `m1_mets = 'unknown'` (`"ვერ ვცდი"`) in Group 2.
+  - Kept `VTE / Caprini` card active when `clinician.thrombophiliaConfirmed === true` or `vteSurgeryBand !== null`.
+- **QA:** Expanded `tests/run_60_patient_simulations.js` from 80 to **100/100** passing simulations.
+
 ## `v0.33` (2026-12-19) — 100% Offline Pilot Package
 
 - **Version Standardization:** Updated app version label to `v0.33` (`APP_VERSION = 'v0.33'`), preserving `SCHEMA_VERSION = 3` for JSON compatibility.

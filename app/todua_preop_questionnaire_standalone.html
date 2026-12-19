@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.33)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.34)</title>
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
@@ -511,7 +511,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.33';
+  const APP_VERSION = 'v0.34';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const CLINICIAN_PIN = '1234';
@@ -803,7 +803,8 @@
     { id: 'today', label: 'დღეს' },
     { id: 'yesterday', label: 'გუშინ' },
     { id: '2_3_days', label: '2–3 დღის წინ' },
-    { id: 'gt_3_days', label: '>3 დღის წინ' },
+    { id: '4_7_days', label: '4–7 დღის წინ' },
+    { id: 'gt_7_days', label: '>7 დღის წინ' },
     { id: 'unknown', label: 'არ მახსოვს' }
   ];
 
@@ -1146,6 +1147,7 @@
   }
 
   function getDoseLabel(doseId) {
+    if (doseId === 'gt_3_days') return '>3 დღის წინ';
     const found = LAST_DOSE_OPTIONS.find(d => d.id === doseId);
     return found ? found.label : '';
   }
@@ -1331,7 +1333,9 @@
     const sex = state.patient.sex;
     const missing = [];
     if (!(w > 0)) missing.push('წონა');
+    else if (w < 20 || w > 300) missing.push('წონა არარეალისტურია (შეიყვანეთ 20–300 კგ)');
     if (!(h > 0)) missing.push('სიმაღლე');
+    else if (h < 100 || h > 230) missing.push('სიმაღლე არარეალისტურია — შეიყვანეთ სმ-ში (100–230 სმ, მაგ. 170)');
     if (!sex) missing.push('სქესი');
 
     if (missing.length > 0) {
@@ -1353,6 +1357,9 @@
     const adjbw = bmi >= 30 ? ibw + 0.4 * (w - ibw) : null;
     const vtMin = Math.round(ibw * 6);
     const vtMax = Math.round(ibw * 8);
+    const ibwNotes = [];
+    if (h < 152.4) ibwNotes.push('სიმაღლე < 152 სმ — Devine IBW ქვედა ზღვარია, გადაამოწმეთ VT კლინიკურად');
+    if (bmi < 16) ibwNotes.push('BMI < 16 (მძიმე წონის დეფიციტი/კახექსია) — გადაამოწმეთ მედიკამენტების დოზირება, ელექტროლიტები და VT კლინიკურად');
 
     return {
       model: 'IBW / LBW / VT',
@@ -1364,7 +1371,7 @@
       lbw: Number(lbw.toFixed(1)),
       adjbw: adjbw !== null ? Number(adjbw.toFixed(1)) : null,
       vtRange: `${vtMin}–${vtMax} მლ`,
-      ibwNote: h < 152.4 ? 'სიმაღლე < 152 სმ — Devine IBW ქვედა ზღვარია, გადაამოწმეთ VT კლინიკურად' : '',
+      ibwNote: ibwNotes.join(' • '),
       missingFields: []
     };
   }
@@ -1405,6 +1412,7 @@
     if (state.patient.sex === 'female' && state.gyn.pregnant === 'yes') vteReasons.push('ორსულობა (+1)');
     if (bmi !== null && bmi >= 30) vteReasons.push(`BMI ${bmi} (≥30)`);
     if (age >= 61) vteReasons.push(`ასაკი ${age} (≥61)`);
+    if (c.thrombophiliaConfirmed === true) vteReasons.push('დადასტურებული თრომბოფილია (+3)');
 
     // RCRI
     const rcriReasons = [];
@@ -1447,7 +1455,7 @@
       apfel:    { key: 'apfel',    name: 'Apfel PONV',        alwaysOn: true,  triggered: true,                       manual: false,                active: true,                                              reasons: ['ზოგადი ანესთეზიის სტანდარტი (3/4 პაციენტიდან)'] },
       rcri:     { key: 'rcri',     name: 'RCRI (გული)',       alwaysOn: false, triggered: rcriReasons.length > 0,     manual: Boolean(manual.rcri), active: rcriReasons.length > 0 || Boolean(manual.rcri),    reasons: rcriReasons },
       ariscat:  { key: 'ariscat',  name: 'ARISCAT (ფილტვი)',  alwaysOn: false, triggered: ariscatReasons.length > 0,  manual: Boolean(manual.ariscat), active: ariscatReasons.length > 0 || Boolean(manual.ariscat), reasons: ariscatReasons },
-      vte:      { key: 'vte',      name: 'Caprini / VTE',     alwaysOn: false, triggered: vteReasons.length > 0,      manual: Boolean(manual.vte),  active: vteReasons.length > 0 || Boolean(manual.vte),      reasons: vteReasons },
+      vte:      { key: 'vte',      name: 'Caprini / VTE',     alwaysOn: false, triggered: vteReasons.length > 0,      manual: Boolean(manual.vte),  active: vteReasons.length > 0 || Boolean(manual.vte) || c.vteSurgeryBand !== null || c.thrombophiliaConfirmed === true, reasons: vteReasons },
       stopBang: { key: 'stopBang', name: 'STOP-Bang (OSA)',   alwaysOn: false, triggered: stopBangReasons.length > 0, manual: Boolean(manual.stopBang), active: stopBangReasons.length > 0 || Boolean(manual.stopBang), reasons: stopBangReasons },
       obese:    { key: 'obese',    name: 'OBESE (ნიღაბი)',    alwaysOn: false, triggered: obeseReasons.length > 0,    manual: Boolean(manual.obese), active: obeseReasons.length > 0 || Boolean(manual.obese),  reasons: obeseReasons },
       cfs:      { key: 'cfs',      name: 'CFS (ფრაილტი)',     alwaysOn: false, triggered: cfsReasons.length > 0,      manual: Boolean(manual.cfs),  active: cfsReasons.length > 0 || Boolean(manual.cfs) || c.cfsConfirmed !== null, reasons: cfsReasons }
@@ -1890,15 +1898,21 @@
         label: 'არასრულია — ASA I არ მიენიჭება ცარიელ ფორმაზე'
       };
     }
-    const hints = [];
+    const hints3 = [];
+    const hints2 = [];
     const anthro = calcAnthropometrics();
-    if (anthro.status === 'complete' && anthro.bmi >= 40) hints.push('BMI ≥ 40 (≥ ASA III)');
-    else if (anthro.status === 'complete' && anthro.bmi >= 30) hints.push('BMI 30–39.9 (≥ ASA II)');
-    if (state.officialAnswers.q39 === 'yes') hints.push('მწეველი (≥ ASA II)');
-    if (state.officialAnswers.q4 === 'yes' || state.officialAnswers.q26 === 'yes' || state.officialAnswers.q13 === 'yes') hints.push('სისტემური დაავადება (≥ ASA II)');
-    if (state.modernAnswers.m1_mets === 'no' || activeChip('m7_organ_onco', 'dialysis') || activeChip('m2_cied', 'icd') || activeChip('m4_neuro', 'stroke_tia')) {
-      hints.push('მძიმე სისტემური ფაქტორი (შეაფასეთ ≥ ASA III)');
+    if (anthro.status === 'complete' && anthro.bmi >= 40) hints3.push('BMI ≥ 40 (≥ ASA III)');
+    else if (anthro.status === 'complete' && anthro.bmi >= 30) hints2.push('BMI 30–39.9 (≥ ASA II)');
+    if (activeChip('m7_organ_onco', 'dialysis')) hints3.push('ჰემოდიალიზი / ESRD (≥ ASA III)');
+    if (activeChip('m6_pulm_airway', 'home_o2')) hints3.push('სახლის ჟანგბადოთერაპია (≥ ASA III)');
+    if (activeChip('m6_pulm_airway', 'copd')) hints3.push('ფქოდ / COPD (შეაფასეთ ≥ ASA III)');
+    if (activeChip('m7_organ_onco', 'liver')) hints3.push('ღვიძლის ქრონიკული დაავადება / ციროზი (შეაფასეთ ≥ ASA III)');
+    if (state.modernAnswers.m1_mets === 'no' || activeChip('m2_cied', 'icd') || activeChip('m4_neuro', 'stroke_tia')) {
+      hints3.push('მძიმე სისტემური ფაქტორი (შეაფასეთ ≥ ASA III)');
     }
+    if (state.officialAnswers.q39 === 'yes') hints2.push('მწეველი (≥ ASA II)');
+    if (state.officialAnswers.q4 === 'yes' || state.officialAnswers.q26 === 'yes' || state.officialAnswers.q13 === 'yes') hints2.push('სისტემური დაავადება (≥ ASA II)');
+    const hints = [...hints3, ...hints2];
     return {
       model: 'ASA-PS',
       version: 'ASA 2020',
@@ -1978,13 +1992,34 @@
       }
     }
     if (state.modernAnswers.m2_cied === 'yes') {
-      immediate.push('გულის მოწყობილობა / სტენტი / სარქველი (A2): გადაამოწმეთ კარდიოლოგის დასკვნა და ელექტროკოაგულაციის უსაფრთხოება.');
+      const ciedNote = state.texts.m2_cied ? ` (${state.texts.m2_cied})` : '';
+      const hasPmIcd = activeChip('m2_cied', 'pacemaker') || activeChip('m2_cied', 'icd');
+      const hasStent = activeChip('m2_cied', 'stent');
+      const hasValve = activeChip('m2_cied', 'valve');
+      if (hasPmIcd) {
+        immediate.push(`გულის ელექტრონული მოწყობილობა (CIED — PM/ICD, A2)${ciedNote}: გადაამოწმეთ ბოლო ინტეროგაცია, მაგნიტის რეჟმი და ბიპოლარული კოაგულაციის უსაფრთხოება.`);
+      }
+      if (hasStent) {
+        immediate.push(`კორონარული სტენტი (A2)${ciedNote}: დააზუსტეთ ჩადგმის თარიღი/ტიპი და DAPT შეწყვეტის თრომბოზის რისკი.`);
+      }
+      if (hasValve) {
+        immediate.push(`ხელოვნური გულის სარქველი (A2)${ciedNote}: გადაამოწმეთ ანტიკოაგულაციური ბრიჯინგი და ენდოკარდიტის პროფილაქტიკა.`);
+      }
+      if (!hasPmIcd && !hasStent && !hasValve) {
+        immediate.push(`გულის მოწყობილობა / სტენტი / სარქველი (A2)${ciedNote}: დააზუსტეთ ტიპი და კარდიოლოგის დასკვნა.`);
+      }
     }
     if (activeChip('m11_prev_anesth', 'mh_history') || activeChip('m11_prev_anesth', 'difficult_intubation')) {
-      immediate.push('წინა ანესთეზიის კრიტიკული გართულება (A12 — რთული ინტუბაცია ან MH): დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.');
+      const paNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
+      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A12 — რთული ინტუბაცია ან MH)${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
     }
-    if (activeChip('m7_organ_onco', 'dialysis') || activeChip('m7_organ_onco', 'mastectomy')) {
-      immediate.push('კიდურის შეზღუდვა (A7 — AV ფისტულა ან ლიმფოდისექცია): დააზუსტეთ მხარე მანჟეტისა და IV წვდომისთვის.');
+    if (activeChip('m7_organ_onco', 'dialysis')) {
+      const dNote = state.texts.m7_organ_onco ? ` (${state.texts.m7_organ_onco})` : '';
+      immediate.push(`ჰემოდიალიზი / AV ფისტულა (A7)${dNote}: დააზუსტეთ ფისტულის მხარე (მანჟეტის/IV აკრძალვა), ბოლო დიალიზის დრო და პრეოპერაციული K+ / მოცულობის სტატუსი.`);
+    }
+    if (activeChip('m7_organ_onco', 'mastectomy')) {
+      const mNote = state.texts.m7_organ_onco ? ` (${state.texts.m7_organ_onco})` : '';
+      immediate.push(`მასტექტომია / ლიმფოდისექცია (A7)${mNote}: დააზუსტეთ მხარე მანჟეტისა და IV წვდომის შეზღუდვისთვის.`);
     }
     if (state.modernAnswers.m13_blood_refuse === 'yes' || activeChip('m12_peri_safety', 'blood_refuse')) {
       const note = state.texts.m13_blood_refuse ? ` (${state.texts.m13_blood_refuse})` : '';
@@ -1995,6 +2030,18 @@
     }
     if ((state.officialAnswers.q1 === 'yes' && state.officialAnswers.q1_b === 'yes') || (state.officialAnswers.q2 === 'yes' && state.officialAnswers.q2_b === 'yes')) {
       immediate.push('არასტაბილური კარდიოლოგიური სიმპტომი მოსვენებისას (№1ბ გულის ტკივილი / №2ბ ქოშინი): საჭიროა პრეოპერაციული კარდიოლოგიური შეფასება.');
+    }
+    if ((state.officialAnswers.q1 === 'yes' && state.officialAnswers.q1_c === 'yes') || (state.officialAnswers.q2 === 'yes' && state.officialAnswers.q2_c === 'yes')) {
+      immediate.push('ღამის სტენოკარდია / ღამის ქოშინი (PND / ორთოპნოე — №1გ / №2გ): დეკომპენსირებული კარდიოლოგიური სტატუსის ნიშანი — გადაამოწმეთ კარდიოლოგიურად.');
+    }
+    if (state.officialAnswers.q7 === 'yes') {
+      immediate.push('გონების დაკარგვის ეპიზოდები / სინკოპე (№7): გამორიცხეთ სტრუქტურული/სარქვლოვანი (მაგ. აორტის სტენოზი) ან არითმოგენული მიზეზი.');
+    }
+    if (state.officialAnswers.q6 === 'yes' && state.officialAnswers.q6_b === 'yes') {
+      immediate.push('თავის ტკივილი ღებინებით (№6ბ): გამორიცხეთ ინტრაკრანიული წნევის მატება ან მძიმე ჰიპერტენზია.');
+    }
+    if (state.modernAnswers.m1_mets === 'no' && (activeChip('m1_mets', 'chest_pain') || activeChip('m1_mets', 'dyspnea'))) {
+      immediate.push('დაბალი ფუნქციური სტატუსი (<4 METs, A1) გულმკერდის ტკივილის ან ქოშინის გამო: საჭიროა პრეოპერაციული კარდიოპულმონური შეფასება.');
     }
     if (activeChip('m4_neuro', 'neuromuscular')) {
       immediate.push('ნეიროკუნთოვანი დაავადება / მიასთენია (A4): გაითვალისწინეთ მიორელაქსანტებისადმი მაღალი მგრძნობელობა და NMT მონიტორინგი.');
@@ -2011,13 +2058,33 @@
     if (state.officialAnswers.q12 === 'yes' && state.officialAnswers.q12_a === 'yes') {
       immediate.push('სისხლიანი ნახველი / ჰემოპტიზი (№12ა): დააზუსტეთ მიზეზი ოპერაციამდე.');
     }
+    if (state.officialAnswers.q12 === 'yes' && state.officialAnswers.q12_b === 'yes') {
+      immediate.push('მოყვითალო/ჩირქოვანი ნახველი (№12ბ): აქტიური სასუნთქი გზების ინფექციის ნიშანი — გადაამოწმეთ ბრონქოსპაზმისა და PPC რისკი.');
+    }
+    if (state.officialAnswers.q10 === 'yes') {
+      immediate.push('ყლაპვის გაძნელება / დისფაგია (№10): ასპირაციისა და საყლაპავის ობსტრუქციის მაღალი რისკი — განიხილეთ RSI/ასპირაციის პროფილაქტიკა.');
+    }
     if (state.officialAnswers.q17 === 'yes') {
       immediate.push('შავი ფერის განავალი / მელენა (№17): გადაამოწმეთ Hb და GI სისხლდენის სტატუსი.');
     }
+    if (state.officialAnswers.q41 === 'yes') {
+      immediate.push('ნარკოტიკული საშუალებების გამოყენება (№41): გადაამოწმეთ ინტოქსიკაციის, აბსტინენციის, ტოლერანტობისა და ვენური წვდომის რისკი.');
+    }
+    const anthroSum = calcAnthropometrics();
+    if (anthroSum.status === 'complete' && anthroSum.bmi >= 40) {
+      immediate.push(`სუპერ-სიმსუქნე / BMI ≥ 40 (${anthroSum.bmi}): დაგეგმეთ ბარიატრიული მაგიდა, პოზიციონირება (რამპი), რთული სასუნთქი გზები და LBW/AdjBW დოზირება.`);
+    }
+    if (anthroSum.status === 'complete' && anthroSum.bmi < 16) {
+      immediate.push(`მძიმე კახექსია / BMI < 16 (${anthroSum.bmi}): მაღალია ჰიპოთერმიის, ელექტროლიტური დარღვევებისა და დოზირების გადაჭარბების რისკი.`);
+    }
 
     // 2. Verification & Conflict Detection
+    const ageNum = parseFloat(state.patient.age);
+    if (ageNum > 0 && ageNum < 18) {
+      verify.push(`პედიატრიული / მოზარდი პაციენტი (ასაკი ${ageNum} წ. < 18): მოზრდილთა შკალები (Devine IBW, RCRI, Caprini, STOP-Bang, adult Apfel) არ არის ვალიდირებული — გამოიყენეთ პედიატრიული პროტოკოლი.`);
+    }
     MODERN_ITEMS.forEach(item => {
-      if (state.modernAnswers[item.id] === 'unknown') {
+      if (item.id !== 'm1_mets' && state.modernAnswers[item.id] === 'unknown') {
         const lbl = item.unknownLabel || 'არ ვიცი';
         verify.push(`პაციენტმა მონიშნა „${lbl}“ — ${item.num}: ${item.text}`);
       }
@@ -2028,8 +2095,11 @@
       });
     }
     // Conflict checks
-    if (state.officialAnswers.q26 === 'no' && (activeChip('m10_diabetes_weight', 'insulin') || activeChip('m10_diabetes_weight', 'sglt2'))) {
-      verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A11-ში მონიშნულია ინსულინი ან SGLT-2.');
+    if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'insulin')) {
+      verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A11-ში მონიშნულია ინსულინი.');
+    }
+    if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'sglt2')) {
+      verify.push('დასაზუსტებელია SGLT-2 ჩვენება (№26 დიაბეტი = „არა“): მიღებულია გულის უკმარისობის/CKD-სთვის თუ დიაბეტისთვის?');
     }
     if (state.officialAnswers.q34 === 'no' && (state.modernAnswers.m9_anticoag === 'yes' || state.modernAnswers.m10_diabetes_weight === 'yes')) {
       verify.push('წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A10/A11-ში მონიშნულია მაღალი რისკის პრეპარატები.');
@@ -2039,6 +2109,27 @@
     }
     if (state.officialAnswers.q43 === 'yes') {
       verify.push('№43 სისხლის შედედების პრობლემა: დააზუსტეთ სისხლდენისკენ მიდრეკილებაა თუ დადასტურებული თრომბოფილია.');
+    }
+    if (activeChip('m5_osa', 'cpap')) {
+      verify.push('დადასტურებული OSA / CPAP (A5): გააფრთხილეთ პაციენტი CPAP აპარატის მოტანაზე და დაგეგმეთ პოსტოპ. SpO2/EtCO2 მონიტორინგი.');
+    }
+    if (state.officialAnswers.q3 === 'yes') {
+      verify.push('არითმია (№3): გადაამოწმეთ 12-განხრიანი ეკგ, რიტმის კონტროლი და ანტიკოაგულაციის სტატუსი.');
+    }
+    if (state.officialAnswers.q9_a === 'yes') {
+      verify.push('მერყევი კბილები (№9ა): ლარინგოსკოპიისას კბილის დაზიანების/ასპირაციის რისკი — დააფიქსირეთ დოკუმენტურად.');
+    }
+    if (state.officialAnswers.q18 === 'yes') {
+      verify.push('ბოყინი / გულძმარვა / GERD (№18): გადაამოწმეთ სიმძიმე და ასპირაციის პროფილაქტიკის საჭიროება.');
+    }
+    if (state.officialAnswers.q27 === 'yes') {
+      verify.push('ფარისებური ჯირკვლის დაავადება (№27): გადაამოწმეთ ეუთირეოიდული სტატუსი (TSH) და სასუნთქ გზებზე ზეწოლა.');
+    }
+    if (state.officialAnswers.q8_a === 'yes') {
+      verify.push('გლაუკომა (№8ა): გაითვალისწინეთ თვალშიდა წნევის დაცვა და ანტიქოლინერგიკების სიფრთხილე.');
+    }
+    if (state.officialAnswers.q40 === 'yes') {
+      verify.push('ალკოჰოლის მოხმარება (№40): შეაფასეთ აბსტინენციისა და ღვიძლის ფუნქციის რისკი.');
     }
     if (state.modernAnswers.m3_vte === 'yes') {
       verify.push('DVT / PE ანამნეზი (A3): დააზუსტეთ ეპიზოდის თარიღი და მიმდინარე ანტიკოაგულაცია.');
@@ -2061,10 +2152,26 @@
       verify.push('მცენარეული დანამატები (A11): გადაამოწმეთ სისხლდენისა და მედიკამენტური ურთიერთქმედების რისკი.');
     }
     if (activeChip('m11_prev_anesth', 'prolonged_wake')) {
-      verify.push('გახანგრძლივებული გამოღვიძება წინა ანესთეზიისას (A12): დააზუსტეთ შესაძლო მიზეზები.');
+      const pwNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
+      verify.push(`გახანგრძლივებული გამოღვიძება წინა ანესთეზიისას (A12)${pwNote}: დააზუსტეთ შესაძლო მიზეზები.`);
     }
     if (activeChip('m7_organ_onco', 'liver')) {
       verify.push('ღვიძლის ქრონიკული დაავადება / ციროზი (A7): გადაამოწმეთ INR, თრომბოციტები და მედიკამენტების მეტაბოლიზმი.');
+    }
+    if (activeChip('m8_implants_iv', 'spine_fixation')) {
+      verify.push('ხერხემლის ფიქსაცია (A8): გაითვალისწინეთ ნეიროაქსიალური (სპინალური/ეპიდურული) ბლოკის ტექნიკური შეზღუდვა.');
+    }
+    if (activeChip('m8_implants_iv', 'metal_implant')) {
+      verify.push('მეტალის იმპლანტი / პროთეზი (A8): გაითვალისწინეთ ელექტროკოაგულატორის ფირფიტის განთავსება და პოზიციონირება.');
+    }
+    if (activeChip('m8_implants_iv', 'difficult_iv')) {
+      verify.push('რთული ვენური წვდომა (A8): წინასწარ მოამზადეთ ულტრაბგერითი ნავიგაცია IV კათეტერიზაციისთვის.');
+    }
+    if (activeChip('m12_peri_safety', 'no_escort')) {
+      verify.push('გაწერისას თანმხლები პირი არ ეყოლება (A13): გადაამოწმეთ ამბულატორიული გაწერის უსაფრთხოება.');
+    }
+    if (activeChip('m12_peri_safety', 'accessories')) {
+      verify.push('აქსესუარები (A13 — ლინზები / სმენის აპარატი / პირსინგი): შეახსენეთ მოხსნა საოპერაციოში შესვლამდე.');
     }
     MODERN_ITEMS.forEach(item => {
       if (item.chips && !item.safeYes && state.modernAnswers[item.id] === 'yes' && (!state.modernChips[item.id] || state.modernChips[item.id].length === 0)) {
@@ -3928,7 +4035,8 @@
     ICONS,
     OFFICIAL_ITEMS,
     SNAQ_ITEMS,
-    MODERN_ITEMS
+    MODERN_ITEMS,
+    LAST_DOSE_OPTIONS
   };
 
   // Initial Render
