@@ -83,6 +83,19 @@ def run_offline_and_integrity_checks(doc: str) -> None:
         if missing_classes:
             errors.append(f'Missing CSS utility classes in <style>: {missing_classes}')
 
+        # 5. CSS cascade guard: .hidden MUST appear after base display utilities and before @media (min-width: 640px)
+        hidden_pos = style_css.find('.hidden { display: none; }')
+        media_pos = style_css.find('@media (min-width: 640px)')
+        if hidden_pos == -1:
+            errors.append('Missing .hidden { display: none; } rule in <style>')
+        else:
+            for disp in ('.block {', '.inline {', '.inline-block {', '.flex {', '.inline-flex {', '.grid {'):
+                disp_pos = style_css.find(disp)
+                if disp_pos != -1 and disp_pos > hidden_pos:
+                    errors.append(f'CSS cascade bug: .hidden must come AFTER {disp} so hidden elements actually hide')
+            if media_pos != -1 and hidden_pos > media_pos:
+                errors.append('CSS cascade bug: .hidden must come BEFORE @media (min-width: 640px) so hidden sm:inline works')
+
     if errors:
         print('BUILD VERIFICATION FAILED:', file=sys.stderr)
         for err in errors:
