@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.37` (2026-12-20) — GitHub Pages (`preop.drx.ge`) & Colleague Feedback Form
+
+- **Colleague Feedback Integration:**
+  - Created Georgian Google Form on Drive linked to Google Sheets for colleague review (no sign-in required, emails not collected).
+  - Embedded `#btnFeedback` (**„შენიშვნა“**) button in the header and `message-square-plus` inline SVG icon, automatically pre-filling `v0.37` and the current patient step / clinician panel via `entry.2019511861`.
+  - Added `#reviewBanner` (shown only on `http:`/`https:` hosted views, hidden on local `file://`) reminding reviewers to use only fictional/demo data (`PIN: 1234`).
+- **GitHub Pages Deployment:**
+  - Added `.github/workflows/pages.yml` to build, test, and deploy `app/todua_preop_questionnaire_standalone.html` as `index.html` to GitHub Pages on every push to `main`.
+  - Added root `CNAME` configured for `preop.drx.ge`.
+- **QA:** Added Case `116` verifying pre-filled feedback URL context, UI hooks, and zero CDN regressions (**116/116** passing).
+
 ## `v0.36` (2026-12-19) — Clinical & Integrity Hardening (Code Review F1–F7)
 
 - **F1 — №34 Drug Dictionary Cross-Check & `med:` Chip Visibility:**

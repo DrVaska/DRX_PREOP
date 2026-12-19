@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 115-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.36
+ * 116-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.37
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.36') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.36');
+  if (!rep.includes('v0.37') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.37');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1050,6 +1050,31 @@ addCase(115, 'F7: validateImportedPayload rejects invalid JSON + requestLoadDemo
   if (api.hasSessionData(s) !== true) issues.push('Populated patient should report hasSessionData=true');
   api.requestLoadDemo();
   if (api.getState().isDemo === true) issues.push('requestLoadDemo() overwrote populated session without confirmation');
+});
+
+// ==================== v0.37 FEEDBACK BUTTON & HOSTED REVIEW TESTS (116) ====================
+addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI hooks present', () => {
+  const s = baseHealthy(40, 'female', 62, 165, 'P116');
+  s.mode = 'patient'; s.step = 3;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (typeof api.buildFeedbackUrl !== 'function') { issues.push('buildFeedbackUrl not exposed'); return; }
+  const pUrl = api.buildFeedbackUrl();
+  if (!pUrl.startsWith('https://docs.google.com/forms/d/e/') || !pUrl.includes('entry.2019511861=')) {
+    issues.push(`Invalid feedback form URL: ${pUrl}`);
+  }
+  const pDec = decodeURIComponent(pUrl);
+  if (!pDec.includes('v0.37') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  s.mode = 'clinician';
+  api.setState(s);
+  const cDec = decodeURIComponent(api.buildFeedbackUrl());
+  if (!cDec.includes('v0.37') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
+    issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
+  }
+  if (/<script[^>]+src=["']https?:/i.test(html) || /<link[^>]+href=["']https?:/i.test(html)) {
+    issues.push('External CDN regression in v0.37');
+  }
 });
 
 let passed = 0;

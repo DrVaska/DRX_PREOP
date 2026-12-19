@@ -1,8 +1,11 @@
-# თოდუას კლინიკა — წინასაოპერაციო კითხვარი (ფორმა №IV-300-7/ა) • `v0.36`
+# თოდუას კლინიკა — წინასაოპერაციო კითხვარი (ფორმა №IV-300-7/ა) • `v0.37`
 
-**Todua Clinic Preoperative Questionnaire (Form №IV-300-7/a)** — ორრეჟიმიანი (პაციენტი + ანესთეზიოლოგი), **100% ოფლაინ** ერთფაილიანი ვებ-აპლიკაციის საპილოტე პროტოტიპი (`schemaVersion: 3`, **115/115** ავტომატური ტესტი).
+**Todua Clinic Preoperative Questionnaire (Form №IV-300-7/a)** — ორრეჟიმიანი (პაციენტი + ანესთეზიოლოგი), **100% ოფლაინ** ერთფაილიანი ვებ-აპლიკაციის საპილოტე პროტოტიპი (`schemaVersion: 3`, **116/116** ავტომატური ტესტი).
 
-> **საპილოტე პროტოტიპის შენიშვნა:** `v0.36` მუშაობს ლოკალურად ბრაუზერში (`sessionStorage`, სტატიკური პროტოტიპის PIN: `1234`). კლინიკურ პროდაქშენში გაშვებამდე სავალდებულოა სერვერული ავტორიზაციის, დაშიფრული API-სა და აუდიტ-ლოგის ინტეგრაცია (იხ. [HANDOFF_INSTRUCTIONS.md](HANDOFF_INSTRUCTIONS.md)).
+- **სატესტო ბმული (GitHub Pages):** https://preop.drx.ge
+- **კოლეგების უკუკავშირი:** ზედა ზოლში ჩაშენებულია ღილაკი **„შენიშვნა“**, რომელიც ხსნის Google Form-ს მიმდინარე ვერსიისა და ეკრანის ავტომატური მითითებით.
+
+> **საპილოტე პროტოტიპის შენიშვნა:** `v0.37` მუშაობს ლოკალურად ბრაუზერში (`sessionStorage`, სტატიკური პროტოტიპის PIN: `1234`). კლინიკურ პროდაქშენში გაშვებამდე სავალდებულოა სერვერული ავტორიზაციის, დაშიფრული API-სა და აუდიტ-ლოგის ინტეგრაცია (იხ. [HANDOFF_INSTRUCTIONS.md](HANDOFF_INSTRUCTIONS.md)).
 
 ---
 
@@ -41,8 +44,11 @@ DRX_PREOP/
 ├── scripts/
 │   └── build_standalone.py                        # Offline/icon/CSS checks + base64 bundler
 ├── tests/
-│   └── run_60_patient_simulations.js              # 115-patient clinical & integrity test suite
-├── .github/workflows/ci.yml                       # GitHub Actions CI
+│   └── run_60_patient_simulations.js              # 116-patient clinical & integrity test suite
+├── .github/workflows/
+│   ├── ci.yml                                     # GitHub Actions CI
+│   └── pages.yml                                  # GitHub Pages auto-deploy (preop.drx.ge)
+├── CNAME                                          # Custom domain (preop.drx.ge)
 ├── CHANGELOG.md
 ├── HANDOFF_INSTRUCTIONS.md
 ├── package.json
@@ -62,7 +68,7 @@ pip install -r requirements.txt
 # 2. Standalone HTML-ის აწყობა (ამოწმებს 0 CDN ბმულს, 0 გამოტოვებულ CSS კლასს/SVG იკონს)
 python scripts/build_standalone.py
 
-# 3. 115-პაციენტიანი ავტომატური ტესტ-სუიტის გაშვება
+# 3. 116-პაციენტიანი ავტომატური ტესტ-სუიტის გაშვება
 npm test
 # ან პირდაპირ:
 node tests/run_60_patient_simulations.js
