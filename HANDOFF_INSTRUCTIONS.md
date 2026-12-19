@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.35)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.36)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.35` (`schemaVersion: 3`, 106/106 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.36` (`schemaVersion: 3`, 115/115 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -51,7 +51,7 @@
 
 ---
 
-## 2. Current State (v0.35 — 100% Offline Hybrid Pilot Package)
+## 2. Current State (v0.36 — 100% Offline Hardened Hybrid Pilot Package)
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
 - **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~262 KB):**
@@ -89,7 +89,7 @@ todua_preop_handoff/
 ├── scripts/
 │   └── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 └── tests/
-    └── run_60_patient_simulations.js           # 106-patient automated clinical, integrity, offline & print suite
+    └── run_60_patient_simulations.js           # 115-patient automated clinical, integrity, offline & print suite
 ```
 
 ### Build & Test Commands
@@ -97,57 +97,42 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 106-patient clinical, integrity, offline & print simulation suite
+# 2. Run the 115-patient clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 ```
 
 ---
 
-## 4. Open Findings — Code Review of v0.34 (2026-12-19) — FIX BEFORE ANY PATIENT USE
+## 4. Code Review Findings & Status (v0.36 — F1–F7 & F9 FIXED)
 
-**Status: all OPEN. No code has been changed yet.** The 100/100 suite passes and does not catch any of these.
+**Status: F1–F7 and F9 are FIXED in `v0.36` (115/115 tests passing).** F8 (prototype PIN) and F10 (browser E2E smoke test) remain deferred.
 Evidence: **[run]** = reproduced by executing the standalone script in the Node test sandbox; **[read]** = found by reading the code, not executed. Nothing was checked in a real browser.
 Line numbers refer to `app/todua_preop_questionnaire_source.html` at commit `4ff248e`; they will shift as you edit, so search by function name.
 
 ### Critical
 
-**F1. №34 free-text drugs are never cross-checked against A10/A11 [run]** — `buildClinicianSummary()` (L1946), `parseQ34Meds()` (L1119)
-- Reproduce: `q34 = yes`, text `ვარფარინი 5მგ, ოზემპიკი 1მგ`, A10 = `no`, A11 = `no`, everything else healthy, valid signature.
-- Actual: Group 1 and Group 2 are both empty. The drugs appear only in Group 3.
-- Expected: a Group 1 alert naming each recognised drug and the contradiction with the A10/A11 answer. Also alert when A10/A11 is unanswered or `unknown`.
-- Suggested fix: match №34 text against a drug dictionary (Georgian and Latin spellings, brand and generic names) for anticoagulants/antiplatelets, GLP-1, SGLT-2, insulin and steroids. Dr. Khachiashvili should review the dictionary. Never change the patient's A10/A11 answer or any score automatically; keep wording non-prescriptive.
-- Related [run]: on A11, chips `insulin` + `med:ოზემპიკი` produce only the insulin alert, because `hasKnownClass` (L1986) suppresses the reused `med:` chip. Every `med:` chip must remain visible in Group 1.
+**F1. FIXED (`v0.36`, Cases 107–108) — №34 free-text drugs are never cross-checked against A10/A11 [run]** — `buildClinicianSummary()`, `detectHighRiskMedsInQ34()`, `HIGH_RISK_Q34_DRUGS`
+- Added Georgian & Latin generic/brand dictionary (anticoagulants/antiplatelets, GLP-1, SGLT-2, insulin, steroids; Dr. Khachiashvili should review local brands). Emits non-prescriptive Group 1 alerts without mutating patient answers or scores, and ensures reused `med:` chips on `A11` are never suppressed by `hasKnownClass`.
 
-**F2. An old signature drawing is re-bound to changed answers [run]** — `invalidateSignatureIfEdited()` (L954), `confirmSignature()` (L3321), `btnNext` handler
-- Reproduce: sign, change any answer (signature becomes invalid), press `დასრულება`.
-- Actual: `valid = true` with a new hash, using the old drawing and old stroke counts. The patient never re-signs.
-- Expected: after any edit, a new drawing is required.
-- Suggested fix: on invalidation also clear `dataUrl`, `strokeLengthPx`, `strokePoints`, `signedAt` and `signedPayloadHash`, but keep `invalidatedReason`. Redraw the canvas if it is on screen. Apply the same clearing to a tampered import.
+**F2. FIXED (`v0.36`, Case 109) — An old signature drawing is re-bound to changed answers [run]** — `clearSignatureDrawing()`, `invalidateSignatureIfEdited()`, `confirmSignature()`
+- Invalidating or tampering now clears `dataUrl`, `strokeLengthPx`, `strokePoints`, `signedAt`, and `signedPayloadHash` (keeping `invalidatedReason`), clears on-screen canvas state, and requires a valid PNG `dataUrl` before confirming.
 
-**F3. The previous patient's printed form survives "ახალი პაციენტი" [run: DOM content; read: print effect]** — `confirmReset` handler (L3942), `buildPrintArea()` (L3081)
-- Actual: after a print, `#printArea` still holds the old patient's name, ID and answers following a full wipe. Print CSS shows `#printArea`, so Ctrl+P can print the previous patient.
-- Expected: no patient data remains in the DOM after a wipe.
-- Suggested fix: clear `#printArea` on reset, import, demo load and `afterprint`. Consider rebuilding it on `beforeprint` so Ctrl+P never prints stale answers.
+**F3. FIXED (`v0.36`, Case 110) — The previous patient's printed form survives "ახალი პაციენტი" [run]** — `resetSession()`, `clearPrintArea()`, `beforeprint`/`afterprint`
+- `#printArea` is wiped on reset, demo load, JSON import, and `afterprint`, and rebuilt using `lastPrintMode` on `beforeprint`.
 
 ### Important
 
-**F4. Caprini reports `complete` with unanswered patient items [run]** — `calcVTEScreen()` (L1769)
-- Reproduce: only age 45, male, 70 kg, 175 cm, `vteSurgeryBand = 'minor'`; no questionnaire answers.
-- Actual: `status: 'complete'`, score 2, "დაბალი VTE რისკი". This violates the incomplete-scale rule in Section 1.3.
-- Expected: `incomplete`, `score: null`, with unanswered A3, №25, A6 (COPD), A7 (cancer) and, for females, pregnancy in `missingFields`. `confirmedDvtPe` and `activeCancerConfirmed` should resolve A3 and A7. Every missing item needs a way to be resolved.
-- The scale is an abbreviated Caprini, so the low-risk label should say that not all Caprini factors were assessed.
+**F4. FIXED (`v0.36`, Cases 111–112) — Caprini reports `complete` with unanswered patient items [run]** — `calcVTEScreen()`
+- Marks abbreviated Caprini `incomplete` (`score: null`) when `№25`, `A6 (COPD)`, `A3 (DVT/PE)`, `A7 (cancer)`, or female `pregnancy` are unanswered/unresolved, adds clinician overrides (`confirmedVaricose`, `confirmedCopd`, `confirmedPregnant`), and notes the abbreviated caveat on low-risk labels.
 
-**F5. Full Package print omits Group 2 [read]** — `buildPrintArea('full')` (near L3304)
-- Actual: only `summary.immediate` is printed. `"არ ვიცი"` answers and contradictions are missing, including an `unknown` anticoagulant answer (A10), which is raised only in Group 2 [run].
-- Expected: print `summary.verify` as its own block in the annex. Never add it to the official form.
+**F5. FIXED (`v0.36`, Case 113) — Full Package print omits Group 2 [read]** — `buildPrintArea('full')`
+- Prints `summary.verify` as its own amber block in the Anesthesiology Annex only (never on Official Form №IV-300-7/ა).
 
-**F6. Implausible values and unbound signatures are accepted [run]** — `getMissingItems()` (L1225), `computeCompletion()` (L1285), `migrateV2toV3()` (L966)
-- Age `450` and height `1.70` count as filled, and age 450 scores Caprini `+3`. Validate age 1–120, weight 20–300 and height 100–230 in one shared helper used by completion, missing items and calculators, with an inline message for the patient. The HTML input limits (weight min 10, height 50–240) also disagree with `calcAnthropometrics()`.
-- A v3 import with `signature.valid = true` and an empty `signedPayloadHash` stays valid. Require a matching hash **and** a valid PNG drawing.
-- Note: the FNV hash detects accidental edits only. It is not tamper-proof; real protection needs the server (Section 5).
+**F6. FIXED (`v0.36`, Case 114) — Implausible values and unbound signatures are accepted [run]** — `validateDemographics()`, `getMissingItems()`, `computeCompletion()`, `migrateV2toV3()`
+- Validates age `1–120`, weight `20–300 kg`, and height `100–230 cm` in one shared helper with aligned Step 0 HTML bounds and live inline amber hints; v3 imports require both a matching non-empty `signedPayloadHash` and a valid PNG `dataUrl`.
 
-**F7. Import and demo overwrite the current patient without confirmation [read]** — `inputImportJson.onchange` (L3865), `loadDemoPatient()` (L3431)
-- Expected: ask for confirmation when the session holds data. Reject JSON that is not a recognisable v2/v3 export; currently any object, even `{}`, loads as an empty patient with a success message.
+**F7. FIXED (`v0.36`, Case 115) — Import and demo overwrite the current patient without confirmation [read]** — `validateImportedPayload()`, `hasSessionData()`, `requestLoadDemo()`, `#overwriteModal`
+- Rejects unrecognizable JSON payloads (e.g. `{}`) and opens `#overwriteModal` before overwriting a populated session.
 
 ### Deferred / housekeeping
 - **F8.** PIN `1234` is hardcoded and displayed in the PIN dialog. Known prototype limit; replace with real authentication in Section 5.

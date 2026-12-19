@@ -1,5 +1,31 @@
 # Changelog
 
+## `v0.36` (2026-12-19) — Clinical & Integrity Hardening (Code Review F1–F7)
+
+- **F1 — №34 Drug Dictionary Cross-Check & `med:` Chip Visibility:**
+  - Added `HIGH_RISK_Q34_DRUGS` dictionary (Georgian & Latin generic/brand stems for anticoagulants/antiplatelets, GLP-1, SGLT-2, insulin, and steroids) and `detectHighRiskMedsInQ34()`.
+  - Cross-checks №34 free text against `A10`/`A11` inside `buildClinicianSummary()` Group 1 (flagging contradictions, `unknown`, or unanswered items without auto-mutating patient answers or calculator scores; clinician review recommended to add extra local brands).
+  - Removed `!hasKnownClass` suppression on reused `med:` chips inside `A11` so every reused medication chip stays visible in Group 1.
+- **F2 — Clear Signature Drawing on Invalidation:**
+  - Added `clearSignatureDrawing()` clearing `dataUrl`, `strokeLengthPx`, `strokePoints`, `signedAt`, and `signedPayloadHash` (keeping `invalidatedReason`) whenever patient data changes or a tampered import is detected.
+  - Synced signature canvas stroke counters on `pointerdown` and required a valid PNG `dataUrl` in `confirmSignature()`.
+  - Added a valid 1×1 PNG placeholder `dataUrl` to `loadDemoPatient()`.
+- **F3 — `#printArea` Lifecycle Cleanup:**
+  - Factored `resetSession()` and `clearPrintArea()` so `#printArea` is wiped on reset, demo load, JSON import, and `afterprint`, and rebuilt for `lastPrintMode` on `beforeprint`.
+- **F4 — Caprini (`calcVTEScreen()`) Completeness & Overrides:**
+  - Kept abbreviated Caprini `incomplete` (`score: null`) whenever patient items (`№25`, `A6 COPD`, `A3 DVT/PE`, `A7 active cancer`, or `pregnancy` for females) are unanswered or unresolved.
+  - Added clinician override toggles (`confirmedVaricose`, `confirmedCopd`, `confirmedPregnant`) inside the VTE card and noted in the low-risk label that not all Caprini factors were assessed.
+- **F5 — Group 2 Printed in Anesthesiology Annex:**
+  - Added `summary.verify` block (`2. წინასაოპერაციოდ დასაზუსტებელი`) to `buildPrintArea('full')` only (never on Official Form №IV-300-7/ა).
+- **F6 — Shared Demographic Validation & Strict v3 Signature Import:**
+  - Added `validateDemographics()` (`age 1–120`, `weight 20–300 kg`, `height 100–230 cm`) shared across `getMissingItems()`, `computeCompletion()`, calculators, and pediatric warnings.
+  - Aligned Step 0 HTML input `min`/`max` bounds and added live inline amber validation hints (`#err_age`, `#err_weight`, `#err_height`).
+  - Required BOTH a matching non-empty `signedPayloadHash` AND valid PNG `dataUrl` on imported v3 signatures.
+- **F7 — Safe JSON Import & Demo Overwrite Confirmation:**
+  - Added `validateImportedPayload()` (rejecting empty `{}` / malformed JSON) and `hasSessionData()`.
+  - Added `#overwriteModal` confirmation before JSON import or demo load overwrites an active session.
+- **QA:** Added TDD regression Cases `107–115` (`F1–F7`), confirming 9/9 failed before fix and **115/115** pass after fix.
+
 ## `v0.35` (2026-12-19) — Hybrid Visual Polish & Clinical Scannability Upgrade
 
 - **Clinician Dashboard Scannability:**

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 106-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.35
+ * 115-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.36
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.35') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.35');
+  if (!rep.includes('v0.36') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.36');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -877,6 +877,179 @@ addCase(106, 'v0.35 zero-regression guardrail check on standalone HTML', () => b
   if (/<script[^>]+src=["']https?:/i.test(html) || /<link[^>]+href=["']https?:/i.test(html)) {
     issues.push('External CDN found in standalone HTML');
   }
+});
+
+// ==================== v0.36 CODE REVIEW REGRESSION TESTS (107–115, F1–F7) ====================
+addCase(107, 'F1a: q34 free-text drugs cross-checked against A10/A11 without mutating state', () => {
+  const s = baseHealthy(58, 'male', 82, 175, 'P107');
+  s.officialAnswers.q34 = 'yes';
+  s.texts.q34 = 'ვარფარინი 5მგ, ოზემპიკი 1მგ, ჯარდიანსი 10მგ, ლანტუსი, მედროლი 4მგ';
+  s.modernAnswers.m9_anticoag = 'no';
+  s.modernAnswers.m10_diabetes_weight = 'no';
+  return s;
+}, (s, t, r, sum, issues) => {
+  ['ვარფარინი', 'ოზემპიკი', 'ჯარდიანსი', 'ლანტუსი', 'მედროლი'].forEach(drug => {
+    if (!sum.immediate.some(x => x.includes(drug))) issues.push(`q34 drug missing from Group 1 alert: ${drug}`);
+  });
+  if (s.modernAnswers.m9_anticoag !== 'no' || s.modernAnswers.m10_diabetes_weight !== 'no') {
+    issues.push('q34 cross-check must NOT auto-mutate A10/A11 answers');
+  }
+  if (r.rcri.provisionalCount !== 0) issues.push('q34 cross-check must NOT auto-score RCRI');
+  s.modernAnswers.m9_anticoag = '';
+  s.modernAnswers.m10_diabetes_weight = 'unknown';
+  api.setState(s);
+  const sum2 = api.buildClinicianSummary();
+  if (!sum2.immediate.some(x => x.includes('ვარფარინი')) || !sum2.immediate.some(x => x.includes('ოზემპიკი'))) {
+    issues.push('Unanswered/unknown A10/A11 still must alert for q34 drugs');
+  }
+});
+
+addCase(108, 'F1b: A11 reused med: chip is NOT suppressed when insulin is also selected', () => {
+  const s = baseHealthy(55, 'female', 84, 165, 'P108');
+  s.officialAnswers.q26 = 'yes'; s.officialAnswers.q34 = 'yes';
+  s.texts.q34 = 'ოზემპიკი 1მგ';
+  s.modernAnswers.m10_diabetes_weight = 'yes';
+  s.modernChips.m10_diabetes_weight = ['insulin', 'med:ოზემპიკი 1მგ'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.includes('ინსულინ'))) issues.push('Insulin alert missing');
+  if (!sum.immediate.some(x => x.includes('ოზემპიკი 1მგ'))) issues.push('Reused med:ოზემპიკი 1მგ alert was suppressed by hasKnownClass');
+  const joined = [...sum.immediate, ...sum.verify, ...sum.positives].join('\n');
+  if (joined.includes('med:')) issues.push('Raw med: prefix leaked into summary');
+});
+
+addCase(109, 'F2: invalidateSignatureIfEdited() wipes old drawing so re-confirm requires new signature', () => {
+  const s = baseHealthy(35, 'female', 60, 165, 'P109');
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (typeof api.invalidateSignatureIfEdited !== 'function' || typeof api.confirmSignature !== 'function') {
+    issues.push('invalidateSignatureIfEdited / confirmSignature not exposed');
+    return;
+  }
+  s.officialAnswers.q31 = 'yes';
+  api.invalidateSignatureIfEdited();
+  const sig = api.getState().signature;
+  if (sig.valid !== false || sig.dataUrl !== '' || sig.strokeLengthPx !== 0 || sig.strokePoints !== 0 || sig.signedAt !== '' || sig.signedPayloadHash !== '') {
+    issues.push(`Signature drawing/metadata not fully cleared on edit: ${JSON.stringify(sig)}`);
+  }
+  if (!sig.invalidatedReason) issues.push('invalidatedReason must remain populated');
+  if (api.confirmSignature() !== false) issues.push('confirmSignature() must reject re-binding cleared signature');
+});
+
+addCase(110, 'F3: resetSession() clears #printArea DOM completely', () => {
+  return baseHealthy(44, 'male', 80, 178, 'ივანე სატესტო');
+}, (s, t, r, sum, issues) => {
+  if (typeof api.resetSession !== 'function' || typeof api.clearPrintArea !== 'function') {
+    issues.push('resetSession / clearPrintArea not exposed');
+    return;
+  }
+  api.buildPrintArea('full');
+  if (!els.printArea.innerHTML.includes('ივანე სატესტო')) issues.push('buildPrintArea failed to populate printArea');
+  api.resetSession();
+  if (els.printArea.innerHTML !== '') issues.push('#printArea retained previous patient data after resetSession()');
+});
+
+addCase(111, 'F4a: Caprini stays incomplete when patient items are unanswered (male & female)', () => {
+  const s = api.defaultState();
+  s.patient.age = '45'; s.patient.sex = 'male'; s.patient.weight = '70'; s.patient.height = '175';
+  s.clinician.vteSurgeryBand = 'minor';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.vte.status !== 'incomplete' || r.vte.score !== null) {
+    issues.push(`Caprini must be incomplete on unanswered patient items, got ${r.vte.status}/${r.vte.score}`);
+  }
+  const mf = r.vte.missingFields.join(' | ');
+  ['№25', 'COPD', 'A3', 'A7'].forEach(tok => {
+    if (!mf.includes(tok)) issues.push(`Caprini missingFields missing ${tok}: ${mf}`);
+  });
+  s.patient.sex = 'female';
+  api.setState(s);
+  const fMf = api.calcVTEScreen().missingFields.join(' | ');
+  if (!fMf.includes('ორსულობის')) issues.push(`Female Caprini missingFields missing pregnancy: ${fMf}`);
+});
+
+addCase(112, 'F4b: Clinician overrides complete Caprini & low-risk label notes abbreviated screen', () => {
+  const s = api.defaultState();
+  s.patient.age = '45'; s.patient.sex = 'female'; s.patient.weight = '60'; s.patient.height = '165';
+  s.clinician.vteSurgeryBand = 'minor';
+  s.clinician.confirmedVaricose = false;
+  s.clinician.confirmedCopd = false;
+  s.clinician.confirmedPregnant = false;
+  s.clinician.confirmedDvtPe = false;
+  s.clinician.activeCancerConfirmed = false;
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (r.vte.status !== 'complete' || r.vte.score !== 2) {
+    issues.push(`Expected complete Caprini=2 after overrides, got ${r.vte.status}/${r.vte.score}`);
+  }
+  if (!r.vte.label.includes('ყველა Caprini ფაქტორი არ არის შეფასებული')) {
+    issues.push(`Low-risk abbreviated Caprini label missing caveat: ${r.vte.label}`);
+  }
+});
+
+addCase(113, 'F5: Full Annex print includes Group 2 verify; Official print omits it', () => {
+  const s = baseHealthy(52, 'male', 78, 175, 'P113');
+  s.modernAnswers.m9_anticoag = 'unknown';
+  return s;
+}, (s, t, r, sum, issues) => {
+  api.buildPrintArea('official');
+  if (els.printArea.innerHTML.includes('წინასაოპერაციოდ დასაზუსტებელი')) {
+    issues.push('Official Form print MUST NOT contain Group 2 verify');
+  }
+  api.buildPrintArea('full');
+  const fullHtml = els.printArea.innerHTML;
+  if (!fullHtml.includes('წინასაოპერაციოდ დასაზუსტებელი') || !fullHtml.includes('A10')) {
+    issues.push('Full Annex print missing Group 2 verify block / A10 unknown alert');
+  }
+});
+
+addCase(114, 'F6: Implausible demographics rejected across completion/Caprini/UI + unbound v3 sig rejected', () => {
+  const s = baseHealthy(450, 'male', 500, 1.70, 'P114');
+  return s;
+}, (s, t, r, sum, issues) => {
+  const miss = api.getMissingItems().map(m => m.id);
+  if (!miss.includes('p_age') || !miss.includes('p_weight') || !miss.includes('p_height')) {
+    issues.push(`Implausible demographics missing from getMissingItems: ${miss.join(',')}`);
+  }
+  if (api.computeCompletion().pct === 100) issues.push('Implausible demographics must NOT yield 100% completion');
+  if (r.vte.provisionalCount !== 0) issues.push(`Age 450 must NOT score Caprini +3, got ${r.vte.provisionalCount}`);
+  const s0 = api.renderStep0();
+  if (!s0.includes('min="20" max="300"') || !s0.includes('min="100" max="230"')) {
+    issues.push('Step 0 input min/max bounds disagree with calcAnthropometrics()');
+  }
+  if (!s0.includes('1–120') || !s0.includes('20–300') || !s0.includes('100–230')) {
+    issues.push('Step 0 missing inline validation hints for implausible age/weight/height');
+  }
+  const unbound = baseHealthy(40, 'female', 62, 165, 'P114_sig');
+  unbound.signature.signedPayloadHash = '';
+  const m1 = api.migrateV2toV3(unbound);
+  if (m1.signature.valid !== false || m1.signature.dataUrl !== '') {
+    issues.push('v3 import with valid=true and empty signedPayloadHash must be invalidated & cleared');
+  }
+  const noImg = baseHealthy(40, 'female', 62, 165, 'P114_noimg');
+  noImg.signature.dataUrl = '';
+  const m2 = api.migrateV2toV3(noImg);
+  if (m2.signature.valid !== false) {
+    issues.push('v3 import with valid=true and empty signature PNG must be invalidated');
+  }
+});
+
+addCase(115, 'F7: validateImportedPayload rejects invalid JSON + requestLoadDemo confirms before overwrite', () => {
+  return baseHealthy(40, 'female', 62, 165, 'P115');
+}, (s, t, r, sum, issues) => {
+  if (typeof api.validateImportedPayload !== 'function' || typeof api.hasSessionData !== 'function' || typeof api.requestLoadDemo !== 'function') {
+    issues.push('validateImportedPayload / hasSessionData / requestLoadDemo not exposed');
+    return;
+  }
+  [{}, null, [], { foo: 1 }, { patient: {} }, { schemaVersion: 3 }].forEach(bad => {
+    if (api.validateImportedPayload(bad).ok) issues.push(`Invalid payload accepted: ${JSON.stringify(bad)}`);
+  });
+  if (!api.validateImportedPayload({ patient: {}, answers: {} }).ok) issues.push('Valid v2 payload rejected');
+  if (!api.validateImportedPayload({ schemaVersion: 3, patient: {}, officialAnswers: {} }).ok) issues.push('Valid v3 payload rejected');
+  if (api.hasSessionData(api.defaultState()) !== false) issues.push('Empty defaultState should report hasSessionData=false');
+  if (api.hasSessionData(s) !== true) issues.push('Populated patient should report hasSessionData=true');
+  api.requestLoadDemo();
+  if (api.getState().isDemo === true) issues.push('requestLoadDemo() overwrote populated session without confirmation');
 });
 
 let passed = 0;
