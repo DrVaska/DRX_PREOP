@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.38` (2026-12-20) — Automatic Patient-Derivable Clinical Scoring (`ავტო`)
+
+- **Minimal Clinician Clicks (Auto-Compute with 1-Click Override):**
+  - **`ASA-PS` (`calcASA()`):** Automatically assigns `ASA I / II / III` (`status: 'auto'`, badged **`ავტო`**) whenever the form is `≥ 40%` complete, with expanded ASA III/II patient-factor detection and pre-highlighted 1-click clinician override to **`დადასტურებული`**. Empty/incomplete `<40%` forms stay strictly `incomplete` (`score: null`).
+  - **`Apfel PONV` (`calcApfel()`):** Automatically computes the 3/4 patient-factor baseline score (`status: 'auto'`) plus projected opioid score (`ოპიოიდით: X/4 ~Y%`) when patient inputs are known.
+  - **`STOP-Bang` (`calcStopBang()`):** Automatically computes the 7-item score (`X / 7 (ავტო — კისრის გარეშე)`) as soon as all 7 patient items are known; updates to `/ 8` once clinician enters neck circumference.
+  - **`OBESE (BMV)` (`calcOBESE()`):** Automatically flags High Risk (`X+ / 5 (ავტო)`) when known patient factors already guarantee `≥ 2`; keeps `< 2` with unchecked beard/edentulism `incomplete`.
+  - Surgical/lab/bedside scales (`RCRI`, `ARISCAT`, `Caprini / VTE`, `CFS`) remain strictly `incomplete` until required clinical fields are provided.
+- **Dashboard, EMR & Print:** Color-coded `status === 'auto'` cards, risk grid tiles, Core Metrics `STOP-Bang` tile, `#clinVentStrip` `ASA (ავტო)` badge, EMR plain-text summary, and Annex table (`ავტომატური`).
+- **QA:** Added Case `117` and updated Cases `24`/`102` (**117/117** passing).
+
 ## `v0.37` (2026-12-20) — GitHub Pages (`preop.drx.ge`) & Colleague Feedback Form
 
 - **Colleague Feedback Integration:**

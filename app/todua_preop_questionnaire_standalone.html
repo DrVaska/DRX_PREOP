@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.37)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.38)</title>
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
@@ -574,7 +574,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.37';
+  const APP_VERSION = 'v0.38';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const CLINICIAN_PIN = '1234';
@@ -1793,13 +1793,13 @@
 
   function calcApfel() {
     const c = state.clinician;
-    const missing = [];
+    const patientMissing = [];
     const used = [];
 
-    if (!state.patient.sex) missing.push('სქესი');
+    if (!state.patient.sex) patientMissing.push('სქესი');
     else if (state.patient.sex === 'female') used.push('მდედრობითი სქესი');
 
-    if (!state.officialAnswers.q39) missing.push('თამბაქოს მოწევა (№39)');
+    if (!state.officialAnswers.q39) patientMissing.push('თამბაქოს მოწევა (№39)');
     else if (state.officialAnswers.q39 === 'no') used.push('არამწეველი');
 
     // Strictly PONV or motion sickness = max 1 pt; difficult intubation does NOT add a point
@@ -1807,17 +1807,16 @@
     if (c.confirmedPonvMotion === true || (c.confirmedPonvMotion === null && ponvOrMotion)) {
       used.push('წინა PONV ან მგზავრობის გულისრევა');
     } else if (c.confirmedPonvMotion === null && (!state.modernAnswers.m11_prev_anesth || state.modernAnswers.m11_prev_anesth === 'unknown')) {
-      missing.push('წინა PONV / მგზავრობის გულისრევა');
+      patientMissing.push('წინა PONV / მგზავრობის გულისრევა');
     }
 
-    if (c.postopOpioids === null) missing.push('დაგეგმილი პოსტოპ. ოპიოიდები (ექიმი)');
-    else if (c.postopOpioids === true) used.push('პოსტოპერაციული ოპიოიდები');
-
-    if (missing.length > 0) {
+    if (patientMissing.length > 0) {
+      const missing = c.postopOpioids === null ? [...patientMissing, 'დაგეგმილი პოსტოპ. ოპიოიდები (ექიმი)'] : patientMissing;
       return {
         model: 'Apfel PONV',
         version: 'Apfel 1999',
         status: 'incomplete',
+        isAuto: false,
         score: null,
         level: null,
         rec: '',
@@ -1828,8 +1827,32 @@
       };
     }
 
-    const score = used.length;
     const pctMap = { 0: '10%', 1: '21%', 2: '39%', 3: '61%', 4: '79%' };
+    if (c.postopOpioids === null) {
+      const score = used.length;
+      const pctBase = pctMap[score];
+      const pctOpioid = pctMap[Math.min(4, score + 1)];
+      const level = score >= 3 ? 'high' : (score === 2 ? 'moderate' : 'low');
+      const rec = score >= 3
+        ? 'განიხილეთ 3+ კომპონენტიანი მულტიმოდალური ანტიემეტური პროფილაქტიკა და TIVA'
+        : (score === 2 ? 'განიხილეთ კომბინირებული 2-პრეპარატიანი ანტიემეტური პროფილაქტიკა' : 'დაბალი PONV რისკი — სტანდარტული პროფილაქტიკა ჩვენებით');
+      return {
+        model: 'Apfel PONV',
+        version: 'Apfel 1999',
+        status: 'auto',
+        isAuto: true,
+        score,
+        provisionalCount: score,
+        level,
+        rec,
+        usedFactors: used,
+        missingFields: ['დაგეგმილი პოსტოპ. ოპიოიდები (ექიმი — ოფციური)'],
+        label: `${score} / 4 (ავტო: ~${pctBase}; ოპიოიდით: ${Math.min(4, score + 1)}/4 ~${pctOpioid})`
+      };
+    }
+
+    if (c.postopOpioids === true) used.push('პოსტოპერაციული ოპიოიდები');
+    const score = used.length;
     const level = score >= 3 ? 'high' : (score === 2 ? 'moderate' : 'low');
     const rec = score >= 3
       ? 'განიხილეთ 3+ კომპონენტიანი მულტიმოდალური ანტიემეტური პროფილაქტიკა და TIVA'
@@ -1838,6 +1861,7 @@
       model: 'Apfel PONV',
       version: 'Apfel 1999',
       status: 'complete',
+      isAuto: false,
       score,
       level,
       rec,
@@ -1852,7 +1876,7 @@
     const dv = validateDemographics(state.patient);
     const age = dv.ageValid ? dv.age : null;
     const c = state.clinician;
-    const missing = [];
+    const patientMissing = [];
     const used = [];
 
     const osaAns = state.modernAnswers.m5_osa;
@@ -1861,43 +1885,41 @@
     if (c.confirmedSnore === true || (c.confirmedSnore === null && !osaUnknownOrEmpty && activeChip('m5_osa', 'snore'))) {
       used.push('S: ხმამაღალი ხვრინვა');
     } else if (c.confirmedSnore === null && osaUnknownOrEmpty) {
-      missing.push('S: ხმამაღალი ხვრინვა (დასაზუსტებელი)');
+      patientMissing.push('S: ხმამაღალი ხვრინვა (დასაზუსტებელი)');
     }
 
     if (c.confirmedTired === true || (c.confirmedTired === null && !osaUnknownOrEmpty && activeChip('m5_osa', 'tired'))) {
       used.push('T: დღის ძილიანობა');
     } else if (c.confirmedTired === null && osaUnknownOrEmpty) {
-      missing.push('T: დღის ძილიანობა (დასაზუსტებელი)');
+      patientMissing.push('T: დღის ძილიანობა (დასაზუსტებელი)');
     }
 
     const patientApnea = activeChip('m5_osa', 'observed_apnea') || activeChip('m5_osa', 'cpap');
     if (c.confirmedApnea === true || (c.confirmedApnea === null && !osaUnknownOrEmpty && patientApnea)) {
       used.push('O: აპნოე/CPAP');
     } else if (c.confirmedApnea === null && osaUnknownOrEmpty) {
-      missing.push('O: აპნოე / CPAP (დასაზუსტებელი)');
+      patientMissing.push('O: აპნოე / CPAP (დასაზუსტებელი)');
     }
 
-    if (!state.officialAnswers.q4) missing.push('ჰიპერტენზია (№4)');
+    if (!state.officialAnswers.q4) patientMissing.push('ჰიპერტენზია (№4)');
     else if (state.officialAnswers.q4 === 'yes') used.push('P: არტერიული ჰიპერტენზია');
 
-    if (anthro.status !== 'complete') missing.push('BMI (წონა/სიმაღლე)');
+    if (anthro.status !== 'complete') patientMissing.push('BMI (წონა/სიმაღლე)');
     else if (anthro.bmi > 35) used.push('B: BMI > 35');
 
-    if (!(age > 0)) missing.push('ასაკი');
+    if (!(age > 0)) patientMissing.push('ასაკი');
     else if (age > 50) used.push('A: ასაკი > 50');
 
-    // Neck circumference MUST be provided by clinician for a complete 8-item STOP-Bang
-    if (c.neckOver40 === null) missing.push('N: კისრის გარშემოწერილობა > 40 სმ (ექიმი)');
-    else if (c.neckOver40 === true) used.push('N: კისერი > 40 სმ');
-
-    if (!state.patient.sex) missing.push('G: სქესი');
+    if (!state.patient.sex) patientMissing.push('G: სქესი');
     else if (state.patient.sex === 'male') used.push('G: მამრობითი სქესი');
 
-    if (missing.length > 0) {
+    if (patientMissing.length > 0) {
+      const missing = c.neckOver40 === null ? [...patientMissing, 'N: კისრის გარშემოწერილობა > 40 სმ (ექიმი)'] : patientMissing;
       return {
         model: 'STOP-Bang',
         version: 'Chung 8-item',
         status: 'incomplete',
+        isAuto: false,
         score: null,
         level: null,
         rec: '',
@@ -1908,6 +1930,29 @@
       };
     }
 
+    if (c.neckOver40 === null) {
+      const score = used.length;
+      const risk = score >= 5 ? 'მაღალი OSA რისკი' : (score >= 3 ? 'საშუალო OSA რისკი' : 'დაბალი OSA რისკი');
+      const level = score >= 5 ? 'high' : (score >= 3 ? 'moderate' : 'low');
+      const rec = score >= 5
+        ? 'მაღალი OSA რისკი — განიხილეთ გაძლიერებული SpO2/EtCO2 მონიტორინგი და ოპიოიდ-დამზოგველი გეგმა'
+        : (score >= 3 ? 'საშუალო OSA რისკი — ყურადღება პოსტოპ. რესპირატორულ მონიტორინგზე' : 'დაბალი OSA რისკი — სტანდარტული მონიტორინგი');
+      return {
+        model: 'STOP-Bang',
+        version: 'Chung 8-item',
+        status: 'auto',
+        isAuto: true,
+        score,
+        provisionalCount: score,
+        level,
+        rec,
+        usedFactors: used,
+        missingFields: ['N: კისრის გარშემოწერილობა > 40 სმ (ექიმი)'],
+        label: `${score} / 7 (ავტო — კისრის გარეშე) — ${risk}`
+      };
+    }
+
+    if (c.neckOver40 === true) used.push('N: კისერი > 40 სმ');
     const score = used.length;
     const risk = score >= 5 ? 'მაღალი OSA რისკი' : (score >= 3 ? 'საშუალო OSA რისკი' : 'დაბალი OSA რისკი');
     const level = score >= 5 ? 'high' : (score >= 3 ? 'moderate' : 'low');
@@ -1918,6 +1963,7 @@
       model: 'STOP-Bang',
       version: 'Chung 8-item',
       status: 'complete',
+      isAuto: false,
       score,
       level,
       rec,
@@ -1932,17 +1978,18 @@
     const dv = validateDemographics(state.patient);
     const age = dv.ageValid ? dv.age : null;
     const c = state.clinician;
-    const missing = [];
+    const patientMissing = [];
+    const examMissing = [];
     const used = [];
 
-    if (anthro.status !== 'complete') missing.push('BMI');
+    if (anthro.status !== 'complete') patientMissing.push('BMI');
     else if (anthro.bmi > 26) used.push('O: BMI > 26');
 
-    if (c.beard === null) missing.push('B: წვერი (ექიმი)');
+    if (c.beard === null) examMissing.push('B: წვერი (ექიმი)');
     else if (c.beard === true) used.push('B: წვერი');
 
     // Partial denture (q9_b/q9_c) NEVER auto-triggers edentulous; clinician confirms edentulous
-    if (c.edentulous === null) missing.push('E: სრული უკბილობა (ექიმი)');
+    if (c.edentulous === null) examMissing.push('E: სრული უკბილობა (ექიმი)');
     else if (c.edentulous === true) used.push('E: უკბილო');
 
     const osaAns = state.modernAnswers.m5_osa;
@@ -1950,17 +1997,38 @@
     if (c.confirmedSnore === true || (c.confirmedSnore === null && !osaUnknownOrEmpty && activeChip('m5_osa', 'snore'))) {
       used.push('S: ხვრინვის ისტორია');
     } else if (c.confirmedSnore === null && osaUnknownOrEmpty) {
-      missing.push('S: ხვრინვა (დასაზუსტებელი)');
+      patientMissing.push('S: ხვრინვა (დასაზუსტებელი)');
     }
 
-    if (!(age > 0)) missing.push('E: ასაკი');
+    if (!(age > 0)) patientMissing.push('E: ასაკი');
     else if (age > 55) used.push('E: ასაკი > 55');
+
+    const missing = [...patientMissing, ...examMissing];
+    // Auto-complete as High Risk when known patient factors already guarantee OBESE >= 2
+    if (patientMissing.length === 0 && examMissing.length > 0 && used.length >= 2) {
+      const score = used.length;
+      const level = score >= 3 ? 'high' : 'moderate';
+      return {
+        model: 'OBESE (BMV)',
+        version: 'Langeron 2000',
+        status: 'auto',
+        isAuto: true,
+        score,
+        provisionalCount: score,
+        level,
+        rec: 'განიხილეთ 2-ხელიანი ნიღბით ვენტილაციის მზადყოფნა, ოროფარინგეალური მილი და LMA',
+        usedFactors: used,
+        missingFields: examMissing,
+        label: `${score}+ / 5 (ავტო) — რთული ნიღბით ვენტილაციის მაღალი რისკი (≥2)`
+      };
+    }
 
     if (missing.length > 0) {
       return {
         model: 'OBESE (BMV)',
         version: 'Langeron 2000',
         status: 'incomplete',
+        isAuto: false,
         score: null,
         level: null,
         rec: '',
@@ -1981,6 +2049,7 @@
       model: 'OBESE (BMV)',
       version: 'Langeron 2000',
       status: 'complete',
+      isAuto: false,
       score,
       level,
       rec,
@@ -2235,22 +2304,24 @@
 
   function calcASA() {
     const comp = computeCompletion();
+    const recMap = {
+      I: 'სტანდარტული პერიოპერაციული მონიტორინგი',
+      II: 'გაითვალისწინეთ კონტროლირებადი სისტემური ფაქტორები',
+      III: 'განიხილეთ გაძლიერებული მონიტორინგი და კონსულტაციები ჩვენებით',
+      IV: 'მაღალი რისკი — განიხილეთ მულტიდისციპლინური შეფასება და პოსტოპ. ICU მონიტორინგი',
+      V: 'კრიტიკული რისკი — საჭიროა ინდივიდუალური რეანიმაციული და საოპერაციო გეგმა'
+    };
+    const levelOf = (cls) => (cls === 'IV' || cls === 'V') ? 'critical' : (cls === 'III' ? 'high' : (cls === 'II' ? 'moderate' : 'low'));
+
     if (state.clinician.asaConfirmed) {
       const cls = state.clinician.asaConfirmed;
-      const level = (cls === 'IV' || cls === 'V') ? 'critical' : (cls === 'III' ? 'high' : (cls === 'II' ? 'moderate' : 'low'));
-      const recMap = {
-        I: 'სტანდარტული პერიოპერაციული მონიტორინგი',
-        II: 'გაითვალისწინეთ კონტროლირებადი სისტემური ფაქტორები',
-        III: 'განიხილეთ გაძლიერებული მონიტორინგი და კონსულტაციები ჩვენებით',
-        IV: 'მაღალი რისკი — განიხილეთ მულტიდისციპლინური შეფასება და პოსტოპ. ICU მონიტორინგი',
-        V: 'კრიტიკული რისკი — საჭიროა ინდივიდუალური რეანიმაციული და საოპერაციო გეგმა'
-      };
       return {
         model: 'ASA-PS',
         version: 'ASA 2020',
         status: 'complete',
+        isAuto: false,
         score: cls,
-        level,
+        level: levelOf(cls),
         rec: recMap[cls] || 'დადასტურებულია ანესთეზიოლოგის მიერ',
         usedFactors: ['დადასტურებულია ანესთეზიოლოგის მიერ'],
         missingFields: [],
@@ -2263,6 +2334,7 @@
         model: 'ASA-PS',
         version: 'ASA 2020',
         status: 'incomplete',
+        isAuto: false,
         score: null,
         level: null,
         rec: '',
@@ -2273,29 +2345,53 @@
     }
     const hints3 = [];
     const hints2 = [];
+    const o = state.officialAnswers;
+    const m = state.modernAnswers;
     const anthro = calcAnthropometrics();
     if (anthro.status === 'complete' && anthro.bmi >= 40) hints3.push('BMI ≥ 40 (≥ ASA III)');
     else if (anthro.status === 'complete' && anthro.bmi >= 30) hints2.push('BMI 30–39.9 (≥ ASA II)');
+    if (anthro.status === 'complete' && anthro.bmi < 16) hints3.push('BMI < 16 / კახექსია (≥ ASA III)');
     if (activeChip('m7_organ_onco', 'dialysis')) hints3.push('ჰემოდიალიზი / ESRD (≥ ASA III)');
     if (activeChip('m6_pulm_airway', 'home_o2')) hints3.push('სახლის ჟანგბადოთერაპია (≥ ASA III)');
-    if (activeChip('m6_pulm_airway', 'copd')) hints3.push('ფქოდ / COPD (შეაფასეთ ≥ ASA III)');
-    if (activeChip('m7_organ_onco', 'liver')) hints3.push('ღვიძლის ქრონიკული დაავადება / ციროზი (შეაფასეთ ≥ ASA III)');
-    if (state.modernAnswers.m1_mets === 'no' || activeChip('m2_cied', 'icd') || activeChip('m4_neuro', 'stroke_tia')) {
-      hints3.push('მძიმე სისტემური ფაქტორი (შეაფასეთ ≥ ASA III)');
+    if (activeChip('m6_pulm_airway', 'copd')) hints3.push('ფქოდ / COPD (≥ ASA III)');
+    if (activeChip('m7_organ_onco', 'liver')) hints3.push('ღვიძლის ქრონიკული დაავადება / ციროზი (≥ ASA III)');
+    if (m.m1_mets === 'no') hints3.push('< 4 METs (≥ ASA III)');
+    if ((o.q1 === 'yes' && (o.q1_b === 'yes' || o.q1_c === 'yes')) || (o.q2 === 'yes' && (o.q2_b === 'yes' || o.q2_c === 'yes'))) {
+      hints3.push('არასტაბილური სიმპტომი მოსვენებისას / ღამით (≥ ASA III)');
     }
-    if (state.officialAnswers.q39 === 'yes') hints2.push('მწეველი (≥ ASA II)');
-    if (state.officialAnswers.q4 === 'yes' || state.officialAnswers.q26 === 'yes' || state.officialAnswers.q13 === 'yes') hints2.push('სისტემური დაავადება (≥ ASA II)');
+    if (o.q7 === 'yes') hints3.push('სინკოპე / გონების დაკარგვა (≥ ASA III)');
+    if (m.m2_cied === 'yes') hints3.push('CIED / სტენტი / სარქველი (≥ ASA III)');
+    if (activeChip('m4_neuro', 'stroke_tia')) hints3.push('ინსულტი / TIA (≥ ASA III)');
+    if (activeChip('m4_neuro', 'neuromuscular')) hints3.push('ნეიროკუნთოვანი დაავადება (≥ ASA III)');
+    if (activeChip('m10_diabetes_weight', 'insulin')) hints3.push('ინსულინოთერაპია (≥ ASA III)');
+    if (m.m3_vte === 'yes') hints3.push('DVT / PE ანამნეზი (≥ ASA III)');
+    if (Number(state.clinician.cfsConfirmed) >= 6) hints3.push(`CFS ${state.clinician.cfsConfirmed} (≥ ASA III)`);
+
+    if (o.q39 === 'yes') hints2.push('მწეველი (≥ ASA II)');
+    if (o.q4 === 'yes') hints2.push('არტერიული ჰიპერტენზია (≥ ASA II)');
+    if (o.q26 === 'yes') hints2.push('დიაბეტი (≥ ASA II)');
+    if (o.q13 === 'yes') hints2.push('ბრონქული ასთმა (≥ ASA II)');
+    if (o.q27 === 'yes') hints2.push('ფარისებური ჯირკვლის დაავადება (≥ ASA II)');
+    if (o.q3 === 'yes') hints2.push('არითმია (≥ ASA II)');
+    if (o.q19 === 'yes') hints2.push('თირკმლის დაავადება (≥ ASA II)');
+    if (state.patient.sex === 'female' && state.gyn.pregnant === 'yes') hints2.push('ორსულობა (≥ ASA II)');
+    if (m.m9_anticoag === 'yes') hints2.push('ანტიკოაგულანტი / ანტიაგრეგანტი (≥ ASA II)');
+    if (activeChip('m7_organ_onco', 'active_cancer')) hints2.push('აქტიური ონკოლოგია (≥ ASA II)');
+    if (m.m5_osa === 'yes') hints2.push('OSA / ძილის აპნოე (≥ ASA II)');
+
     const hints = [...hints3, ...hints2];
+    const autoCls = hints3.length ? 'III' : (hints2.length ? 'II' : 'I');
     return {
       model: 'ASA-PS',
       version: 'ASA 2020',
-      status: 'incomplete',
-      score: null,
-      level: null,
-      rec: '',
-      usedFactors: hints,
-      missingFields: ['ექიმის საბოლოო ASA-PS დადასტურება'],
-      label: hints.length ? `დასადასტურებელია (${hints[0]})` : 'დასადასტურებელია ანესთეზიოლოგის მიერ'
+      status: 'auto',
+      isAuto: true,
+      score: autoCls,
+      level: levelOf(autoCls),
+      rec: recMap[autoCls],
+      usedFactors: hints.length ? hints : ['სისტემური დაავადება არ ფიქსირდება'],
+      missingFields: [],
+      label: `ASA ${autoCls} (ავტო)`
     };
   }
 
@@ -3145,11 +3241,13 @@
 
     function wrapCard(trig, res, controlsHtml) {
       const isComplete = res.status === 'complete';
-      const badgeClass = isComplete
+      const isAuto = res.status === 'auto';
+      const isScored = isComplete || isAuto;
+      const badgeClass = isScored
         ? scoreBadgeColor(res.level)
         : 'bg-amber-50 text-amber-800 border-amber-200';
-      const cardCls = isComplete ? scoreColor(res.level) : 'border-slate-200 bg-slate-50/40 text-slate-900';
-      const statusLabel = isComplete ? 'დასრულებული' : 'არასრულია';
+      const cardCls = isScored ? scoreColor(res.level) : 'border-slate-200 bg-slate-50/40 text-slate-900';
+      const statusLabel = isComplete ? 'დასრულებული' : (isAuto ? 'ავტო' : 'არასრულია');
       const reasonText = trig.reasons.length
         ? trig.reasons.join(' • ')
         : (trig.manual ? 'გახსნილია ხელით ანესთეზიოლოგის მიერ' : '');
@@ -3184,20 +3282,24 @@
               <div class="text-xs sm:text-sm font-bold">${esc(res.label)}</div>
               ${res.missingFields && res.missingFields.length ? `<div class="text-[11px] text-amber-700 font-medium">აკლია: ${res.missingFields.map(esc).join(', ')}</div>` : ''}
             </div>
-            ${(isComplete && res.rec) ? `<div class="text-[11px] opacity-90">→ ${esc(res.rec)}</div>` : ''}
+            ${(isScored && res.rec) ? `<div class="text-[11px] opacity-90">→ ${esc(res.rec)}</div>` : ''}
           </div>
         </div>
       `;
     }
 
-    // 1. ASA-PS (Always on)
+    // 1. ASA-PS (Always on — auto-computed when form >=40%, 1-click override)
     cards.push(wrapCard(triggers.asa, results.asa, `
-      <div class="text-[11px] font-semibold text-slate-600 mb-1">საბოლოო ASA-PS დადასტურება:</div>
+      <div class="text-[11px] font-semibold text-slate-600 mb-1">ASA-PS (ავტომატური შეფასება — შეცვლა/დადასტურება 1 კლიკით):</div>
       <div class="flex flex-wrap gap-1.5">
-        ${['I', 'II', 'III', 'IV', 'V'].map(cls => `
-          <button type="button" data-asa-val="${cls}" data-selected="${c.asaConfirmed === cls ? 'true' : 'false'}"
-            class="chip-btn px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold">ASA ${cls}</button>
-        `).join('')}
+        ${['I', 'II', 'III', 'IV', 'V'].map(cls => {
+          const isAutoPick = !c.asaConfirmed && results.asa.status === 'auto' && results.asa.score === cls;
+          const btnStyle = isAutoPick
+            ? 'border-[#0f4c81] bg-[#e8f1fa] text-[#0f4c81]'
+            : 'border-slate-300 bg-white text-slate-700';
+          return `<button type="button" data-asa-val="${cls}" data-selected="${c.asaConfirmed === cls ? 'true' : 'false'}"
+            class="chip-btn px-3 py-1 rounded-lg border ${btnStyle} text-xs font-bold">ASA ${cls}${isAutoPick ? ' • ავტო' : ''}</button>`;
+        }).join('')}
       </div>
     `));
 
@@ -3365,9 +3467,11 @@
       <div id="clinRiskGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         ${activeEntries.map(([, res]) => {
           const isComplete = res.status === 'complete';
-          const tileCls = isComplete ? scoreColor(res.level) : 'bg-slate-50 border-slate-200 text-slate-800';
-          const pillCls = isComplete ? scoreBadgeColor(res.level) : 'bg-amber-50 text-amber-800 border-amber-200';
-          const pillText = isComplete ? 'მზადაა' : 'არასრულია';
+          const isAuto = res.status === 'auto';
+          const isScored = isComplete || isAuto;
+          const tileCls = isScored ? scoreColor(res.level) : 'bg-slate-50 border-slate-200 text-slate-800';
+          const pillCls = isScored ? scoreBadgeColor(res.level) : 'bg-amber-50 text-amber-800 border-amber-200';
+          const pillText = isComplete ? 'მზადაა' : (isAuto ? 'ავტო' : 'არასრულია');
           return `
             <div class="rounded-xl border p-2.5 ${tileCls}">
               <div class="flex items-center justify-between gap-1.5">
@@ -3375,7 +3479,7 @@
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${pillCls}">${pillText}</span>
               </div>
               <div class="text-xs font-bold mt-1 leading-snug">${esc(res.label)}</div>
-              ${(isComplete && res.rec) ? `<div class="text-[10px] opacity-90 mt-1 leading-snug">${esc(res.rec)}</div>` : ''}
+              ${(isScored && res.rec) ? `<div class="text-[10px] opacity-90 mt-1 leading-snug">${esc(res.rec)}</div>` : ''}
             </div>
           `;
         }).join('')}
@@ -3410,18 +3514,23 @@
       : 'text-slate-500';
     const snaqValTxt = snaq.status === 'complete' ? `${snaq.score} / 7` : 'არასრ.';
 
-    const sbValCls = stopBang.status === 'complete'
+    const sbScored = stopBang.status === 'complete' || stopBang.status === 'auto';
+    const sbValCls = sbScored
       ? (stopBang.score >= 5 ? 'text-red-600' : (stopBang.score >= 3 ? 'text-amber-700' : 'text-emerald-700'))
       : 'text-slate-500';
     const sbValTxt = stopBang.status === 'complete'
       ? `${stopBang.score} / 8`
-      : (triggers.stopBang.active ? `არასრ. (${stopBang.provisionalCount}+)` : '—');
+      : (stopBang.status === 'auto'
+        ? `${stopBang.score} / 7 (ავტო)`
+        : (triggers.stopBang.active ? `არასრ. (${stopBang.provisionalCount}+)` : '—'));
 
     const metsAns = state.modernAnswers.m1_mets;
     const metsValCls = metsAns === 'no' ? 'text-red-600' : (metsAns === 'unknown' ? 'text-amber-700' : (metsAns === 'yes' ? 'text-emerald-700' : 'text-slate-500'));
     const metsValTxt = metsAns === 'yes' ? '≥ 4 METs' : (metsAns === 'no' ? '< 4 METs' : (metsAns === 'unknown' ? 'ვერ ვცდი' : '—'));
 
-    const asaStripBadge = asa.status === 'complete' ? `ASA ${asa.score}` : 'ASA: დასადასტურებელია';
+    const asaStripBadge = asa.status === 'complete'
+      ? `ASA ${asa.score}`
+      : (asa.status === 'auto' ? `ASA ${asa.score} (ავტო)` : 'ASA: არასრულია');
     const resultsObj = { asa, rcri, apfel, stopBang, obese, vte, ariscat, cfs };
 
     return `
@@ -3663,7 +3772,7 @@
     lines.push('4. აქტიური კალკულატორები:');
     scaleList.forEach(sc => {
       const miss = sc.missingFields && sc.missingFields.length ? ` (აკლია: ${sc.missingFields.join(', ')})` : '';
-      const recTxt = (sc.status === 'complete' && sc.rec) ? ` → ${sc.rec}` : '';
+      const recTxt = ((sc.status === 'complete' || sc.status === 'auto') && sc.rec) ? ` → ${sc.rec}` : '';
       lines.push(`  - ${sc.model}: ${sc.label}${miss}${recTxt}`);
     });
     if (state.clinician.notes) {
@@ -3913,11 +4022,11 @@
                 : esc('აკლია: ' + anthro.missingFields.join(', '))}</td>
             </tr>
             ${scales.map(sc => {
-              const statusTxt = sc.status === 'complete' ? 'დასრულებული' : (sc.status === 'not_indicated' ? 'არ არის ნაჩვენები' : 'არასრულია');
+              const statusTxt = sc.status === 'complete' ? 'დასრულებული' : (sc.status === 'auto' ? 'ავტომატური' : (sc.status === 'not_indicated' ? 'არ არის ნაჩვენები' : 'არასრულია'));
               const parts = [];
               if (sc.usedFactors && sc.usedFactors.length) parts.push('ფაქტორები: ' + sc.usedFactors.join(', '));
               if (sc.missingFields && sc.missingFields.length) parts.push('აკლია: ' + sc.missingFields.join(', '));
-              if (sc.status === 'complete' && sc.rec) parts.push('მითითება: ' + sc.rec);
+              if ((sc.status === 'complete' || sc.status === 'auto') && sc.rec) parts.push('მითითება: ' + sc.rec);
               return `
                 <tr>
                   <td><strong>${esc(sc.model)}</strong></td>

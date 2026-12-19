@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.37)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.38)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.37` (`schemaVersion: 3`, 116/116 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.38` (`schemaVersion: 3`, 117/117 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -51,7 +51,7 @@
 
 ---
 
-## 2. Current State (v0.37 — 100% Offline Hardened Pilot + GitHub Pages Review Build)
+## 2. Current State (v0.38 — Auto-Scoring + 100% Offline Pilot + GitHub Pages)
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
 - **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~262 KB):**
@@ -89,7 +89,7 @@ todua_preop_handoff/
 ├── scripts/
 │   └── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 └── tests/
-    └── run_60_patient_simulations.js           # 116-patient automated clinical, integrity, offline & print suite
+    └── run_60_patient_simulations.js           # 117-patient automated clinical, integrity, offline & print suite
 ```
 
 ### Build & Test Commands
@@ -97,7 +97,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 116-patient clinical, integrity, offline & print simulation suite
+# 2. Run the 117-patient clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 ```
 

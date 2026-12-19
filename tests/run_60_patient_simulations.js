@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 116-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.37
+ * 117-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.38
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -144,7 +144,7 @@ addCase(23, '48M myasthenia gravis', () => { const s = baseHealthy(48, 'male', 7
   if (!sum.immediate.some(x => x.includes('მიასთენია'))) issues.push('Myasthenia must be in Immediate');
 });
 addCase(24, '45M obese BMI 36 + snoring + HTN', () => { const s = baseHealthy(45, 'male', 115, 178, 'P24'); s.officialAnswers.q4 = 'yes'; s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['snore', 'tired']; return s; }, (s, t, r, sum, issues) => {
-  if (!t.stopBang.active || !t.obese.active || !t.vte.active || r.stopBang.status !== 'incomplete' || r.stopBang.provisionalCount !== 5 || !r.anthro.adjbw) issues.push('Obese OSA failed');
+  if (!t.stopBang.active || !t.obese.active || !t.vte.active || r.stopBang.status !== 'auto' || r.stopBang.score !== 5 || r.stopBang.provisionalCount !== 5 || !r.anthro.adjbw) issues.push('Obese OSA auto-score failed');
 });
 addCase(25, '55M HTN + >50 + male', () => { const s = baseHealthy(55, 'male', 76, 178, 'P25'); s.officialAnswers.q4 = 'yes'; return s; }, (s, t, r, sum, issues) => {
   if (!t.stopBang.active) issues.push('HTN+55+M must trigger STOP-Bang');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.37') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.37');
+  if (!rep.includes('v0.38') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.38');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -806,10 +806,23 @@ addCase(102, 'v0.35 completed scales emit level + non-prescriptive rec; incomple
     if (/შეწყვიტეთ|დოზა\s*\d/i.test(sc.rec)) issues.push(`${k} rec contains prescriptive command: ${sc.rec}`);
   });
   const inc = baseHealthy(68, 'male', 96, 174, 'P102_inc');
+  inc.officialAnswers.q4 = 'yes';
+  inc.modernAnswers.m5_osa = 'yes'; inc.modernChips.m5_osa = ['snore', 'tired'];
   api.setState(inc);
-  [api.calcASA(), api.calcApfel(), api.calcRCRI(), api.calcARISCAT(), api.calcVTEScreen(), api.calcStopBang(), api.calcOBESE(), api.calcCFS()].forEach(sc => {
+  [api.calcASA(), api.calcApfel(), api.calcStopBang(), api.calcOBESE()].forEach(sc => {
+    if (sc.status !== 'auto' || sc.score === null || !['low', 'moderate', 'high', 'critical'].includes(sc.level) || !sc.rec) {
+      issues.push(`${sc.model} with completed patient answers must auto-score (got ${sc.status}/${sc.score})`);
+    }
+  });
+  [api.calcRCRI(), api.calcARISCAT(), api.calcVTEScreen(), api.calcCFS()].forEach(sc => {
     if (sc.score !== null || sc.level !== null || sc.rec !== '') {
       issues.push(`${sc.model} incomplete must have score=null, level=null, rec=''`);
+    }
+  });
+  api.setState(api.defaultState());
+  [api.calcASA(), api.calcApfel(), api.calcRCRI(), api.calcARISCAT(), api.calcVTEScreen(), api.calcStopBang(), api.calcOBESE(), api.calcCFS()].forEach(sc => {
+    if (sc.status === 'auto' || sc.status === 'complete' || sc.score !== null || sc.level !== null || sc.rec !== '') {
+      issues.push(`${sc.model} on empty form must stay incomplete with score=null`);
     }
   });
 });
@@ -1064,17 +1077,48 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.37') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.38') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.37') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.38') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
   if (/<script[^>]+src=["']https?:/i.test(html) || /<link[^>]+href=["']https?:/i.test(html)) {
-    issues.push('External CDN regression in v0.37');
+    issues.push('External CDN regression in v0.38');
   }
+});
+
+// ==================== v0.38 AUTO-SCORING WITH 1-CLICK OVERRIDE TESTS (117) ====================
+addCase(117, 'v0.38 auto-computes ASA (I/II/III), Apfel, STOP-Bang & OBESE (>=2) without waiting for clicks', () => {
+  return baseHealthy(30, 'female', 58, 165, 'P117_healthy');
+}, (s, t, r, sum, issues) => {
+  if (r.asa.status !== 'auto' || r.asa.score !== 'I' || !r.asa.label.includes('ავტო')) {
+    issues.push(`Healthy 30F expected ASA I (ავტო), got ${r.asa.status}/${r.asa.score}/${r.asa.label}`);
+  }
+  if (r.apfel.status !== 'auto' || r.apfel.score !== 2) {
+    issues.push(`Healthy 30F expected auto Apfel=2, got ${r.apfel.status}/${r.apfel.score}`);
+  }
+  const s2 = baseHealthy(67, 'male', 98, 174, 'P117_demo');
+  s2.officialAnswers.q4 = 'yes'; s2.officialAnswers.q26 = 'yes';
+  s2.modernAnswers.m5_osa = 'yes'; s2.modernChips.m5_osa = ['snore', 'tired'];
+  api.setState(s2);
+  const a2 = api.calcASA(), sb2 = api.calcStopBang(), ob2 = api.calcOBESE();
+  if (a2.status !== 'auto' || a2.score !== 'II') issues.push(`Demo-like 67M expected ASA II (ავტო), got ${a2.status}/${a2.score}`);
+  if (sb2.status !== 'auto' || sb2.score !== 5 || !sb2.label.includes('5 / 7')) issues.push(`Demo-like 67M expected STOP-Bang 5/7 (ავტო), got ${sb2.status}/${sb2.score}`);
+  if (ob2.status !== 'auto' || ob2.score !== 3 || !ob2.label.includes('3+ / 5')) issues.push(`Demo-like 67M expected OBESE 3+/5 (ავტო), got ${ob2.status}/${ob2.score}`);
+  const dash = api.renderClinicianDashboard();
+  if (!dash.includes('ASA II (ავტო)') || !dash.includes('5 / 7 (ავტო)')) issues.push('Dashboard missing auto ASA / STOP-Bang badges');
+  // 1-click clinician override promotes auto -> complete
+  s2.clinician.asaConfirmed = 'III';
+  api.setState(s2);
+  if (api.calcASA().status !== 'complete' || api.calcASA().score !== 'III') issues.push('Clinician ASA override failed');
+  // Severe patient auto-ASA III
+  const s3 = baseHealthy(54, 'male', 76, 174, 'P117_severe');
+  s3.modernAnswers.m7_organ_onco = 'yes'; s3.modernChips.m7_organ_onco = ['dialysis'];
+  api.setState(s3);
+  if (api.calcASA().status !== 'auto' || api.calcASA().score !== 'III') issues.push('Dialysis expected auto ASA III');
 });
 
 let passed = 0;
