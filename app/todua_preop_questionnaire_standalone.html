@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.38)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.39)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
     html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sylfaen", "DejaVu Sans", Roboto, Helvetica, Arial, sans-serif; }
-    body { margin: 0; line-height: inherit; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sylfaen", "DejaVu Sans", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f7fb; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; line-height: inherit; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sylfaen", "DejaVu Sans", Roboto, Helvetica, Arial, sans-serif; background-color: #F6F6F6; color: #111111; -webkit-tap-highlight-color: transparent; }
     h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
     h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
     ul { list-style: none; }
@@ -24,11 +25,13 @@
     label { cursor: default; }
 
     :root {
-      --brand: #0f4c81;
-      --brand-hover: #0c3e6b;
-      --brand-light: #e8f1fa;
-      --neutral-active: #334155;
-      --unknown-active: #64748b;
+      --brand: #111111;
+      --brand-hover: #262626;
+      --brand-red: #C8102E;
+      --brand-red-hover: #A50D26;
+      --paper: #F6F6F6;
+      --line: #E0E0E0;
+      --muted: #5F5F5F;
     }
 
     /* Layout & Positioning */
@@ -87,6 +90,10 @@
     .h-5 { height: 1.25rem; }
     .w-8 { width: 2rem; }
     .h-8 { height: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .h-9 { height: 2.25rem; }
+    .h-6 { height: 1.5rem; }
+    .w-auto { width: auto; }
     .w-14 { width: 3.5rem; }
     .h-14 { height: 3.5rem; }
     .w-16 { width: 4rem; }
@@ -118,6 +125,7 @@
     .mt-3 { margin-top: 0.75rem; }
     .mt-4 { margin-top: 1rem; }
     .mt-5 { margin-top: 1.25rem; }
+    .mt-6 { margin-top: 1.5rem; }
     .mb-0\.5 { margin-bottom: 0.125rem; }
     .mb-1 { margin-bottom: 0.25rem; }
     .mb-1\.5 { margin-bottom: 0.375rem; }
@@ -147,6 +155,7 @@
     .pt-1 { padding-top: 0.25rem; }
     .pt-2 { padding-top: 0.5rem; }
     .pt-2\.5 { padding-top: 0.625rem; }
+    .pt-3 { padding-top: 0.75rem; }
     .pb-0\.5 { padding-bottom: 0.125rem; }
     .pb-2 { padding-bottom: 0.5rem; }
     .pb-3 { padding-bottom: 0.75rem; }
@@ -189,7 +198,9 @@
     /* Colors */
     .text-black { color: #000000; }
     .text-white { color: #ffffff; }
-    .text-\[\#0f4c81\] { color: #0f4c81; }
+    .text-\[\#111111\] { color: #111111; }
+    .text-\[\#C8102E\] { color: #C8102E; }
+    .text-\[\#5F5F5F\] { color: #5F5F5F; }
     .text-slate-300 { color: #cbd5e1; }
     .text-slate-400 { color: #94a3b8; }
     .text-slate-500 { color: #64748b; }
@@ -226,8 +237,11 @@
     .bg-white { background-color: #ffffff; }
     .bg-white\/90 { background-color: rgba(255, 255, 255, 0.9); }
     .bg-white\/95 { background-color: rgba(255, 255, 255, 0.95); }
-    .bg-\[\#0f4c81\] { background-color: #0f4c81; }
-    .bg-\[\#e8f1fa\] { background-color: #e8f1fa; }
+    .bg-\[\#111111\] { background-color: #111111; }
+    .bg-\[\#262626\] { background-color: #262626; }
+    .bg-\[\#C8102E\] { background-color: #C8102E; }
+    .bg-\[\#F6F6F6\] { background-color: #F6F6F6; }
+    .bg-\[\#FDF2F4\] { background-color: #FDF2F4; }
     .bg-slate-50 { background-color: #f8fafc; }
     .bg-slate-50\/40 { background-color: rgba(248, 250, 252, 0.4); }
     .bg-slate-50\/50 { background-color: rgba(248, 250, 252, 0.5); }
@@ -254,7 +268,7 @@
     .bg-red-50 { background-color: #fef2f2; }
     .bg-red-100 { background-color: #fee2e2; }
     .bg-red-600 { background-color: #dc2626; }
-    .accent-\[\#0f4c81\] { accent-color: #0f4c81; }
+    .accent-\[\#111111\] { accent-color: #111111; }
 
     /* Borders & Radii */
     .border { border-width: 1px; }
@@ -262,11 +276,13 @@
     .border-t { border-top-width: 1px; }
     .border-b { border-bottom-width: 1px; }
     .border-dashed { border-style: dashed; }
-    .border-\[\#0f4c81\] { border-color: #0f4c81; }
-    .border-\[\#0f4c81\]\/30 { border-color: rgba(15, 76, 129, 0.3); }
-    .border-\[\#bfd6ee\] { border-color: #bfd6ee; }
-    .border-\[\#bfd7f0\] { border-color: #bfd7f0; }
-    .border-\[\#d6e4f2\] { border-color: #d6e4f2; }
+    .border-\[\#111111\] { border-color: #111111; }
+    .border-\[\#111111\]\/20 { border-color: rgba(17, 17, 17, 0.2); }
+    .border-\[\#111111\]\/30 { border-color: rgba(17, 17, 17, 0.3); }
+    .border-\[\#3F3F46\] { border-color: #3F3F46; }
+    .border-\[\#C8102E\] { border-color: #C8102E; }
+    .border-\[\#E0E0E0\] { border-color: #E0E0E0; }
+    .border-\[\#F3C6CE\] { border-color: #F3C6CE; }
     .border-slate-100 { border-color: #f1f5f9; }
     .border-slate-200 { border-color: #e2e8f0; }
     .border-slate-200\/90 { border-color: rgba(226, 232, 240, 0.9); }
@@ -301,7 +317,10 @@
     .opacity-90 { opacity: 0.9; }
 
     /* Interactive States */
-    .hover\:bg-\[\#0c3e6b\]:hover { background-color: #0c3e6b; }
+    .hover\:bg-\[\#262626\]:hover { background-color: #262626; }
+    .hover\:bg-\[\#A50D26\]:hover { background-color: #A50D26; }
+    .hover\:bg-\[\#FDF2F4\]:hover { background-color: #FDF2F4; }
+    .hover\:bg-red-100:hover { background-color: #fee2e2; }
     .hover\:bg-slate-50:hover { background-color: #f8fafc; }
     .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
     .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
@@ -313,12 +332,13 @@
     .hover\:bg-amber-400:hover { background-color: #fbbf24; }
     .hover\:bg-amber-700:hover { background-color: #b45309; }
     .hover\:bg-red-700:hover { background-color: #b91c1c; }
+    .hover\:border-\[\#F3C6CE\]:hover { border-color: #F3C6CE; }
     .hover\:border-sky-300:hover { border-color: #7dd3fc; }
-    .hover\:text-\[\#0f4c81\]:hover { color: #0f4c81; }
+    .hover\:text-\[\#C8102E\]:hover { color: #C8102E; }
     .hover\:text-slate-700:hover { color: #334155; }
     .hover\:text-slate-900:hover { color: #0f172a; }
     .hover\:text-white:hover { color: #ffffff; }
-    .focus\:border-\[\#0f4c81\]:focus { border-color: #0f4c81; }
+    .focus\:border-\[\#111111\]:focus { border-color: #111111; }
     .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
     .disabled\:opacity-40:disabled { opacity: 0.4; }
     .last\:border-0:last-child { border-width: 0; }
@@ -343,40 +363,40 @@
       transition: all 0.14s ease;
     }
     .yn-btn[data-active="yes"] {
-      background-color: #0f4c81;
+      background-color: #111111;
       color: #ffffff;
-      border-color: #0f4c81;
-      box-shadow: 0 2px 5px rgba(15, 76, 129, 0.22);
+      border-color: #111111;
+      box-shadow: 0 2px 5px rgba(17, 17, 17, 0.22);
     }
     .yn-btn[data-active="no"] {
-      background-color: #475569;
+      background-color: #52525b;
       color: #ffffff;
-      border-color: #475569;
-      box-shadow: 0 2px 5px rgba(71, 85, 105, 0.2);
+      border-color: #52525b;
+      box-shadow: 0 2px 5px rgba(82, 82, 91, 0.2);
     }
     .yn-btn[data-active="unknown"] {
-      background-color: #64748b;
+      background-color: #737373;
       color: #ffffff;
-      border-color: #64748b;
+      border-color: #737373;
     }
     .chip-btn {
       min-height: 30px;
       transition: all 0.14s ease;
     }
     .chip-btn[data-selected="true"] {
-      background-color: #0f4c81;
+      background-color: #111111;
       color: #ffffff;
-      border-color: #0f4c81;
+      border-color: #111111;
     }
     .clin-btn[data-active="true"] {
-      background-color: #0f4c81;
+      background-color: #111111;
       color: #ffffff;
-      border-color: #0f4c81;
+      border-color: #111111;
     }
     .clin-btn[data-active="false"] {
-      background-color: #475569;
+      background-color: #52525b;
       color: #ffffff;
-      border-color: #475569;
+      border-color: #52525b;
     }
     .sub-block {
       border-left: 3px solid #cbd5e1;
@@ -419,8 +439,8 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Toast Notification -->
-  <div id="toast" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 max-w-[92vw]">
-    <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0"></i>
+  <div id="toast" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#111111] text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 max-w-[92vw]">
+    <i data-lucide="info" class="w-4 h-4 text-[#C8102E] shrink-0"></i>
     <span id="toastMsg">შენახულია</span>
   </div>
 
@@ -432,32 +452,41 @@
   </div>
 
   <!-- Hosted Colleague Review Banner (shown only on http/https) -->
-  <div id="reviewBanner" class="no-print hidden bg-[#e8f1fa] border-b border-[#bfd6ee] text-[#0f4c81] text-[11px] font-medium px-4 py-1.5 text-center flex flex-wrap items-center justify-center gap-2">
+  <div id="reviewBanner" class="no-print hidden bg-[#FDF2F4] border-b border-[#F3C6CE] text-[#111111] text-[11px] font-medium px-4 py-1.5 text-center flex flex-wrap items-center justify-center gap-2">
     <span>სატესტო ვერსია კოლეგების შეფასებისთვის — გამოიყენეთ მხოლოდ გამოგონილი ან დემო პაციენტი (ექიმის PIN: <strong class="font-mono">1234</strong>).</span>
-    <a id="reviewBannerFeedback" href="#" target="_blank" rel="noopener noreferrer" class="underline font-bold">შენიშვნის დატოვება</a>
+    <a id="reviewBannerFeedback" href="#" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#C8102E]">შენიშვნის დატოვება</a>
   </div>
 
   <!-- Top Header -->
-  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E0E0E0] shadow-sm">
     <div class="max-w-2xl mx-auto px-4 py-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span id="modeBadge" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0f4c81] text-white font-bold text-xs shrink-0">IV</span>
+            <span id="modeBadge" class="inline-flex items-center justify-center w-9 h-9 rounded-lg shrink-0" title="DrX — წინასაოპერაციო კითხვარი">
+              <svg class="w-9 h-9" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <rect width="120" height="120" rx="27" fill="#111111"/>
+                <g stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(60,60) scale(1.1) translate(-60,-60)">
+                  <path d="M50.1 69.9 L30 90" stroke="#FFFFFF"/>
+                  <path d="M69.9 69.9 L90 90" stroke="#FFFFFF"/>
+                  <path d="M30 30 L60 60 L90 30" stroke="#C8102E"/>
+                </g>
+              </svg>
+            </span>
             <div class="min-w-0">
-              <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">წინასაოპერაციო კითხვარი</h1>
-              <p id="headerSubtitle" class="text-[11px] text-slate-500 truncate">ფორმა №IV-300-7/ა • თოდუას კლინიკა</p>
+              <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-[#111111] truncate">წინასაოპერაციო კითხვარი</h1>
+              <p id="headerSubtitle" class="text-[11px] text-[#5F5F5F] truncate">ფორმა №IV-300-7/ა • თოდუას კლინიკა</p>
             </div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <a id="btnFeedback" href="#" target="_blank" rel="noopener noreferrer"
-            class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 flex items-center gap-1"
+            class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#FDF2F4] text-[#C8102E] border border-[#F3C6CE] hover:bg-red-100 flex items-center gap-1"
             title="კოლეგის შენიშვნის ან წინადადების გაგზავნა">
             <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">შენიშვნა</span>
           </a>
-          <button id="btnModeSwitch" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 flex items-center gap-1" title="ექიმის რეჟიმში გადასვლა">
+          <button id="btnModeSwitch" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-[#E0E0E0] hover:bg-slate-200 flex items-center gap-1" title="ექიმის რეჟიმში გადასვლა">
             <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
             <span id="btnModeLabel">ექიმი</span>
           </button>
@@ -470,12 +499,12 @@
 
       <!-- Patient Progress Bar & Step Pills (hidden in Clinician Mode or Completion Screen) -->
       <div id="patientProgressWrap" class="mt-2">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-          <span id="stepLabel" class="font-semibold text-[#0f4c81]">ნაბიჯი 1 / 7</span>
+        <div class="flex items-center justify-between text-[11px] text-[#5F5F5F] mb-1">
+          <span id="stepLabel" class="font-semibold text-[#111111]">ნაბიჯი 1 / 7</span>
           <span id="progressText">შევსებულია 0%</span>
         </div>
         <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-          <div id="progressBar" class="h-full bg-[#0f4c81] transition-all duration-300 rounded-full" style="width: 14%"></div>
+          <div id="progressBar" class="h-full bg-[#C8102E] transition-all duration-300 rounded-full" style="width: 14%"></div>
         </div>
         <div id="stepPills" class="step-pill flex gap-1.5 overflow-x-auto pt-2 pb-0.5"></div>
       </div>
@@ -485,10 +514,21 @@
   <!-- Main Content -->
   <main class="no-print flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-4 pb-28">
     <div id="stepContainer"></div>
+    <div id="brandAttribution" class="no-print mt-6 pt-3 border-t border-[#E0E0E0] flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#5F5F5F]">
+      <svg class="h-4 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
+        <g fill="none" stroke="#111111" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M0 90 V30 H16 A30 30 0 0 1 16 90 Z"/>
+          <g transform="translate(69,0)"><path d="M0 48 V90"/><path d="M0 62 A14 14 0 0 1 14 48"/></g>
+          <path d="M118.1 69.9 L98 90"/><path d="M137.9 69.9 L158 90"/>
+        </g>
+        <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.39</span></span>
+    </div>
   </main>
 
   <!-- Bottom Sticky Navigation (Patient Mode) -->
-  <footer id="patientFooter" class="no-print fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-2.5">
+  <footer id="patientFooter" class="no-print fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E0E0E0] px-4 py-2.5">
     <div class="max-w-2xl mx-auto flex items-center justify-between gap-2.5">
       <button id="btnPrev" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 flex items-center gap-1">
         <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -501,7 +541,7 @@
       <div id="quickStatusWrap" class="text-center hidden sm:block">
         <span id="quickStatus" class="text-xs text-slate-400">ავტომატური შენახვა ჩართულია</span>
       </div>
-      <button id="btnNext" type="button" class="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-[#0f4c81] text-white font-semibold text-sm hover:bg-[#0c3e6b] shadow-sm flex items-center justify-center gap-1.5">
+      <button id="btnNext" type="button" class="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-[#111111] text-white font-semibold text-sm hover:bg-[#262626] shadow-sm flex items-center justify-center gap-1.5">
         <span id="btnNextText">შემდეგი</span>
         <i data-lucide="chevron-right" class="w-4 h-4"></i>
       </button>
@@ -513,20 +553,20 @@
 
   <!-- PIN Modal for Clinician Mode -->
   <div id="pinModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl border border-slate-200">
-      <div class="flex items-center gap-2 text-[#0f4c81] mb-2">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl border border-[#E0E0E0]">
+      <div class="flex items-center gap-2 text-[#C8102E] mb-2">
         <i data-lucide="shield-check" class="w-5 h-5"></i>
-        <h3 class="text-base font-bold text-slate-900">ანესთეზიოლოგის რეჟიმი</h3>
+        <h3 class="text-base font-bold text-[#111111]">ანესთეზიოლოგის რეჟიმი</h3>
       </div>
-      <p class="text-xs text-slate-600">შეიყვანეთ კლინიკის PIN კოდი კლინიკური შეფასების, შკალებისა და ბეჭდვის პანელის გასახსნელად.</p>
+      <p class="text-xs text-[#5F5F5F]">შეიყვანეთ კლინიკის PIN კოდი კლინიკური შეფასების, შკალებისა და ბეჭდვის პანელის გასახსნელად.</p>
       <div class="mt-3">
-        <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN კოდი" class="w-full px-3 py-2.5 text-center text-lg tracking-widest font-bold rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN კოდი" class="w-full px-3 py-2.5 text-center text-lg tracking-widest font-bold rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
         <p id="pinError" class="hidden text-xs text-red-600 font-medium mt-1.5">არასწორი PIN კოდი</p>
         <p class="text-[11px] text-slate-400 mt-1.5 text-center">პროტოტიპის PIN: <span class="font-mono font-bold text-slate-600">1234</span></p>
       </div>
       <div class="flex justify-end gap-2 mt-4">
         <button id="cancelPin" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">გაუქმება</button>
-        <button id="confirmPin" type="button" class="px-4 py-2 rounded-xl bg-[#0f4c81] text-white text-xs font-semibold hover:bg-[#0c3e6b]">გახსნა</button>
+        <button id="confirmPin" type="button" class="px-4 py-2 rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-[#262626]">გახსნა</button>
       </div>
     </div>
   </div>
@@ -553,7 +593,7 @@
       <p class="text-sm text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც დაასრულოთ?</p>
       <div class="flex flex-wrap justify-end gap-2 pt-2">
         <button id="btnForceComplete" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">მაინც დასრულება</button>
-        <button id="btnGoMissingFromModal" type="button" class="px-4 py-2 rounded-xl bg-[#0f4c81] text-white text-xs font-semibold hover:bg-[#0c3e6b]">გამოტოვებულზე გადასვლა</button>
+        <button id="btnGoMissingFromModal" type="button" class="px-4 py-2 rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-[#262626]">გამოტოვებულზე გადასვლა</button>
       </div>
     </div>
   </div>
@@ -574,7 +614,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.38';
+  const APP_VERSION = 'v0.39';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const CLINICIAN_PIN = '1234';
@@ -2755,7 +2795,7 @@
       <div id="card_${item.id}" class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
         <div class="flex items-start justify-between gap-2.5">
           <div class="text-sm font-medium text-slate-800 leading-snug">
-            <span class="inline-block text-xs font-bold text-[#0f4c81] mr-1">№${item.num}.</span>${esc(item.text)}
+            <span class="inline-block text-xs font-bold text-[#111111] mr-1">№${item.num}.</span>${esc(item.text)}
           </div>
           ${item.textOnly ? '' : renderYNControl('official', item.id, val, false)}
         </div>
@@ -2763,7 +2803,7 @@
           <div class="mt-2.5">
             ${item.textLabel ? `<label class="block text-[11px] font-semibold text-slate-500 mb-1">${esc(item.textLabel)}</label>` : ''}
             <input type="text" data-text-id="${item.id}" value="${esc(txt)}" placeholder="${esc(item.textPlaceholder || '')}"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-[#0f4c81] focus:outline-none bg-slate-50/50" />
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-[#111111] focus:outline-none bg-slate-50/50" />
           </div>
         ` : ''}
         ${showSubs ? `
@@ -2873,7 +2913,7 @@
 
             ${item.hasText ? `
               <input type="text" data-text-id="${item.id}" value="${esc(txt)}" placeholder="${esc(item.textPlaceholder || '')}"
-                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-[#0f4c81] focus:outline-none bg-slate-50/50" />
+                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-[#111111] focus:outline-none bg-slate-50/50" />
             ` : ''}
           </div>
         ` : ''}
@@ -2904,42 +2944,42 @@
     const anthro = calcAnthropometrics();
     return `
       <div class="space-y-3.5">
-        <div class="bg-[#e8f1fa] border border-[#bfd6ee] rounded-2xl p-4">
+        <div class="bg-white border border-[#E0E0E0] rounded-2xl p-4 shadow-sm">
           <div class="flex items-start gap-2.5">
-            <i data-lucide="shield-alert" class="w-5 h-5 text-[#0f4c81] shrink-0 mt-0.5"></i>
+            <i data-lucide="shield-alert" class="w-5 h-5 text-[#C8102E] shrink-0 mt-0.5"></i>
             <div class="text-xs sm:text-sm text-slate-800 leading-relaxed">
-              <p class="font-bold text-[#0f4c81] mb-1">პაციენტის საყურადღებოდ</p>
+              <p class="font-bold text-[#111111] mb-1">პაციენტის საყურადღებოდ</p>
               <p>თქვენს მიერ ექიმისთვის მიწოდებულმა არასწორმა ინფორმაციამ შესაძლებელია საფრთხე შეუქმნას ოპერაციის შედეგს და თქვენს ჯანმრთელობას. მოწოდებული ინფორმაცია არის კონფიდენციალური.</p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
-          <h2 class="text-sm font-bold text-slate-900">პაციენტის საიდენტიფიკაციო მონაცემები</h2>
+        <div class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3.5">
+          <h2 class="text-sm font-bold text-[#111111]">პაციენტის საიდენტიფიკაციო მონაცემები</h2>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-600 mb-1">გვარი, სახელი *</label>
               <input id="p_fullName" type="text" data-p="fullName" value="${esc(p.fullName)}" placeholder="მაგ.: ნინო ბერიძე"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">პირადი ნომერი (11 ციფრი)</label>
               <input id="p_personalId" type="text" inputmode="numeric" maxlength="11" data-p="personalId" value="${esc(p.personalId)}" placeholder="01000000000"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">თარიღი</label>
               <input id="p_date" type="datetime-local" data-p="date" value="${esc(p.date)}"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">ასაკი (წელი) *</label>
               <input id="p_age" type="number" min="1" max="120" inputmode="numeric" data-p="age" value="${esc(p.age)}" placeholder="მაგ.: 48"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_age" class="${dv.ageError ? '' : 'hidden'} text-[11px] text-amber-700 font-medium mt-1">${esc(dv.ageError)}</p>
             </div>
 
@@ -2956,14 +2996,14 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">წონა (კგ) *</label>
               <input id="p_weight" type="number" step="0.5" min="20" max="300" inputmode="decimal" data-p="weight" value="${esc(p.weight)}" placeholder="მაგ.: 72"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_weight" class="${dv.weightError ? '' : 'hidden'} text-[11px] text-amber-700 font-medium mt-1">${esc(dv.weightError)}</p>
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">სიმაღლე (სმ) *</label>
               <input id="p_height" type="number" min="100" max="230" inputmode="numeric" data-p="height" value="${esc(p.height)}" placeholder="მაგ.: 170"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_height" class="${dv.heightError ? '' : 'hidden'} text-[11px] text-amber-700 font-medium mt-1">${esc(dv.heightError)}</p>
             </div>
 
@@ -2974,19 +3014,19 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">ბარათის ნომერი</label>
               <input id="p_cardNumber" type="text" data-p="cardNumber" value="${esc(p.cardNumber)}" placeholder="სამედიცინო ბარათის №"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">პალატის ნომერი</label>
               <input id="p_wardNumber" type="text" data-p="wardNumber" value="${esc(p.wardNumber)}" placeholder="მაგ.: 405"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-600 mb-1">განყოფილება</label>
               <input id="p_department" type="text" data-p="department" value="${esc(p.department)}"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
           </div>
         </div>
@@ -3033,7 +3073,7 @@
             </div>
             ${SNAQ_ITEMS.map(item => `
               <div id="card_${item.id}" class="flex items-start justify-between gap-2.5 pt-2 border-t border-slate-100">
-                <div class="text-sm text-slate-800 leading-snug"><span class="font-bold text-[#0f4c81] mr-1">${item.num}.</span>${esc(item.text)}</div>
+                <div class="text-sm text-slate-800 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(item.text)}</div>
                 ${renderYNControl('snaq', item.id, state.snaqAnswers[item.id] || '', false)}
               </div>
             `).join('')}
@@ -3050,7 +3090,7 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">1. ბოლო მენსტრუაციული ციკლი (როდის ელოდებით)</label>
               <input type="text" data-gyn="lastCycle" value="${esc(state.gyn.lastCycle)}" placeholder="მაგ.: 10.12.2026 / მენოპაუზა"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none" />
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
             <div id="card_gyn_pregnant" class="flex items-center justify-between gap-2 pt-1">
               <span class="text-sm text-slate-800">2. ხართ თუ არა ფეხმძიმედ?</span>
@@ -3079,13 +3119,13 @@
     return `
       <div class="space-y-4">
         <!-- ASA/ESAIC 8-6-2 Fasting Information Card with 4 Color-Coded Illustrations -->
-        <div id="card_npo" class="bg-[#e8f1fa] rounded-2xl border border-[#bfd6ee] p-4 shadow-sm space-y-3">
+        <div id="card_npo" class="bg-[#F6F6F6] rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <i data-lucide="clock" class="w-4 h-4 text-[#0f4c81] shrink-0"></i>
-              <h2 class="text-xs sm:text-sm font-bold text-[#0f4c81]">ოპერაციის წინ კვებისა და სითხის წესები (ASA / ESAIC 8–6–2)</h2>
+              <i data-lucide="clock" class="w-4 h-4 text-[#C8102E] shrink-0"></i>
+              <h2 class="text-xs sm:text-sm font-bold text-[#111111]">ოპერაციის წინ კვებისა და სითხის წესები (ASA / ESAIC 8–6–2)</h2>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#0f4c81] border border-[#bfd6ee] shrink-0">საინფორმაციო</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#111111] border border-[#E0E0E0] shrink-0">საინფორმაციო</span>
           </div>
           <p class="text-xs text-slate-600">გეგმიური ოპერაციის უსაფრთხოდ ჩასატარებლად გთხოვთ გაეცნოთ და დაიცვათ შემდეგი ვადები:</p>
 
@@ -3127,8 +3167,8 @@
             </div>
           </div>
 
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border-2 border-[#0f4c81]/30 cursor-pointer">
-            <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#0f4c81] rounded shrink-0" />
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border-2 border-[#111111]/30 cursor-pointer">
+            <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#111111] rounded shrink-0" />
             <span class="text-xs sm:text-sm font-semibold text-slate-800">გავეცანი ოპერაციის წინ კვებისა და სითხის მიღების (8–6–2) წესებს და გავითვალისწინებ.</span>
           </label>
         </div>
@@ -3177,7 +3217,7 @@
 
           <div class="flex items-center justify-between text-[11px] text-slate-500">
             <span id="sigStatusText">${state.signature.valid ? `დადასტურებულია • კოდი: ${state.signature.signedPayloadHash}` : 'ხელმოწერა არ არის დადასტურებული'}</span>
-            <button id="btnConfirmSig" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#0f4c81] text-white font-semibold text-xs hover:bg-[#0c3e6b]">
+            <button id="btnConfirmSig" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#111111] text-white font-semibold text-xs hover:bg-[#262626]">
               ხელმოწერის დადასტურება
             </button>
           </div>
@@ -3207,7 +3247,7 @@
           <button id="btnBackToEdit" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             პასუხების გადახედვა
           </button>
-          <button id="btnOpenClinicianFromDone" type="button" class="px-4 py-2 rounded-xl bg-[#0f4c81] text-white text-xs font-semibold hover:bg-[#0c3e6b] flex items-center gap-1.5">
+          <button id="btnOpenClinicianFromDone" type="button" class="px-4 py-2 rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-[#262626] flex items-center gap-1.5">
             <i data-lucide="stethoscope" class="w-4 h-4"></i>
             ანესთეზიოლოგის პანელი (PIN)
           </button>
@@ -3257,7 +3297,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="font-bold text-xs sm:text-sm">${esc(res.model)} <span class="font-normal text-[11px] opacity-90">(${esc(res.version)})</span></div>
-              ${reasonText ? `<div class="text-[11px] text-sky-800 mt-0.5"><span class="font-semibold">რატომ გაიხსნა:</span> ${esc(reasonText)}</div>` : ''}
+              ${reasonText ? `<div class="text-[11px] text-[#5F5F5F] mt-0.5"><span class="font-semibold">რატომ გაიხსნა:</span> ${esc(reasonText)}</div>` : ''}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${statusLabel}</span>
@@ -3269,7 +3309,7 @@
 
           ${res.usedFactors && res.usedFactors.length ? `
             <div class="flex flex-wrap gap-1">
-              ${res.usedFactors.map(f => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white/90 text-[#0f4c81] border border-sky-200 font-medium">${esc(f)}</span>`).join('')}
+              ${res.usedFactors.map(f => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white/90 text-[#111111] border border-[#E0E0E0] font-medium">${esc(f)}</span>`).join('')}
             </div>
           ` : ''}
 
@@ -3295,7 +3335,7 @@
         ${['I', 'II', 'III', 'IV', 'V'].map(cls => {
           const isAutoPick = !c.asaConfirmed && results.asa.status === 'auto' && results.asa.score === cls;
           const btnStyle = isAutoPick
-            ? 'border-[#0f4c81] bg-[#e8f1fa] text-[#0f4c81]'
+            ? 'border-[#111111] bg-[#F6F6F6] text-[#111111]'
             : 'border-slate-300 bg-white text-slate-700';
           return `<button type="button" data-asa-val="${cls}" data-selected="${c.asaConfirmed === cls ? 'true' : 'false'}"
             class="chip-btn px-3 py-1 rounded-lg border ${btnStyle} text-xs font-bold">ASA ${cls}${isAutoPick ? ' • ავტო' : ''}</button>`;
@@ -3416,7 +3456,7 @@
         <div class="text-[11px] font-semibold text-slate-600">პაციენტის პასუხებით არ არის ნაჩვენები (ქირურგიული ჩვენებით დამატება 1 კლიკით):</div>
         <div class="flex flex-wrap gap-1.5">
           ${hidden.map(t => `
-            <button type="button" data-toggle-scale="${t.key}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-sky-50 hover:border-sky-300 hover:text-[#0f4c81]">
+            <button type="button" data-toggle-scale="${t.key}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-[#FDF2F4] hover:border-[#F3C6CE] hover:text-[#C8102E]">
               + ${esc(t.name)}
             </button>
           `).join('')}
@@ -3536,38 +3576,48 @@
     return `
       <div class="space-y-4">
         <!-- Clinician Action Toolbar -->
-        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+        <div class="bg-[#111111] text-white rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs text-sky-300 font-semibold">ანესთეზიოლოგის პანელი • ${APP_VERSION} (Schema v3)</div>
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <svg class="h-5 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
+                  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M0 90 V30 H16 A30 30 0 0 1 16 90 Z"/>
+                    <g transform="translate(69,0)"><path d="M0 48 V90"/><path d="M0 62 A14 14 0 0 1 14 48"/></g>
+                    <path d="M118.1 69.9 L98 90"/><path d="M137.9 69.9 L158 90"/>
+                  </g>
+                  <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+                <span class="text-xs text-slate-300 font-semibold">ანესთეზიოლოგის პანელი • ${APP_VERSION} (Schema v3)</span>
+              </div>
               <div class="text-base font-bold">${esc(state.patient.fullName || 'პაციენტი არ არის შეყვანილი')}</div>
               <div class="text-xs text-slate-300">
                 ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • ბარათი №: ${esc(state.patient.cardNumber || '—')} • პალატა №: ${esc(state.patient.wardNumber || '—')} • შევსება: ${comp.pct}%
               </div>
             </div>
-            <button id="btnReturnPatient" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold hover:bg-slate-700">
+            <button id="btnReturnPatient" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700">
               პაციენტის რეჟიმი
             </button>
           </div>
 
           <div class="flex flex-wrap gap-2 pt-1">
-            <button id="btnPrintOfficial" type="button" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold hover:bg-slate-100 flex items-center gap-1.5">
+            <button id="btnPrintOfficial" type="button" class="px-3 py-1.5 rounded-lg bg-white text-[#111111] text-xs font-bold hover:bg-slate-100 flex items-center gap-1.5">
               <i data-lucide="printer" class="w-3.5 h-3.5"></i>
               ბეჭდვა: მხოლოდ ფორმა IV-300-7/ა
             </button>
-            <button id="btnPrintFull" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold hover:bg-sky-500 flex items-center gap-1.5">
+            <button id="btnPrintFull" type="button" class="px-3 py-1.5 rounded-lg bg-[#C8102E] text-white text-xs font-bold hover:bg-[#A50D26] flex items-center gap-1.5">
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
               ბეჭდვა: ფორმა + ანესთეზ. დანართი
             </button>
-            <button id="btnCopyEmr" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
+            <button id="btnCopyEmr" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               კოპირება EMR-ში
             </button>
-            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
+            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               JSON ექსპორტი
             </button>
-            <label class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1 cursor-pointer">
+            <label class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1 cursor-pointer">
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>
               JSON იმპორტი (v2/v3)
               <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
@@ -3608,31 +3658,31 @@
             </div>
           </div>
 
-          <div id="clinVentStrip" class="rounded-xl bg-[#e8f1fa] border border-[#bfd6ee] p-3 space-y-2">
+          <div id="clinVentStrip" class="rounded-xl bg-[#F6F6F6] border border-[#E0E0E0] p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-[#0f4c81] flex items-center gap-1.5">
-                <i data-lucide="wind" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="text-xs font-bold text-[#111111] flex items-center gap-1.5">
+                <i data-lucide="wind" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
                 დოზირების წონები და პროტექტიული ვენტილაცია (IBW / LBW / VT)
               </span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white text-[#0f4c81] border border-[#bfd6ee]">${esc(asaStripBadge)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#111111] text-white">${esc(asaStripBadge)}</span>
             </div>
             ${anthro.status === 'complete' ? `
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-[#d6e4f2]">
-                  <div class="text-[10px] text-slate-500">IBW (იდეალური)</div>
-                  <div class="font-bold text-slate-900">${anthro.ibw} კგ</div>
+                <div class="bg-white rounded-lg px-2.5 py-1.5 border border-[#E0E0E0]">
+                  <div class="text-[10px] text-[#5F5F5F]">IBW (იდეალური)</div>
+                  <div class="font-bold text-[#111111]">${anthro.ibw} კგ</div>
                 </div>
-                <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-[#d6e4f2]">
-                  <div class="text-[10px] text-slate-500">VT (6–8 მლ/კგ IBW)</div>
-                  <div class="font-bold text-[#0f4c81]">${anthro.vtRange}</div>
+                <div class="bg-white rounded-lg px-2.5 py-1.5 border border-[#E0E0E0]">
+                  <div class="text-[10px] text-[#5F5F5F]">VT (6–8 მლ/კგ IBW)</div>
+                  <div class="font-bold text-[#C8102E]">${anthro.vtRange}</div>
                 </div>
-                <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-[#d6e4f2]">
-                  <div class="text-[10px] text-slate-500">LBW (უცხიმო)</div>
-                  <div class="font-bold text-slate-900">${anthro.lbw} კგ</div>
+                <div class="bg-white rounded-lg px-2.5 py-1.5 border border-[#E0E0E0]">
+                  <div class="text-[10px] text-[#5F5F5F]">LBW (უცხიმო)</div>
+                  <div class="font-bold text-[#111111]">${anthro.lbw} კგ</div>
                 </div>
-                <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-[#d6e4f2]">
-                  <div class="text-[10px] text-slate-500">AdjBW (BMI≥30)</div>
-                  <div class="font-bold text-slate-900">${anthro.adjbw !== null ? anthro.adjbw + ' კგ' : '—'}</div>
+                <div class="bg-white rounded-lg px-2.5 py-1.5 border border-[#E0E0E0]">
+                  <div class="text-[10px] text-[#5F5F5F]">AdjBW (BMI≥30)</div>
+                  <div class="font-bold text-[#111111]">${anthro.adjbw !== null ? anthro.adjbw + ' კგ' : '—'}</div>
                 </div>
               </div>
               ${anthro.ibwNote ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">${esc(anthro.ibwNote)}</div>` : ''}
@@ -3695,7 +3745,7 @@
         <!-- Group 4: Smart Trigger-Driven Inline Calculators (v3.1) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div>
-            <h3 class="text-xs font-bold uppercase tracking-wide text-[#0f4c81]">4. ამ პაციენტისთვის რეკომენდებული კალკულატორები</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wide text-[#111111]">4. ამ პაციენტისთვის რეკომენდებული კალკულატორები</h3>
             <p class="text-[11px] text-slate-500 mt-0.5">პაციენტის პასუხები ავტომატურად ივსება შესაბამის ბარათში — ექიმს რჩება მხოლოდ დარჩენილი კლინიკური დადასტურება.</p>
           </div>
 
@@ -3714,7 +3764,7 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ანესთეზიოლოგის შენიშვნა / დასკვნა</label>
             <textarea id="clinNotes" rows="3" placeholder="პერიოპერაციული გეგმა, სასუნთქი გზების შეფასება, ლაბორატორიული გადამოწმება..."
-              class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-[#0f4c81] focus:outline-none">${esc(c.notes || '')}</textarea>
+              class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none">${esc(c.notes || '')}</textarea>
           </div>
         </div>
       </div>
@@ -4055,6 +4105,7 @@
         <div style="border:1px solid #64748b;padding:5px;font-size:9.5px;min-height:42px;">
           <strong>ანესთეზიოლოგის შენიშვნა:</strong> ${esc(state.clinician.notes || '—')}
         </div>
+        <div style="margin-top:8px;text-align:right;font-size:8px;color:#5F5F5F;">DrX · Created By Dr.Vasil Khachiashvili · ${APP_VERSION}</div>
       `;
     }
 
@@ -4310,14 +4361,14 @@
     const patientFooter = document.getElementById('patientFooter');
 
     if (isClinician) {
-      modeBadge.textContent = 'DR';
+      if (modeBadge) modeBadge.title = 'DrX — ანესთეზიოლოგის პანელი';
       headerTitle.textContent = 'ანესთეზიოლოგის პანელი';
-      headerSubtitle.textContent = 'კლინიკური შეფასება, შკალები და ბეჭდვა';
+      headerSubtitle.textContent = 'ანესთეზიოლოგის პანელი • DrX';
       btnModeLabel.textContent = 'პაციენტი';
       patientProgressWrap.classList.add('hidden');
       patientFooter.classList.add('hidden');
     } else {
-      modeBadge.textContent = 'IV';
+      if (modeBadge) modeBadge.title = 'DrX — წინასაოპერაციო კითხვარი';
       headerTitle.textContent = 'წინასაოპერაციო კითხვარი';
       headerSubtitle.textContent = 'ფორმა №IV-300-7/ა • თოდუას კლინიკა';
       btnModeLabel.textContent = 'ექიმი';
@@ -4334,7 +4385,7 @@
 
       document.getElementById('stepPills').innerHTML = PATIENT_STEPS.map(st => {
         const active = st.id === state.step;
-        return `<button type="button" data-goto-step="${st.id}" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${active ? 'bg-[#0f4c81] text-white border-[#0f4c81]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${st.short}</button>`;
+        return `<button type="button" data-goto-step="${st.id}" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${active ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#5F5F5F] border-[#E0E0E0] hover:bg-slate-50'}">${st.short}</button>`;
       }).join('');
 
       // Missing button in footer (replaces old dangerous "All No" button)

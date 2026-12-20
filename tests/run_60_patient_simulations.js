@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 117-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.38
+ * 118-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.39
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.38') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.38');
+  if (!rep.includes('v0.39') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.39');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -827,7 +827,7 @@ addCase(102, 'v0.35 completed scales emit level + non-prescriptive rec; incomple
   });
 });
 
-addCase(103, 'v0.35 clinician dashboard renders metrics strip, #e8f1fa vent strip, risk grid & icon alerts', () => {
+addCase(103, 'v0.35/v0.39 clinician dashboard renders metrics strip, DrX #F6F6F6 vent strip, risk grid & icon alerts', () => {
   const s = baseHealthy(66, 'female', 82, 162, 'P103');
   s.officialAnswers.q31 = 'yes'; s.texts.q31 = 'პენიცილინი';
   s.modernAnswers.m3_vte = 'unknown';
@@ -835,7 +835,7 @@ addCase(103, 'v0.35 clinician dashboard renders metrics strip, #e8f1fa vent stri
 }, (s, t, r, sum, issues) => {
   const dHtml = api.renderClinicianDashboard();
   if (!dHtml.includes('id="clinCoreMetrics"') || !dHtml.includes('ფუნქციური METs')) issues.push('Core metrics strip missing');
-  if (!dHtml.includes('id="clinVentStrip"') || !dHtml.includes('bg-[#e8f1fa]') || !dHtml.includes('data-lucide="wind"')) issues.push('Branded #e8f1fa ventilation strip missing');
+  if (!dHtml.includes('id="clinVentStrip"') || !dHtml.includes('bg-[#F6F6F6]') || !dHtml.includes('border-[#E0E0E0]') || !dHtml.includes('data-lucide="wind"')) issues.push('DrX #F6F6F6 ventilation strip missing');
   if (!dHtml.includes('id="clinRiskGrid"')) issues.push('3-column risk summary grid missing');
   if (!dHtml.includes('data-lucide="alert-octagon"') || !dHtml.includes('data-lucide="alert-triangle"')) issues.push('Icon-badged Group 1/2 alert cards missing');
 });
@@ -856,7 +856,7 @@ addCase(104, 'v0.35 patient Step 0, Step 5 & Step 6 visual upgrades stay calm & 
   const s5older = api.renderQuestionStep(5);
   if (s5older.includes('card_gyn_lactating')) issues.push('Lactation should be hidden for age > 52');
   const s6 = api.renderStep6ReviewAndSign();
-  ['border-red-200', 'border-amber-200', 'border-sky-200', 'border-teal-200', 'bg-[#e8f1fa]', 'data-lucide="clock"'].forEach(tok => {
+  ['border-red-200', 'border-amber-200', 'border-sky-200', 'border-teal-200', 'bg-[#F6F6F6]', 'data-lucide="clock"'].forEach(tok => {
     if (!s6.includes(tok)) issues.push(`Step 6 fasting card missing ${tok}`);
   });
 });
@@ -1077,16 +1077,16 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.38') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.39') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.38') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.39') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
   if (/<script[^>]+src=["']https?:/i.test(html) || /<link[^>]+href=["']https?:/i.test(html)) {
-    issues.push('External CDN regression in v0.38');
+    issues.push('External CDN regression in v0.39');
   }
 });
 
@@ -1119,6 +1119,45 @@ addCase(117, 'v0.38 auto-computes ASA (I/II/III), Apfel, STOP-Bang & OBESE (>=2)
   s3.modernAnswers.m7_organ_onco = 'yes'; s3.modernChips.m7_organ_onco = ['dialysis'];
   api.setState(s3);
   if (api.calcASA().status !== 'auto' || api.calcASA().score !== 'III') issues.push('Dialysis expected auto ASA III');
+});
+
+// ==================== v0.39 DRX BRAND IDENTITY & ATTRIBUTION TESTS (118) ====================
+addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient buttons & footer attribution', () => {
+  return baseHealthy(42, 'female', 64, 165, 'P118_brand');
+}, (s, t, r, sum, issues) => {
+  const favMatch = html.match(/<link[^>]+rel="icon"[^>]+href="(data:image\/svg\+xml,[^"]+)"/i);
+  if (!favMatch) issues.push('Missing offline data:image/svg+xml favicon');
+  else {
+    const favDec = decodeURIComponent(favMatch[1]);
+    if (!favDec.includes('#C8102E') || !favDec.includes('#111111')) issues.push('Favicon missing DrX #111111 / #C8102E colors');
+  }
+  const badgeMatch = html.match(/id="modeBadge"[\s\S]*?<\/span>/);
+  if (!badgeMatch || !badgeMatch[0].includes('M30 30 L60 60 L90 30') || !badgeMatch[0].includes('#C8102E')) {
+    issues.push('Header #modeBadge missing exact DrX SVG tile icon');
+  }
+  if (/modeBadge\.textContent\s*=/.test(html)) {
+    issues.push('render() must NOT overwrite modeBadge.textContent and wipe DrX SVG');
+  }
+  const dash = api.renderClinicianDashboard();
+  if (!dash.includes('M98 30 L128 60 L158 30') || !dash.includes('#C8102E') || !dash.includes('#FFFFFF')) {
+    issues.push('Clinician toolbar missing inverted DrX lockup SVG');
+  }
+  const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.39')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.39"');
+  }
+  const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
+  if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
+    issues.push('Patient .yn-btn[data-active="yes"] must use calm #111111 (not red)');
+  }
+  api.buildPrintArea('official');
+  if (els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili')) {
+    issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
+  }
+  api.buildPrintArea('full');
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.39')) {
+    issues.push('Full Annex print missing subtle DrX attribution line');
+  }
 });
 
 let passed = 0;

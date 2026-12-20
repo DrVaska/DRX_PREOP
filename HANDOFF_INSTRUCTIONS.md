@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.38)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.39)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.38` (`schemaVersion: 3`, 117/117 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.39` (`schemaVersion: 3`, 118/118 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -23,7 +23,7 @@
    - **Depersonalized Reference PDF:** `docs/official_form_iv_300_7a_reference.pdf` has had patient name, 11-digit personal ID, visit timestamp, and internal record ID metadata redacted. **Never hardcode real patient PII** into code, tests, or demo mode.
 
 2. **Patient UX Rules:**
-   - **Neutral calm styling in Patient Mode:** Selected `დიახ`/`არა` buttons use calm clinical blue/slate (never alarming red).
+   - **Neutral calm styling in Patient Mode:** Selected `დიახ`/`არა` buttons use calm DrX charcoal/slate (`#111111`/`#52525b`, never alarming red).
    - **Compact inline `32px` buttons** (`min-height: 32px`), zero scroll-jump on tap (`render(false)`).
    - **Zero `"ყველა არა"` (All-No) button** — replaced with `"გამოტოვებული (N)"` jump-to-first-missing navigation.
    - **ASA/ESAIC 8–6–2 Fasting Card:** Informational only (no last-food/last-drink time inputs), using the 4 custom minimalist white-background 3D illustrations (`app/assets/fasting_*.jpg`) + acknowledgment checkbox.

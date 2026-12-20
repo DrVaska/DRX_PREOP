@@ -1,5 +1,17 @@
 # Changelog
 
+## `v0.39` (2026-12-20) — DrX Brand Identity, Logo, Palette & Footer Attribution
+
+- **DrX Visual Identity (Offline & Calm Patient Mode):**
+  - Replaced legacy blue tokens (`#0f4c81`, `#e8f1fa`) with the DrX palette: charcoal black `#111111`, precision crimson `#C8102E`, paper `#F6F6F6`, hairline `#E0E0E0`, and muted ink `#5F5F5F`.
+  - Embedded exact DrX rounded-tile SVG icon in `#modeBadge` (preserved across `render()` mode switches), inverted DrX lockup SVG in the dark `#111111` Clinician Action Toolbar, and an offline `data:image/svg+xml` favicon.
+  - Preserved calm non-alarming Patient Mode buttons (`#111111` active Yes, `#52525b` No, `#737373` unknown — never red) and clinical semantic colors (`emerald`/`amber`/`orange`/`red`) on risk cards and 8–6–2 fasting illustrations.
+  - Added `#C8102E` precision progress bar, `#FDF2F4`/`#C8102E` `#btnFeedback` & `#reviewBanner`, `#C8102E` `#btnPrintFull` CTA, and `#F6F6F6`/`#E0E0E0` `#clinVentStrip` with `#C8102E` `VT` highlight.
+- **Footer & Annex Attribution:**
+  - Added `#brandAttribution` with DrX lockup SVG and `"Created By Dr.Vasil Khachiashvili · v0.39"` (hidden on print via `no-print`).
+  - Added a subtle monochrome attribution line at the bottom of the Anesthesiology Annex (`mode === 'full'`) ONLY — legal Official Form №IV-300-7/ა print remains completely clean.
+- **QA:** Added Case `118` and updated Cases `78`/`103`/`104`/`116` (**118/118** passing).
+
 ## `v0.38` (2026-12-20) — Automatic Patient-Derivable Clinical Scoring (`ავტო`)
 
 - **Minimal Clinician Clicks (Auto-Compute with 1-Click Override):**
