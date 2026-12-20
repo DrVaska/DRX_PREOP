@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.39)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.40)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.39` (`schemaVersion: 3`, 118/118 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.40` (`schemaVersion: 3`, 121/121 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---

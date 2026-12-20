@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 118-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.39
+ * 121-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.40
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.39') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.39');
+  if (!rep.includes('v0.40') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1077,16 +1077,16 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.39') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.40') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.39') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.40') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
   if (/<script[^>]+src=["']https?:/i.test(html) || /<link[^>]+href=["']https?:/i.test(html)) {
-    issues.push('External CDN regression in v0.39');
+    issues.push('External CDN regression in v0.40');
   }
 });
 
@@ -1143,8 +1143,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.39')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.39"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.40')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.40"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1155,8 +1155,92 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.39')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.40')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
+  }
+});
+
+// ==================== v0.40 VISIT SCHEDULING, TRIAGE & CALENDAR QUEUE (119–121) ====================
+addCase(119, 'v0.40 visit date/time fields, 15-min slots, ?visit= parser, hash binding & clean Official print', () => {
+  const s = baseHealthy(38, 'female', 62, 165, 'P119_visit');
+  s.patient.visitDate = '2026-12-22';
+  s.patient.visitTime = '10:30';
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!Array.isArray(api.VISIT_TIME_SLOTS) || api.VISIT_TIME_SLOTS.length !== 37 || api.VISIT_TIME_SLOTS[0] !== '09:00' || api.VISIT_TIME_SLOTS[36] !== '18:00') {
+    issues.push(`Expected 37 15-min slots 09:00–18:00, got ${api.VISIT_TIME_SLOTS && api.VISIT_TIME_SLOTS.length}`);
+  }
+  const p1 = api.parseVisitParam('2026-12-22T10:30');
+  const p2 = api.parseVisitParam('2026-12-22');
+  const p3 = api.parseVisitParam('bad-value');
+  if (p1.visitDate !== '2026-12-22' || p1.visitTime !== '10:30') issues.push(`parseVisitParam failed for ISO datetime: ${JSON.stringify(p1)}`);
+  if (p2.visitDate !== '2026-12-22' || p2.visitTime !== '') issues.push(`parseVisitParam failed for date-only: ${JSON.stringify(p2)}`);
+  if (p3.visitDate !== '' || p3.visitTime !== '') issues.push(`parseVisitParam accepted invalid string: ${JSON.stringify(p3)}`);
+  const h1 = api.computePayloadHash(s);
+  s.patient.visitTime = '11:00';
+  const h2 = api.computePayloadHash(s);
+  if (h1 === h2) issues.push('computePayloadHash() must bind patient.visitTime');
+  const s0 = api.renderStep0();
+  if (!s0.includes('id="p_visitDate"') || !s0.includes('id="p_visitTime"') || !s0.includes('კონსულტაციის (ვიზიტის) დრო')) {
+    issues.push('Step 0 missing visit date/time controls');
+  }
+  const rep = api.buildPlainTextReport();
+  if (!rep.includes('ვიზიტის დრო: 22.12.2026 • 11:00')) issues.push(`EMR report missing visit time: ${rep.slice(0, 300)}`);
+  api.buildPrintArea('official');
+  if (els.printArea.innerHTML.includes('ვიზიტი: 22.12.2026')) issues.push('Official Form IV-300-7/a print MUST NOT include Annex visit stamp');
+  api.buildPrintArea('full');
+  if (!els.printArea.innerHTML.includes('ვიზიტი: 22.12.2026 • 11:00')) issues.push('Full Annex print missing visit time');
+});
+
+addCase(120, 'v0.40 computeTriageSummary() stratifies low/moderate/high with DrX colors & short reason chips', () => {
+  return baseHealthy(30, 'female', 58, 165, 'P120_low');
+}, (s, t, r, sum, issues) => {
+  const low = api.computeTriageSummary(s);
+  if (low.level !== 'low' || !low.rowClass.includes('bg-white') || !low.rowClass.includes('border-emerald-500')) {
+    issues.push(`Healthy 30F expected low/white/emerald, got ${low.level} / ${low.rowClass}`);
+  }
+  const unsigned = baseHealthy(30, 'female', 58, 165, 'P120_unsigned');
+  unsigned.signature.valid = false;
+  unsigned.signature.signedPayloadHash = '';
+  unsigned.signature.dataUrl = '';
+  const modUnsigned = api.computeTriageSummary(unsigned);
+  if (modUnsigned.level !== 'moderate' || !modUnsigned.rowClass.includes('bg-amber-50') || !modUnsigned.reasons.includes('ხელმოწერა აკლია')) {
+    issues.push(`Unsigned healthy patient must be moderate/amber (not high), got ${modUnsigned.level} / ${modUnsigned.reasons.join(',')}`);
+  }
+  const high = baseHealthy(67, 'male', 98, 174, 'P120_high');
+  high.officialAnswers.q31 = 'yes'; high.texts.q31 = 'პენიცილინი';
+  high.officialAnswers.q34 = 'yes'; high.texts.q34 = 'ელიქვისი 5მგ';
+  high.modernAnswers.m9_anticoag = 'yes'; high.modernChips.m9_anticoag = ['apixaban'];
+  high.modernAnswers.m5_osa = 'yes'; high.modernChips.m5_osa = ['snore', 'tired'];
+  const hi = api.computeTriageSummary(high);
+  if (hi.level !== 'high' || !hi.rowClass.includes('bg-[#FDF2F4]') || !hi.rowClass.includes('border-[#C8102E]')) {
+    issues.push(`High-risk patient expected high/#FDF2F4/#C8102E, got ${hi.level} / ${hi.rowClass}`);
+  }
+  if (!hi.reasons.some(x => x.includes('ანტიკოაგულანტი')) || !hi.reasons.some(x => x.includes('ალერგია'))) {
+    issues.push(`High-risk short triage chips missing expected tags: ${hi.reasons.join(' | ')}`);
+  }
+});
+
+addCase(121, 'v0.40 buildDemoQueue() 9 patients, calendar queue UI, საყურადღებო column & upsert sync', () => {
+  return baseHealthy(45, 'female', 68, 166, 'P121_sync');
+}, (s, t, r, sum, issues) => {
+  const demo = api.buildDemoQueue();
+  if (!Array.isArray(demo) || demo.length !== 9) issues.push(`Expected 9 demo queue patients, got ${demo && demo.length}`);
+  const dates = new Set(demo.map(x => x.data.patient.visitDate));
+  if (dates.size < 3) issues.push(`Demo queue should span 3 days, got ${dates.size}`);
+  api.setQueueRecords(demo);
+  const qHtml = api.renderClinicianQueue();
+  ['id="clinCalendarCard"', 'id="clinQueueList"', 'საყურადღებო', 'bg-[#FDF2F4]', 'bg-amber-50', 'border-emerald-500', 'გიორგი მაისურაძე', 'ნინო ბერიძე'].forEach(tok => {
+    if (!qHtml.includes(tok)) issues.push(`Clinician queue missing ${tok}`);
+  });
+  s.patient.visitDate = demo[0].data.patient.visitDate;
+  s.patient.visitTime = '15:45';
+  api.setState(s);
+  const addedId = api.upsertCurrentPatientIntoQueue();
+  if (!addedId) issues.push('upsertCurrentPatientIntoQueue() failed to return ID');
+  const qHtml2 = api.renderClinicianQueue();
+  if (!qHtml2.includes('P121_sync') || !qHtml2.includes('15:45')) {
+    issues.push('Newly upserted patient missing from clinician queue render');
   }
 });
 

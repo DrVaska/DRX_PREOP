@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.39)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.40)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -74,6 +74,7 @@
     .justify-end { justify-content: flex-end; }
     .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
     .col-span-2 { grid-column: span 2 / span 2; }
     .gap-1 { gap: 0.25rem; }
     .gap-1\.5 { gap: 0.375rem; }
@@ -82,6 +83,9 @@
     .gap-3 { gap: 0.75rem; }
 
     /* Sizing */
+    .w-1\.5 { width: 0.375rem; }
+    .w-2 { width: 0.5rem; }
+    .h-2 { height: 0.5rem; }
     .w-3\.5 { width: 0.875rem; }
     .h-3\.5 { height: 0.875rem; }
     .w-4 { width: 1rem; }
@@ -130,6 +134,8 @@
     .mb-1 { margin-bottom: 0.25rem; }
     .mb-1\.5 { margin-bottom: 0.375rem; }
     .mb-2 { margin-bottom: 0.5rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
     .p-2 { padding: 0.5rem; }
     .p-2\.5 { padding: 0.625rem; }
     .p-3 { padding: 0.75rem; }
@@ -192,7 +198,9 @@
     .uppercase { text-transform: uppercase; }
     .underline { text-decoration-line: underline; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-left { text-align: left; }
     .text-center { text-align: center; }
+    .text-right { text-align: right; }
     .list-disc { list-style-type: disc; }
 
     /* Colors */
@@ -265,6 +273,7 @@
     .bg-orange-100 { background-color: #ffedd5; }
     .bg-emerald-50 { background-color: #ecfdf5; }
     .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-500 { background-color: #10b981; }
     .bg-red-50 { background-color: #fef2f2; }
     .bg-red-100 { background-color: #fee2e2; }
     .bg-red-600 { background-color: #dc2626; }
@@ -273,6 +282,7 @@
     /* Borders & Radii */
     .border { border-width: 1px; }
     .border-2 { border-width: 2px; }
+    .border-l-4 { border-left-width: 4px; }
     .border-t { border-top-width: 1px; }
     .border-b { border-bottom-width: 1px; }
     .border-dashed { border-style: dashed; }
@@ -296,8 +306,10 @@
     .border-teal-200\/80 { border-color: rgba(153, 246, 228, 0.8); }
     .border-amber-200 { border-color: #fde68a; }
     .border-amber-300 { border-color: #fcd34d; }
+    .border-amber-400 { border-color: #fbbf24; }
     .border-orange-200 { border-color: #fed7aa; }
     .border-emerald-200 { border-color: #a7f3d0; }
+    .border-emerald-500 { border-color: #10b981; }
     .border-red-200 { border-color: #fecaca; }
     .rounded { border-radius: 0.25rem; }
     .rounded-md { border-radius: 0.375rem; }
@@ -320,6 +332,7 @@
     .hover\:bg-\[\#262626\]:hover { background-color: #262626; }
     .hover\:bg-\[\#A50D26\]:hover { background-color: #A50D26; }
     .hover\:bg-\[\#FDF2F4\]:hover { background-color: #FDF2F4; }
+    .hover\:bg-\[\#FCE7EB\]:hover { background-color: #FCE7EB; }
     .hover\:bg-red-100:hover { background-color: #fee2e2; }
     .hover\:bg-slate-50:hover { background-color: #f8fafc; }
     .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
@@ -347,12 +360,24 @@
     @media (min-width: 640px) {
       .sm\:block { display: block; }
       .sm\:inline { display: inline; }
+      .sm\:flex { display: flex; }
+      .sm\:grid { display: grid; }
       .sm\:flex-none { flex: none; }
+      .sm\:items-center { align-items: center; }
+      .sm\:justify-between { justify-content: space-between; }
+      .sm\:justify-end { justify-content: flex-end; }
+      .sm\:w-56 { width: 14rem; }
       .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .sm\:col-span-1 { grid-column: span 1 / span 1; }
       .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:col-span-3 { grid-column: span 3 / span 3; }
+      .sm\:col-span-4 { grid-column: span 4 / span 4; }
+      .sm\:col-span-5 { grid-column: span 5 / span 5; }
       .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:text-right { text-align: right; }
       .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
       .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
     }
@@ -459,7 +484,7 @@
 
   <!-- Top Header -->
   <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E0E0E0] shadow-sm">
-    <div class="max-w-2xl mx-auto px-4 py-2.5">
+    <div id="headerInner" class="max-w-2xl mx-auto px-4 py-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -512,7 +537,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="no-print flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-4 pb-28">
+  <main id="mainWrap" class="no-print flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-4 pb-28">
     <div id="stepContainer"></div>
     <div id="brandAttribution" class="no-print mt-6 pt-3 border-t border-[#E0E0E0] flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#5F5F5F]">
       <svg class="h-4 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
@@ -523,7 +548,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.39</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.40</span></span>
     </div>
   </main>
 
@@ -614,9 +639,10 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.39';
+  const APP_VERSION = 'v0.40';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
+  const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
   const CLINICIAN_PIN = '1234';
   const FEEDBACK_FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSeWbPEG6rq4QgUAijkKmWiuSSFuFZehvugEe9h49Vlwfw243A/viewform';
   const FEEDBACK_CTX_ENTRY = 'entry.2019511861';
@@ -626,6 +652,8 @@
     'alert-circle': '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
     'alert-octagon': '<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
     'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    'calendar': '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
     'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     'chevron-left': '<path d="m15 18-6-6 6-6"/>',
     'chevron-right': '<path d="m9 18 6-6-6-6"/>',
@@ -638,11 +666,13 @@
     'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     'message-square-plus': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/>',
     'printer': '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+    'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     'shield-alert': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
     'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     'stethoscope': '<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>',
     'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
     'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+    'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     'wind': '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'
   };
 
@@ -946,6 +976,8 @@
         age: '',
         sex: '', // 'female' | 'male' | ''
         date: dateStr,
+        visitDate: '', // 'YYYY-MM-DD'
+        visitTime: '', // 'HH:MM'
         cardNumber: '',
         wardNumber: '',
         department: 'საოპერაციო და ქირურგიული სტაციონარი',
@@ -1038,6 +1070,8 @@
         age: s.patient.age,
         sex: s.patient.sex,
         date: s.patient.date,
+        visitDate: s.patient.visitDate || '',
+        visitTime: s.patient.visitTime || '',
         cardNumber: s.patient.cardNumber,
         wardNumber: s.patient.wardNumber,
         weight: s.patient.weight,
@@ -1122,6 +1156,7 @@
     const p = s.patient || {};
     if (String(p.fullName || '').trim() || String(p.personalId || '').trim() || String(p.age || '').trim() ||
         String(p.sex || '').trim() || String(p.weight || '').trim() || String(p.height || '').trim() ||
+        String(p.visitDate || '').trim() || String(p.visitTime || '').trim() ||
         String(p.cardNumber || '').trim() || String(p.wardNumber || '').trim() || p.npoAcknowledged) {
       return true;
     }
@@ -1275,6 +1310,83 @@
       }
     }
   }
+
+  // ==================== VISIT TIME, URL PRE-FILL & CALENDAR HELPERS (v0.40) ====================
+  const VISIT_TIME_SLOTS = (() => {
+    const slots = [];
+    for (let h = 9; h <= 18; h++) {
+      for (let m = 0; m < 60; m += 15) {
+        if (h === 18 && m > 0) break;
+        slots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+      }
+    }
+    return slots;
+  })();
+
+  const KA_MONTHS = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+  const KA_WEEKDAYS_SHORT = ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'];
+
+  function formatLocalDate(offsetDays = 0) {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + offsetDays);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function formatDateKA(isoDate) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+    if (!m) return String(isoDate || '');
+    return `${m[3]}.${m[2]}.${m[1]}`;
+  }
+
+  function formatVisitLabel(p) {
+    if (!p) return '';
+    const d = p.visitDate ? formatDateKA(p.visitDate) : '';
+    const t = p.visitTime ? String(p.visitTime).trim() : '';
+    if (d && t) return `${d} • ${t}`;
+    return d || t || '';
+  }
+
+  function parseVisitParam(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { visitDate: '', visitTime: '' };
+    const dt = /^(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})$/.exec(s);
+    if (dt) {
+      const [, d, t] = dt;
+      const [hh, mm] = t.split(':').map(Number);
+      const validTime = hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59;
+      return { visitDate: d, visitTime: validTime ? t : '' };
+    }
+    const dOnly = /^(\d{4}-\d{2}-\d{2})$/.exec(s);
+    if (dOnly) return { visitDate: dOnly[1], visitTime: '' };
+    return { visitDate: '', visitTime: '' };
+  }
+
+  function applyUrlParams() {
+    try {
+      if (typeof window.location !== 'object' || !window.location || !window.location.search) return;
+      const params = new URLSearchParams(window.location.search);
+      const visitRaw = params.get('visit');
+      const vDateParam = params.get('visitDate');
+      const vTimeParam = params.get('visitTime');
+      let changed = false;
+      if (visitRaw) {
+        const parsed = parseVisitParam(visitRaw);
+        if (parsed.visitDate && !state.patient.visitDate) { state.patient.visitDate = parsed.visitDate; changed = true; }
+        if (parsed.visitTime && !state.patient.visitTime) { state.patient.visitTime = parsed.visitTime; changed = true; }
+      }
+      if (vDateParam && /^\d{4}-\d{2}-\d{2}$/.test(vDateParam) && !state.patient.visitDate) {
+        state.patient.visitDate = vDateParam; changed = true;
+      }
+      if (vTimeParam && /^\d{2}:\d{2}$/.test(vTimeParam) && !state.patient.visitTime) {
+        state.patient.visitTime = vTimeParam; changed = true;
+      }
+      if (changed) saveState();
+    } catch (e) {}
+  }
+
+  applyUrlParams();
 
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -2957,6 +3069,29 @@
         <div class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3.5">
           <h2 class="text-sm font-bold text-[#111111]">პაციენტის საიდენტიფიკაციო მონაცემები</h2>
 
+          <div class="p-3 rounded-xl bg-[#F6F6F6] border border-[#E0E0E0] space-y-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
+              <span>კონსულტაციის (ვიზიტის) დრო</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#5F5F5F] mb-1">ვიზიტის თარიღი</label>
+                <input id="p_visitDate" type="date" data-p="visitDate" value="${esc(p.visitDate || '')}"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-[#111111] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[#5F5F5F] mb-1">ვიზიტის დრო (15-წთ. ინტერვალი)</label>
+                <select id="p_visitTime" data-p="visitTime"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-[#111111] focus:outline-none">
+                  <option value="">— აირჩიეთ დრო —</option>
+                  ${(p.visitTime && !VISIT_TIME_SLOTS.includes(p.visitTime)) ? `<option value="${esc(p.visitTime)}" selected>${esc(p.visitTime)}</option>` : ''}
+                  ${VISIT_TIME_SLOTS.map(slot => `<option value="${slot}" ${p.visitTime === slot ? 'selected' : ''}>${slot}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-600 mb-1">გვარი, სახელი *</label>
@@ -2971,7 +3106,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">თარიღი</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">შევსების თარიღი</label>
               <input id="p_date" type="datetime-local" data-p="date" value="${esc(p.date)}"
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
@@ -3227,6 +3362,7 @@
   }
 
   function renderPatientCompletedScreen() {
+    const visitLbl = formatVisitLabel(state.patient);
     return `
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center space-y-4 mt-4">
         <div class="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 mx-auto flex items-center justify-center">
@@ -3238,6 +3374,12 @@
             გმადლობთ, ${esc(state.patient.fullName || 'პაციენტო')}. თქვენი პასუხები და ხელმოწერა დაფიქსირებულია. გთხოვთ გადასცეთ მოწყობილობა ანესთეზიოლოგს ან მედდას.
           </p>
         </div>
+        ${visitLbl ? `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F6F6F6] border border-[#E0E0E0] text-xs font-semibold text-[#111111]">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
+            <span>ვიზიტი: ${esc(visitLbl)}</span>
+          </div>
+        ` : ''}
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-500 font-mono">
           <span>ხელმოწერის კოდი: ${esc(state.signature.signedPayloadHash || '—')}</span>
           <span>•</span>
@@ -3527,6 +3669,604 @@
     `;
   }
 
+  // ==================== TRIAGE ENGINE & CLINICIAN CALENDAR QUEUE (v0.40) ====================
+  function withTempState(targetState, fn) {
+    const prev = state;
+    state = targetState;
+    try {
+      return fn();
+    } finally {
+      state = prev;
+    }
+  }
+
+  function extractShortTriageReason(msg) {
+    const raw = String(msg || '');
+    if (raw.includes('ალერგია')) {
+      const m = /\(([^)]+)\)/.exec(raw);
+      return m ? `ალერგია: ${m[1].slice(0, 24)}` : 'ალერგია';
+    }
+    if (raw.includes('ანტიკოაგულანტი') || raw.includes('ანტიაგრეგანტი')) return 'ანტიკოაგულანტი';
+    if (raw.includes('GLP-1')) return 'GLP-1';
+    if (raw.includes('SGLT-2')) return 'SGLT-2';
+    if (raw.includes('ინსულინ')) return 'ინსულინი';
+    if (raw.includes('სტეროიდ')) return 'სტეროიდი';
+    if (raw.includes('CIED') || raw.includes('PM/ICD')) return 'CIED (PM/ICD)';
+    if (raw.includes('კორონარული სტენტი')) return 'სტენტი / DAPT';
+    if (raw.includes('ხელოვნური გულის სარქველი')) return 'ხელოვნური სარქველი';
+    if (raw.includes('რთული ინტუბაცია') || raw.includes('MH')) return 'რთული ინტუბაცია / MH';
+    if (raw.includes('ჰემოდიალიზი') || raw.includes('AV ფისტულა')) return 'დიალიზი / AV ფისტულა';
+    if (raw.includes('მასტექტომია')) return 'მასტექტომია';
+    if (raw.includes('სისხლის გადასხმაზე უარი')) return 'სისხლზე უარი';
+    if (raw.includes('ორსულობა')) return 'ორსულობა';
+    if (raw.includes('მოსვენებისას')) return 'სტენოკარდია/ქოშინი';
+    if (raw.includes('ღამის სტენოკარდია') || raw.includes('PND')) return 'ორთოპნოე / PND';
+    if (raw.includes('სინკოპე')) return 'სინკოპე';
+    if (raw.includes('თავის ტკივილი ღებინებით')) return 'თავის ტკივილი+ღებინება';
+    if (raw.includes('<4 METs')) return '<4 METs';
+    if (raw.includes('ნეიროკუნთოვანი') || raw.includes('მიასთენია')) return 'ნეიროკუნთოვანი';
+    if (raw.includes('კისრის ან პირის')) return 'კისრის/პირის შეზღ.';
+    if (raw.includes('ჟანგბადოთერაპია')) return 'სახლის O2';
+    if (raw.includes('რესპირატორული ინფექცია')) return 'რესპ. ინფექცია';
+    if (raw.includes('სისხლიანი ნახველი') || raw.includes('ჰემოპტიზი')) return 'ჰემოპტიზი';
+    if (raw.includes('ჩირქოვანი ნახველი')) return 'ჩირქოვანი ნახველი';
+    if (raw.includes('ყლაპვის გაძნელება') || raw.includes('დისფაგია')) return 'დისფაგია';
+    if (raw.includes('მელენა')) return 'მელენა';
+    if (raw.includes('ნარკოტიკული')) return 'ნარკოტიკ. საშუალებები';
+    if (raw.includes('BMI ≥ 40')) return 'BMI ≥ 40';
+    if (raw.includes('BMI < 16')) return 'BMI < 16';
+    const colon = raw.indexOf(':');
+    return (colon > 0 ? raw.slice(0, colon) : raw).slice(0, 26);
+  }
+
+  function computeTriageSummary(targetState) {
+    const s = targetState || state;
+    return withTempState(s, () => {
+      const comp = computeCompletion();
+      const dv = validateDemographics(s.patient);
+      const anthro = calcAnthropometrics();
+      const asa = calcASA();
+      const stopBang = calcStopBang();
+      const obese = calcOBESE();
+      const snaq = calcSNAQ();
+      const summary = buildClinicianSummary();
+      const realImmediate = summary.immediate.filter(x => !x.startsWith('ხელმოწერა არ არის'));
+      const sbScored = stopBang.status === 'complete' || stopBang.status === 'auto';
+      const obScored = obese.status === 'complete' || obese.status === 'auto';
+
+      const isHigh = realImmediate.length > 0 ||
+        ['III', 'IV', 'V'].includes(asa.score) ||
+        (sbScored && stopBang.score >= 5) ||
+        (snaq.status === 'complete' && snaq.score >= 3);
+
+      const isModerate = !isHigh && (
+        summary.verify.length > 0 ||
+        !s.signature.valid ||
+        comp.pct < 100 ||
+        asa.score === 'II' ||
+        (sbScored && stopBang.score >= 3) ||
+        (obScored && obese.score >= 2) ||
+        (anthro.status === 'complete' && anthro.bmi >= 30) ||
+        (dv.ageValid && dv.age >= 65) ||
+        (snaq.status === 'complete' && snaq.score === 2)
+      );
+
+      const level = isHigh ? 'high' : (isModerate ? 'moderate' : 'low');
+      const levelLabel = level === 'high' ? 'მაღალი რისკი' : (level === 'moderate' ? 'ზომიერი რისკი' : 'დაბალი რისკი');
+      const rowClass = level === 'high'
+        ? 'bg-[#FDF2F4] border-l-4 border-[#C8102E] hover:bg-[#FCE7EB]'
+        : (level === 'moderate'
+          ? 'bg-amber-50 border-l-4 border-amber-400 hover:bg-amber-100'
+          : 'bg-white border-l-4 border-emerald-500 hover:bg-slate-50');
+      const badgeClass = level === 'high'
+        ? 'bg-[#FDF2F4] text-[#C8102E] border-[#F3C6CE]'
+        : (level === 'moderate'
+          ? 'bg-amber-100 text-amber-900 border-amber-300'
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200');
+
+      const reasons = [];
+      const addReason = (txt) => {
+        if (txt && !reasons.includes(txt)) reasons.push(txt);
+      };
+      realImmediate.forEach(msg => addReason(extractShortTriageReason(msg)));
+      if (sbScored && stopBang.score >= 5) addReason(`STOP-Bang ${stopBang.score}/${stopBang.status === 'complete' ? 8 : 7}`);
+      if (snaq.status === 'complete' && snaq.score >= 3) addReason(`SNAQ ${snaq.score}/7`);
+      if (level !== 'high') {
+        if (sbScored && stopBang.score >= 3) addReason(`STOP-Bang ${stopBang.score}/${stopBang.status === 'complete' ? 8 : 7}`);
+        if (obScored && obese.score >= 2) addReason(`OBESE ${obese.score}+/5`);
+        if (anthro.status === 'complete' && anthro.bmi >= 30) addReason(`BMI ${anthro.bmi}`);
+        if (dv.ageValid && dv.age >= 65) addReason(`ასაკი ${dv.age}+ (CFS)`);
+        if (snaq.status === 'complete' && snaq.score === 2) addReason(`SNAQ ${snaq.score}/7`);
+        if (summary.verify.length > 0) addReason(`${summary.verify.length} „არ ვიცი“/კონფლიქტი`);
+        if (!s.signature.valid) addReason('ხელმოწერა აკლია');
+        else if (comp.pct < 100) addReason(`არასრული ${comp.pct}%`);
+      } else if (summary.verify.length > 0) {
+        addReason(`${summary.verify.length} დასაზუსტებელი`);
+      }
+
+      const asaLabel = asa.status === 'complete'
+        ? `ASA ${asa.score}`
+        : (asa.status === 'auto' ? `ASA ${asa.score} (ავტო)` : '—');
+
+      return {
+        level,
+        levelLabel,
+        rowClass,
+        badgeClass,
+        reasons,
+        immediateCount: realImmediate.length,
+        verifyCount: summary.verify.length,
+        asaScore: asa.score,
+        asaStatus: asa.status,
+        asaLabel,
+        bmi: anthro.status === 'complete' ? anthro.bmi : null,
+        completionPct: comp.pct,
+        signatureValid: Boolean(s.signature && s.signature.valid)
+      };
+    });
+  }
+
+  function makeDemoRecord(opts) {
+    const d = defaultState();
+    d.isDemo = true;
+    d.mode = 'clinician';
+    d.patientCompleted = opts.completed !== false;
+    d.patient = Object.assign(d.patient, {
+      fullName: opts.name,
+      personalId: opts.pid,
+      age: String(opts.age),
+      sex: opts.sex,
+      weight: String(opts.weight),
+      height: String(opts.height),
+      visitDate: opts.visitDate,
+      visitTime: opts.visitTime,
+      cardNumber: opts.card,
+      wardNumber: opts.ward || '',
+      npoAcknowledged: opts.npo !== false
+    });
+    OFFICIAL_ITEMS.forEach(item => {
+      if (!item.textOnly) d.officialAnswers[item.id] = 'no';
+      if (item.subs && item.alwaysShowSubs) {
+        item.subs.forEach(sub => { d.officialAnswers[sub.id] = 'no'; });
+      }
+    });
+    SNAQ_ITEMS.forEach(sn => { d.snaqAnswers[sn.id] = 'no'; });
+    MODERN_ITEMS.forEach(m => { d.modernAnswers[m.id] = m.safeYes ? 'yes' : 'no'; });
+    if (opts.sex === 'female') d.gyn.pregnant = 'no';
+    if (typeof opts.customize === 'function') opts.customize(d);
+    if (opts.signed !== false) {
+      d.signature = {
+        dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        strokeLengthPx: 120,
+        strokePoints: 30,
+        signedAt: `${opts.visitDate} 08:15`,
+        signedPayloadHash: computePayloadHash(d),
+        valid: true,
+        invalidatedReason: ''
+      };
+    }
+    return {
+      id: opts.id,
+      reviewStatus: opts.reviewStatus || 'new',
+      isDemoRecord: true,
+      data: d
+    };
+  }
+
+  function buildDemoQueue() {
+    const today = formatLocalDate(0);
+    const tomorrow = formatLocalDate(1);
+    const dayAfter = formatLocalDate(2);
+    return [
+      makeDemoRecord({
+        id: 'demo_q1', name: 'გიორგი მაისურაძე', pid: '01000000001', age: 67, sex: 'male', weight: 98, height: 174,
+        visitDate: today, visitTime: '09:30', card: 'DEMO-4120', ward: '408', reviewStatus: 'new',
+        customize: (d) => {
+          d.officialAnswers.q4 = 'yes'; d.officialAnswers.q9_b = 'yes'; d.officialAnswers.q26 = 'yes';
+          d.officialAnswers.q31 = 'yes'; d.texts.q31 = 'პენიცილინი — ჭინჭრის ციება';
+          d.officialAnswers.q34 = 'yes'; d.texts.q34 = 'კარდიომაგნილი 75მგ, ოზემპიკი 1მგ';
+          d.modernAnswers.m5_osa = 'yes'; d.modernChips.m5_osa = ['snore', 'tired'];
+          d.modernAnswers.m9_anticoag = 'yes'; d.modernChips.m9_anticoag = ['aspirin']; d.modernLastDose.m9_anticoag = 'yesterday';
+          d.modernAnswers.m10_diabetes_weight = 'yes'; d.modernChips.m10_diabetes_weight = ['glp1']; d.modernLastDose.m10_diabetes_weight = '2_3_days';
+        }
+      }),
+      makeDemoRecord({
+        id: 'demo_q2', name: 'ნინო ბერიძე', pid: '01000000002', age: 31, sex: 'female', weight: 59, height: 166,
+        visitDate: today, visitTime: '10:00', card: 'DEMO-4121', ward: '302', reviewStatus: 'reviewed'
+      }),
+      makeDemoRecord({
+        id: 'demo_q3', name: 'თამარ კაპანაძე', pid: '01000000003', age: 58, sex: 'female', weight: 86, height: 163,
+        visitDate: today, visitTime: '10:45', card: 'DEMO-4122', ward: '310', reviewStatus: 'new',
+        customize: (d) => {
+          d.officialAnswers.q4 = 'yes';
+          d.officialAnswers.q34 = 'yes'; d.texts.q34 = 'ამლოდიპინი 5მგ';
+          d.modernAnswers.m11_prev_anesth = 'unknown';
+        }
+      }),
+      makeDemoRecord({
+        id: 'demo_q4', name: 'დავით ლომიძე', pid: '01000000004', age: 72, sex: 'male', weight: 78, height: 175,
+        visitDate: today, visitTime: '11:30', card: 'DEMO-4123', ward: '412', reviewStatus: 'new',
+        customize: (d) => {
+          d.officialAnswers.q3 = 'yes'; d.officialAnswers.q5 = 'yes';
+          d.officialAnswers.q34 = 'yes'; d.texts.q34 = 'ელიქვისი 5მგ, ბისოპროლოლი 5მგ';
+          d.modernAnswers.m2_cied = 'yes'; d.modernChips.m2_cied = ['pacemaker'];
+          d.modernAnswers.m9_anticoag = 'yes'; d.modernChips.m9_anticoag = ['apixaban']; d.modernLastDose.m9_anticoag = 'yesterday';
+        }
+      }),
+      makeDemoRecord({
+        id: 'demo_q5', name: 'ეკა გელაშვილი', pid: '01000000005', age: 44, sex: 'female', weight: 79, height: 160,
+        visitDate: today, visitTime: '13:15', card: 'DEMO-4124', ward: '215', reviewStatus: 'new',
+        customize: (d) => {
+          d.officialAnswers.q26 = 'yes';
+          d.officialAnswers.q34 = 'yes'; d.texts.q34 = 'მეტფორმინი 850მგ';
+        }
+      }),
+      makeDemoRecord({
+        id: 'demo_q6', name: 'ზურაბ ჩხეიძე', pid: '01000000006', age: 61, sex: 'male', weight: 82, height: 178,
+        visitDate: tomorrow, visitTime: '09:45', card: 'DEMO-4125', ward: '401', reviewStatus: 'new',
+        customize: (d) => {
+          d.officialAnswers.q19 = 'yes';
+          d.modernAnswers.m7_organ_onco = 'yes'; d.modernChips.m7_organ_onco = ['dialysis'];
+          d.texts.m7_organ_onco = 'მარცხენა წინამხრის AV ფისტულა';
+        }
+      }),
+      makeDemoRecord({
+        id: 'demo_q7', name: 'მარიამ ჯავახიშვილი', pid: '01000000007', age: 29, sex: 'female', weight: 64, height: 168,
+        visitDate: tomorrow, visitTime: '11:00', card: 'DEMO-4126', ward: '204', reviewStatus: 'new',
+        customize: (d) => {
+          d.gyn.pregnant = 'yes';
+          d.modernAnswers.m13_blood_refuse = 'yes';
+        }
+      }),
+      makeDemoRecord({
+        id: 'demo_q8', name: 'ირაკლი ნოზაძე', pid: '01000000008', age: 52, sex: 'male', weight: 88, height: 180,
+        visitDate: tomorrow, visitTime: '14:30', card: 'DEMO-4127', ward: '309', reviewStatus: 'new',
+        signed: false
+      }),
+      makeDemoRecord({
+        id: 'demo_q9', name: 'სალომე შენგელია', pid: '01000000009', age: 26, sex: 'female', weight: 56, height: 165,
+        visitDate: dayAfter, visitTime: '10:15', card: 'DEMO-4128', ward: '207', reviewStatus: 'new'
+      })
+    ];
+  }
+
+  function loadQueue() {
+    try {
+      const saved = sessionStorage.getItem(QUEUE_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return buildDemoQueue();
+  }
+
+  let queueRecords = loadQueue();
+  let clinicianView = 'queue'; // 'queue' | 'detail'
+  let activeQueueId = null;
+  let selectedDate = formatLocalDate(0);
+  let calendarMonth = selectedDate.slice(0, 7);
+  let queueRiskFilter = 'all'; // 'all' | 'high' | 'moderate' | 'low'
+  let queueSearch = '';
+  let openClinicianTarget = 'queue'; // 'queue' | 'detail'
+
+  function saveQueue() {
+    try {
+      sessionStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(queueRecords));
+    } catch (e) {}
+  }
+
+  function cloneJson(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function upsertCurrentPatientIntoQueue() {
+    if (!hasSessionData(state)) return null;
+    const snap = cloneJson(state);
+    if (!snap.patient.visitDate) snap.patient.visitDate = formatLocalDate(0);
+    if (!snap.patient.visitTime) snap.patient.visitTime = '09:00';
+    const existingIdx = activeQueueId
+      ? queueRecords.findIndex(r => r.id === activeQueueId)
+      : queueRecords.findIndex(r => !r.isDemoRecord && (
+          (snap.patient.personalId && r.data && r.data.patient && r.data.patient.personalId === snap.patient.personalId) ||
+          (snap.patient.fullName && r.data && r.data.patient && r.data.patient.fullName === snap.patient.fullName && r.data.patient.visitDate === snap.patient.visitDate)
+        ));
+    if (existingIdx >= 0) {
+      queueRecords[existingIdx].data = snap;
+      activeQueueId = queueRecords[existingIdx].id;
+    } else {
+      const id = 'pt_' + Date.now();
+      queueRecords.unshift({
+        id,
+        reviewStatus: 'new',
+        isDemoRecord: Boolean(snap.isDemo),
+        data: snap
+      });
+      activeQueueId = id;
+    }
+    saveQueue();
+    return activeQueueId;
+  }
+
+  function syncActiveQueueRecord() {
+    if (!activeQueueId || state.mode !== 'clinician' || clinicianView !== 'detail') return;
+    const idx = queueRecords.findIndex(r => r.id === activeQueueId);
+    if (idx >= 0) {
+      queueRecords[idx].data = cloneJson(state);
+      saveQueue();
+    }
+  }
+
+  function shiftCalendarMonth(isoMonth, delta) {
+    const m = /^(\d{4})-(\d{2})$/.exec(isoMonth || '');
+    const y = m ? Number(m[1]) : new Date().getFullYear();
+    const mo = m ? Number(m[2]) - 1 : new Date().getMonth();
+    const d = new Date(y, mo + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function renderClinicianQueue() {
+    const todayStr = formatLocalDate(0);
+    const tomorrowStr = formatLocalDate(1);
+
+    // Annotate queue with deterministic triage summary
+    const enriched = queueRecords.map(rec => ({
+      rec,
+      triage: computeTriageSummary(rec.data)
+    }));
+
+    // Build per-date summary map for calendar dots
+    const byDate = {};
+    enriched.forEach(item => {
+      const vd = (item.rec.data && item.rec.data.patient && item.rec.data.patient.visitDate) || '';
+      if (!vd) return;
+      if (!byDate[vd]) byDate[vd] = { total: 0, high: 0, moderate: 0, low: 0 };
+      byDate[vd].total++;
+      byDate[vd][item.triage.level]++;
+    });
+
+    // Calendar month grid (Monday-first)
+    const cm = /^(\d{4})-(\d{2})$/.exec(calendarMonth) || [null, todayStr.slice(0, 4), todayStr.slice(5, 7)];
+    const year = Number(cm[1]);
+    const monthIdx = Number(cm[2]) - 1;
+    const firstDay = new Date(year, monthIdx, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7; // Mon=0 .. Sun=6
+    const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+    const calCells = [];
+    for (let i = 0; i < startOffset; i++) calCells.push('<div class="p-1"></div>');
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const info = byDate[iso];
+      const isSelected = selectedDate === iso;
+      const isToday = iso === todayStr;
+      let cellCls = isSelected
+        ? 'bg-[#111111] text-white border-[#111111]'
+        : (isToday
+          ? 'bg-[#FDF2F4] text-[#111111] border-[#F3C6CE] hover:bg-[#FCE7EB]'
+          : 'bg-white text-[#111111] border-[#E0E0E0] hover:bg-slate-50');
+      let dotHtml = '';
+      if (info) {
+        const dotCls = info.high > 0 ? 'bg-[#C8102E]' : (info.moderate > 0 ? 'bg-amber-500' : 'bg-emerald-500');
+        dotHtml = `<span class="inline-flex items-center gap-1 mt-0.5"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span class="text-[10px] font-bold">${info.total}</span></span>`;
+      }
+      calCells.push(`
+        <button type="button" data-queue-date="${iso}" class="p-1.5 rounded-lg border ${cellCls} flex flex-col items-center justify-center text-xs font-semibold">
+          <span>${day}</span>
+          ${dotHtml}
+        </button>
+      `);
+    }
+
+    // Filter by selectedDate
+    const dateFiltered = enriched.filter(item => {
+      if (selectedDate === 'all') return true;
+      return ((item.rec.data && item.rec.data.patient && item.rec.data.patient.visitDate) || '') === selectedDate;
+    });
+    const counts = {
+      all: dateFiltered.length,
+      high: dateFiltered.filter(i => i.triage.level === 'high').length,
+      moderate: dateFiltered.filter(i => i.triage.level === 'moderate').length,
+      low: dateFiltered.filter(i => i.triage.level === 'low').length
+    };
+
+    const qSearch = String(queueSearch || '').trim().toLowerCase();
+    const visible = dateFiltered
+      .filter(i => queueRiskFilter === 'all' || i.triage.level === queueRiskFilter)
+      .filter(i => {
+        if (!qSearch) return true;
+        const p = (i.rec.data && i.rec.data.patient) || {};
+        return String(p.fullName || '').toLowerCase().includes(qSearch) ||
+          String(p.cardNumber || '').toLowerCase().includes(qSearch);
+      })
+      .sort((a, b) => {
+        const pa = (a.rec.data && a.rec.data.patient) || {};
+        const pb = (b.rec.data && b.rec.data.patient) || {};
+        const ka = `${pa.visitDate || '9999-99-99'} ${pa.visitTime || '99:99'}`;
+        const kb = `${pb.visitDate || '9999-99-99'} ${pb.visitTime || '99:99'}`;
+        return ka.localeCompare(kb);
+      });
+
+    const selectedDateLabel = selectedDate === 'all'
+      ? 'ყველა ჩანიშნული დღე'
+      : (selectedDate === todayStr ? `დღეს (${formatDateKA(selectedDate)})` : (selectedDate === tomorrowStr ? `ხვალ (${formatDateKA(selectedDate)})` : formatDateKA(selectedDate)));
+
+    const fBtnCls = (key) => {
+      const active = queueRiskFilter === key;
+      if (active) return 'bg-[#111111] text-white border-[#111111]';
+      if (key === 'high') return 'bg-[#FDF2F4] text-[#C8102E] border-[#F3C6CE] hover:bg-[#FCE7EB]';
+      if (key === 'moderate') return 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100';
+      if (key === 'low') return 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
+      return 'bg-white text-[#5F5F5F] border-[#E0E0E0] hover:bg-slate-50';
+    };
+
+    const quickDateCls = (val) => selectedDate === val
+      ? 'bg-[#111111] text-white border-[#111111]'
+      : 'bg-white text-[#5F5F5F] border-[#E0E0E0] hover:bg-slate-50';
+
+    const quickTodayCls = quickDateCls(todayStr);
+    const quickTomorrowCls = quickDateCls(tomorrowStr);
+    const quickAllCls = quickDateCls('all');
+    const filterAllCls = fBtnCls('all');
+    const filterHighCls = fBtnCls('high');
+    const filterModCls = fBtnCls('moderate');
+    const filterLowCls = fBtnCls('low');
+
+    return `
+      <div class="space-y-4">
+        <!-- Dark DrX Queue Toolbar -->
+        <div class="bg-[#111111] text-white rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <svg class="h-5 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
+                  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M0 90 V30 H16 A30 30 0 0 1 16 90 Z"/>
+                    <g transform="translate(69,0)"><path d="M0 48 V90"/><path d="M0 62 A14 14 0 0 1 14 48"/></g>
+                    <path d="M118.1 69.9 L98 90"/><path d="M137.9 69.9 L158 90"/>
+                  </g>
+                  <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+                <span class="text-xs text-slate-300 font-semibold">ანესთეზიოლოგის კალენდარი • ${APP_VERSION}</span>
+              </div>
+              <div class="text-base font-bold">წინასწარ შევსებული კითხვარების სია</div>
+              <div class="text-[11px] text-slate-300">ეტაპი 1: დემო კალენდარი (<span class="font-mono">sessionStorage</span>) — ეტაპი 2-ში მიერთდება დაცულ ბაზას</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnResetDemoQueue" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
+                <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+                დემო სიის განახლება
+              </button>
+              <label class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700 flex items-center gap-1 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                JSON იმპორტი
+                <input id="inputImportJsonQueue" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="btnReturnPatientFromQueue" type="button" class="px-3 py-1.5 rounded-lg bg-white text-[#111111] text-xs font-bold hover:bg-slate-100">
+                პაციენტის რეჟიმი
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Card -->
+        <div id="clinCalendarCard" class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="btnCalPrev" type="button" class="px-2 py-1 rounded-lg border border-[#E0E0E0] bg-white text-xs font-bold hover:bg-slate-50" title="წინა თვე">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              </button>
+              <div class="text-sm font-bold text-[#111111] px-1">${KA_MONTHS[monthIdx]} ${year}</div>
+              <button id="btnCalNext" type="button" class="px-2 py-1 rounded-lg border border-[#E0E0E0] bg-white text-xs font-bold hover:bg-slate-50" title="შემდეგი თვე">
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-queue-date="${todayStr}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${quickTodayCls}">დღეს</button>
+              <button type="button" data-queue-date="${tomorrowStr}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${quickTomorrowCls}">ხვალ</button>
+              <button type="button" data-queue-date="all" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${quickAllCls}">ყველა დღე</button>
+              <input id="queueDateInput" type="date" value="${selectedDate === 'all' ? '' : esc(selectedDate)}" class="px-2 py-1 text-xs rounded-lg border border-slate-300 bg-white focus:border-[#111111] focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#5F5F5F] uppercase">
+            ${KA_WEEKDAYS_SHORT.map(d => `<div class="py-1">${d}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-1">
+            ${calCells.join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-[#5F5F5F]">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#C8102E]"></span>მაღალი რისკი</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>ზომიერი რისკი</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>დაბალი რისკი</span>
+          </div>
+        </div>
+
+        <!-- Day Queue Filter, Search & List -->
+        <div id="clinQueueList" class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3">
+          <div class="space-y-2 sm:flex sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-[#111111] flex items-center gap-1.5">
+                <i data-lucide="users" class="w-4 h-4 text-[#C8102E] shrink-0"></i>
+                <span>${esc(selectedDateLabel)} — ${counts.all} პაციენტი</span>
+              </h2>
+            </div>
+            <div class="relative sm:w-56">
+              <input id="queueSearchInput" type="text" value="${esc(queueSearch)}" placeholder="ძებნა გვარით ან ბარათით..."
+                class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:border-[#111111] focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-risk-filter="all" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${filterAllCls}">ყველა (${counts.all})</button>
+            <button type="button" data-risk-filter="high" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${filterHighCls}">მაღალი (${counts.high})</button>
+            <button type="button" data-risk-filter="moderate" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${filterModCls}">ზომიერი (${counts.moderate})</button>
+            <button type="button" data-risk-filter="low" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${filterLowCls}">დაბალი (${counts.low})</button>
+          </div>
+
+          <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-3 py-1.5 rounded-lg bg-[#F6F6F6] border border-[#E0E0E0] text-[11px] font-bold text-[#5F5F5F] uppercase">
+            <div class="sm:col-span-1">დრო</div>
+            <div class="sm:col-span-3">პაციენტი</div>
+            <div class="sm:col-span-2">ASA / BMI</div>
+            <div class="sm:col-span-4">საყურადღებო</div>
+            <div class="sm:col-span-2 sm:text-right">სტატუსი</div>
+          </div>
+
+          <div class="space-y-2">
+            ${visible.length === 0 ? `
+              <div class="p-6 text-center text-xs text-[#5F5F5F] border border-dashed border-[#E0E0E0] rounded-xl">
+                ამ თარიღზე ან ფილტრით პაციენტები არ მოიძებნა.
+              </div>
+            ` : visible.map(({ rec, triage }) => {
+              const p = (rec.data && rec.data.patient) || {};
+              const sexShort = p.sex === 'female' ? 'მდ.' : (p.sex === 'male' ? 'მმ.' : '—');
+              const shownReasons = triage.reasons.slice(0, 3);
+              const extraCount = triage.reasons.length - shownReasons.length;
+              const chipCls = triage.level === 'high'
+                ? 'bg-white text-[#C8102E] border border-[#F3C6CE]'
+                : (triage.level === 'moderate'
+                  ? 'bg-white text-amber-900 border border-amber-300'
+                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200');
+              const statusBadge = rec.reviewStatus === 'reviewed'
+                ? '<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">გადახედილი</span>'
+                : '<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#111111] text-white">ახალი</span>';
+              const dateSub = selectedDate === 'all' && p.visitDate ? `<div class="text-[10px] text-[#5F5F5F]">${esc(formatDateKA(p.visitDate))}</div>` : '';
+              return `
+                <button type="button" data-open-queue-id="${esc(rec.id)}"
+                  class="w-full text-left rounded-xl border border-[#E0E0E0] ${triage.rowClass} p-3 shadow-sm transition-all">
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start sm:items-center">
+                    <div class="sm:col-span-1">
+                      <div class="text-xs font-extrabold font-mono text-[#111111]">${esc(p.visitTime || '—')}</div>
+                      ${dateSub}
+                    </div>
+                    <div class="sm:col-span-3 min-w-0">
+                      <div class="text-sm font-bold text-[#111111] truncate">${esc(p.fullName || 'უსახელო პაციენტი')}</div>
+                      <div class="text-[11px] text-[#5F5F5F]">${esc(p.age || '—')} წ. • ${sexShort}${p.cardNumber ? ` • №${esc(p.cardNumber)}` : ''}</div>
+                    </div>
+                    <div class="sm:col-span-2 flex flex-wrap items-center gap-1">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${triage.badgeClass}">${esc(triage.asaLabel)}</span>
+                      ${triage.bmi !== null ? `<span class="text-[10px] text-[#5F5F5F]">BMI ${triage.bmi}</span>` : ''}
+                    </div>
+                    <div class="sm:col-span-4 flex flex-wrap gap-1">
+                      ${shownReasons.length > 0
+                        ? shownReasons.map(rs => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${chipCls}">${esc(rs)}</span>`).join('') +
+                          (extraCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white text-[#5F5F5F] border border-[#E0E0E0]">+${extraCount}</span>` : '')
+                        : '<span class="text-[11px] text-emerald-700 font-medium">განსაკუთრებული რისკი არ არის</span>'}
+                    </div>
+                    <div class="sm:col-span-2 flex items-center gap-1.5 sm:justify-end">
+                      ${statusBadge}
+                      <span class="text-[11px] font-bold text-[#111111]">გახსნა →</span>
+                    </div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderClinicianDashboard() {
     const comp = computeCompletion();
     const anthro = calcAnthropometrics();
@@ -3572,6 +4312,9 @@
       ? `ASA ${asa.score}`
       : (asa.status === 'auto' ? `ASA ${asa.score} (ავტო)` : 'ASA: არასრულია');
     const resultsObj = { asa, rcri, apfel, stopBang, obese, vte, ariscat, cfs };
+    const activeRec = activeQueueId ? queueRecords.find(r => r.id === activeQueueId) : null;
+    const isReviewed = activeRec && activeRec.reviewStatus === 'reviewed';
+    const detailVisitLbl = formatVisitLabel(state.patient);
 
     return `
       <div class="space-y-4">
@@ -3592,12 +4335,23 @@
               </div>
               <div class="text-base font-bold">${esc(state.patient.fullName || 'პაციენტი არ არის შეყვანილი')}</div>
               <div class="text-xs text-slate-300">
-                ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • ბარათი №: ${esc(state.patient.cardNumber || '—')} • პალატა №: ${esc(state.patient.wardNumber || '—')} • შევსება: ${comp.pct}%
+                ${detailVisitLbl ? `ვიზიტი: <strong class="text-white">${esc(detailVisitLbl)}</strong> • ` : ''}ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • ბარათი №: ${esc(state.patient.cardNumber || '—')} • პალატა №: ${esc(state.patient.wardNumber || '—')} • შევსება: ${comp.pct}%
               </div>
             </div>
-            <button id="btnReturnPatient" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700">
-              პაციენტის რეჟიმი
-            </button>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btnOpenQueue" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                დღის სია / კალენდარი
+              </button>
+              ${activeRec ? `
+                <button id="btnToggleReviewed" type="button" class="px-3 py-1.5 rounded-lg ${isReviewed ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-[#262626] border border-[#3F3F46] text-white hover:bg-slate-700'} text-xs font-bold">
+                  ${isReviewed ? '✓ გადახედილია' : 'მონიშნე გადახედილად'}
+                </button>
+              ` : ''}
+              <button id="btnReturnPatient" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700">
+                პაციენტის რეჟიმი
+              </button>
+            </div>
           </div>
 
           <div class="flex flex-wrap gap-2 pt-1">
@@ -3795,6 +4549,8 @@
     if (state.isDemo) lines.push('*** DEMO / სადემონსტრაციო ჩანაწერი ***');
     lines.push(`პაციენტი: ${p.fullName || '—'} | პ/ნ: ${p.personalId || '—'} | ასაკი: ${p.age || '—'} | სქესი: ${p.sex === 'female' ? 'მდედრ.' : (p.sex === 'male' ? 'მამრ.' : '—')}`);
     lines.push(`ბარათი №: ${p.cardNumber || '—'} | პალატა №: ${p.wardNumber || '—'} | თარიღი: ${(p.date || '').replace('T', ' ') || '—'} | შევსება: ${comp.pct}%`);
+    const visitLblEmr = formatVisitLabel(p);
+    if (visitLblEmr) lines.push(`ვიზიტის დრო: ${visitLblEmr}`);
     if (anthro.status === 'complete') {
       lines.push(`ანთროპომეტრია: წონა ${p.weight} კგ, სიმაღლე ${p.height} სმ | BMI ${anthro.bmi} | IBW ${anthro.ibw} კგ | LBW ${anthro.lbw} კგ | VT ${anthro.vtRange}${anthro.adjbw ? ' | AdjBW ' + anthro.adjbw + ' კგ' : ''}`);
       if (anthro.ibwNote) lines.push(`  ! ${anthro.ibwNote}`);
@@ -4012,7 +4768,7 @@
         ${demoStamp}
         <div style="text-align:center;margin-bottom:8px;">
           <div style="font-size:12px;font-weight:bold;">ანესთეზიოლოგიური დანართი (არ წარმოადგენს ფორმა №IV-300-7/ა-ს ოფიციალურ ტექსტს)</div>
-          <div style="font-size:10px;color:#334155;">პაციენტი: ${esc(p.fullName || '—')} • ბარათი №: ${esc(p.cardNumber || '—')} • პალატა №: ${esc(p.wardNumber || '—')}</div>
+          <div style="font-size:10px;color:#334155;">პაციენტი: ${esc(p.fullName || '—')} • ბარათი №: ${esc(p.cardNumber || '—')} • პალატა №: ${esc(p.wardNumber || '—')}${formatVisitLabel(p) ? ` • ვიზიტი: ${esc(formatVisitLabel(p))}` : ''}</div>
         </div>
 
         <table style="font-size:9.5px;margin-bottom:8px;">
@@ -4361,8 +5117,8 @@
     const patientFooter = document.getElementById('patientFooter');
 
     if (isClinician) {
-      if (modeBadge) modeBadge.title = 'DrX — ანესთეზიოლოგის პანელი';
-      headerTitle.textContent = 'ანესთეზიოლოგის პანელი';
+      if (modeBadge) modeBadge.title = clinicianView === 'queue' ? 'DrX — ანესთეზიოლოგის კალენდარი' : 'DrX — ანესთეზიოლოგის პანელი';
+      headerTitle.textContent = clinicianView === 'queue' ? 'დღის პაციენტები და კალენდარი' : 'ანესთეზიოლოგის პანელი';
       headerSubtitle.textContent = 'ანესთეზიოლოგის პანელი • DrX';
       btnModeLabel.textContent = 'პაციენტი';
       patientProgressWrap.classList.add('hidden');
@@ -4374,6 +5130,18 @@
       btnModeLabel.textContent = 'ექიმი';
       patientProgressWrap.classList.toggle('hidden', isDone);
       patientFooter.classList.toggle('hidden', isDone);
+    }
+
+    // Widen container for Clinician Calendar/Detail views
+    const headerInner = document.getElementById('headerInner');
+    const mainWrap = document.getElementById('mainWrap');
+    if (headerInner && headerInner.classList) {
+      headerInner.classList.toggle('max-w-4xl', isClinician);
+      headerInner.classList.toggle('max-w-2xl', !isClinician);
+    }
+    if (mainWrap && mainWrap.classList) {
+      mainWrap.classList.toggle('max-w-4xl', isClinician);
+      mainWrap.classList.toggle('max-w-2xl', !isClinician);
     }
 
     // Progress & pills
@@ -4415,7 +5183,7 @@
     // Main Container
     const container = document.getElementById('stepContainer');
     if (isClinician) {
-      container.innerHTML = renderClinicianDashboard();
+      container.innerHTML = clinicianView === 'queue' ? renderClinicianQueue() : renderClinicianDashboard();
     } else if (isDone) {
       container.innerHTML = renderPatientCompletedScreen();
     } else if (state.step === 0) {
@@ -4465,7 +5233,7 @@
 
     // Patient demographic inputs (with live BMI & progress refresh without losing focus)
     document.querySelectorAll('[data-p]').forEach(inp => {
-      inp.oninput = () => {
+      const handlePatientField = () => {
         const key = inp.getAttribute('data-p');
         state.patient[key] = inp.value;
         invalidateSignatureIfEdited();
@@ -4491,6 +5259,8 @@
           }
         }
       };
+      inp.oninput = handlePatientField;
+      inp.onchange = handlePatientField;
     });
 
     // Sex buttons
@@ -4607,13 +5377,151 @@
     }
     const btnOpenClinFromDone = document.getElementById('btnOpenClinicianFromDone');
     if (btnOpenClinFromDone) {
-      btnOpenClinFromDone.onclick = openPinModal;
+      btnOpenClinFromDone.onclick = () => {
+        openClinicianTarget = 'detail';
+        openPinModal();
+      };
+    }
+
+    // Clinician Calendar Queue controls
+    const btnCalPrev = document.getElementById('btnCalPrev');
+    if (btnCalPrev) {
+      btnCalPrev.onclick = () => { calendarMonth = shiftCalendarMonth(calendarMonth, -1); render(false); };
+    }
+    const btnCalNext = document.getElementById('btnCalNext');
+    if (btnCalNext) {
+      btnCalNext.onclick = () => { calendarMonth = shiftCalendarMonth(calendarMonth, 1); render(false); };
+    }
+    document.querySelectorAll('[data-queue-date]').forEach(btn => {
+      btn.onclick = () => {
+        selectedDate = btn.getAttribute('data-queue-date');
+        if (selectedDate !== 'all' && /^\d{4}-\d{2}-\d{2}$/.test(selectedDate)) {
+          calendarMonth = selectedDate.slice(0, 7);
+        }
+        render(false);
+      };
+    });
+    const queueDateInput = document.getElementById('queueDateInput');
+    if (queueDateInput) {
+      queueDateInput.onchange = () => {
+        selectedDate = queueDateInput.value || 'all';
+        if (selectedDate !== 'all') calendarMonth = selectedDate.slice(0, 7);
+        render(false);
+      };
+    }
+    document.querySelectorAll('[data-risk-filter]').forEach(btn => {
+      btn.onclick = () => {
+        queueRiskFilter = btn.getAttribute('data-risk-filter') || 'all';
+        render(false);
+      };
+    });
+    const queueSearchInput = document.getElementById('queueSearchInput');
+    if (queueSearchInput) {
+      queueSearchInput.oninput = () => {
+        queueSearch = queueSearchInput.value;
+        const pos = queueSearchInput.selectionStart;
+        render(false);
+        const refocused = document.getElementById('queueSearchInput');
+        if (refocused) {
+          refocused.focus();
+          try { if (pos !== null) refocused.setSelectionRange(pos, pos); } catch (e) {}
+        }
+      };
+    }
+    document.querySelectorAll('[data-open-queue-id]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute('data-open-queue-id');
+        const rec = queueRecords.find(r => r.id === id);
+        if (!rec) return;
+        activeQueueId = rec.id;
+        clearPrintArea();
+        lastPrintMode = 'official';
+        state = cloneJson(rec.data);
+        state.mode = 'clinician';
+        clinicianView = 'detail';
+        saveState();
+        render(true);
+      };
+    });
+    const btnReturnPatientFromQueue = document.getElementById('btnReturnPatientFromQueue');
+    if (btnReturnPatientFromQueue) {
+      btnReturnPatientFromQueue.onclick = () => {
+        state.mode = 'patient';
+        saveState();
+        render(true);
+      };
+    }
+    const btnResetDemoQueue = document.getElementById('btnResetDemoQueue');
+    if (btnResetDemoQueue) {
+      btnResetDemoQueue.onclick = () => {
+        queueRecords = buildDemoQueue();
+        activeQueueId = null;
+        selectedDate = formatLocalDate(0);
+        calendarMonth = selectedDate.slice(0, 7);
+        queueRiskFilter = 'all';
+        queueSearch = '';
+        saveQueue();
+        showToast('დემო კალენდარი განახლებულია (9 პაციენტი)');
+        render(false);
+      };
+    }
+    const inputImportJsonQueue = document.getElementById('inputImportJsonQueue');
+    if (inputImportJsonQueue) {
+      inputImportJsonQueue.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const check = validateImportedPayload(parsed);
+            if (!check.ok) {
+              showToast(check.reason || 'ფაილი არ არის ვალიდური JSON ექსპორტი');
+              return;
+            }
+            const migrated = migrateV2toV3(parsed);
+            if (!migrated.patient.visitDate) migrated.patient.visitDate = selectedDate !== 'all' ? selectedDate : formatLocalDate(0);
+            if (!migrated.patient.visitTime) migrated.patient.visitTime = '09:00';
+            const id = 'imp_' + Date.now();
+            queueRecords.unshift({ id, reviewStatus: 'new', isDemoRecord: Boolean(migrated.isDemo), data: migrated });
+            saveQueue();
+            selectedDate = migrated.patient.visitDate;
+            calendarMonth = selectedDate.slice(0, 7);
+            showToast('JSON დამატებულია კალენდარში');
+            render(false);
+          } catch (err) {
+            showToast('JSON ფაილის წაკითხვა ვერ მოხერხდა');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
     }
 
     // Clinician Mode controls
+    const btnOpenQueue = document.getElementById('btnOpenQueue');
+    if (btnOpenQueue) {
+      btnOpenQueue.onclick = () => {
+        syncActiveQueueRecord();
+        clinicianView = 'queue';
+        render(true);
+      };
+    }
+    const btnToggleReviewed = document.getElementById('btnToggleReviewed');
+    if (btnToggleReviewed) {
+      btnToggleReviewed.onclick = () => {
+        const idx = queueRecords.findIndex(r => r.id === activeQueueId);
+        if (idx >= 0) {
+          queueRecords[idx].reviewStatus = queueRecords[idx].reviewStatus === 'reviewed' ? 'new' : 'reviewed';
+          saveQueue();
+          render(false);
+        }
+      };
+    }
     const btnReturnPatient = document.getElementById('btnReturnPatient');
     if (btnReturnPatient) {
       btnReturnPatient.onclick = () => {
+        syncActiveQueueRecord();
         state.mode = 'patient';
         saveState();
         render(true);
@@ -4626,6 +5534,7 @@
         const v = btn.getAttribute('data-val') === 'true';
         state.clinician[f] = state.clinician[f] === v ? null : v;
         saveState();
+        syncActiveQueueRecord();
         render(false);
       };
     });
@@ -4635,6 +5544,7 @@
         const f = sel.getAttribute('data-clin-select');
         state.clinician[f] = sel.value === '' ? null : sel.value;
         saveState();
+        syncActiveQueueRecord();
         render(false);
       };
     });
@@ -4644,6 +5554,7 @@
         const v = btn.getAttribute('data-asa-val');
         state.clinician.asaConfirmed = state.clinician.asaConfirmed === v ? null : v;
         saveState();
+        syncActiveQueueRecord();
         render(false);
       };
     });
@@ -4654,6 +5565,7 @@
         if (!state.clinician.manualScales) state.clinician.manualScales = {};
         state.clinician.manualScales[key] = !state.clinician.manualScales[key];
         saveState();
+        syncActiveQueueRecord();
         render(false);
       };
     });
@@ -4663,6 +5575,7 @@
       clinNotes.oninput = () => {
         state.clinician.notes = clinNotes.value;
         saveState();
+        syncActiveQueueRecord();
       };
     }
 
@@ -4781,10 +5694,12 @@
 
   document.getElementById('btnModeSwitch').onclick = () => {
     if (state.mode === 'clinician') {
+      syncActiveQueueRecord();
       state.mode = 'patient';
       saveState();
       render(true);
     } else {
+      openClinicianTarget = 'queue';
       openPinModal();
     }
   };
@@ -4798,7 +5713,10 @@
     const err = document.getElementById('pinError');
     if (inp.value.trim() === CLINICIAN_PIN) {
       document.getElementById('pinModal').classList.add('hidden');
+      if (hasSessionData(state)) upsertCurrentPatientIntoQueue();
       state.mode = 'clinician';
+      clinicianView = openClinicianTarget === 'detail' ? 'detail' : 'queue';
+      openClinicianTarget = 'queue';
       saveState();
       render(true);
     } else {
@@ -4823,6 +5741,8 @@
     try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
     clearPrintArea();
     lastPrintMode = 'official';
+    activeQueueId = null;
+    clinicianView = 'queue';
     state = defaultState();
     saveState();
     const rm = document.getElementById('resetModal');
@@ -4881,6 +5801,7 @@
   document.getElementById('btnForceComplete').onclick = () => {
     document.getElementById('incompleteModal').classList.add('hidden');
     state.patientCompleted = true;
+    upsertCurrentPatientIntoQueue();
     saveState();
     render(true);
   };
@@ -4912,6 +5833,7 @@
         return;
       }
       state.patientCompleted = true;
+      upsertCurrentPatientIntoQueue();
       saveState();
       render(true);
     }
@@ -4959,6 +5881,14 @@
     renderQuestionStep,
     renderStep6ReviewAndSign,
     renderClinicianDashboard,
+    renderClinicianQueue,
+    computeTriageSummary,
+    parseVisitParam,
+    VISIT_TIME_SLOTS,
+    buildDemoQueue,
+    upsertCurrentPatientIntoQueue,
+    getQueueRecords: () => queueRecords,
+    setQueueRecords: (arr) => { queueRecords = Array.isArray(arr) ? arr : []; saveQueue(); },
     scoreColor,
     isValidPngDataUrl,
     ICONS,

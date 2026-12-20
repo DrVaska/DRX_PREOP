@@ -1,5 +1,22 @@
 # Changelog
 
+## `v0.40` (2026-12-20) — Visit Scheduling, Triage Stratification & Clinician Calendar Queue (Stage 1 of 2)
+
+- **Patient Visit Date/Time & URL Pre-fill:**
+  - Added optional `patient.visitDate` (`type="date"`) and `patient.visitTime` (15-min slots `09:00–18:00`) inside a dedicated DrX card on Step 0, bound into `computePayloadHash()` and `hasSessionData()`.
+  - Added `parseVisitParam()` & `applyUrlParams()` supporting `?visit=YYYY-MM-DDTHH:MM`, `?visit=YYYY-MM-DD`, or `?visitDate=`/`?visitTime=`.
+  - Displayed scheduled visit time on Completion Screen, EMR plain-text report, and Anesthesiology Annex (`mode === 'full'`) while keeping Official Form №IV-300-7/ა untouched.
+- **Deterministic Triage Engine (`computeTriageSummary`):**
+  - **High risk:** soft rose/reddish tint (`bg-[#FDF2F4] border-l-4 border-[#C8102E]`) for real Group 1 flags, `ASA ≥ III`, `STOP-Bang ≥ 5`, or `SNAQ ≥ 3`.
+  - **Moderate risk:** subtle amber/orange tint (`bg-amber-50 border-l-4 border-amber-400`) for Group 2 verify items, missing signature, incomplete form, `ASA II`, `STOP-Bang 3–4`, `OBESE ≥ 2`, `BMI ≥ 30`, `age ≥ 65`, or `SNAQ = 2`.
+  - **Low risk:** clean white row (`border-emerald-500`) when no risks/conflicts exist.
+  - Added concise Georgian **`საყურადღებო`** chips summarizing why each patient needs attention.
+- **Two-Level Clinician Panel (Calendar Queue ↔ Patient Detail):**
+  - Added 7-column Georgian month calendar with risk-colored day dots, `დღეს`/`ხვალ`/`ყველა დღე` quick selectors, date picker, risk filter pills, and name/card search.
+  - Preloaded 9 realistic fictional demo patients across Today (5), Tomorrow (3), and +2 Days (1) in `sessionStorage` (`todua_preop_queue_v1`), with live upsert when patients complete the questionnaire and `← დღის სია / კალენდარი` + `მონიშნე გადახედილად` controls inside Patient Detail.
+  - Kept the top-bar **"ექიმი"** button for pilot testing.
+- **QA:** Added Cases `119–121` and updated version checks (**121/121** passing).
+
 ## `v0.39` (2026-12-20) — DrX Brand Identity, Logo, Palette & Footer Attribution
 
 - **DrX Visual Identity (Offline & Calm Patient Mode):**
