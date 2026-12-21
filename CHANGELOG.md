@@ -1,5 +1,15 @@
 # Changelog
 
+## `v0.41` (2026-12-22) — Answer → Calculator Fixes
+
+- **Last dose:** a dose no longer carries over when one A10/A11 drug is unticked and another is ticked.
+- **RCRI insulin (A11):** "yes" without a drug class is now listed as missing, with the clinician toggle shown. An insulin picked from the №34 list (e.g. Lantus) counts in RCRI and ASA.
+- **Apfel (A12):** "yes" without a detail is now listed as missing, with the clinician toggle shown.
+- **№34 → A10/A11:** a drug removed from №34 (or №34 set to "no") is also removed from A10/A11.
+- **BMI:** thresholds use the unrounded value; only the display is rounded.
+- **Calendar:** closed STOP-Bang / OBESE cards no longer affect the risk level or chips. The STOP-Bang tile shows "—" for a closed, clinician-completed card.
+- **QA:** Added Cases `122–127` (**127/127** passing).
+
 ## `v0.40` (2026-12-20) — Visit Scheduling, Triage Stratification & Clinician Calendar Queue (Stage 1 of 2)
 
 - **Patient Visit Date/Time & URL Pre-fill:**

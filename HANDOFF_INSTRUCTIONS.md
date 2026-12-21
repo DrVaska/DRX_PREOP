@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.40)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.41)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.40` (`schemaVersion: 3`, 121/121 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.41` (`schemaVersion: 3`, 127/127 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -103,7 +103,7 @@ node tests/run_60_patient_simulations.js
 
 ---
 
-## 4. Code Review Findings & Status (v0.36 — F1–F7 & F9 FIXED)
+## 4. Code Review Findings & Status (F1–F7 & F9 FIXED; F11–F13 OPEN)
 
 **Status: F1–F7 and F9 are FIXED in `v0.36` (115/115 tests passing).** F8 (prototype PIN) and F10 (browser E2E smoke test) remain deferred.
 Evidence: **[run]** = reproduced by executing the standalone script in the Node test sandbox; **[read]** = found by reading the code, not executed. Nothing was checked in a real browser.
@@ -139,9 +139,53 @@ Line numbers refer to `app/todua_preop_questionnaire_source.html` at commit `4ff
 - **F9.** **FIXED (v0.35, `.gitignore`)** — Added `.claude/` to `.gitignore` so the local SQLite database is ignored.
 - **F10.** The test suite mocks the DOM, so real clicks, signature drawing and printing are untested. Add a browser smoke test (e.g. Playwright): sign → edit → re-sign, and print → wipe → print.
 
+### Fixed in v0.41 — answer → calculator audit
+
+Six defects fixed (last-dose carry-over, A11 insulin in RCRI/ASA, A12 in Apfel, stale №34 drugs, BMI rounding at thresholds, closed STOP-Bang/OBESE in the calendar). Details: `CHANGELOG.md`; tests `122–127`. F11–F13 below are **not** part of v0.41 and are still open; their line numbers and quoted code refer to v0.40.
+
+### Open — v0.40 stability review (3 code defects, calendar queue)
+
+Reviewed at commit `c44e130`. About 8,900 random UI actions in a real browser produced no errors; only these three defects need fixing. **Scope (owner's decision): fix only these. Do not change questions, scoring, triage or clinical texts, and do not add new warnings or dialogs.**
+
+**F11. OPEN — Two patients with the same name on the same day overwrite each other [run]** — `upsertCurrentPatientIntoQueue()`
+- Reproduce: finish patient "გიორგი ბერიძე", ID `111`, visit 2026-12-21 → "ახალი პაციენტი" → finish "გიორგი ბერიძე", ID `222`, same date. The queue holds only `222`.
+- Cause: the `fullName` + `visitDate` match is tried even when both records have a personal ID and the IDs differ.
+- Fix: if both records have a `personalId`, match on the ID only. Use name + date only when at least one ID is missing.
+- Done when: the case above leaves two records, and re-finishing the same patient (same ID) still updates one record.
+
+**F12. OPEN — Loading a demo or a JSON file replaces the open patient in the list [run, browser]** — `loadDemoPatient()`, `applyImportedPayload()`, `syncActiveQueueRecord()`
+- Reproduce: open a patient from the calendar → load demo (or import JSON) inside the detail view → "← დღის სია / კალენდარი". The original record now contains the demo/imported patient.
+- Cause: `state` is replaced but `activeQueueId` still points to the previous patient, so the next sync writes over that record.
+- Fix: before replacing `state`, call `syncActiveQueueRecord()`, then set `activeQueueId = null`. Add the loaded patient to the queue as its own record, so that it is not lost when the clinician returns to the list.
+- Done when: the original record is unchanged and the loaded patient is a separate record, for both demo and import.
+
+**F13. OPEN — A damaged JSON file permanently blocks the clinician calendar [run, browser]** — `inputImportJsonQueue` handler, `validateImportedPayload()`, `migrateV2toV3()`, `loadQueue()`
+- Reproduce: in the calendar, import a v3 file with `"snaqAnswers": null` (same with `modernAnswers` or `texts` = `null`, or a numeric `patient.visitDate`). The toast says the file could not be read, but the record was already saved. The calendar then fails to render after every reload and after "სრულად წაშლა"; only closing the tab helps. `"modernChips": null` is accepted but crashes patient step 5.
+- Cause: the v3 branch of `migrateV2toV3()` copies `null` sections over the defaults, and the record is saved before it is rendered.
+- Fix: in the v3 branch, replace any missing or non-object section with its default and convert `patient` fields to strings. In `loadQueue()`, pass each stored record through the same clean-up and skip entries that are not usable, so an already blocked tab recovers.
+- Done when: each file above either imports and opens normally or is rejected without being saved, and a bad record already in `sessionStorage` no longer blocks the calendar.
+
+### Implementation Recommendations for F11–F13 (Antigravity review)
+
+Verified all three findings (`F11–F13`) directly against `app/todua_preop_questionnaire_source.html` at `c44e130` — all three are confirmed real bugs. Keep these concrete edge cases in mind while implementing `F11 → F13` (strictly within the owner's bug-fix-only scope):
+
+- **F11 (`upsertCurrentPatientIntoQueue()`):**
+  - Trim `personalId` and `fullName` (`String(... || '').trim()`) before comparing and never match on empty strings.
+  - Add a monotonic sequence suffix to generated record IDs (`'pt_' + Date.now() + '_' + (++queueSeq)`) so rapid back-to-back calls in automated tests never collide within the same millisecond.
+- **F12 (`loadDemoPatient()`, `applyImportedPayload()`, `upsertCurrentPatientIntoQueue()`):**
+  - **Signature hash preservation pitfall:** `loadDemoPatient()` currently builds `next.patient` without `visitDate`/`visitTime`, and `upsertCurrentPatientIntoQueue()` / `inputImportJsonQueue` currently backfill `patient.visitDate`/`visitTime` *after* signing — which breaks `computePayloadHash()` if that signed record is later exported/re-imported. Set `visitDate`/`visitTime` on `loadDemoPatient()` **before** `computePayloadHash(next)`, and avoid mutating `data.patient.visitDate`/`visitTime` on already-signed records (use queue-level fallback date/time for sorting/grouping instead, keeping signed `data.patient` intact).
+  - Explicitly set `clinicianView = 'detail'` in both `loadDemoPatient()` and `applyImportedPayload()` after detaching `activeQueueId` and inserting the loaded record as its own queue entry.
+- **F13 (`migrateV2toV3()`, `loadQueue()`, `inputImportJsonQueue`, `validateImportedPayload()`):**
+  - Introduce an `isPlainObject(v)` helper (`v !== null && typeof v === 'object' && !Array.isArray(v)`) and explicitly sanitize every v3 section in `migrateV2toV3()` (`officialAnswers`, `snaqAnswers`, `modernAnswers`, `modernChips`, `modernLastDose`, `modernChipLastDose`, `texts`, `gyn`, `signature`, `clinician`, `manualScales`, `legacyUnverified`) instead of spreading raw `null`/primitive fields over defaults with `Object.assign(next, raw, ...)`.
+  - Sanitize every entry inside `modernChips` to an array of strings (`Array.isArray(v) ? v.filter(x => typeof x === 'string') : []`) so malformed chip entries cannot crash Step 5 or calculators.
+  - Coerce all `patient` string fields via `String(... ?? '')` (keeping `Boolean(npoAcknowledged)`), and normalize non-ISO `patient.visitDate` (e.g. numeric `20261221`) to `''` if it does not match `/^\d{4}-\d{2}-\d{2}$/` (same for `visitTime` vs `/^\d{2}:\d{2}$/`).
+  - In `inputImportJsonQueue`, dry-run `computeTriageSummary(migrated)` **before** `queueRecords.unshift(...)` and `saveQueue()` so a broken file is never persisted.
+  - In `loadQueue()`, pass every stored record's `data` through `migrateV2toV3()`, validate with `computeTriageSummary()` inside `try/catch`, drop unusable entries, and persist the cleaned queue back to `sessionStorage` so an already-corrupted tab self-heals immediately.
+  - Keep `validateImportedPayload({ schemaVersion: 3, patient: {}, officialAnswers: {} })` returning `{ ok: true }` so existing Case `115` stays green.
+
 ### Working rules for these fixes
 1. Edit the **source** HTML only, then run `python scripts/build_standalone.py`; never hand-edit the standalone file.
-2. Fix in order F1 → F7, with at least one new regression test per finding. Confirm the test fails before the fix. Do not weaken existing tests.
+2. Fix the open findings in order (now F11 → F13), with at least one new regression test per finding. Confirm the test fails before the fix. Do not weaken existing tests.
 3. All Section 1 constraints still apply, especially the official form wording.
 4. Mark each finding `FIXED (version, test number)` here and update `CHANGELOG.md`.
 
