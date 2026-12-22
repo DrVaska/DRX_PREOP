@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild app/todua_preop_questionnaire_standalone.html from source HTML + local assets.
 
-Includes automated v0.43 offline/accessibility/icon/CSS verification checks.
+Includes automated v0.44 offline/accessibility/icon/CSS verification checks.
 """
 import base64
 import io
@@ -83,9 +83,9 @@ def run_offline_and_integrity_checks(doc: str) -> None:
         if missing_classes:
             errors.append(f'Missing CSS utility classes in <style>: {missing_classes}')
 
-        # 5. CSS cascade guard: .hidden MUST appear after base display utilities and before @media (min-width: 640px)
+        # 5. CSS cascade guard: .hidden MUST appear after base display utilities and before the .w-sm responsive rules
         hidden_pos = style_css.find('.hidden { display: none; }')
-        media_pos = style_css.find('@media (min-width: 640px)')
+        media_pos = style_css.find('.w-sm .sm\\:block {')
         if hidden_pos == -1:
             errors.append('Missing .hidden { display: none; } rule in <style>')
         else:
@@ -94,7 +94,7 @@ def run_offline_and_integrity_checks(doc: str) -> None:
                 if disp_pos != -1 and disp_pos > hidden_pos:
                     errors.append(f'CSS cascade bug: .hidden must come AFTER {disp} so hidden elements actually hide')
             if media_pos != -1 and hidden_pos > media_pos:
-                errors.append('CSS cascade bug: .hidden must come BEFORE @media (min-width: 640px) so hidden sm:inline works')
+                errors.append('CSS cascade bug: .hidden must come BEFORE the .w-sm responsive rules so hidden sm:inline works')
 
     if errors:
         print('BUILD VERIFICATION FAILED:', file=sys.stderr)

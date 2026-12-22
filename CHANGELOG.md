@@ -1,5 +1,15 @@
 # Changelog
 
+## `v0.44` (2026-12-22) — Text Size Buttons & Visual Refresh
+
+Questions, answers, scores, risk rules and both printed documents are unchanged.
+
+- **Text size:** "ა−" / "ა+" in the header, five sizes (100, 115, 130, 150, 175%). The layout switches to one column when the text gets large, and the question being read stays in place. The patient and the clinician keep separate sizes; "ახალი პაციენტი" returns to 100%. Printing always uses the normal size.
+- **Patient screens:** questions are 16px (were 14px), hints 13px (were 10–11px), pale grey text is darker, all-caps headings are gone. Yes/No buttons keep their v0.43 size and place beside the question; where there is a third answer ("არ ვიცი" / "ვერ ვცდი"), the buttons are below the text. Each step shows its full title.
+- **Header and footer:** seven equal step buttons (black = current, grey = finished) instead of a cut-off row; the missing-items button reads "დარჩა N".
+- **Clinician screens:** opening, reviewing and printing come first in the toolbar; copy, JSON and demo are in a quieter second row. High-risk calendar rows show their red edge (it was grey).
+- **QA:** `tests/browser_smoke.mjs` checks all five text sizes, the signature after a size change and the reset. Simulation suite: **130/130**.
+
 ## `v0.43` (2026-12-22) — Real-Browser Stability Fixes
 
 Tested with real clicks in Chrome, Edge and WebKit (phone, tablet, desktop). Questions, scores, risk rules and texts are unchanged.

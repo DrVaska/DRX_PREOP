@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.43)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.44)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -21,7 +21,7 @@
     img, svg, canvas { display: block; vertical-align: middle; }
     img { max-width: 100%; height: auto; }
     textarea { resize: vertical; }
-    input::placeholder, textarea::placeholder { opacity: 1; color: #94a3b8; }
+    input::placeholder, textarea::placeholder { opacity: 1; color: #737f90; }
     label { cursor: default; }
 
     :root {
@@ -96,6 +96,7 @@
     .h-8 { height: 2rem; }
     .w-9 { width: 2.25rem; }
     .h-9 { height: 2.25rem; }
+    .w-6 { width: 1.5rem; }
     .h-6 { height: 1.5rem; }
     .w-auto { width: auto; }
     .w-14 { width: 3.5rem; }
@@ -183,11 +184,12 @@
     .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
     .font-extrabold { font-weight: 800; }
-    .text-\[10px\] { font-size: 10px; line-height: 1.35; }
-    .text-\[11px\] { font-size: 11px; line-height: 1.4; }
-    .text-\[13px\] { font-size: 13px; line-height: 1.35; }
-    .text-xs { font-size: 0.75rem; line-height: 1rem; }
-    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    /* Every size is in rem, so the text size buttons (root font size) scale all of them */
+    .text-\[11px\] { font-size: 0.6875rem; line-height: 1.4; }
+    .text-\[13px\] { font-size: 0.8125rem; line-height: 1.45; }
+    .text-\[15px\] { font-size: 0.9375rem; line-height: 1.45; }
+    .text-xs { font-size: 0.75rem; line-height: 1.4; }
+    .text-sm { font-size: 0.875rem; line-height: 1.45; }
     .text-base { font-size: 1rem; line-height: 1.5rem; }
     .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
     .leading-tight { line-height: 1.25; }
@@ -195,7 +197,6 @@
     .leading-relaxed { line-height: 1.625; }
     .tracking-wide { letter-spacing: 0.025em; }
     .tracking-widest { letter-spacing: 0.1em; }
-    .uppercase { text-transform: uppercase; }
     .underline { text-decoration-line: underline; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .text-left { text-align: left; }
@@ -269,6 +270,7 @@
     .bg-amber-100 { background-color: #fef3c7; }
     .bg-amber-500 { background-color: #f59e0b; }
     .bg-amber-600 { background-color: #d97706; }
+    .bg-amber-700 { background-color: #b45309; }
     .bg-orange-50 { background-color: #fff7ed; }
     .bg-orange-100 { background-color: #ffedd5; }
     .bg-emerald-50 { background-color: #ecfdf5; }
@@ -344,6 +346,7 @@
     .hover\:bg-amber-100:hover { background-color: #fef3c7; }
     .hover\:bg-amber-400:hover { background-color: #fbbf24; }
     .hover\:bg-amber-700:hover { background-color: #b45309; }
+    .hover\:bg-amber-800:hover { background-color: #92400e; }
     .hover\:bg-red-700:hover { background-color: #b91c1c; }
     .hover\:border-\[\#F3C6CE\]:hover { border-color: #F3C6CE; }
     .hover\:border-sky-300:hover { border-color: #7dd3fc; }
@@ -356,36 +359,52 @@
     .disabled\:opacity-40:disabled { opacity: 0.4; }
     .last\:border-0:last-child { border-width: 0; }
 
-    /* Responsive sm: (>= 640px) */
-    @media (min-width: 640px) {
-      .sm\:block { display: block; }
-      .sm\:inline { display: inline; }
-      .sm\:flex { display: flex; }
-      .sm\:grid { display: grid; }
-      .sm\:flex-none { flex: none; }
-      .sm\:items-center { align-items: center; }
-      .sm\:justify-between { justify-content: space-between; }
-      .sm\:justify-end { justify-content: flex-end; }
-      .sm\:w-56 { width: 14rem; }
-      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-      .sm\:col-span-1 { grid-column: span 1 / span 1; }
-      .sm\:col-span-2 { grid-column: span 2 / span 2; }
-      .sm\:col-span-3 { grid-column: span 3 / span 3; }
-      .sm\:col-span-4 { grid-column: span 4 / span 4; }
-      .sm\:col-span-5 { grid-column: span 5 / span 5; }
-      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
-      .sm\:text-right { text-align: right; }
-      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
-    }
-    /* Compact 32px inline Yes/No buttons with calm neutral styling in Patient Mode */
+    /* Responsive sm: .w-sm = at least 640px at the chosen text size, set by applyTextScale() */
+    .w-sm .sm\:block { display: block; }
+    .w-sm .sm\:inline { display: inline; }
+    .w-sm .sm\:flex { display: flex; }
+    .w-sm .sm\:grid { display: grid; }
+    .w-sm .sm\:flex-none { flex: none; }
+    .w-sm .sm\:items-center { align-items: center; }
+    .w-sm .sm\:justify-between { justify-content: space-between; }
+    .w-sm .sm\:justify-end { justify-content: flex-end; }
+    .w-sm .sm\:w-56 { width: 14rem; }
+    .w-sm .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .w-sm .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .w-sm .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .w-sm .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .w-sm .sm\:col-span-1 { grid-column: span 1 / span 1; }
+    .w-sm .sm\:col-span-2 { grid-column: span 2 / span 2; }
+    .w-sm .sm\:col-span-3 { grid-column: span 3 / span 3; }
+    .w-sm .sm\:col-span-4 { grid-column: span 4 / span 4; }
+    .w-sm .sm\:col-span-5 { grid-column: span 5 / span 5; }
+    .w-sm .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .w-sm .sm\:text-right { text-align: right; }
+    .w-sm .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .w-sm .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+    /* Question row: buttons sit beside the text; with enlarged text they drop below it when there is no room */
+    .q-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.625rem; }
+    .q-text { flex: 1 1 0%; }
+    /* Three answers (with "არ ვიცი" / "ვერ ვცდი"): buttons always below the text */
+    .q-row-below > .yn-group { margin-top: 0.625rem; }
+    .yn-group { flex-shrink: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+    .zoomed .q-row { flex-wrap: wrap; }
+    .zoomed .q-text { flex: 1 1 11rem; min-width: 0; }
+    .zoomed .sub-block .q-text { flex-basis: 8rem; }
+    /* Title with a button or badge beside it */
+    .head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 0.875rem; }
+    .head-text { flex: 999 1 17rem; min-width: 0; }
+    .head-text-sm { flex-basis: 9rem; }
+    .sex-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .sex-row .yn-btn { flex: 1 1 auto; }
+    .clin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; }
+    .clin-row > :first-child { flex: 1 1 8rem; min-width: 0; }
+    /* Compact 32px inline Yes/No buttons (owner's choice) with calm neutral styling in Patient Mode */
     .yn-btn {
-      min-height: 32px;
-      min-width: 54px;
-      transition: all 0.14s ease;
+      min-height: 2rem;
+      min-width: 3.375rem;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
     }
     .yn-btn[data-active="yes"] {
       background-color: #111111;
@@ -405,14 +424,15 @@
       border-color: #737373;
     }
     .chip-btn {
-      min-height: 30px;
-      transition: all 0.14s ease;
+      min-height: 2.25rem;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
     }
     .chip-btn[data-selected="true"] {
       background-color: #111111;
       color: #ffffff;
       border-color: #111111;
     }
+    .clin-btn { min-height: 2rem; min-width: 3.25rem; }
     .clin-btn[data-active="true"] {
       background-color: #111111;
       color: #ffffff;
@@ -428,25 +448,101 @@
       padding-left: 0.85rem;
       margin-top: 0.6rem;
     }
-    .step-pill::-webkit-scrollbar { display: none; }
-    .step-pill { -ms-overflow-style: none; scrollbar-width: none; }
     #stepContainer { overflow-wrap: break-word; }
-    #stepContainer [id^="card_"] { overflow-wrap: normal; }
+    html:not(.zoomed):not(.w-xs) #stepContainer .q-row { overflow-wrap: normal; }
+    .w-xs #stepContainer { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 14 5 5; }
     #stepContainer .chip-btn { overflow-wrap: anywhere; }
     #printArea td, #printArea li, #printArea div { overflow-wrap: anywhere; }
     canvas#sigCanvas {
       touch-action: none;
       cursor: crosshair;
     }
-    /* Phones: "back", "missing" and "next" must fit side by side */
-    @media (max-width: 429px) {
-      #patientFooter { padding-left: 12px; padding-right: 12px; }
-      #patientFooter button { padding-left: 10px; padding-right: 10px; }
-      #btnShowMissing > :first-child { display: none; }
-    }
-    @media (max-width: 359px) {
-      #btnPrev > :first-child, #btnNext > :last-child { display: none; }
-    }
+    /* Keyboard and field focus */
+    :focus-visible { outline: 3px solid #111111; outline-offset: 2px; }
+    input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.14); }
+    /* Dialogs: text grows up to 20px, so the buttons always stay on the screen */
+    .modal > div { max-height: 100%; overflow-y: auto; }
+    .modal .text-lg { font-size: min(1.125rem, 21px); line-height: 1.4; }
+    .modal .text-base { font-size: min(1rem, 20px); line-height: 1.45; }
+    .modal .text-sm, .modal .text-\[13px\] { font-size: min(0.875rem, 18px); }
+    .modal .justify-end { flex-wrap: wrap; }
+    .w-xs .modal > div { padding: 16px; }
+    .whitespace-nowrap { white-space: nowrap; }
+
+    /* Header and footer: sized in em and capped at 20px, so large text never fills a small screen with bars */
+    #reviewBanner { font-size: min(0.75rem, 14px); }
+    .bar { font-size: min(1rem, 20px); line-height: 1.25; }
+    .bar .py-2 { padding-top: 0.5em; padding-bottom: 0.5em; }
+    .bar .mt-2 { margin-top: 0.5em; }
+    .bar .mb-1 { margin-bottom: 0.25em; }
+    .h-low #appHeader { position: static; }
+    .hdr-row { display: flex; align-items: center; gap: 0.5em; }
+    .hdr-logo { flex-shrink: 0; width: 2.25em; height: 2.25em; }
+    .hdr-logo svg { width: 100%; height: 100%; }
+    .hdr-text { flex: 1 1 0; min-width: 0; }
+    .hdr-title { font-size: 0.72em; font-weight: 700; }
+    .hdr-sub { display: none; font-size: 0.75em; color: #5F5F5F; }
+    .hdr-tools { flex-shrink: 0; display: flex; align-items: center; gap: 0.3em; }
+    .hdr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 3.08em; min-width: 2.95em; padding: 0 0.6em; font-size: 0.8125em; font-weight: 600; border-radius: 0.77em; border: 1px solid #E0E0E0; background-color: #F6F6F6; color: #334155; }
+    .hdr-btn:hover { background-color: #EAEAEA; }
+    .hdr-btn svg { width: 1.3em; height: 1.3em; flex-shrink: 0; }
+    .hdr-btn-red { background-color: #FDF2F4; border-color: #F3C6CE; color: #C8102E; }
+    .hdr-btn-red:hover { background-color: #FCE7EB; }
+    .hdr-label { display: none; }
+    .zoom-ctl { display: flex; border: 1.5px solid #111111; border-radius: 0.625em; overflow: hidden; background-color: #ffffff; }
+    .zoom-btn { display: flex; align-items: center; justify-content: center; gap: 0.1em; width: 2.6em; height: 2.4em; font-weight: 700; color: #111111; }
+    .zoom-btn + .zoom-btn { border-left: 1.5px solid #111111; }
+    .zoom-btn:hover { background-color: #F0F0F0; }
+    .zoom-btn:disabled { color: #A3A3A3; background-color: #ffffff; }
+    .zoom-btn:focus-visible { outline-offset: -4px; }
+    .zoom-a-sm { font-size: 0.875em; }
+    .zoom-a-lg { font-size: 1.3em; line-height: 1; }
+    .hdr-meta { display: flex; justify-content: space-between; gap: 0.75em; font-size: 0.8125em; color: #5F5F5F; }
+    .stepper { display: flex; gap: 0.25em; margin-top: 0.5em; }
+    .step-btn { flex: 1 1 0; min-width: 0; min-height: 2.5em; padding: 0 0.25em; font-size: 0.8125em; font-weight: 600; white-space: nowrap; border-radius: 0.6em; border: 1px solid #D9D9D9; background-color: #ffffff; color: #5F5F5F; }
+    .step-btn:hover { border-color: #111111; }
+    .step-btn[data-done="yes"] { background-color: #E9E9E9; border-color: #E9E9E9; color: #111111; }
+    .step-btn[aria-current="step"] { background-color: #111111; border-color: #111111; color: #ffffff; }
+    .step-name { display: none; }
+    .ft-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.625em; }
+    .ft-btn { min-height: 3em; padding: 0 1em; border-radius: 0.75em; font-weight: 600; white-space: nowrap; }
+    .ft-btn svg { width: 1.1em; height: 1.1em; flex-shrink: 0; }
+    .ft-next { flex: 1 1 auto; }
+    .w-sm .ft-next { flex: 0 0 auto; min-width: 11em; }
+    .w-sm .hdr-logo { width: 2.5em; height: 2.5em; }
+    .w-sm .hdr-title { font-size: 1em; }
+    .w-sm .hdr-sub { display: block; }
+    .w-sm .hdr-label { display: inline; }
+    .w-sm .max-w-2xl .hdr-label-wide { display: none; }
+    .w-sm .zoom-btn { width: 2.75em; }
+    .w-sm .step-name { display: inline; }
+    .w-sm .step-num { display: none; }
+    .w-sm .step-btn { flex: 1 1 auto; font-size: 0.75em; }
+    /* Small screens: the pink banner already has the feedback link */
+    html:not(.w-sm) .is-hosted #btnFeedback { display: none; }
+    .no-title .hdr-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .no-title .hdr-tools { flex: 1 1 auto; justify-content: flex-end; }
+    .w-xs .ft-btn svg { display: none; }
+    .w-xs #mainWrap { padding-left: 8px; padding-right: 8px; }
+    .w-xs #stepContainer .p-4, .w-xs #stepContainer .p-5 { padding: 12px; }
+    .w-xs #btnOpenClinicianFromDone svg { display: none; }
+    .w-xs #stepContainer .sub-block { padding-left: 10px; }
+    .w-xs #card_npo img { width: 48px; height: 48px; }
+
+    /* Clinician toolbar */
+    .tb-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.375rem 0.875rem; border-radius: 0.625rem; border: 1px solid #4B4B52; background-color: #262626; color: #ffffff; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+    .tb-btn:hover { background-color: #3A3A3F; }
+    .tb-btn svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+    .tb-white { background-color: #ffffff; border-color: #ffffff; color: #111111; }
+    .tb-white:hover { background-color: #EDEDED; }
+    .tb-red { background-color: #C8102E; border-color: #C8102E; }
+    .tb-red:hover { background-color: #A50D26; }
+    .tb-green { background-color: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .tb-green:hover { background-color: #d1fae5; }
+    .tb-quiet { min-height: 2.25rem; margin-right: 0.75rem; padding: 0.25rem 0; background-color: transparent; border-color: transparent; color: #D4D4D8; font-weight: 500; }
+    .bg-\[\#111111\] :focus-visible { outline-color: #ffffff; }
+    html:not(.w-sm) .tb-fill > .tb-btn { flex: 1 1 auto; }
     @keyframes pulseBorder {
       0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
       50% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0); }
@@ -457,6 +553,7 @@
       animation: pulseBorder 1.5s ease-in-out 2;
     }
     @media print {
+      html { font-size: 16px !important; }
       body { background: #ffffff !important; color: #000000 !important; font-size: 10px !important; }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
@@ -491,61 +588,58 @@
   </div>
 
   <!-- Hosted Colleague Review Banner (shown only on http/https) -->
-  <div id="reviewBanner" class="no-print hidden bg-[#FDF2F4] border-b border-[#F3C6CE] text-[#111111] text-[11px] font-medium px-4 py-1.5 text-center flex flex-wrap items-center justify-center gap-2">
+  <div id="reviewBanner" class="no-print hidden bg-[#FDF2F4] border-b border-[#F3C6CE] text-[#111111] text-xs font-medium px-4 py-1.5 text-center flex flex-wrap items-center justify-center gap-2">
     <span>სატესტო ვერსია კოლეგების შეფასებისთვის — გამოიყენეთ მხოლოდ გამოგონილი ან დემო პაციენტი (ექიმის PIN: <strong class="font-mono">1234</strong>).</span>
     <a id="reviewBannerFeedback" href="#" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#C8102E]">შენიშვნის დატოვება</a>
   </div>
 
   <!-- Top Header -->
-  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E0E0E0] shadow-sm">
-    <div id="headerInner" class="max-w-2xl mx-auto px-4 py-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span id="modeBadge" class="inline-flex items-center justify-center w-9 h-9 rounded-lg shrink-0" title="DrX — წინასაოპერაციო კითხვარი">
-              <svg class="w-9 h-9" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                <rect width="120" height="120" rx="27" fill="#111111"/>
-                <g stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(60,60) scale(1.1) translate(-60,-60)">
-                  <path d="M50.1 69.9 L30 90" stroke="#FFFFFF"/>
-                  <path d="M69.9 69.9 L90 90" stroke="#FFFFFF"/>
-                  <path d="M30 30 L60 60 L90 30" stroke="#C8102E"/>
-                </g>
-              </svg>
-            </span>
-            <div class="min-w-0">
-              <h1 id="headerTitle" class="text-sm sm:text-base font-bold text-[#111111] truncate">წინასაოპერაციო კითხვარი</h1>
-              <p id="headerSubtitle" class="text-[11px] text-[#5F5F5F] truncate">ფორმა №IV-300-7/ა • თოდუას კლინიკა</p>
-            </div>
-          </div>
+  <header id="appHeader" class="bar no-print sticky top-0 z-30 bg-white border-b border-[#E0E0E0] shadow-sm">
+    <div id="headerInner" class="max-w-2xl mx-auto px-3 sm:px-4 py-2">
+      <div class="hdr-row">
+        <span id="modeBadge" class="hdr-logo" title="DrX — წინასაოპერაციო კითხვარი">
+          <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <rect width="120" height="120" rx="27" fill="#111111"/>
+              <g stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(60,60) scale(1.1) translate(-60,-60)">
+                <path d="M50.1 69.9 L30 90" stroke="#FFFFFF"/>
+                <path d="M69.9 69.9 L90 90" stroke="#FFFFFF"/>
+                <path d="M30 30 L60 60 L90 30" stroke="#C8102E"/>
+              </g>
+            </svg>
+        </span>
+        <div class="hdr-text">
+          <h1 id="headerTitle" class="hdr-title">წინასაოპერაციო კითხვარი</h1>
+          <p id="headerSubtitle" class="hdr-sub truncate">ფორმა №IV-300-7/ა • თოდუას კლინიკა</p>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <a id="btnFeedback" href="#" target="_blank" rel="noopener noreferrer"
-            class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#FDF2F4] text-[#C8102E] border border-[#F3C6CE] hover:bg-red-100 flex items-center gap-1"
-            title="კოლეგის შენიშვნის ან წინადადების გაგზავნა">
-            <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">შენიშვნა</span>
+        <div class="hdr-tools">
+          <div class="zoom-ctl" role="group" aria-label="ტექსტის ზომა">
+            <button id="btnZoomOut" type="button" class="zoom-btn" title="ტექსტის დაპატარავება" aria-label="ტექსტის დაპატარავება"><span class="zoom-a-sm">ა</span>−</button>
+            <button id="btnZoomIn" type="button" class="zoom-btn" title="ტექსტის გადიდება" aria-label="ტექსტის გადიდება"><span class="zoom-a-lg">ა</span>+</button>
+          </div>
+          <a id="btnFeedback" href="#" target="_blank" rel="noopener noreferrer" class="hdr-btn hdr-btn-red" title="კოლეგის შენიშვნის ან წინადადების გაგზავნა" aria-label="შენიშვნა">
+            <i data-lucide="message-square-plus"></i>
           </a>
-          <button id="btnModeSwitch" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-[#E0E0E0] hover:bg-slate-200 flex items-center gap-1" title="ექიმის რეჟიმში გადასვლა">
-            <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
-            <span id="btnModeLabel">ექიმი</span>
+          <button id="btnModeSwitch" type="button" class="hdr-btn" title="ექიმის რეჟიმში გადასვლა">
+            <i data-lucide="stethoscope"></i>
+            <span id="btnModeLabel" class="hdr-label">ექიმი</span>
           </button>
-          <button id="btnNewPatient" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1" title="ახალი პაციენტი — ყველა მონაცემის წაშლა">
-            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">ახალი პაციენტი</span>
+          <button id="btnNewPatient" type="button" class="hdr-btn" title="ახალი პაციენტი — ყველა მონაცემის წაშლა" aria-label="ახალი პაციენტი">
+            <i data-lucide="user-plus"></i>
+            <span class="hdr-label hdr-label-wide">ახალი პაციენტი</span>
           </button>
         </div>
       </div>
 
-      <!-- Patient Progress Bar & Step Pills (hidden in Clinician Mode or Completion Screen) -->
+      <!-- Patient progress & step navigation (hidden in Clinician Mode or Completion Screen) -->
       <div id="patientProgressWrap" class="mt-2">
-        <div class="flex items-center justify-between text-[11px] text-[#5F5F5F] mb-1">
-          <span id="stepLabel" class="font-semibold text-[#111111]">ნაბიჯი 1 / 7</span>
+        <div class="hdr-meta mb-1">
+          <span id="stepLabel" class="font-bold text-[#111111]">ნაბიჯი 1 / 7</span>
           <span id="progressText">შევსებულია 0%</span>
         </div>
         <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
           <div id="progressBar" class="h-full bg-[#C8102E] transition-all duration-300 rounded-full" style="width: 14%"></div>
         </div>
-        <div id="stepPills" class="step-pill flex gap-1.5 overflow-x-auto pt-2 pb-0.5"></div>
+        <nav id="stepPills" class="stepper" aria-label="ნაბიჯები"></nav>
       </div>
     </div>
   </header>
@@ -553,7 +647,7 @@
   <!-- Main Content -->
   <main id="mainWrap" class="no-print flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-4 pb-28">
     <div id="stepContainer"></div>
-    <div id="brandAttribution" class="no-print mt-6 pt-3 border-t border-[#E0E0E0] flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#5F5F5F]">
+    <div id="brandAttribution" class="no-print mt-6 pt-3 border-t border-[#E0E0E0] flex flex-wrap items-center justify-center gap-2 text-xs text-[#5F5F5F]">
       <svg class="h-4 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
         <g fill="none" stroke="#111111" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
           <path d="M0 90 V30 H16 A30 30 0 0 1 16 90 Z"/>
@@ -562,27 +656,27 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.43</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.44</span></span>
     </div>
   </main>
 
   <!-- Bottom Sticky Navigation (Patient Mode) -->
-  <footer id="patientFooter" class="no-print fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E0E0E0] px-4 py-2.5">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2.5">
-      <button id="btnPrev" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 flex items-center gap-1">
-        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+  <footer id="patientFooter" class="bar no-print fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E0E0E0] px-3 sm:px-4 py-2">
+    <div class="ft-row max-w-2xl mx-auto">
+      <button id="btnPrev" type="button" class="ft-btn border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center gap-1">
+        <i data-lucide="chevron-left"></i>
         უკან
       </button>
-      <button id="btnShowMissing" type="button" class="hidden px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 font-semibold text-xs hover:bg-amber-100 flex items-center gap-1">
-        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-        <span id="btnShowMissingText">მაჩვენე გამოტოვებული</span>
+      <button id="btnShowMissing" type="button" class="hidden ft-btn border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 flex items-center gap-1" title="გამოტოვებულ კითხვაზე გადასვლა">
+        <i data-lucide="alert-circle"></i>
+        <span id="btnShowMissingText">დარჩა</span>
       </button>
       <div id="quickStatusWrap" class="text-center hidden sm:block">
-        <span id="quickStatus" class="text-xs text-slate-400">ავტომატური შენახვა ჩართულია</span>
+        <span id="quickStatus" class="text-[13px] text-slate-600">ავტომატური შენახვა ჩართულია</span>
       </div>
-      <button id="btnNext" type="button" class="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-[#111111] text-white font-semibold text-sm hover:bg-[#262626] shadow-sm flex items-center justify-center gap-1.5">
+      <button id="btnNext" type="button" class="ft-btn ft-next bg-[#111111] text-white hover:bg-[#262626] flex items-center justify-center gap-1.5">
         <span id="btnNextText">შემდეგი</span>
-        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        <i data-lucide="chevron-right"></i>
       </button>
     </div>
   </footer>
@@ -591,60 +685,60 @@
   <section id="printArea" class="hidden print-only max-w-4xl mx-auto p-4 bg-white text-black"></section>
 
   <!-- PIN Modal for Clinician Mode -->
-  <div id="pinModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="pinModal" class="modal no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl border border-[#E0E0E0]">
       <div class="flex items-center gap-2 text-[#C8102E] mb-2">
         <i data-lucide="shield-check" class="w-5 h-5"></i>
-        <h3 class="text-base font-bold text-[#111111]">ანესთეზიოლოგის რეჟიმი</h3>
+        <h3 class="text-lg font-bold text-[#111111]">ანესთეზიოლოგის რეჟიმი</h3>
       </div>
-      <p class="text-xs text-[#5F5F5F]">შეიყვანეთ კლინიკის PIN კოდი კლინიკური შეფასების, შკალებისა და ბეჭდვის პანელის გასახსნელად.</p>
+      <p class="text-sm text-[#5F5F5F]">შეიყვანეთ კლინიკის PIN კოდი კლინიკური შეფასების, შკალებისა და ბეჭდვის პანელის გასახსნელად.</p>
       <div class="mt-3">
         <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN კოდი" class="w-full px-3 py-2.5 text-center text-lg tracking-widest font-bold rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
-        <p id="pinError" class="hidden text-xs text-red-600 font-medium mt-1.5">არასწორი PIN კოდი</p>
-        <p class="text-[11px] text-slate-400 mt-1.5 text-center">პროტოტიპის PIN: <span class="font-mono font-bold text-slate-600">1234</span></p>
+        <p id="pinError" class="hidden text-sm text-red-600 font-medium mt-1.5">არასწორი PIN კოდი</p>
+        <p class="text-[13px] text-slate-600 mt-1.5 text-center">პროტოტიპის PIN: <span class="font-mono font-bold text-slate-600">1234</span></p>
       </div>
       <div class="flex justify-end gap-2 mt-4">
-        <button id="cancelPin" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">გაუქმება</button>
-        <button id="confirmPin" type="button" class="px-4 py-2 rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-[#262626]">გახსნა</button>
+        <button id="cancelPin" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">გაუქმება</button>
+        <button id="confirmPin" type="button" class="px-4 py-2.5 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-[#262626]">გახსნა</button>
       </div>
     </div>
   </div>
 
   <!-- New Patient / Wipe Confirmation Modal -->
-  <div id="resetModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="resetModal" class="modal no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
-      <h3 class="text-base font-bold text-slate-900">ახალი პაციენტი — მონაცემების წაშლა?</h3>
-      <p class="text-sm text-slate-600 mt-1.5">სესიაში შენახული ყველა პასუხი, ექიმის მონიშვნა და ხელმოწერა სრულად წაიშლება.</p>
+      <h3 class="text-lg font-bold text-slate-900">ახალი პაციენტი — მონაცემების წაშლა?</h3>
+      <p class="text-base text-slate-600 mt-1.5">სესიაში შენახული ყველა პასუხი, ექიმის მონიშვნა და ხელმოწერა სრულად წაიშლება.</p>
       <div class="flex justify-end gap-2 mt-5">
-        <button id="cancelReset" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">გაუქმება</button>
-        <button id="confirmReset" type="button" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">სრულად წაშლა</button>
+        <button id="cancelReset" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-base font-semibold text-slate-700 hover:bg-slate-50">გაუქმება</button>
+        <button id="confirmReset" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 text-white text-base font-semibold hover:bg-red-700">სრულად წაშლა</button>
       </div>
     </div>
   </div>
 
   <!-- Incomplete Finish Confirmation Modal -->
-  <div id="incompleteModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="incompleteModal" class="modal no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3">
       <div class="flex items-center gap-2 text-amber-800">
         <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
-        <h3 class="text-base font-bold text-slate-900">შეუვსებელი კითხვები</h3>
+        <h3 class="text-lg font-bold text-slate-900">შეუვსებელი კითხვები</h3>
       </div>
-      <p class="text-sm text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც დაასრულოთ?</p>
+      <p class="text-base text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც დაასრულოთ?</p>
       <div class="flex flex-wrap justify-end gap-2 pt-2">
-        <button id="btnForceComplete" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">მაინც დასრულება</button>
-        <button id="btnGoMissingFromModal" type="button" class="px-4 py-2 rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-[#262626]">გამოტოვებულზე გადასვლა</button>
+        <button id="btnForceComplete" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">მაინც დასრულება</button>
+        <button id="btnGoMissingFromModal" type="button" class="px-4 py-2.5 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-[#262626]">გამოტოვებულზე გადასვლა</button>
       </div>
     </div>
   </div>
 
   <!-- Overwrite Confirmation Modal (Import JSON / Demo) -->
-  <div id="overwriteModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="overwriteModal" class="modal no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
-      <h3 id="overwriteModalTitle" class="text-base font-bold text-slate-900">მიმდინარე მონაცემების ჩანაცვლება?</h3>
-      <p id="overwriteModalMsg" class="text-sm text-slate-600 mt-1.5">სესიაში უკვე არის შეყვანილი მონაცემები. გაგრძელება ჩაანაცვლებს მიმდინარე ჩანაწერს.</p>
+      <h3 id="overwriteModalTitle" class="text-lg font-bold text-slate-900">მიმდინარე მონაცემების ჩანაცვლება?</h3>
+      <p id="overwriteModalMsg" class="text-base text-slate-600 mt-1.5">სესიაში უკვე არის შეყვანილი მონაცემები. გაგრძელება ჩაანაცვლებს მიმდინარე ჩანაწერს.</p>
       <div class="flex justify-end gap-2 mt-5">
-        <button id="cancelOverwrite" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">გაუქმება</button>
-        <button id="confirmOverwrite" type="button" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700">ჩანაცვლება</button>
+        <button id="cancelOverwrite" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-base font-semibold text-slate-700 hover:bg-slate-50">გაუქმება</button>
+        <button id="confirmOverwrite" type="button" class="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-base font-semibold hover:bg-amber-700">ჩანაცვლება</button>
       </div>
     </div>
   </div>
@@ -653,7 +747,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.43';
+  const APP_VERSION = 'v0.44';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -704,7 +798,7 @@
       svg.setAttribute('stroke-linecap', 'round');
       svg.setAttribute('stroke-linejoin', 'round');
       svg.setAttribute('aria-hidden', 'true');
-      const cls = el.getAttribute('class') || 'w-4 h-4';
+      const cls = el.getAttribute('class') || '';
       svg.setAttribute('class', cls);
       svg.innerHTML = body;
       el.parentNode.replaceChild(svg, el);
@@ -3001,7 +3095,7 @@
     ];
     if (allowUnknown) btns.push({ val: 'unknown', label: unknownLabel || 'არ ვიცი' });
 
-    return `<div class="flex items-center gap-1.5 shrink-0">
+    return `<div class="yn-group">
       ${btns.map(b => `
         <button type="button"
           data-yn-type="${type}" data-yn-id="${id}" data-yn-val="${b.val}"
@@ -3019,25 +3113,25 @@
     const showSubs = item.subs && (item.alwaysShowSubs || val === 'yes');
 
     return `
-      <div id="card_${item.id}" class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
-        <div class="flex items-start justify-between gap-2.5">
-          <div class="text-sm font-medium text-slate-800 leading-snug">
-            <span class="inline-block text-xs font-bold text-[#111111] mr-1">№${item.num}.</span>${esc(item.text)}
+      <div id="card_${item.id}" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="q-row">
+          <div class="q-text text-base font-medium text-slate-900 leading-snug">
+            <span class="font-bold text-[#111111] mr-1">№${item.num}.</span>${esc(item.text)}
           </div>
           ${item.textOnly ? '' : renderYNControl('official', item.id, val, false)}
         </div>
         ${(item.textOnly || (item.hasText && val === 'yes')) ? `
           <div class="mt-2.5">
-            ${item.textLabel ? `<label class="block text-[11px] font-semibold text-slate-500 mb-1">${esc(item.textLabel)}</label>` : ''}
+            ${item.textLabel ? `<label class="block text-[13px] font-semibold text-slate-700 mb-1">${esc(item.textLabel)}</label>` : ''}
             <input type="text" data-text-id="${item.id}" value="${esc(txt)}" placeholder="${esc(item.textPlaceholder || '')}"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-[#111111] focus:outline-none bg-slate-50/50" />
+              class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none bg-slate-50/50" />
           </div>
         ` : ''}
         ${showSubs ? `
           <div class="sub-block space-y-2">
             ${item.subs.map(sub => `
-              <div id="card_${sub.id}" class="flex items-center justify-between gap-2 py-1">
-                <span class="text-xs sm:text-sm text-slate-700 leading-snug">• ${esc(sub.text)}</span>
+              <div id="card_${sub.id}" class="q-row py-1">
+                <span class="q-text text-[15px] text-slate-800 leading-snug">${esc(sub.text)}</span>
                 ${renderYNControl('official', sub.id, state.officialAnswers[sub.id] || '', false)}
               </div>
             `).join('')}
@@ -3058,13 +3152,13 @@
     const doseMap = state.modernChipLastDose || {};
 
     return `
-      <div id="card_${item.id}" class="bg-white rounded-xl border border-teal-200/80 p-3.5 shadow-sm">
-        <div class="flex items-start justify-between gap-2.5">
-          <div class="min-w-0">
-            <div class="text-sm font-medium text-slate-800 leading-snug">
-              <span class="inline-block text-[11px] font-bold text-teal-800 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded mr-1.5">${item.num}</span>${esc(item.text)}
+      <div id="card_${item.id}" class="bg-white rounded-xl border border-teal-200/80 p-4 shadow-sm">
+        <div class="${item.allowUnknown ? 'q-row-below' : 'q-row'}">
+          <div class="q-text">
+            <div class="text-base font-medium text-slate-900 leading-snug">
+              <span class="inline-block text-[13px] font-bold text-teal-800 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded mr-1.5">${item.num}</span>${esc(item.text)}
             </div>
-            ${item.hint ? `<p class="text-[11px] text-slate-500 mt-1">${esc(item.hint)}</p>` : ''}
+            ${item.hint ? `<p class="text-[13px] text-slate-600 mt-1">${esc(item.hint)}</p>` : ''}
           </div>
           ${renderYNControl('modern', item.id, val, Boolean(item.allowUnknown), item.unknownLabel)}
         </div>
@@ -3073,12 +3167,12 @@
           <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2.5">
             ${item.chips ? `
               <div>
-                <p class="text-[11px] font-semibold text-slate-500 mb-1.5">${item.chipsOnNoOrUnknown ? 'რა გიშლით ხელს? (შესაძლებელია რამდენიმე):' : 'მონიშნეთ შესაბამისი (შესაძლებელია რამდენიმე):'}</p>
+                <p class="text-[13px] font-semibold text-slate-700 mb-1.5">${item.chipsOnNoOrUnknown ? 'რა გიშლით ხელს? (შესაძლებელია რამდენიმე):' : 'მონიშნეთ შესაბამისი (შესაძლებელია რამდენიმე):'}</p>
                 <div class="flex flex-wrap gap-1.5">
                   ${item.chips.map(ch => `
                     <button type="button" data-chip-item="${item.id}" data-chip-id="${ch.id}"
                       data-selected="${hasChip(item.id, ch.id) ? 'true' : 'false'}"
-                      class="chip-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 text-xs font-medium hover:bg-slate-100">
+                      class="chip-btn px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-sm font-medium hover:bg-slate-100">
                       ${esc(ch.label)}
                     </button>
                   `).join('')}
@@ -3088,12 +3182,12 @@
 
             ${q34Meds.length > 0 ? `
               <div>
-                <p class="text-[11px] font-semibold text-teal-800 mb-1">თქვენს №34 სიიდან (დააჭირეთ თუ ამ ჯგუფშია):</p>
+                <p class="text-[13px] font-semibold text-teal-800 mb-1">თქვენს №34 სიიდან (დააჭირეთ თუ ამ ჯგუფშია):</p>
                 <div class="flex flex-wrap gap-1.5">
                   ${q34Meds.map(med => `
                     <button type="button" data-chip-item="${item.id}" data-chip-id="med:${esc(med)}"
                       data-selected="${hasChip(item.id, 'med:' + med) ? 'true' : 'false'}"
-                      class="chip-btn px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50 text-teal-900 text-xs font-medium">
+                      class="chip-btn px-3 py-2 rounded-xl border border-teal-200 bg-teal-50 text-teal-900 text-sm font-medium">
                       ${esc(med)}
                     </button>
                   `).join('')}
@@ -3109,12 +3203,12 @@
                   const curDose = doseMap[key] || '';
                   return `
                     <div>
-                      <p class="text-[11px] font-semibold text-slate-600 mb-1">ბოლო მიღება — ${esc(shortLbl)}:</p>
+                      <p class="text-[13px] font-semibold text-slate-700 mb-1">ბოლო მიღება — ${esc(shortLbl)}:</p>
                       <div class="flex flex-wrap gap-1.5">
                         ${LAST_DOSE_OPTIONS.map(opt => `
                           <button type="button" data-chip-dose-key="${esc(key)}" data-dose-val="${opt.id}"
                             data-selected="${curDose === opt.id ? 'true' : 'false'}"
-                            class="chip-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-medium">
+                            class="chip-btn px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium">
                             ${opt.label}
                           </button>
                         `).join('')}
@@ -3125,12 +3219,12 @@
               </div>
             ` : `
               <div>
-                <p class="text-[11px] font-semibold text-slate-500 mb-1">ბოლო მიღება:</p>
+                <p class="text-[13px] font-semibold text-slate-700 mb-1">ბოლო მიღება:</p>
                 <div class="flex flex-wrap gap-1.5">
                   ${LAST_DOSE_OPTIONS.map(opt => `
                     <button type="button" data-dose-item="${item.id}" data-dose-val="${opt.id}"
                       data-selected="${state.modernLastDose[item.id] === opt.id ? 'true' : 'false'}"
-                      class="chip-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-medium">
+                      class="chip-btn px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium">
                       ${opt.label}
                     </button>
                   `).join('')}
@@ -3140,7 +3234,7 @@
 
             ${item.hasText ? `
               <input type="text" data-text-id="${item.id}" value="${esc(txt)}" placeholder="${esc(item.textPlaceholder || '')}"
-                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-[#111111] focus:outline-none bg-slate-50/50" />
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none bg-slate-50/50" />
             ` : ''}
           </div>
         ` : ''}
@@ -3159,7 +3253,7 @@
     else if (bmiExact >= 30) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; cat = 'სიმსუქნე I'; }
     else if (bmiExact >= 25) { cls = 'bg-blue-50 text-blue-800 border-blue-200'; cat = 'ჭარბი წონა'; }
     return `
-      <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-600 flex flex-wrap items-center justify-between gap-2">
         <span>სხეულის მასის ინდექსი (BMI):</span>
         <span class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-lg border ${cls}">${bmi} კგ/მ² (${cat})</span>
       </div>
@@ -3175,7 +3269,7 @@
         <div class="bg-white border border-[#E0E0E0] rounded-2xl p-4 shadow-sm">
           <div class="flex items-start gap-2.5">
             <i data-lucide="shield-alert" class="w-5 h-5 text-[#C8102E] shrink-0 mt-0.5"></i>
-            <div class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <div class="text-[15px] text-slate-800 leading-relaxed">
               <p class="font-bold text-[#111111] mb-1">პაციენტის საყურადღებოდ</p>
               <p>თქვენს მიერ ექიმისთვის მიწოდებულმა არასწორმა ინფორმაციამ შესაძლებელია საფრთხე შეუქმნას ოპერაციის შედეგს და თქვენს ჯანმრთელობას. მოწოდებული ინფორმაცია არის კონფიდენციალური.</p>
             </div>
@@ -3183,23 +3277,23 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3.5">
-          <h2 class="text-sm font-bold text-[#111111]">პაციენტის საიდენტიფიკაციო მონაცემები</h2>
+          <h2 class="text-base font-bold text-[#111111]">პაციენტის საიდენტიფიკაციო მონაცემები</h2>
 
           <div class="p-3 rounded-xl bg-[#F6F6F6] border border-[#E0E0E0] space-y-2">
-            <div class="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
+            <div class="flex items-center gap-1.5 text-sm font-bold text-[#111111]">
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
               <span>კონსულტაციის (ვიზიტის) დრო</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-semibold text-[#5F5F5F] mb-1">ვიზიტის თარიღი</label>
+                <label class="block text-[13px] font-semibold text-[#5F5F5F] mb-1">ვიზიტის თარიღი</label>
                 <input id="p_visitDate" type="date" data-p="visitDate" value="${esc(p.visitDate || '')}"
-                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-[#111111] focus:outline-none" />
+                  class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 bg-white focus:border-[#111111] focus:outline-none" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-[#5F5F5F] mb-1">ვიზიტის დრო (15-წთ. ინტერვალი)</label>
+                <label class="block text-[13px] font-semibold text-[#5F5F5F] mb-1">ვიზიტის დრო (15-წთ. ინტერვალი)</label>
                 <select id="p_visitTime" data-p="visitTime"
-                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-[#111111] focus:outline-none">
+                  class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 bg-white focus:border-[#111111] focus:outline-none">
                   <option value="">— აირჩიეთ დრო —</option>
                   ${(p.visitTime && !VISIT_TIME_SLOTS.includes(p.visitTime)) ? `<option value="${esc(p.visitTime)}" selected>${esc(p.visitTime)}</option>` : ''}
                   ${VISIT_TIME_SLOTS.map(slot => `<option value="${slot}" ${p.visitTime === slot ? 'selected' : ''}>${slot}</option>`).join('')}
@@ -3210,52 +3304,52 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">გვარი, სახელი *</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">გვარი, სახელი *</label>
               <input id="p_fullName" type="text" data-p="fullName" value="${esc(p.fullName)}" placeholder="მაგ.: ნინო ბერიძე"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">პირადი ნომერი (11 ციფრი)</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">პირადი ნომერი (11 ციფრი)</label>
               <input id="p_personalId" type="text" inputmode="numeric" maxlength="11" data-p="personalId" value="${esc(p.personalId)}" placeholder="01000000000"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">შევსების თარიღი</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">შევსების თარიღი</label>
               <input id="p_date" type="datetime-local" data-p="date" value="${esc(p.date)}"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ასაკი (წელი) *</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">ასაკი (წელი) *</label>
               <input id="p_age" type="number" min="1" max="120" inputmode="numeric" data-p="age" value="${esc(p.age)}" placeholder="მაგ.: 48"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
-              <p id="err_age" class="${dv.ageError ? '' : 'hidden'} text-[11px] text-amber-700 font-medium mt-1">${esc(dv.ageError)}</p>
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+              <p id="err_age" class="${dv.ageError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.ageError)}</p>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">სქესი *</label>
-              <div id="p_sex" class="grid grid-cols-2 gap-2">
+              <label class="block text-sm font-semibold text-slate-700 mb-1">სქესი *</label>
+              <div id="p_sex" class="sex-row">
                 <button type="button" data-sex="female" data-active="${p.sex === 'female' ? 'yes' : ''}"
-                  class="yn-btn py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold">მდედრობითი</button>
+                  class="yn-btn py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-[15px] font-semibold">მდედრობითი</button>
                 <button type="button" data-sex="male" data-active="${p.sex === 'male' ? 'yes' : ''}"
-                  class="yn-btn py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold">მამრობითი</button>
+                  class="yn-btn py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-[15px] font-semibold">მამრობითი</button>
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">წონა (კგ) *</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">წონა (კგ) *</label>
               <input id="p_weight" type="text" maxlength="6" inputmode="decimal" data-p="weight" value="${esc(p.weight)}" placeholder="მაგ.: 72"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
-              <p id="err_weight" class="${dv.weightError ? '' : 'hidden'} text-[11px] text-amber-700 font-medium mt-1">${esc(dv.weightError)}</p>
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+              <p id="err_weight" class="${dv.weightError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.weightError)}</p>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">სიმაღლე (სმ) *</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">სიმაღლე (სმ) *</label>
               <input id="p_height" type="number" min="100" max="230" inputmode="numeric" data-p="height" value="${esc(p.height)}" placeholder="მაგ.: 170"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
-              <p id="err_height" class="${dv.heightError ? '' : 'hidden'} text-[11px] text-amber-700 font-medium mt-1">${esc(dv.heightError)}</p>
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+              <p id="err_height" class="${dv.heightError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.heightError)}</p>
             </div>
 
             <div id="liveBmiBox" class="sm:col-span-2">
@@ -3263,21 +3357,21 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ბარათის ნომერი</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">ბარათის ნომერი</label>
               <input id="p_cardNumber" type="text" data-p="cardNumber" value="${esc(p.cardNumber)}" placeholder="სამედიცინო ბარათის №"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">პალატის ნომერი</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">პალატის ნომერი</label>
               <input id="p_wardNumber" type="text" data-p="wardNumber" value="${esc(p.wardNumber)}" placeholder="მაგ.: 405"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">განყოფილება</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">განყოფილება</label>
               <input id="p_department" type="text" data-p="department" value="${esc(p.department)}"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
           </div>
         </div>
@@ -3292,9 +3386,9 @@
 
     if (official.length) {
       html += `
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-xs font-bold uppercase tracking-wide text-slate-500">ფორმა №IV-300-7/ა — ძირითადი კითხვები</h2>
-          <span class="text-[11px] text-slate-400">დიახ / არა</span>
+        <div class="px-1">
+          <h2 class="text-lg font-bold text-[#111111] leading-snug">${esc(PATIENT_STEPS[stepId].title)}</h2>
+          <p class="text-[13px] text-[#5F5F5F] mt-0.5">ფორმა №IV-300-7/ა — ძირითადი კითხვები</p>
         </div>
         ${official.map(renderOfficialCard).join('')}
       `;
@@ -3302,12 +3396,12 @@
 
     if (modern.length) {
       html += `
-        <div class="pt-2 flex items-center justify-between gap-2 px-1">
-          <div class="flex items-center gap-1.5">
-            <i data-lucide="stethoscope" class="w-4 h-4 text-teal-700 shrink-0"></i>
-            <h2 class="text-xs font-bold uppercase tracking-wide text-teal-800">დამატებითი ანესთეზიოლოგიური კითხვები</h2>
+        <div class="pt-3 px-1">
+          <div class="flex items-center gap-2">
+            <i data-lucide="stethoscope" class="w-5 h-5 text-teal-700 shrink-0"></i>
+            <h2 class="text-base font-bold text-teal-900 leading-snug">დამატებითი ანესთეზიოლოგიური კითხვები</h2>
           </div>
-          <span class="text-[11px] text-teal-700">თქვენი უსაფრთხოებისთვის</span>
+          <p class="text-[13px] text-teal-800 mt-0.5">თქვენი უსაფრთხოებისთვის</p>
         </div>
         ${modern.map(renderModernCard).join('')}
       `;
@@ -3319,12 +3413,12 @@
         <div class="pt-2">
           <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-4 shadow-sm space-y-2.5">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">მოკლე ნუტრიციული შეფასება SNAQ</h3>
-              <p class="text-[11px] text-slate-500">თოდუას კლინიკის კვებითი სკრინინგი (65 წლამდე პაციენტებში)</p>
+              <h3 class="text-base font-bold text-slate-900">მოკლე ნუტრიციული შეფასება SNAQ</h3>
+              <p class="text-[13px] text-slate-600">თოდუას კლინიკის კვებითი სკრინინგი (65 წლამდე პაციენტებში)</p>
             </div>
             ${SNAQ_ITEMS.map(item => `
-              <div id="card_${item.id}" class="flex items-start justify-between gap-2.5 pt-2 border-t border-slate-100">
-                <div class="text-sm text-slate-800 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(item.text)}</div>
+              <div id="card_${item.id}" class="q-row pt-3 border-t border-slate-200">
+                <div class="q-text text-base font-medium text-slate-900 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(item.text)}</div>
                 ${renderYNControl('snaq', item.id, state.snaqAnswers[item.id] || '', false)}
               </div>
             `).join('')}
@@ -3337,20 +3431,20 @@
         const showLactating = !parseInt(state.patient.age, 10) || parseInt(state.patient.age, 10) <= 52;
         html += `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <h3 class="text-sm font-bold text-slate-900">გინეკოლოგიური ნაწილი (მდედრობითი სქესის პაციენტებისთვის)</h3>
+            <h3 class="text-base font-bold text-slate-900">გინეკოლოგიური ნაწილი (მდედრობითი სქესის პაციენტებისთვის)</h3>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">1. ბოლო მენსტრუაციული ციკლი (როდის ელოდებით)</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">1. ბოლო მენსტრუაციული ციკლი (როდის ელოდებით)</label>
               <input type="text" data-gyn="lastCycle" value="${esc(state.gyn.lastCycle)}" placeholder="მაგ.: 10.12.2026 / მენოპაუზა"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
-            <div id="card_gyn_pregnant" class="flex items-center justify-between gap-2 pt-1">
-              <span class="text-sm text-slate-800">2. ხართ თუ არა ფეხმძიმედ?</span>
+            <div id="card_gyn_pregnant" class="q-row pt-1">
+              <span class="q-text text-base font-medium text-slate-900">2. ხართ თუ არა ფეხმძიმედ?</span>
               ${renderYNControl('gyn', 'pregnant', state.gyn.pregnant || '', false)}
             </div>
             ${showLactating ? `
-              <div id="card_gyn_lactating" class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                <div class="text-sm text-slate-800">
-                  <span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 mr-1">დამატება</span>
+              <div id="card_gyn_lactating" class="q-row pt-3 border-t border-slate-200">
+                <div class="q-text text-base font-medium text-slate-900">
+                  <span class="inline-block text-xs font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 mr-1">დამატება</span>
                   3. ხართ თუ არა ლაქტაციაზე (ძუძუთი კვება)?
                 </div>
                 ${renderYNControl('gyn', 'lactating', state.gyn.lactating || '', false)}
@@ -3371,72 +3465,72 @@
       <div class="space-y-4">
         <!-- ASA/ESAIC 8-6-2 Fasting Information Card with 4 Color-Coded Illustrations -->
         <div id="card_npo" class="bg-[#F6F6F6] rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <i data-lucide="clock" class="w-4 h-4 text-[#C8102E] shrink-0"></i>
-              <h2 class="text-xs sm:text-sm font-bold text-[#111111]">ოპერაციის წინ კვებისა და სითხის წესები (ASA / ESAIC 8–6–2)</h2>
+          <div class="head-row">
+            <div class="head-text flex items-start gap-2">
+              <i data-lucide="clock" class="w-5 h-5 text-[#C8102E] shrink-0"></i>
+              <h2 class="text-base font-bold text-[#111111] leading-snug">ოპერაციის წინ კვებისა და სითხის წესები (ASA / ESAIC 8–6–2)</h2>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#111111] border border-[#E0E0E0] shrink-0">საინფორმაციო</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-[#111111] border border-[#E0E0E0] shrink-0">საინფორმაციო</span>
           </div>
-          <p class="text-xs text-slate-600">გეგმიური ოპერაციის უსაფრთხოდ ჩასატარებლად გთხოვთ გაეცნოთ და დაიცვათ შემდეგი ვადები:</p>
+          <p class="text-sm text-slate-600">გეგმიური ოპერაციის უსაფრთხოდ ჩასატარებლად გთხოვთ გაეცნოთ და დაიცვათ შემდეგი ვადები:</p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div class="flex items-start gap-3 p-2.5 rounded-xl border border-red-200 bg-white shadow-sm">
               <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQFBQQFBwsHBwYGBw4KCggLEA4RERAOEA8SFBoWEhMYEw8QFh8XGBsbHR0dERYgIh8cIhocHRz/2wBDAQUFBQcGBw0HBw0cEhASHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBz/wAARCAFAAUADASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAAEFBgMEBwII/8QAQRAAAQMDAgMFBQUFBwUBAQAAAQACAwQFEQYhEjFBBxMiUWEUMnGBkUJSocHRFSMzcrEIJENigpLhFiU08PEXg//EABoBAQADAQEBAAAAAAAAAAAAAAABAgMEBQb/xAAtEQACAgEEAgEDAgYDAAAAAAAAAQIDEQQSITETQVEiMmEjgQUzQpGh0RRxwf/aAAwDAQACEQMRAD8A+/kYQEIASwmkgDCMJpIAwjCaEAsJ4QhAGEsJoQCTwhCASE0IASTSQDQhCASaSaAWE0JIATwhCAEk0IAwkmkgDCMJoygEjZCaAWEJoQCTwhCASS9LyUAwmkE0AIQhACEIQAhCEAIQhACEIQAhCEAIQhACEIQAhCEAIQhACEIQAhCEAIQhACEIQAhCEAIQhACEIQAhCEAJFNIoACaQTQAkmhACEIQCTQhAJCeEIASymhAIJoQgEmEIQAkmhACEIQCTQhABKSaEAIQjCASaEIBEoTQgBJNGEAk0IQCTQhACSaEAJFNIoACaSaAEISwgGhCRQDQkmgBCSMIBoQkgGhIBBQDQkmgBCEkA0IQgBCSaAEIylhANCEigHlCWE0AISKMIBoQkUA0JYTQAhJNACEJIBpFNIoACaQTQAhCEAIQhACEZQgBCEIAQhCAEJZTQAhCEAIQjKAELxJKyFhfI4NaOpUBV6tp6ebgYzvB/NjKpOyMPuZaMXLosSFAt1RAGRTSRllPKcceclp9Qpxj2yN4mODm+YOQkZxl0yHFrs9IQhXIBCEIAQhCAEISQDQhCAEJJoAQjKSAaEIQAkU0igBNJNACWE0IASKaEAsJoQgEmEIQAkmtKpulNSg8cgJ8gmQbqRIA3VYqtVcxC0D15qJmvFTUHxPKq5onDLrLW08XvStz6brTkv1Mz3cu/BU0yyP5uJTaCVTeTtLQ/UjfsRj5lYHagmPutaPkoNrCs0cRccBRvZOEblRcJK4CKd+IjnONlU32SeaoZVswymDyMBxJ26qeuVLw0b8P3PLC5bU6gr7X7XAZXYDuJvwK83VWR3cnZRB44OqTVFPbqVoe6MOYMtydh6rBpS81b6arkLx3bpzwgbjkFwuov9VWVYD5XEOAzv6rpektR0lJaWQSg8eS4Y65U6a5Snl8JE30uMflnS23qcc+E/Fqysvh+1G35HCrVBdqO5Etgk/eD7Dtit7gK9KM8rKZwtNPDLDHeIne8xw+G62GV1PJsJQD5O2VYbG7os8bXjnuPVXyQWgEEZBB+CarkeWHLHOYf8pwtuOvqY8ZLZR67H6opEEujC04rnC8gSZid/n5fVbgIIyDkFWA0k0IAwgrwyVknFwPa7hODg5wfJe0Ak0IQAkmhACRTSKAE0k0AJJoQAhCSAMpoWKeojp2F8jgAEBkJwo6uvNPRA5cHP8gVX7tqR0hdHAcN8wq6+V8ziXEklZynjosok3XajnqSWsPC3yCiHSSSnLnElZaWkErHyvdiKPGccz6BatXeWNmEMcLWA7AFuD+PNc1t6h2awqcujM2MuWdkK33RyVMNNlrY5MZkdjYBYqaSKpMvdODu7fwHHmrRsUuBKLR4ZCszYvRZ2x+QWVsYaMnYBaPhZZRcvCNczQ0xDSwySn7LRlbDXSSAHuWs9M5KhbnqeitXEGsD5OpWe3Or7vGJa0Opqc7tgGznD18l53m3z25yzq8e2OWsGzVP79jgzxNbtkciVzDUFu9okq3gdQwH1HNdFvd6ioomUVG1slXL4I429Fqy2NkNEwSnPdNJefvOO5UTipvHwWhLbycHlon09d3WDkAFOOumbH4SfC47eW+6vENn9vqKiqDfBJIWsPoNv65US2wdxX1UbRngcHEeQP8A6VjGOOjaUs9mzZtQSxcDyeMs3Bx4m/NdFsmtaW4yMiqCyOR+zXj3SfXyXKq2mNjqYpCMUspwD9x3l8Ct+WljljFTTOxLzIHJ3/K0rulB8GU64yXJ3ZmORWTAVO0ZfnXa1hsrsz0+GknmR0Knau80lrjjkrqqKnjkeGNdK4DLjyC9WM4yipejglHa8MlMBeg1VG89pFhsNeKKsqH9+YTPiNvEA3GRv1LsYGFuaU1va9Yx1D7eZQYCA5kzQ1245gZ5dFCtrctifJTfHOMllwCMEAhJjXwHNPIWf5Tu0/JemZecAEn0WTgI5grQsZobmAQ2pb3TvvD3T+ige0PVrNK6elmiePbagGODfkcbu+X6KXlMbIXvlc0RMaXOc7kAOZXzLqu51vaNrWKyW3jFO8nPlDTt953oT+a5dXdKEVCH3S4R1aSlTlul9q5Zd/7P1puVZX3bU808rLdUNNLFEScTuDgXSn4cgfUrvSgdJT2hlpp7faC1kFCwRdz9pmPP4+fVTy309SqrUEZX2u2xzYsoRhNbGIIyhCAEimkUAJpBNACEIQAhC1q2sZRwl7iM9EAq6ujooi55GcclRbpeJa6Q+IhvksV1uj66Z3iPCtKNmd8LGUs9F1HAmtLt1sRxLYpqKSY+BuQOvRSMNAYnZe1px58lm5KPZZJs0oKhtARJJnuhnI9cKMgrrPUPnqJJHe0xvyM9Api+8M1OyIY3PRceusctJWvEbiGlpz9VwX2PdlI6qoZWMnRLprikp4hFTM4i4bknZbuinitts9UAOKadxIHoAFxZ07nyx5J6qzad1HJbYRCJXNie4k8J5HzWVOokrN0ujWyhbNsTtTY8FQ19lm4DDTgl52GFF2fUczntD52TwHmDs9qsLnxd7JOHNcwe6QcrstsVsMLg5a4OEssgbJp+G3yG4XNzXzs3Y07hnr6n+irut+0hlso5zSg8LAQA3m8+S2dY3uSOB0UTjxO8lX9L6R/bddDWXBuaeI8TWOGzvivOk3/Jp4+WdsYr+ZZyWns2s9bHaW3q9D/u1c3jEZ5U8Z3a0euNyVo9p2tGWC2CngcHVdS8QRNB96R36c/krLqO/Mt1MWxkANGNlwCpdPq/tItTH5dT0buPB5Z5k/0WtklXFVQ7K1w8k3ZPo73b7Yy3Wq1xYB7uEcR83dT9Vz2tvEdH2kR0jiO7qKUcQ/1FdDu1cIKeJufdYAuB6tmkGuaGuYT4WBh/3H9Va2WEtvorTHc3k6pqW2Q1lrqaZ/uyNwHD7J6H5FczsV0niidS1GeOMljviF0SprTLb2PcebVz6ZkXtD52nAJPF8VSSy8ovDppl/0NWtZXucHY75jmvHqN8qM7bbdcK+009zopi+K35fLSkc29XtPmBzHUfBV+w3E0j3VAcfC8geoKulU3/qi3No3Vj6enkcO+DACZGdWZ6A+a61Dy0OHycGrrzJo4NNVT1EVNVVETyIohDFHnctBJyc8hvsux9g8c1RU3OtZLA2FzGxvgD+KQOzsSOg5oufZjpSqhDaaqkopWnxPikMmfi3f8lG35zNF2ltl0THxXG5RE1le5pdIyMbHhB5OOeXTmsKNLOifls6RzabR2TtSInti1tV3y5RRRXKahsNJOYcQT8HfSg4Lnkb4xyHJcttvaO23V1SKGtu8cQcR31PMWAuHLmRxAnqVjqrFBR1sNTUQz1sBfmfvSQ5hztt/6Flvc9FpZ72mroWUrCHQuDgHgEZAIxv1+a5rrpyeW3k+1oorhFVpcFxl7dNbVNkdb662d9QS44qh8gbPw+RI2I/H1Vz7INcaVsMNbLdp5Ybzc3/8AlvizCIh7rA4E48zkY257L54q+0WKdjoZoKmocWkMnjhw2QZ9eWOXyUTFerjDbW00NFPHLNIHwyPxwtBJBBHUHb4bqtV9qsUmsv1ki3QVTg4/an3g+4NKQcN2nnpp8GQ8cU0bsgj48iCF1W33L2j9zOOCoaNx0d6hfNn9nOundZJLZVTd7NQua6NwOR3bs7D0yD9V9CPYJmgg8Mjd2uGxBX0FUsxTPk74bLHH4LBlCjaC4GcGKXadnP8AzDzC3w5bGJ7QgFJANIoQUA0JJoAQhCA8yPEbC4nYKiagurqmYxtPhHPCsGoa8U8Ba07/AJqiEmR5cdyVlZL0XgvYRsyd1IU0Ae4A7DqVghjzjZSJnit1OZpSOLGwPRYSltWWXScmZ+7q5SGQ4ghbsMjJPyWSSSCiZmomLn9OI5JPoFTanVVwutY2htsZfM/k1pwAPMnoFYbdZYrQ32uvqRPVYy6R+zW+jR+a4YWb29nP5fR0yg4r6v7GeenlqI3TPb3bSPCHfZHmVze40ftz6iVn8Pi7thxzxzKtVdqF+p7g6zWtxETd6mcf4bf1PQKQrbdTUlKCxoZTwM4WDz9UaVnMekSm4fd2cYrKN0VayEA4Y0l3plR7GyvywbOY4gfFX60UAuftNa5uWTyER/yjb9VHR2phvVdStA42hsgHof8A4sVHhM23Gha6t87DG574ZmbcQ5g+o6qVp9Q3G1TiKqOWO5OBy14UdqKiltbYrlC0kMw2do6t8/l/RbEFwguNF3bgCxwzjyPmFV94JXWSYbLDdKyPvCOEnO6uktVDRUvDCAABgALh96u02n/Z6iMlzGu4HY8juD+C2I9fG4MaGvwqq3ZlFpVOWGiy6nuLqnDA74rzoLTwp6iW5PaON7iMnywoAXJlWQXHJVqt96jo6Lg4xsOWVNbTe5kTTUdqJDU9zEQIBySuX1X9+r2PPvNdkKVvd0fVyPOfCVWXVDoJOMHl6qyeXkvCvguV0uQhtjWcW+FT6auBdMx58Lgoa96kw3hLw5w5ALf0XZZb1A6617nR20HDANjMR0Hp6rautzlhF9myPJPWWGS45bCAymjOHzv90H08z8Faoaijo2thgY+rlH2n7g/Bo2/qqvcLm1hbDCA1rRhkTNgArRpiAxxd/OQwAcTidsBelBKtbUclrjF57Zt1N7qLZSie4VUFupjs0zv4cnyDRufooDWl7pr32eVlXFM2Rxn7mlqY8sL3NwS5pODtuM+YWlWAa3rZ632xsVrpXBksxBLYm8wxv3pDscDz3VF7SNWQex9xGDT2ygj7tkGc4Z5+rievmmnlK2TlJYgv8noafSrdGTfK5fwvwc4t+o9Zagr5KFsktTBSPALns4nPDSHAcWx3wM7qxtq9N1lwf+1LRU0NbninjmDnNe7bJAxkA/HCo+kKq+1NUax0jKeCWQtaSS0R55EuByFbLxY6iooZX1t5iMrAWRvEZe4OHMHcZHpheJfKKnt4wepHnLRgu9wstjpq6ehhpTTPeGte7cgdcNJJxuOXM/ArQoLnVXK3VdwqIGCfhbHDE0Z4G4P/AByVDugqGXOmirhTcDeFsb4mljHDy+J9fqr1XVX7LtYdTjxtxj4dCtK6oRxLtmV1kmtsePk+hexCqp6LUtXS072ujNE1xwMY4XADP+4/VfQsNc0nYr4f7L9R3O2w1lexxjkq3jh4huWNG3yJJK+itG6sqrnE10p8XVetS/pWT5nVLNjaOvy5cGzxHErNx6qXoq1tTC2Ru2eY8j1CrNurC9g4uRW5BL7HWAZ/dTfg7/kLdM4yzB2eS9g5WnDKHBbTT1Vwe0ijmhANCQTQAvLjwNLjyG69LWrX8FM712QFJ1DUmao4cqJibuFsXBxkqnn1XmBu65pdmi6Nynjz0UfdaKa7yiCM8LOp9FNUzF475tPC/o/Jyue+Kkkn0a1Sw+DRp47fpKikfG0GZw8bzzcf0XJtba1u13rIbVayXV9W8Rx+UeeqndW3aaon7mLJI6BSWhtIR22Z12rWh1WRsXfZ+C86alY/HHiKO6G2tb5cstul9M0ejtPQ0bXcUuOOond70zzzcT6lc77Rddj22hsNE7++XF/dsAPuM+08/wBB/wAKz6n1G4MexrsD08lxnSlDJqHtOfc5vE2nGGZ6Acla61cVV9EU15zbYd/Zb4LZQ0kUYDY4Yg0D5Lk1RfPZO0uWPPgfTsHx3cuk364d20MB5DC4xeYHSasZVj3uEfgSo1E+Uo+hRHOWzp93EVTRyNwCx7TkeYVa0doyrq81E7+4tUchb3zjhzwOjR1+PJSc8/8A29pPkrpp2aCq0vTteWERM4Wsd5jn+KtDE5ckSbhHgrt80jpm8UzqF9LIWnk9k7g4kdc8vwUfqLsis77RG3TlK6muvd8UfeTOcx58nk5xnzH4q50VibBJBWukj4XDPC3GGlSVxvFHRxuDqhveY5s5rVQTT3oy8jT+lnyncL3LpC6TWu/UE9JWw44jGO9jcDyLXN5g/BZ29oFjLMur2t9HNcPyXVajTVNq2eatq2CXxmNjnDfhH/1Ql27MrDQUslZXOipaVmOKWQ4aM8kjpcx3Gj1CXEjm1X2jWQNLY5nynyZE4/kqxX62fWFzKO3TnPJ0nhC6/buzSxXuJ81sqI6iFjixzozyKyVHZZRQTQUzWnvpif8AS0cz/QfNaw027rktDUpvEThVutFwvdygbVcZhfI3vGxA8LG53JPwX0lrqF9m09SwWumaIo4hHA0NPADjrhV2vmjtz/2JY6RrnDwPLB7x65K1Ja3tC0hTxsDKp9KOToh3g4fLkSMfku6qqMVtTOmNfka+pJ/l9mvpCwXmrl7+aKCQjxEua9o+buSteobhaae3+z11a10kZzLR0c3hk8mvkwPD5gLm12ueub5FUTVMVc2jjbxmaoJjiZ83YG/5rnV0r6sgzUkr66q4MPbHG4RtPkS4DP8ARWn4K1ix/sdlX8Ni5eSUuvjkuupO0iB1NHG+SKioYAWR00Q4Ws9GNHMn6+a5febt/wBTVULax7aOgA42xyZ7yfHwHXl5KKi0pfb3cYq2aMxzR7tbPM1jzv8AZHLCu0F0lt1VT0lytDK2qaMiOshDzIM7hrh038zzXFfrPN+nX/ZHQ1jiEcIhGaqc2mntVBZZBHjg4nENd8gMkqciOpb7Ty1Ip6enbS8HemoGTIeHAcRzyeHnhXaDReorvQQT0dt9gJY4ATSAFgceTcb4+O6ir/p/U1suDjNQObZ4tw6mfxGTAx4hzz16rz3o7pc7MGnmhDhNHPNQ26eHTV5NVGJKru21Qw3BY5rjn4YGfqsOl6iXUVJTRk8cDGBspG4OMbKauN9ZWyvpnNDY5SOPiG4adnDH1Ks2n7VQuZHDSVvdN+y1zGlo+m676KcrHweXqLJvOPZI2ugIdHHGNzsu46KtZpoWbdFS9OWIUdREasNdG/AbUM9zPkfJdns1vbAxoA2Xao4PEtyuGT9vZhrVI1cZkpXcJ8bd2n1Cw00WAFvgAsI9FYwHbq0SxsdnmMqZikyFSqGo7maSIn3HkfirTSTcQG6uiCUaUysbDkZXsqQeghJNAC0bmf3A+P5LeWncRmFv835KH0DntQOKof8AFbEEYb8UqiPgqZM+ayRrnfZobkGxUfemuid3g914+hUhCF6raf2inc1VnDdHBaMtrKHQ2+OouYmeB4TndT14uTaeDgYcbKAqnuoastzwSE7NOwd8FHXGrkkaS4HIXnvME0dX3YZD3id1SJSDudlu6DtDLcJKtwxI/JP1UU6QOkyfxUrBchDT8DdlzQwpOTN5NuO1Ejdazv53nOyqc9K+srG9zFJLIOkbS4/grHZLa6+1UjpHmOhgwZXjmT0aPVdEtlRTxRint1ABC3bLRgfM9VWMHZLLeCXPYsJEFYNLxT0UUlzie57hkQbgNHr6rLeqOKggfHRMEUQbkMby5q0F8jGOdKWMaNyG8vmVB3RhqYXOxgP5Z8gu1VqKwjn3Nvk5n+3auBksDpXYY/bfoVEVV0lllcXPJPD5+q3rnSOc6eRg96QgfJV5uRXCNw34PzXPtybprsuem9SGlphSvDBuXMc7bnzCsxq4L9Ty2u70eaOrb3ZePdOfMjl8VycPcGtkbvw8wPRWe2Xeo7kGmcHuA9wnGfgt42Sjx6Mp1xl6L/pvQto0mZf2ZFMzvRwuD5nPB+R2UTc5QNZzUr3cDnUTRCSeuXE7fMfRadq1+aGoEddG/ugcPa73meo/RPtQsdXdqGj1FY3l81I3izFuXM5hw88b5HkV6OmnXJYhwU09KhZslwnxkydn2mWU4lqKmP8AvQcWni5gq63WjbNAW8PTZcx0h2uUMxMF0DaWoYeEyfYfjr6Kf1/2hUNs0w6oo65jJaiRkAnjc13ctcfE8dAQM8+q0n+nFuXRa3SX+Xa12c17S9TUVBcKK013C+3uc5sjQTkPAJ4tj0xjruSuPur7g2plfQWeH2N7sskeTiYcxnYAH6q7SaLtl4puOirxWyNm7z2x0ned4B4uHw53z5fqsldVwstElnulTFT19vPCBgu4WkEhwbu7kMdceS8O/M5bmuT3qNtMFBPj3/s5gym1FLNxT3hrGOflkDI2uz8GcOw+ZXYtOW626J0zUanvzpJXU4/dh58T3HkGjoSfpzXO9B3Ok1Lfu5ZHIYYgxvfyAN4s52x/p69FL/2ln1raDTFptru7p5Jp5nAHbwcLW/HAc5d+jqVVLvkvqfX4RpqbcJVw9lMvn9oLXD7hO6kZRwUJP7uCOLPA31dnLvwU1o3tyuN0k7u7MY0AeKQHiYfiDuPqVzbTthro52T3Co4ouPhYzA8TvP4KB0850VbX2+EF1Qypc1kZ8uIjf5JG6fecnFZCC5xg+nb3peya5hjrqSGKG5R4eeDYTgb4Pmoq0aPo6t/7h0kEjTwkN2LT5YXjSEElpo6ZjXOIZvz+ZXQ4adhuFJWxtDWVREcn8/Q/Pl9F2rlZ9nnTk2sxZu6btdbacUlQfaKGfwl+PdPqF0XSdcGSy2uV5dNTbNLuZYeX05fJacJioKMvlLQOHJ4ug81T9M39127Qx7KeKDgOSPujln4nJVkuDHa7YSk/R3WJuAFsBYWbBZQcAlQcJUZ5+5u0wzzOVabZUcTRuqDcKjN3kIO2cK2Wabia3dWQLlC7IWYclp0zsgLcCsQek0IQAtesZx0z8c2+L6LYSIyCDyKAot1h4KguHJ261oip26UhdG9uPFEcfLooBvhdjyWElhl0+CQiPJRVZrew26vdb6q4Rx1bXBroy13hzyycclIxOUJfNC2TUlZFWV0EntMbeHvIpCwuHkcc1Szybf0sZ/JWW70SF7sUF0py17Wva4ZB/NcuvGl77anOfbqsyxD/AAagcY+R5j6rsFNTRWm2CKFs0kVLGeFhcXvIAzjJ5+S5Tee11sEDntoImHjbw944uBbvxAnbB5brHUSrik7OCVf4+yj1eobjQOIr7HJxDm+neCD8jhRsuv4mENbargXHYAMaST9V3Ozw27WNhortBGww1cfHgb8JGzhn0IIWSg0XbaS4xVrqeMmDxs224uh/Nc0tKmt0XwdleoTXRvaTtsdDpqh/aEJgmkb300MmMte7fDsdQMD5LJcNY0FuAZGwOd7rRzyfIAKEvlfWVs/s9K1zydsNUxp3StPZmC43FzZK8jPEdxEPJvr6rNSm3trWMezTEUt0/wCxI0NLV3EMqLjmNp3ZTDmP5v0UfqW5xiSK20gD62pPAMfZ8z8lX9cdp1NYqSQxEjJ4Ghm75XdAFM6J07PS0jbvdBm61bMlp3ELTvwj18yrxmpPxw5+WVcHFb58fCIyssTWfu2DMcIxk9T1KosNo9ruVVO0Za13dtx6Lo+t9QUunrNUSOcAWj5ucdgPmVHWC0OpLRbzL/FmZ3shP3nHJRpbsIlN7cs55LazHXzwN5jEgHof+V4qo32Hhq8E0z3YePuHz+BU7qOshtWrrcw44auN8Z+RBH9VM11vp6yglhkaHxStII8wVm1nKRfOMNlZqo6e/wBGHteGzsHhkHP4HzCuHZTepJaCss9QT31C/LMn7Dun1H4rk9A6e0Vk1G9xcInFoPmOhVp0LeIqXVckfEA+WEt+I54/BaaaeJpk2wzBr9y26s7HbFqF8lVSudbax54nvhHgcfMt6fLC+ce0O0MFE61Wi7x3jE/dzGkBYAADkcThwnfyJXfe1HWFJQUNFbp611PFVyZqXMO4i3AB64LiM+gPRfPd4mq7dUMpLNQB0UjXcVRl3GI8YY1zR4RvjqF0au+TTrj0d/8ADpWOC8k3j0igQWm72+ujpKWnqaCTgw2SMujcR18eQMeZyrKyes0vE98tvF1rat/HNVOcZD0HD3jXeQ5HbcqTutLqLUhpoJqoQVcMR8DAwGoA5cLQMcQaDkE7481r0luo7fb4ZKmtqZW1bu6LhwsLXfyjYjHmvKla48xwerGMZLE/9hbdQU8FxpxFbjRvj3EEhG4BJJyNiPEB57Ke7XYqnU1i09doHxvFPUSQ1Dod2s7xoI5+Rbj5rjF7oXWDUEVRT1r6ijdktjds5rPtADOMjPJdg0FqO33ihqtO1BbFT1rf3chOSJRu0/gPovb0sVZpXBejC6LcN6XMX/g5bf7ky0y07GDZh8LQOXLf0zupPSF70/VvEkj/AGaqkJL3PZs4+eQtC92WpF9ntVZHw1YdwO8gOfEPTfI88hSrey+kJj9jmngP+4fQqmnjGLe44LrKppQmdNoLraI+E/tKnc0DJAd0XSbNTsu2mZZad4fF/EikHQtOxHzC4ja+x26TjihukXC4AeKMhd30PZpdK6QdRVc4mfTteS8DA3JP5rsSj/Scliqiv05ZZzy79oldfZP2dTxHje7gMTNyem58l1vsj0LJYKZ9wrTx1lQMkkcvRVHQlptore+ip2GokcXuOOpOV3miYWwtBGNlaUvSMdVqE4+KtYRvscvNXMKejlkPQL0xqgNV14gphC07ncqh5xUJJe8qnvz9pW+xPJa1UmHmFcrFnhapQL1SHLQpAKMovdCkm9FcgyIQhACSZSQGhcI+HE2MtA4XjzaqtcKQwSlzd2O3BHkrpK0OaQRkHooCeFrHGnk9w7xuPT0VJLJKZCROwcLbYVrTwOp5CCF7jfkLNfBZ8nJO1jXFfarg23226ugLAC+KKNzHtdzB4+oIPLl8Vx+vZXXsvqayd4aXZceHcn0A6r6F1N2S2rU1wkuDaqppKuZwMrmYe123QHkeXp6KtQditfxywy3GBtIM92Y8l528JJPyyF4uq0eotm36f5OOdc3Ip+koqez0DaOWerbbKh/FJAJncLXHGXcAOPj+a+hIqGOgt9NTU5d3LG8DcnO2NlyWwdk94qapkF2jZT0UDiDJHIC6X1aB0+K7Qyg9loGQNc55iAwXczhdGj08q62mv9nRp04/casVLDQRceB3p3JVG1bqpzSYWPIaOe6tl1qHezkg+IrnDbG++XXD891nLvh5Kl2WtsT06sZ3SIzRelJdW6ohvFwaTQULuOJjhs5/T9V2a83uOgpnBpwWjC04Y4bLQNiia1uByCoWo7s6Vz2g7NGSoilRDC7ZM27pZfSOXa8vtVqfW9otTHE0cEzZZG/ffnbPwH9V9GTvZDbqbzYzC+ftJWo1+rXVrxnhftnzXZb5W9zTtbncDkqU5Scn7NLsPbFejk3arLIbpaKuMnMD3Z+eP0VytFz9stkTzzxuqvqin/abGZ3IK3LA/uKERnYgYwkcqWRLG1Ij9R8NPVmU8j7x8lzeLV4s+qfbd3Mgie4tB97bYfMq/aukzBK70XB6mYsmrHOYZJHngA54Tc1mS9HTp4Rk1GXvg6RT07NWXWeS/NkdXz4AfNGeEA5ADBnGBy/+qat0cdqdcbPUSQj2SMzMBIAlizji2ONicHy+W3HqCe6WlsNba62RjqbJY1w42scTuQHcipvSz5a+9VVffnT3GoIJJdKIyM8xsMb55YUNf1s9FqOHGL4/9Pd/1RQvki9ihqZ5WTPL6iniLY/CRyc44KwVt8uVzqnPobUY6CfPHGRlzDzAHQbjmpnUN00vbrbw0LmR1DHgwwVexhGTxN4j4eZ+ip9XraputXS2+1ztdHDH/eKhgy0uJyQ045AEBc/icm3BcG+9Rit/BCy22aZ5qa+FrJY8wgNOwO/15qB05XS0F6qqJ7y19PIOAg4OOmFdbrC6qhizK9jpOF2OXLz+ilNNaThq6h12ZTsdNIS0PAGdtvyXqaNut8M4tRq3B+RHQbPV2bWkMArnRRXyFndxVRH8QZzwu/8Afh5KbptKV1PUNbLA5zByfH4mn5hUWfQ1Q+XvqBwp5juY3e4T8uSs9nrdfadiEcNDNWM6YIkB+BzkL0sQlyuDzrK67fqrlj8M6tZbYaeMExOOByxhRmtr7FRW022CVrqqpzxcP2R1Kplz1drWSAMqaentz3DAD3B0h9eEE4+eFL9nmgay+Vorbg+WSEu4pJZDvIfIeithIy8UaVvlJP8A6Lr2WabkZTmvnYQ1/uAjoutxs4QFio6SOlgZFE0NjYMABbBwwFzjho6qh505bnkx1E7KSF8rzgNC5reK91dWOJOwO/6KW1Pf++d3UR8AOGjzPmqszz+qFDbgGXAK7WSMhrVT6BneShX20QcLW7KUCzUYw0KRb0WnTNwAt0KyIPSaEKQCEJIBOGVG19O2WMtcPgfJSZGy152cQKgFcLxKfZqnAlHuv6OC0JoH0r/EDhStxpQ8cuXIjotCKva3+71gy3k1/UKjRKeDxHL6rZY5YZ6F0Y72F3HGeRC8RyFvPZQuOwVjtK1DeNPWmCa1Qju5JOCepAy6EHkQOmfM8lYNIXWqvVhpqutgfDUOGDxN4eMdHAeqkGuDwQQCDsQeq2GnYALJVSVjnu4fohJ5zkr15puFzse4enkom1xspZXO5HO6t1fSipiI6+ioV0qpLTKfa439z0mjbnHxH6Lntrw9yOuueVg273XcYIaVz25ZfJJnOXKzCvpLo0upaqKXHPgcCR8R0UfW24TZ6HzXLJZOiPBp6SpmUj3vIALjlSV9qjUu4W7halPTPpgRle38I94hR6wPeSLmpi+IdSFjghMWXfgtiruFNRxufLKxrBzJOAFRr1r9jw+C1xmeTl3nJg+fX5KFHPCJz8mPX9/pLTbpO8cHzPy1kYO7yuDyyVDKKeoIc6QOErg07kZ3H0/orzU2SquVU6rrpHSzu6nk0eQHQKXsujnVMweYyGN9Oa6IV4WPkKza0/g51QVxngIa8iR4Ljv5qUu9DdNJWqG7V80YbUH/AMYg5Dejj6q3W3sq/YeoRcayoabRG41Bpy3cuzs0eQyq92g36K83Bs9fFMKB54Yy2MlgAPU8v/i5LN3kVcf3PVhcpw39EfDF7RQyOmayUvw7Dx5rXobVHQVFS6JjGQOAdnIzxdAB8Vho77RuLoe8a8YwCDzHotmuuVLDTMezJL27Nzvn4fFXaxybttrDZoXOudNLTUdNFx1EjuBoaOfTPw9V1jR9I61UdPSHDmjckdXE5J+pKpeirHNFE+srY+CeZ2Wtdza3oFcq+wXC92qogt3GKjGY+F3CS4HI3XdXDYt2OTw9VfubS6R0ujtsjmteG/gpMUNzezu6fwE7ZwqD2T6X1rbNRwftptc63Fjg8yVHHGNttsnqvo2joGgAhoW1M3OOWsHnxt3LLRzuwdmolq/a7k90zycni6rq9BRRUcLIomBjGjYALJFAGgbJ1NZBQRF8zwPIdVsJTcuzZLmxtLnEBo5lUzUmpmlpihP7vltzcf0Uff8AVTpiY2nDfsxg8/iqvxvqH95IcuP4IUMwe6Z5e85cfwWw1vRYo2YHqt+ipzNIPJAS9mpMuDiFfLbDwtChLTRcLW7K10kPCArIg3oG4AWwF4YMBZOSsD0hCEAIQhAC8Oble0ICOqYeIFVu5UJIOArg9mdlHVVMHg7KrQKVDcp7ZJjOY+oO4UtDV0dyA4XCKU9Cdj81huNu4wdlVKqmno3l0LiPToVXBJdTTviO426EcisrXkKl0Wr5aMiOoy1v+bdp/RWOlvlFVtBce7LuoOWlRgnJKtflalbb4q2Mte0EHzWRrQ8cUMjXj0KXePZs5pTHyFx0c21D2XUVbI6aFroZuYkiJa4fMKm1emNV2nLaS6yyxjk2oaH/AInf8V3zv2uGCFhkpoZuYBWMqIyNI2yR82Vc+to8tLqYeogP6qFqKTVtUf31wlaPKKIN/JfT81lp5ObAtN+nac/4Y+iz/wCMjTzs+ZWaRq6lwNV39Q7zlcT/AFWvqOCPSNubV1EGeN4jjiBwXn6dAvps6cgH2B9Fgq9IW24MbHWUMFSxpy1s0YcAfTKl0vGI9lJWtrjs4J2cvg1nNOBa5oY4Ggule8ObxHkOS6/Q6bhpmfwwGgb7Ky23TVDaI3R0NJFTxucXlsTA0EnmVmu1rqqq0VlPb5YoayWMsjklBLWE7EnG/LKvCEow+rllYybwpM4Tc6au7RdVPsVpyyhgINZUAeGJvQfHHTzK6Hc9JWe22iO3mlhfTRM4Gte0Hb19VZLLYLboKxijowXPcTJNM7+JPIeb3ep8ugUO6211/qu8la6OnB2B6rOijxpuXMn2dN1/kaUeIro4bdewWyagq3TUlOaN5OeKDwrNbv7ORt0jZmVL6h7DlpnJPCvpa3WOGkjA4RkKTFPEByWyrXZi75JYTOAUXZbWhzWyvAaPuhX+yaKZQtaOHcLoYpQeUe3mVjnqKSiGZpmNx0Cuo4M3Ns06O2NhA2UoGMgZxSODGjzVcuOsYKVju4a1oH+JIcBUa66ylrHERvdMfM+Fg/MqxQ6BdNVwUrHinI25yOOAFz+56kmrpD3TiSf8R35BQbpaitcHTvLvIcgPgFtRQgAbIBxRlx4nElx5k9VuxtwvDGYW7TU7p3ANCA9U8TpnhoCt1otvDgkbrDarTw4PDv5q30NFwAbKUgbFDS8AGymoY8BYoIeEBbbRgKxB7ATQAmVIGhJNACSaEAJFNCA84yvD2ZBWVIjKAiqmlDwdlX6+1h4OyuLo8rUnpwRyUNA5dcbNnPhVWqKGoo3l1PI+M/5TsfkuxVdtD87KvV9lDs+FVwDncOqbhbnDvYxIB9ph4T9OSnaHtJgdhs03Afuztx+PJebhYc58KrFdYOeWKCTpdNqqjq2hxY1zT9qNwcPwW9HdLfLymLD5FcHnsz4Xl0RdG4dWEg/gvAr71R7R10zgOkmH/wBUB9CMlhf7lQ0rIGk8pGH5r59j1heqc+OOml/0lp/Araj7Rq6P+JQn/wDnOR/UJkHee7f6H5oMb/urhze1F7fepq1v8sjSsn/6o3qy4D/b+qA7aI3dQPqvfBjmQPmuGu7Umnk24H/aPzWvJ2luf7tNWu/mlATIO4yU9Lx8cndl/m45wsclfQwDDqmNoHRq4PJr+qk9ygPxkmJ/oFqSatu038OKmi9QwuP4lCTu0upLbFnhc6U+ii6zXDKdpLYo4W/elcAuKPuV4q9pK6bB6M8I/BeGW90juJ5c53m45Qg6Lce0ZsmWirfKfuwN2+pVbqNUVtU49zG2IH7Tzxu/RRkNABjZSENJjGyA1THNVP455HyO83HK3IaXHRbkVMB0W0yDfAGSgMEUIGFssZ0wt2mtksxHhwFYaCwgYJbk+qkEHR2yScjIwFbLbZwzh8KlaG0BmPCp6mog3GylIGrRUIaBgKZggDcbL1FAAtprcKSAYzCyAIAXtSASKaRQB5JpJoAQhCAEISQDyhJNAC8OblekYQGu+EHotKejDuilSF4LAeiArFVa2uzsoKssQdnw/gr+6EFastI13RVwDlVZpzOfAoGq04QT4V2aa2tdnwqPns7XZ8KjBJxKo0+4Z8H4KOlspHNi7XPYWuz4VHTacafsKMA4y+z88tWE2cfd/Bdcm0yDnwLTk0v/AJEwDlv7IA6L020j7q6O/Sx+6vH/AEu77qYBQG2to+ys7LaB0V6GmHeSys0yerSmAUllvA6LYZRAdFeI9Mj7q3ItNtH2VOAUSOhccYYT8lvQ2mV/JqvsOn2t+x+CkYbM1v2UwCi02n3uxxKbo9Ptbjwq3Q2tox4VvxUDR0U4BAUtma3HhUxT28NxspKOmDei2GRY6KSDVipQ3Gy3GQgLI1mF7A8lIPLW4XsBMBMBANCEkA0k0igBNJNACEIQAjCEIAQkmgBCEIAQhCAXD5LwW+i9poDD3YWN0IPRbJCXCgNF1MD0WF9E09FJlq8lo8lGARDqBp6LE62tPRTfACl3YTAIE2xvkF4/ZbfuhT5iS7oeSYBAi1t+6F6FsaOgU73QR3XogIYW5o6LK2gaOile7CfBugI9tIB0WVtMPJbnAmGgIDXbCAsgjWbHojhUg8BgC9hvkF6DQE0B5DU8ITQAhCEAIQhACRTSQAmkmgBGEIQAkmhACEIQCRhNCAEk0IAwhCEAk0IQCQAmhALCWAvSEB54UcIXpCA88PqjhXpCAXClwhekIBAIwmhAJCaEAJJoQBhCEIBJoQgBJNCAEk0kAwhCEAIQhACEIQAhCEAIQhACEIQAhCEAIQhACEIQAhCEAIQhACEIQAhCEAIQhACEIQAhCEAIQhACEIQAhCEAJFNJAf/Z" alt="ხინკალი და მწვადი" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
-                <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ 8 საათით ადრე</span>
-                <p class="text-xs font-bold text-slate-900">მძიმე და ცხიმიანი საკვები</p>
-                <p class="text-[11px] text-slate-600 leading-snug mt-0.5">ხორცი, შემწვარი, ხინკალი, მწვადი, ცხიმიანი კერძები</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ 8 საათით ადრე</span>
+                <p class="text-sm font-bold text-slate-900">მძიმე და ცხიმიანი საკვები</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">ხორცი, შემწვარი, ხინკალი, მწვადი, ცხიმიანი კერძები</p>
               </div>
             </div>
 
             <div class="flex items-start gap-3 p-2.5 rounded-xl border border-amber-200 bg-white shadow-sm">
               <img src="data:image/jpeg;base64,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" alt="ტოსტის პური, ფაფა და რძე" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
-                <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ 6 საათით ადრე</span>
-                <p class="text-xs font-bold text-slate-900">მსუბუქი საკვები და რძე</p>
-                <p class="text-[11px] text-slate-600 leading-snug mt-0.5">ტოსტის პური, ფაფა, რძე, რძიანი ყავა, წვენი რბილობით</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ 6 საათით ადრე</span>
+                <p class="text-sm font-bold text-slate-900">მსუბუქი საკვები და რძე</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">ტოსტის პური, ფაფა, რძე, რძიანი ყავა, წვენი რბილობით</p>
               </div>
             </div>
 
             <div class="flex items-start gap-3 p-2.5 rounded-xl border border-sky-200 bg-white shadow-sm">
               <img src="data:image/jpeg;base64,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" alt="სუფთა წყალი და გამჭვირვალე ჩაი" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
-                <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ 2 საათით ადრე</span>
-                <p class="text-xs font-bold text-slate-900">გამჭვირვალე სითხე</p>
-                <p class="text-[11px] text-slate-600 leading-snug mt-0.5">სუფთა წყალი, გამჭვირვალე ჩაი ან შავი ყავა (ურძეოდ)</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ 2 საათით ადრე</span>
+                <p class="text-sm font-bold text-slate-900">გამჭვირვალე სითხე</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">სუფთა წყალი, გამჭვირვალე ჩაი ან შავი ყავა (ურძეოდ)</p>
               </div>
             </div>
 
             <div class="flex items-start gap-3 p-2.5 rounded-xl border border-teal-200 bg-white shadow-sm">
               <img src="data:image/jpeg;base64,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" alt="მედიკამენტები მცირე ყლუპ წყალთან" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
-                <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 mb-0.5">ყოველდღიური წამლები</span>
-                <p class="text-xs font-bold text-slate-900">მცირე ყლუპ წყალთან ერთად</p>
-                <p class="text-[11px] text-slate-600 leading-snug mt-0.5">ექიმთან შეთანხმებით დასაშვებია მცირე ყლუპ წყალთან</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 mb-0.5">ყოველდღიური წამლები</span>
+                <p class="text-sm font-bold text-slate-900">მცირე ყლუპ წყალთან ერთად</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">ექიმთან შეთანხმებით დასაშვებია მცირე ყლუპ წყალთან</p>
               </div>
             </div>
           </div>
 
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border-2 border-[#111111]/30 cursor-pointer">
-            <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#111111] rounded shrink-0" />
-            <span class="text-xs sm:text-sm font-semibold text-slate-800">გავეცანი ოპერაციის წინ კვებისა და სითხის მიღების (8–6–2) წესებს და გავითვალისწინებ.</span>
+          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
+            <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="w-6 h-6 accent-[#111111] rounded shrink-0" />
+            <span class="text-[15px] font-semibold text-slate-800">გავეცანი ოპერაციის წინ კვებისა და სითხის მიღების (8–6–2) წესებს და გავითვალისწინებ.</span>
           </label>
         </div>
 
         <!-- Pre-Sign Review Status -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900">ხელმოწერამდე გადამოწმება</h3>
+          <h3 class="text-base font-bold text-slate-900">ხელმოწერამდე გადამოწმება</h3>
           ${missingBeforeSign.length > 0 ? `
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 space-y-2">
               <div class="font-bold">გამოტოვებულია ${missingBeforeSign.length} პუნქტი:</div>
               <div class="text-amber-800">${missingBeforeSign.slice(0, 6).map(m => esc(m.label)).join(', ')}${missingBeforeSign.length > 6 ? ' და სხვ.' : ''}</div>
-              <button id="btnJumpFirstMissing" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold text-xs hover:bg-amber-700">
+              <button id="btnJumpFirstMissing" type="button" class="px-4 py-2.5 rounded-xl bg-amber-700 text-white font-semibold text-sm hover:bg-amber-800">
                 გადასვლა პირველ გამოტოვებულ კითხვაზე
               </button>
             </div>
           ` : `
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold flex items-center gap-2">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 font-semibold flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
               ყველა ძირითადი და დამატებითი კითხვა შევსებულია. შეგიძლიათ მოაწეროთ ხელი.
             </div>
@@ -3445,30 +3539,30 @@
 
         <!-- Stroke-Validated, Hash-Bound Signature Pad -->
         <div id="card_sig" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">პაციენტის ხელმოწერა</h3>
-              <p class="text-[11px] text-slate-500">ვადასტურებ, რომ ჩემ მიერ მითითებული ინფორმაცია სწორია</p>
+          <div class="head-row">
+            <div class="head-text head-text-sm">
+              <h3 class="text-base font-bold text-slate-900">პაციენტის ხელმოწერა</h3>
+              <p class="text-[13px] text-slate-600">ვადასტურებ, რომ ჩემ მიერ მითითებული ინფორმაცია სწორია</p>
             </div>
-            <button id="btnClearSig" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg border border-slate-200">გასუფთავება</button>
+            <button id="btnClearSig" type="button" class="shrink-0 text-sm font-semibold text-slate-700 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-300">გასუფთავება</button>
           </div>
 
           ${state.signature.invalidatedReason ? `
-            <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+            <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900 font-medium">
               ${esc(state.signature.invalidatedReason)}
             </div>
           ` : ''}
 
           <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden relative">
             <canvas id="sigCanvas" class="w-full h-36 block bg-white"></canvas>
-            <div id="sigPlaceholder" class="${state.signature.dataUrl ? 'hidden' : ''} pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+            <div id="sigPlaceholder" class="${state.signature.dataUrl ? 'hidden' : ''} pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-slate-600">
               მოაწერეთ ხელი თითით ან კურსორით
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-600">
             <span id="sigStatusText">${state.signature.valid ? `დადასტურებულია • კოდი: ${state.signature.signedPayloadHash}` : 'ხელმოწერა არ არის დადასტურებული'}</span>
-            <button id="btnConfirmSig" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#111111] text-white font-semibold text-xs hover:bg-[#262626]">
+            <button id="btnConfirmSig" type="button" class="px-4 py-2.5 rounded-xl bg-[#111111] text-white font-semibold text-sm hover:bg-[#262626]">
               ხელმოწერის დადასტურება
             </button>
           </div>
@@ -3486,26 +3580,26 @@
         </div>
         <div class="space-y-1.5">
           <h2 class="text-lg font-bold text-slate-900">კითხვარი წარმატებით შეივსო</h2>
-          <p class="text-sm text-slate-600 max-w-md mx-auto">
+          <p class="text-base text-slate-600 max-w-md mx-auto">
             გმადლობთ, ${esc(state.patient.fullName || 'პაციენტო')}. თქვენი პასუხები და ხელმოწერა დაფიქსირებულია. გთხოვთ გადასცეთ მოწყობილობა ანესთეზიოლოგს ან მედდას.
           </p>
         </div>
         ${visitLbl ? `
-          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F6F6F6] border border-[#E0E0E0] text-xs font-semibold text-[#111111]">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F6F6F6] border border-[#E0E0E0] text-sm font-semibold text-[#111111]">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
             <span>ვიზიტი: ${esc(visitLbl)}</span>
           </div>
         ` : ''}
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-500 font-mono">
+        <div class="inline-flex flex-wrap justify-center items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[13px] text-slate-600 font-mono">
           <span>ხელმოწერის კოდი: ${esc(state.signature.signedPayloadHash || '—')}</span>
           <span>•</span>
           <span>${esc(state.signature.signedAt || '')}</span>
         </div>
         <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
-          <button id="btnBackToEdit" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          <button id="btnBackToEdit" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             პასუხების გადახედვა
           </button>
-          <button id="btnOpenClinicianFromDone" type="button" class="px-4 py-2 rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-[#262626] flex items-center gap-1.5">
+          <button id="btnOpenClinicianFromDone" type="button" class="px-5 py-2.5 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-[#262626] flex items-center gap-1.5">
             <i data-lucide="stethoscope" class="w-4 h-4"></i>
             ანესთეზიოლოგის პანელი (PIN)
           </button>
@@ -3518,13 +3612,13 @@
   function renderClinToggle(field, label) {
     const val = state.clinician[field];
     return `
-      <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
-        <span class="text-xs text-slate-700">${esc(label)}</span>
+      <div class="clin-row py-1.5 border-b border-slate-100 last:border-0">
+        <span class="text-[13px] text-slate-700">${esc(label)}</span>
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" data-clin-bool="${field}" data-val="true" data-active="${val === true ? 'true' : ''}"
-            class="clin-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold">დიახ</button>
+            class="clin-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">დიახ</button>
           <button type="button" data-clin-bool="${field}" data-val="false" data-active="${val === false ? 'false' : ''}"
-            class="clin-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold">არა</button>
+            class="clin-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">არა</button>
         </div>
       </div>
     `;
@@ -3552,22 +3646,22 @@
 
       return `
         <div class="rounded-xl border ${cardCls} p-3.5 shadow-sm space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
+          <div class="clin-row">
             <div>
-              <div class="font-bold text-xs sm:text-sm">${esc(res.model)} <span class="font-normal text-[11px] opacity-90">(${esc(res.version)})</span></div>
-              ${reasonText ? `<div class="text-[11px] text-[#5F5F5F] mt-0.5"><span class="font-semibold">რატომ გაიხსნა:</span> ${esc(reasonText)}</div>` : ''}
+              <div class="font-bold text-sm">${esc(res.model)} <span class="font-normal text-xs opacity-90">(${esc(res.version)})</span></div>
+              ${reasonText ? `<div class="text-xs text-[#5F5F5F] mt-0.5"><span class="font-semibold">რატომ გაიხსნა:</span> ${esc(reasonText)}</div>` : ''}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${statusLabel}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${statusLabel}</span>
               ${(!trig.alwaysOn && trig.manual && !trig.triggered) ? `
-                <button type="button" data-toggle-scale="${trig.key}" class="text-[11px] text-slate-400 hover:text-slate-700 px-1" title="დამალვა">✕</button>
+                <button type="button" data-toggle-scale="${trig.key}" class="text-xs text-slate-600 hover:text-slate-700 px-1" title="დამალვა">✕</button>
               ` : ''}
             </div>
           </div>
 
           ${res.usedFactors && res.usedFactors.length ? `
             <div class="flex flex-wrap gap-1">
-              ${res.usedFactors.map(f => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white/90 text-[#111111] border border-[#E0E0E0] font-medium">${esc(f)}</span>`).join('')}
+              ${res.usedFactors.map(f => `<span class="text-xs px-2 py-0.5 rounded-md bg-white/90 text-[#111111] border border-[#E0E0E0] font-medium">${esc(f)}</span>`).join('')}
             </div>
           ` : ''}
 
@@ -3577,10 +3671,10 @@
 
           <div class="space-y-1 pt-0.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs sm:text-sm font-bold">${esc(res.label)}</div>
-              ${res.missingFields && res.missingFields.length ? `<div class="text-[11px] text-amber-700 font-medium">აკლია: ${res.missingFields.map(esc).join(', ')}</div>` : ''}
+              <div class="text-sm font-bold">${esc(res.label)}</div>
+              ${res.missingFields && res.missingFields.length ? `<div class="text-xs text-amber-700 font-medium">აკლია: ${res.missingFields.map(esc).join(', ')}</div>` : ''}
             </div>
-            ${(isScored && res.rec) ? `<div class="text-[11px] opacity-90">→ ${esc(res.rec)}</div>` : ''}
+            ${(isScored && res.rec) ? `<div class="text-xs opacity-90">→ ${esc(res.rec)}</div>` : ''}
           </div>
         </div>
       `;
@@ -3588,7 +3682,7 @@
 
     // 1. ASA-PS (Always on — auto-computed when form >=40%, 1-click override)
     cards.push(wrapCard(triggers.asa, results.asa, `
-      <div class="text-[11px] font-semibold text-slate-600 mb-1">ASA-PS (ავტომატური შეფასება — შეცვლა/დადასტურება 1 კლიკით):</div>
+      <div class="text-xs font-semibold text-slate-600 mb-1">ASA-PS (ავტომატური შეფასება — შეცვლა/დადასტურება 1 კლიკით):</div>
       <div class="flex flex-wrap gap-1.5">
         ${['I', 'II', 'III', 'IV', 'V'].map(cls => {
           const isAutoPick = !c.asaConfirmed && results.asa.status === 'auto' && results.asa.score === cls;
@@ -3596,7 +3690,7 @@
             ? 'border-[#111111] bg-[#F6F6F6] text-[#111111]'
             : 'border-slate-300 bg-white text-slate-700';
           return `<button type="button" data-asa-val="${cls}" data-selected="${c.asaConfirmed === cls ? 'true' : 'false'}"
-            class="chip-btn px-3 py-1 rounded-lg border ${btnStyle} text-xs font-bold">ASA ${cls}${isAutoPick ? ' • ავტო' : ''}</button>`;
+            class="chip-btn px-3 py-1 rounded-lg border ${btnStyle} text-[13px] font-bold">ASA ${cls}${isAutoPick ? ' • ავტო' : ''}</button>`;
         }).join('')}
       </div>
     `));
@@ -3623,19 +3717,19 @@
     if (triggers.ariscat.active) {
       cards.push(wrapCard(triggers.ariscat, results.ariscat, `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 py-1">
-          <select data-clin-select="spo2Band" class="px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+          <select data-clin-select="spo2Band" class="px-2 py-1.5 text-[13px] rounded-lg border border-slate-300 bg-white">
             <option value="">SpO2 — აირჩიეთ</option>
             <option value="ge96" ${c.spo2Band === 'ge96' ? 'selected' : ''}>SpO2 ≥ 96% (0)</option>
             <option value="91_95" ${c.spo2Band === '91_95' ? 'selected' : ''}>SpO2 91–95% (+8)</option>
             <option value="le90" ${c.spo2Band === 'le90' ? 'selected' : ''}>SpO2 ≤ 90% (+24)</option>
           </select>
-          <select data-clin-select="incisionSite" class="px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+          <select data-clin-select="incisionSite" class="px-2 py-1.5 text-[13px] rounded-lg border border-slate-300 bg-white">
             <option value="">განაკვეთი — აირჩიეთ</option>
             <option value="peripheral" ${c.incisionSite === 'peripheral' ? 'selected' : ''}>პერიფერიული (0)</option>
             <option value="upper_abd" ${c.incisionSite === 'upper_abd' ? 'selected' : ''}>ზედა აბდომინალური (+15)</option>
             <option value="intrathoracic" ${c.incisionSite === 'intrathoracic' ? 'selected' : ''}>თორაკალური (+24)</option>
           </select>
-          <select data-clin-select="surgeryDuration" class="px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+          <select data-clin-select="surgeryDuration" class="px-2 py-1.5 text-[13px] rounded-lg border border-slate-300 bg-white">
             <option value="">ხანგრძლივობა — აირჩიეთ</option>
             <option value="lt2h" ${c.surgeryDuration === 'lt2h' ? 'selected' : ''}>&lt; 2 საათი (0)</option>
             <option value="2_3h" ${c.surgeryDuration === '2_3h' ? 'selected' : ''}>2–3 საათი (+16)</option>
@@ -3654,8 +3748,8 @@
         (m.m6_pulm_airway === 'yes' && (!state.modernChips.m6_pulm_airway || state.modernChips.m6_pulm_airway.length === 0));
       cards.push(wrapCard(triggers.vte, results.vte, `
         <div class="py-1">
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">ოპერაციის VTE კატეგორია (სავალდებულო):</label>
-          <select data-clin-select="vteSurgeryBand" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ოპერაციის VTE კატეგორია (სავალდებულო):</label>
+          <select data-clin-select="vteSurgeryBand" class="w-full px-2.5 py-1.5 text-[13px] rounded-lg border border-slate-300 bg-white">
             <option value="">— აირჩიეთ ოპერაციის ტიპი —</option>
             <option value="minor" ${c.vteSurgeryBand === 'minor' ? 'selected' : ''}>მცირე ოპერაცია (+1)</option>
             <option value="major45" ${c.vteSurgeryBand === 'major45' ? 'selected' : ''}>დიდი ოპერაცია >45 წთ (+2)</option>
@@ -3694,8 +3788,8 @@
     if (triggers.cfs.active) {
       cards.push(wrapCard(triggers.cfs, results.cfs, `
         <div class="py-1">
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Clinical Frailty Scale (1–9):</label>
-          <select data-clin-select="cfsConfirmed" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Clinical Frailty Scale (1–9):</label>
+          <select data-clin-select="cfsConfirmed" class="w-full px-2.5 py-1.5 text-[13px] rounded-lg border border-slate-300 bg-white">
             <option value="">— აირჩიეთ CFS კლასი —</option>
             ${CFS_LEVELS.map(lv => `<option value="${lv.val}" ${Number(c.cfsConfirmed) === lv.val ? 'selected' : ''}>${esc(lv.label)}</option>`).join('')}
           </select>
@@ -3711,10 +3805,10 @@
     if (hidden.length === 0) return '';
     return `
       <div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
-        <div class="text-[11px] font-semibold text-slate-600">პაციენტის პასუხებით არ არის ნაჩვენები (ქირურგიული ჩვენებით დამატება 1 კლიკით):</div>
+        <div class="text-xs font-semibold text-slate-600">პაციენტის პასუხებით არ არის ნაჩვენები (ქირურგიული ჩვენებით დამატება 1 კლიკით):</div>
         <div class="flex flex-wrap gap-1.5">
           ${hidden.map(t => `
-            <button type="button" data-toggle-scale="${t.key}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-[#FDF2F4] hover:border-[#F3C6CE] hover:text-[#C8102E]">
+            <button type="button" data-toggle-scale="${t.key}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[13px] font-semibold hover:bg-[#FDF2F4] hover:border-[#F3C6CE] hover:text-[#C8102E]">
               + ${esc(t.name)}
             </button>
           `).join('')}
@@ -3733,7 +3827,7 @@
       return `
         <div class="flex items-start gap-2.5 p-2.5 rounded-xl border bg-red-50 border-red-200 text-red-900">
           <i data-lucide="alert-octagon" class="w-4 h-4 shrink-0 mt-0.5 text-red-600"></i>
-          <div class="text-xs leading-snug min-w-0">
+          <div class="text-[13px] leading-snug min-w-0">
             ${hasTitle ? `<span class="font-bold">${esc(title)}:</span> ${esc(detail)}` : esc(raw)}
           </div>
         </div>
@@ -3742,7 +3836,7 @@
     return `
       <div class="flex items-start gap-2.5 p-2.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-900">
         <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
-        <div class="text-xs leading-snug min-w-0">
+        <div class="text-[13px] leading-snug min-w-0">
           ${hasTitle ? `<span class="font-bold">${esc(title)}:</span> ${esc(detail)}` : esc(raw)}
         </div>
       </div>
@@ -3773,11 +3867,11 @@
           return `
             <div class="rounded-xl border p-2.5 ${tileCls}">
               <div class="flex items-center justify-between gap-1.5">
-                <span class="text-[11px] font-bold truncate">${esc(res.model)}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${pillCls}">${pillText}</span>
+                <span class="text-xs font-bold truncate">${esc(res.model)}</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${pillCls}">${pillText}</span>
               </div>
-              <div class="text-xs font-bold mt-1 leading-snug">${esc(res.label)}</div>
-              ${(isScored && res.rec) ? `<div class="text-[10px] opacity-90 mt-1 leading-snug">${esc(res.rec)}</div>` : ''}
+              <div class="text-[13px] font-bold mt-1 leading-snug">${esc(res.label)}</div>
+              ${(isScored && res.rec) ? `<div class="text-[11px] opacity-90 mt-1 leading-snug">${esc(res.rec)}</div>` : ''}
             </div>
           `;
         }).join('')}
@@ -4223,10 +4317,10 @@
       let dotHtml = '';
       if (info) {
         const dotCls = info.high > 0 ? 'bg-[#C8102E]' : (info.moderate > 0 ? 'bg-amber-500' : 'bg-emerald-500');
-        dotHtml = `<span class="inline-flex items-center gap-1 mt-0.5"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span class="text-[10px] font-bold">${info.total}</span></span>`;
+        dotHtml = `<span class="inline-flex items-center gap-1 mt-0.5"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span class="text-[11px] font-bold">${info.total}</span></span>`;
       }
       calCells.push(`
-        <button type="button" data-queue-date="${iso}" class="p-1.5 rounded-lg border ${cellCls} flex flex-col items-center justify-center text-xs font-semibold">
+        <button type="button" data-queue-date="${iso}" class="p-1.5 rounded-lg border ${cellCls} flex flex-col items-center justify-center text-[13px] font-semibold">
           <span>${day}</span>
           ${dotHtml}
         </button>
@@ -4302,23 +4396,23 @@
                   </g>
                   <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 </svg>
-                <span class="text-xs text-slate-300 font-semibold">ანესთეზიოლოგის კალენდარი • ${APP_VERSION}</span>
+                <span class="text-[13px] text-slate-300 font-semibold">ანესთეზიოლოგის კალენდარი • ${APP_VERSION}</span>
               </div>
               <div class="text-base font-bold">წინასწარ შევსებული კითხვარების სია</div>
-              <div class="text-[11px] text-slate-300">ეტაპი 1: დემო კალენდარი (<span class="font-mono">sessionStorage</span>) — ეტაპი 2-ში მიერთდება დაცულ ბაზას</div>
+              <div class="text-xs text-slate-300">ეტაპი 1: დემო კალენდარი (<span class="font-mono">sessionStorage</span>) — ეტაპი 2-ში მიერთდება დაცულ ბაზას</div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="btnResetDemoQueue" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
-                <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
-                დემო სიის განახლება
+            <div class="tb-row">
+              <button id="btnReturnPatientFromQueue" type="button" class="tb-btn tb-white">
+                პაციენტის რეჟიმი
               </button>
-              <label class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700 flex items-center gap-1 cursor-pointer">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <label class="tb-btn">
+                <i data-lucide="upload"></i>
                 JSON იმპორტი
                 <input id="inputImportJsonQueue" type="file" accept=".json,application/json" class="hidden" />
               </label>
-              <button id="btnReturnPatientFromQueue" type="button" class="px-3 py-1.5 rounded-lg bg-white text-[#111111] text-xs font-bold hover:bg-slate-100">
-                პაციენტის რეჟიმი
+              <button id="btnResetDemoQueue" type="button" class="tb-btn">
+                <i data-lucide="flask-conical"></i>
+                დემო სიის განახლება
               </button>
             </div>
           </div>
@@ -4328,30 +4422,30 @@
         <div id="clinCalendarCard" class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <button id="btnCalPrev" type="button" class="px-2 py-1 rounded-lg border border-[#E0E0E0] bg-white text-xs font-bold hover:bg-slate-50" title="წინა თვე">
+              <button id="btnCalPrev" type="button" class="px-2 py-1 rounded-lg border border-[#E0E0E0] bg-white text-[13px] font-bold hover:bg-slate-50" title="წინა თვე">
                 <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
               </button>
               <div class="text-sm font-bold text-[#111111] px-1">${KA_MONTHS[monthIdx]} ${year}</div>
-              <button id="btnCalNext" type="button" class="px-2 py-1 rounded-lg border border-[#E0E0E0] bg-white text-xs font-bold hover:bg-slate-50" title="შემდეგი თვე">
+              <button id="btnCalNext" type="button" class="px-2 py-1 rounded-lg border border-[#E0E0E0] bg-white text-[13px] font-bold hover:bg-slate-50" title="შემდეგი თვე">
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-queue-date="${todayStr}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${quickTodayCls}">დღეს</button>
-              <button type="button" data-queue-date="${tomorrowStr}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${quickTomorrowCls}">ხვალ</button>
-              <button type="button" data-queue-date="all" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${quickAllCls}">ყველა დღე</button>
-              <input id="queueDateInput" type="date" value="${selectedDate === 'all' ? '' : esc(selectedDate)}" class="px-2 py-1 text-xs rounded-lg border border-slate-300 bg-white focus:border-[#111111] focus:outline-none" />
+              <button type="button" data-queue-date="${todayStr}" class="px-2.5 py-1 rounded-lg border text-[13px] font-semibold ${quickTodayCls}">დღეს</button>
+              <button type="button" data-queue-date="${tomorrowStr}" class="px-2.5 py-1 rounded-lg border text-[13px] font-semibold ${quickTomorrowCls}">ხვალ</button>
+              <button type="button" data-queue-date="all" class="px-2.5 py-1 rounded-lg border text-[13px] font-semibold ${quickAllCls}">ყველა დღე</button>
+              <input id="queueDateInput" type="date" value="${selectedDate === 'all' ? '' : esc(selectedDate)}" class="px-2 py-1 text-[13px] rounded-lg border border-slate-300 bg-white focus:border-[#111111] focus:outline-none" />
             </div>
           </div>
 
-          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#5F5F5F] uppercase">
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#5F5F5F]">
             ${KA_WEEKDAYS_SHORT.map(d => `<div class="py-1">${d}</div>`).join('')}
           </div>
           <div class="grid grid-cols-7 gap-1">
             ${calCells.join('')}
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-[#5F5F5F]">
+          <div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#5F5F5F]">
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#C8102E]"></span>მაღალი რისკი</span>
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>ზომიერი რისკი</span>
             <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>დაბალი რისკი</span>
@@ -4369,18 +4463,18 @@
             </div>
             <div class="relative sm:w-56">
               <input id="queueSearchInput" type="text" value="${esc(queueSearch)}" placeholder="ძებნა გვარით ან ბარათით..."
-                class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:border-[#111111] focus:outline-none" />
+                class="w-full px-3 py-1.5 text-[13px] rounded-xl border border-slate-300 bg-slate-50 focus:border-[#111111] focus:outline-none" />
             </div>
           </div>
 
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-risk-filter="all" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${filterAllCls}">ყველა (${counts.all})</button>
-            <button type="button" data-risk-filter="high" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${filterHighCls}">მაღალი (${counts.high})</button>
-            <button type="button" data-risk-filter="moderate" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${filterModCls}">ზომიერი (${counts.moderate})</button>
-            <button type="button" data-risk-filter="low" class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${filterLowCls}">დაბალი (${counts.low})</button>
+            <button type="button" data-risk-filter="all" class="px-2.5 py-1 rounded-lg border text-[13px] font-semibold ${filterAllCls}">ყველა (${counts.all})</button>
+            <button type="button" data-risk-filter="high" class="px-2.5 py-1 rounded-lg border text-[13px] font-semibold ${filterHighCls}">მაღალი (${counts.high})</button>
+            <button type="button" data-risk-filter="moderate" class="px-2.5 py-1 rounded-lg border text-[13px] font-semibold ${filterModCls}">ზომიერი (${counts.moderate})</button>
+            <button type="button" data-risk-filter="low" class="px-2.5 py-1 rounded-lg border text-[13px] font-semibold ${filterLowCls}">დაბალი (${counts.low})</button>
           </div>
 
-          <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-3 py-1.5 rounded-lg bg-[#F6F6F6] border border-[#E0E0E0] text-[11px] font-bold text-[#5F5F5F] uppercase">
+          <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-3 py-1.5 rounded-lg bg-[#F6F6F6] border border-[#E0E0E0] text-xs font-bold text-[#5F5F5F]">
             <div class="sm:col-span-1">დრო</div>
             <div class="sm:col-span-3">პაციენტი</div>
             <div class="sm:col-span-2">ASA / BMI</div>
@@ -4390,7 +4484,7 @@
 
           <div class="space-y-2">
             ${visible.length === 0 ? `
-              <div class="p-6 text-center text-xs text-[#5F5F5F] border border-dashed border-[#E0E0E0] rounded-xl">
+              <div class="p-6 text-center text-[13px] text-[#5F5F5F] border border-dashed border-[#E0E0E0] rounded-xl">
                 ამ თარიღზე ან ფილტრით პაციენტები არ მოიძებნა.
               </div>
             ` : visible.map(({ rec, triage }) => {
@@ -4404,35 +4498,35 @@
                   ? 'bg-white text-amber-900 border border-amber-300'
                   : 'bg-emerald-50 text-emerald-800 border border-emerald-200');
               const statusBadge = rec.reviewStatus === 'reviewed'
-                ? '<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">გადახედილი</span>'
-                : '<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#111111] text-white">ახალი</span>';
+                ? '<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">გადახედილი</span>'
+                : '<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#111111] text-white">ახალი</span>';
               const visit = recordVisit(rec);
-              const dateSub = selectedDate === 'all' && visit.visitDate ? `<div class="text-[10px] text-[#5F5F5F]">${esc(formatDateKA(visit.visitDate))}</div>` : '';
+              const dateSub = selectedDate === 'all' && visit.visitDate ? `<div class="text-[11px] text-[#5F5F5F]">${esc(formatDateKA(visit.visitDate))}</div>` : '';
               return `
                 <button type="button" data-open-queue-id="${esc(rec.id)}"
-                  class="w-full text-left rounded-xl border border-[#E0E0E0] ${triage.rowClass} p-3 shadow-sm transition-all">
+                  class="w-full text-left rounded-xl border ${triage.rowClass} p-3 shadow-sm transition-all">
                   <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start sm:items-center">
                     <div class="sm:col-span-1">
-                      <div class="text-xs font-extrabold font-mono text-[#111111]">${esc(visit.visitTime || '—')}</div>
+                      <div class="text-[13px] font-extrabold font-mono text-[#111111]">${esc(visit.visitTime || '—')}</div>
                       ${dateSub}
                     </div>
                     <div class="sm:col-span-3 min-w-0">
                       <div class="text-sm font-bold text-[#111111] truncate">${esc(p.fullName || 'უსახელო პაციენტი')}</div>
-                      <div class="text-[11px] text-[#5F5F5F]">${esc(p.age || '—')} წ. • ${sexShort}${p.cardNumber ? ` • №${esc(p.cardNumber)}` : ''}</div>
+                      <div class="text-xs text-[#5F5F5F]">${esc(p.age || '—')} წ. • ${sexShort}${p.cardNumber ? ` • №${esc(p.cardNumber)}` : ''}</div>
                     </div>
                     <div class="sm:col-span-2 flex flex-wrap items-center gap-1">
-                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${triage.badgeClass}">${esc(triage.asaLabel)}</span>
-                      ${triage.bmi !== null ? `<span class="text-[10px] text-[#5F5F5F]">BMI ${triage.bmi}</span>` : ''}
+                      <span class="text-xs font-bold px-2 py-0.5 rounded-md border ${triage.badgeClass}">${esc(triage.asaLabel)}</span>
+                      ${triage.bmi !== null ? `<span class="text-[11px] text-[#5F5F5F]">BMI ${triage.bmi}</span>` : ''}
                     </div>
                     <div class="sm:col-span-4 flex flex-wrap gap-1">
                       ${shownReasons.length > 0
-                        ? shownReasons.map(rs => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${chipCls}">${esc(rs)}</span>`).join('') +
-                          (extraCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white text-[#5F5F5F] border border-[#E0E0E0]">+${extraCount}</span>` : '')
-                        : '<span class="text-[11px] text-emerald-700 font-medium">განსაკუთრებული რისკი არ არის</span>'}
+                        ? shownReasons.map(rs => `<span class="text-xs font-semibold px-2 py-0.5 rounded-md ${chipCls}">${esc(rs)}</span>`).join('') +
+                          (extraCount > 0 ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white text-[#5F5F5F] border border-[#E0E0E0]">+${extraCount}</span>` : '')
+                        : '<span class="text-xs text-emerald-700 font-medium">განსაკუთრებული რისკი არ არის</span>'}
                     </div>
                     <div class="sm:col-span-2 flex items-center gap-1.5 sm:justify-end">
                       ${statusBadge}
-                      <span class="text-[11px] font-bold text-[#111111]">გახსნა →</span>
+                      <span class="text-xs font-bold text-[#111111] whitespace-nowrap">გახსნა →</span>
                     </div>
                   </div>
                 </button>
@@ -4468,14 +4562,14 @@
 
     const snaqValCls = snaq.status === 'complete'
       ? (snaq.score >= 3 ? 'text-red-600' : (snaq.score === 2 ? 'text-amber-700' : 'text-emerald-700'))
-      : 'text-slate-500';
+      : 'text-slate-600';
     const snaqValTxt = snaq.status === 'complete' ? `${snaq.score} / 7` : 'არასრ.';
 
     const sbClosed = stopBang.status === 'complete' && !triggers.stopBang.active;
     const sbScored = !sbClosed && (stopBang.status === 'complete' || stopBang.status === 'auto');
     const sbValCls = sbScored
       ? (stopBang.score >= 5 ? 'text-red-600' : (stopBang.score >= 3 ? 'text-amber-700' : 'text-emerald-700'))
-      : 'text-slate-500';
+      : 'text-slate-600';
     const sbValTxt = sbClosed ? '—' : stopBang.status === 'complete'
       ? `${stopBang.score} / 8`
       : (stopBang.status === 'auto'
@@ -4483,7 +4577,7 @@
         : (triggers.stopBang.active ? `არასრ. (${stopBang.provisionalCount}+)` : '—'));
 
     const metsAns = state.modernAnswers.m1_mets;
-    const metsValCls = metsAns === 'no' ? 'text-red-600' : (metsAns === 'unknown' ? 'text-amber-700' : (metsAns === 'yes' ? 'text-emerald-700' : 'text-slate-500'));
+    const metsValCls = metsAns === 'no' ? 'text-red-600' : (metsAns === 'unknown' ? 'text-amber-700' : (metsAns === 'yes' ? 'text-emerald-700' : 'text-slate-600'));
     const metsValTxt = metsAns === 'yes' ? '≥ 4 METs' : (metsAns === 'no' ? '< 4 METs' : (metsAns === 'unknown' ? 'ვერ ვცდი' : '—'));
 
     const asaStripBadge = asa.status === 'complete'
@@ -4499,64 +4593,66 @@
         <!-- Clinician Action Toolbar -->
         <div class="bg-[#111111] text-white rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="space-y-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <svg class="h-5 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
-                  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M0 90 V30 H16 A30 30 0 0 1 16 90 Z"/>
-                    <g transform="translate(69,0)"><path d="M0 48 V90"/><path d="M0 62 A14 14 0 0 1 14 48"/></g>
-                    <path d="M118.1 69.9 L98 90"/><path d="M137.9 69.9 L158 90"/>
-                  </g>
-                  <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                </svg>
-                <span class="text-xs text-slate-300 font-semibold">ანესთეზიოლოგის პანელი • ${APP_VERSION} (Schema v3)</span>
-              </div>
-              <div class="text-base font-bold">${esc(state.patient.fullName || 'პაციენტი არ არის შეყვანილი')}</div>
-              <div class="text-xs text-slate-300">
-                ${detailVisitLbl ? `ვიზიტი: <strong class="text-white">${esc(detailVisitLbl)}</strong> • ` : ''}ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • ბარათი №: ${esc(state.patient.cardNumber || '—')} • პალატა №: ${esc(state.patient.wardNumber || '—')} • შევსება: ${comp.pct}%
-              </div>
+            <button id="btnOpenQueue" type="button" class="tb-btn">
+              <i data-lucide="arrow-left"></i>
+              დღის სია / კალენდარი
+            </button>
+            ${activeRec ? `
+              <button id="btnToggleReviewed" type="button" class="tb-btn ${isReviewed ? 'tb-green' : ''}">
+                ${isReviewed ? '✓ გადახედილია' : 'მონიშნე გადახედილად'}
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <svg class="h-5 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
+                <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M0 90 V30 H16 A30 30 0 0 1 16 90 Z"/>
+                  <g transform="translate(69,0)"><path d="M0 48 V90"/><path d="M0 62 A14 14 0 0 1 14 48"/></g>
+                  <path d="M118.1 69.9 L98 90"/><path d="M137.9 69.9 L158 90"/>
+                </g>
+                <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+              <span class="text-xs text-slate-300 font-semibold">ანესთეზიოლოგის პანელი • ${APP_VERSION} (Schema v3)</span>
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button id="btnOpenQueue" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                დღის სია / კალენდარი
-              </button>
-              ${activeRec ? `
-                <button id="btnToggleReviewed" type="button" class="px-3 py-1.5 rounded-lg ${isReviewed ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-[#262626] border border-[#3F3F46] text-white hover:bg-slate-700'} text-xs font-bold">
-                  ${isReviewed ? '✓ გადახედილია' : 'მონიშნე გადახედილად'}
-                </button>
-              ` : ''}
-              <button id="btnReturnPatient" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-xs font-semibold hover:bg-slate-700">
-                პაციენტის რეჟიმი
-              </button>
+            <div class="text-lg font-bold leading-snug">${esc(state.patient.fullName || 'პაციენტი არ არის შეყვანილი')}</div>
+            <div class="text-[13px] text-slate-300">
+              ${detailVisitLbl ? `ვიზიტი: <strong class="text-white">${esc(detailVisitLbl)}</strong> • ` : ''}ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • ბარათი №: ${esc(state.patient.cardNumber || '—')} • პალატა №: ${esc(state.patient.wardNumber || '—')} • შევსება: ${comp.pct}%
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button id="btnPrintOfficial" type="button" class="px-3 py-1.5 rounded-lg bg-white text-[#111111] text-xs font-bold hover:bg-slate-100 flex items-center gap-1.5">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <div class="tb-row tb-fill">
+            <button id="btnPrintOfficial" type="button" class="tb-btn tb-white">
+              <i data-lucide="printer"></i>
               ბეჭდვა: მხოლოდ ფორმა IV-300-7/ა
             </button>
-            <button id="btnPrintFull" type="button" class="px-3 py-1.5 rounded-lg bg-[#C8102E] text-white text-xs font-bold hover:bg-[#A50D26] flex items-center gap-1.5">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <button id="btnPrintFull" type="button" class="tb-btn tb-red">
+              <i data-lucide="file-text"></i>
               ბეჭდვა: ფორმა + ანესთეზ. დანართი
             </button>
-            <button id="btnCopyEmr" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </div>
+
+          <div class="tb-row pt-2 border-t border-[#3F3F46]">
+            <button id="btnCopyEmr" type="button" class="tb-btn tb-quiet">
+              <i data-lucide="copy"></i>
               კოპირება EMR-ში
             </button>
-            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <button id="btnExportJson" type="button" class="tb-btn tb-quiet">
+              <i data-lucide="download"></i>
               JSON ექსპორტი
             </button>
-            <label class="px-3 py-1.5 rounded-lg bg-[#262626] border border-[#3F3F46] text-white text-xs font-semibold hover:bg-slate-700 flex items-center gap-1 cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <label class="tb-btn tb-quiet">
+              <i data-lucide="upload"></i>
               JSON იმპორტი (v2/v3)
               <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
             </label>
-            <button id="btnLoadDemo" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 flex items-center gap-1">
-              <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+            <button id="btnLoadDemo" type="button" class="tb-btn tb-quiet">
+              <i data-lucide="flask-conical"></i>
               დემო პაციენტი
+            </button>
+            <button id="btnReturnPatient" type="button" class="tb-btn tb-quiet">
+              პაციენტის რეჟიმი
             </button>
           </div>
         </div>
@@ -4566,70 +4662,70 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
             <div>
               <h2 class="text-sm font-bold text-slate-900">ანესთეზიოლოგის სწრაფი მიმოხილვა</h2>
-              <p class="text-[11px] text-slate-500">საბაზისო სკრინინგული მაჩვენებლები და პროტექტიული ვენტილაცია</p>
+              <p class="text-xs text-slate-600">საბაზისო სკრინინგული მაჩვენებლები და პროტექტიული ვენტილაცია</p>
             </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${alertBadgeCls}">${alertBadgeTxt}</span>
+            <span class="text-[13px] font-bold px-2.5 py-1 rounded-lg ${alertBadgeCls}">${alertBadgeTxt}</span>
           </div>
 
           <div id="clinCoreMetrics" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-              <div class="text-[11px] text-slate-500">BMI</div>
+              <div class="text-xs text-slate-600">BMI</div>
               <div class="text-base font-bold text-slate-900">${anthro.status === 'complete' ? anthro.bmi : '—'}</div>
             </div>
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-              <div class="text-[11px] text-slate-500">SNAQ</div>
+              <div class="text-xs text-slate-600">SNAQ</div>
               <div class="text-base font-bold ${snaqValCls}">${snaqValTxt}</div>
             </div>
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-              <div class="text-[11px] text-slate-500">STOP-Bang</div>
+              <div class="text-xs text-slate-600">STOP-Bang</div>
               <div class="text-base font-bold ${sbValCls}">${sbValTxt}</div>
             </div>
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-              <div class="text-[11px] text-slate-500">ფუნქციური METs</div>
+              <div class="text-xs text-slate-600">ფუნქციური METs</div>
               <div class="text-base font-bold ${metsValCls}">${metsValTxt}</div>
             </div>
           </div>
 
           <div id="clinVentStrip" class="rounded-xl bg-[#F6F6F6] border border-[#E0E0E0] p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-[#111111] flex items-center gap-1.5">
+              <span class="text-[13px] font-bold text-[#111111] flex items-center gap-1.5">
                 <i data-lucide="wind" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
                 დოზირების წონები და პროტექტიული ვენტილაცია (IBW / LBW / VT)
               </span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#111111] text-white">${esc(asaStripBadge)}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#111111] text-white">${esc(asaStripBadge)}</span>
             </div>
             ${anthro.status === 'complete' ? `
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[13px]">
                 <div class="bg-white rounded-lg px-2.5 py-1.5 border border-[#E0E0E0]">
-                  <div class="text-[10px] text-[#5F5F5F]">IBW (იდეალური)</div>
+                  <div class="text-[11px] text-[#5F5F5F]">IBW (იდეალური)</div>
                   <div class="font-bold text-[#111111]">${anthro.ibw} კგ</div>
                 </div>
                 <div class="bg-white rounded-lg px-2.5 py-1.5 border border-[#E0E0E0]">
-                  <div class="text-[10px] text-[#5F5F5F]">VT (6–8 მლ/კგ IBW)</div>
+                  <div class="text-[11px] text-[#5F5F5F]">VT (6–8 მლ/კგ IBW)</div>
                   <div class="font-bold text-[#C8102E]">${anthro.vtRange}</div>
                 </div>
                 <div class="bg-white rounded-lg px-2.5 py-1.5 border border-[#E0E0E0]">
-                  <div class="text-[10px] text-[#5F5F5F]">LBW (უცხიმო)</div>
+                  <div class="text-[11px] text-[#5F5F5F]">LBW (უცხიმო)</div>
                   <div class="font-bold text-[#111111]">${anthro.lbw} კგ</div>
                 </div>
                 <div class="bg-white rounded-lg px-2.5 py-1.5 border border-[#E0E0E0]">
-                  <div class="text-[10px] text-[#5F5F5F]">AdjBW (BMI≥30)</div>
+                  <div class="text-[11px] text-[#5F5F5F]">AdjBW (BMI≥30)</div>
                   <div class="font-bold text-[#111111]">${anthro.adjbw !== null ? anthro.adjbw + ' კგ' : '—'}</div>
                 </div>
               </div>
-              ${anthro.ibwNote ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">${esc(anthro.ibwNote)}</div>` : ''}
-            ` : `<p class="text-xs text-amber-800">არასრულია — აკლია: ${esc(anthro.missingFields.join(', '))}</p>`}
+              ${anthro.ibwNote ? `<div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">${esc(anthro.ibwNote)}</div>` : ''}
+            ` : `<p class="text-[13px] text-amber-800">არასრულია — აკლია: ${esc(anthro.missingFields.join(', '))}</p>`}
           </div>
         </div>
 
         <!-- Group 1: Immediate Preop Verification -->
         <div class="bg-white rounded-2xl border border-red-200 p-4 shadow-sm space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wide text-red-700 flex items-center gap-1.5">
+          <h3 class="text-[13px] font-bold text-red-700 flex items-center gap-1.5">
             <i data-lucide="alert-octagon" class="w-4 h-4 shrink-0"></i>
             1. დაუყოვნებლივ შესამოწმებელი (Immediate Verification)
           </h3>
           ${comp.pct < 20 ? `
-            <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 font-medium">
+            <p class="text-[13px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 font-medium">
               კითხვარი არასრულია (${comp.pct}%) — რისკების შეჯამება ვერ ჩაითვლება საბოლოოდ.
             </p>
           ` : ''}
@@ -4637,12 +4733,12 @@
             <div class="space-y-2">
               ${summary.immediate.map(x => renderAlertCard(x, 'critical')).join('')}
             </div>
-          ` : (comp.pct >= 20 ? `<p class="text-xs text-slate-600">მყისიერი კრიტიკული სიგნალი არ არის მონიშნული (გადაამოწმეთ ქვემოთ მოცემული ველები).</p>` : '')}
+          ` : (comp.pct >= 20 ? `<p class="text-[13px] text-slate-600">მყისიერი კრიტიკული სიგნალი არ არის მონიშნული (გადაამოწმეთ ქვემოთ მოცემული ველები).</p>` : '')}
         </div>
 
         <!-- Group 2: Preop Verification, Unknowns & Conflicts -->
         <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wide text-amber-800 flex items-center gap-1.5">
+          <h3 class="text-[13px] font-bold text-amber-800 flex items-center gap-1.5">
             <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i>
             2. წინასაოპერაციოდ დასაზუსტებელი („არ ვიცი“ და წინააღმდეგობები)
           </h3>
@@ -4650,35 +4746,35 @@
             <div class="space-y-2">
               ${summary.verify.map(x => renderAlertCard(x, 'warning')).join('')}
             </div>
-          ` : `<p class="text-xs text-slate-500">დასაზუსტებელი „არ ვიცი“ პასუხი ან წინააღმდეგობა არ გამოვლინდა.</p>`}
+          ` : `<p class="text-[13px] text-slate-600">დასაზუსტებელი „არ ვიცი“ პასუხი ან წინააღმდეგობა არ გამოვლინდა.</p>`}
         </div>
 
         <!-- Group 3: Patient Positives, Meds & SNAQ -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">3. პაციენტის დადებითი პასუხები, მედიკამენტები და SNAQ</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <h3 class="text-[13px] font-bold text-slate-700">3. პაციენტის დადებითი პასუხები, მედიკამენტები და SNAQ</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[11px] font-bold text-slate-500">მედიკამენტები (№34)</div>
+              <div class="text-xs font-bold text-slate-600">მედიკამენტები (№34)</div>
               <div class="text-slate-800 mt-0.5">${esc(state.texts.q34 || (state.officialAnswers.q34 === 'no' ? 'არ იღებს' : 'არ არის მითითებული'))}</div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[11px] font-bold text-slate-500">SNAQ ნუტრიციული სკრინი</div>
+              <div class="text-xs font-bold text-slate-600">SNAQ ნუტრიციული სკრინი</div>
               <div class="text-slate-800 font-semibold mt-0.5">${esc(snaq.label)}</div>
-              ${snaq.ageNote ? `<div class="text-[10px] text-amber-700 mt-1">${esc(snaq.ageNote)}</div>` : ''}
+              ${snaq.ageNote ? `<div class="text-[11px] text-amber-700 mt-1">${esc(snaq.ageNote)}</div>` : ''}
             </div>
           </div>
           ${summary.positives.length ? `
-            <ul class="space-y-1 text-xs text-slate-700 list-disc pl-4 max-h-48 overflow-y-auto">
+            <ul class="space-y-1 text-[13px] text-slate-700 list-disc pl-4 max-h-48 overflow-y-auto">
               ${summary.positives.map(x => `<li>${esc(x)}</li>`).join('')}
             </ul>
-          ` : `<p class="text-xs text-slate-500">დადებითი პასუხები ჯერ არ არის დაფიქსირებული.</p>`}
+          ` : `<p class="text-[13px] text-slate-600">დადებითი პასუხები ჯერ არ არის დაფიქსირებული.</p>`}
         </div>
 
         <!-- Group 4: Smart Trigger-Driven Inline Calculators (v3.1) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div>
-            <h3 class="text-xs font-bold uppercase tracking-wide text-[#111111]">4. ამ პაციენტისთვის რეკომენდებული კალკულატორები</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">პაციენტის პასუხები ავტომატურად ივსება შესაბამის ბარათში — ექიმს რჩება მხოლოდ დარჩენილი კლინიკური დადასტურება.</p>
+            <h3 class="text-[13px] font-bold text-[#111111]">4. ამ პაციენტისთვის რეკომენდებული კალკულატორები</h3>
+            <p class="text-xs text-slate-600 mt-0.5">პაციენტის პასუხები ავტომატურად ივსება შესაბამის ბარათში — ექიმს რჩება მხოლოდ დარჩენილი კლინიკური დადასტურება.</p>
           </div>
 
           <!-- Compact 3-Column Visual Risk Summary Grid -->
@@ -4694,9 +4790,9 @@
 
           <!-- Clinician Notes -->
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ანესთეზიოლოგის შენიშვნა / დასკვნა</label>
+            <label class="block text-[13px] font-semibold text-slate-600 mb-1">ანესთეზიოლოგის შენიშვნა / დასკვნა</label>
             <textarea id="clinNotes" rows="3" placeholder="პერიოპერაციული გეგმა, სასუნთქი გზების შეფასება, ლაბორატორიული გადამოწმება..."
-              class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none">${esc(c.notes || '')}</textarea>
+              class="w-full px-3 py-2 text-[13px] rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none">${esc(c.notes || '')}</textarea>
           </div>
         </div>
       </div>
@@ -5081,10 +5177,11 @@
       ctx.lineJoin = 'round';
       ctx.strokeStyle = '#000000';
       fittedWidth = w;
+      fittedHeight = h;
       if (state.signature.dataUrl) {
         const img = new Image();
         img.onload = () => {
-          if (fittedWidth !== w) return; // the screen was turned again meanwhile
+          if (fittedWidth !== w || fittedHeight !== h) return; // the size changed again meanwhile
           const k = Math.min(w / img.naturalWidth, h / img.naturalHeight);
           ctx.drawImage(img, 0, 0, img.naturalWidth * k, img.naturalHeight * k);
         };
@@ -5110,10 +5207,12 @@
     }
 
     let fittedWidth = 0;
+    let fittedHeight = 0;
     fitCanvas();
     window.onresize = () => {
       if (!canvas.isConnected) { window.onresize = null; return; }
-      if (Math.abs(canvas.getBoundingClientRect().width - fittedWidth) > 1) fitCanvas();
+      const rect = canvas.getBoundingClientRect();
+      if (Math.abs(rect.width - fittedWidth) > 1 || Math.abs(rect.height - fittedHeight) > 1) fitCanvas();
     };
 
     // Every finger keeps its own line, so a resting palm neither pulls the stroke away nor blocks it
@@ -5292,10 +5391,64 @@
     return `${FEEDBACK_FORM_BASE}?usp=pp_url&${FEEDBACK_CTX_ENTRY}=${encodeURIComponent(screenCtx)}`;
   }
 
+  // ==================== TEXT SIZE (ა− / ა+) ====================
+  // The root font size scales every rem value. Patient and clinician keep separate sizes; a new patient starts at 100%.
+  const TEXT_SCALES = [100, 115, 130, 150, 175];
+  const TEXT_SCALE_KEY = 'todua_preop_text_scale_v1';
+  const textScale = { patient: 0, clinician: 0 };
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(TEXT_SCALE_KEY)) || {};
+    Object.keys(textScale).forEach(k => { if (TEXT_SCALES[saved[k]]) textScale[k] = saved[k]; });
+  } catch (e) {}
+
+  function saveTextScale() {
+    try { sessionStorage.setItem(TEXT_SCALE_KEY, JSON.stringify(textScale)); } catch (e) {}
+  }
+
+  function applyTextScale() {
+    const root = document.documentElement;
+    if (!root || !root.classList) return;
+    const idx = textScale[state.mode === 'clinician' ? 'clinician' : 'patient'];
+    root.classList.toggle('zoomed', idx > 0);
+    root.style.fontSize = idx ? `${TEXT_SCALES[idx]}%` : '';
+    // Screen size measured in text units: the layout switches to one column when the text gets large
+    const k = parseFloat(window.getComputedStyle(root).fontSize) / 16 || 1;
+    root.classList.toggle('w-sm', root.clientWidth / k >= 640);
+    root.classList.toggle('w-xs', root.clientWidth / k < 330);
+    // The header and footer stop growing at 20px (.bar)
+    const bar = Math.min(16 * k, 20);
+    root.classList.toggle('no-title', root.clientWidth / bar < 22.4);
+    root.classList.toggle('h-low', root.clientHeight / bar < 29);
+    document.getElementById('btnZoomOut').disabled = idx === 0;
+    document.getElementById('btnZoomIn').disabled = idx === TEXT_SCALES.length - 1;
+  }
+
+  function changeTextScale(delta) {
+    const key = state.mode === 'clinician' ? 'clinician' : 'patient';
+    const next = Math.min(TEXT_SCALES.length - 1, Math.max(0, textScale[key] + delta));
+    if (next === textScale[key]) return;
+    // Keep the question being read in the same place below the header
+    const edge = () => Math.max(0, document.getElementById('appHeader').getBoundingClientRect().bottom);
+    const readingLine = edge() - 8;
+    const anchor = window.scrollY > 0 && Array.from(document.querySelectorAll('#stepContainer [id^="card_"], #stepContainer label, #stepContainer h2, #stepContainer h3'))
+      .find(el => el.getBoundingClientRect().top >= readingLine);
+    const before = anchor ? anchor.getBoundingClientRect().top - edge() : 0;
+    textScale[key] = next;
+    saveTextScale();
+    // Browsers with their own scroll anchoring would correct the position a second time
+    const rootStyle = document.documentElement.style;
+    rootStyle.overflowAnchor = 'none';
+    requestAnimationFrame(() => requestAnimationFrame(() => { rootStyle.overflowAnchor = ''; }));
+    applyTextScale();
+    if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - edge() - before);
+    if (typeof window.onresize === 'function') window.onresize();
+  }
+
   // ==================== MAIN RENDER & EVENT BINDING ====================
   function render(scrollToTop = false) {
     const isClinician = state.mode === 'clinician';
     const isDone = !isClinician && state.patientCompleted;
+    applyTextScale();
 
     // Demo banner
     const demoBanner = document.getElementById('demoBanner');
@@ -5310,19 +5463,22 @@
     const reviewBanner = document.getElementById('reviewBanner');
     const isHostedHttp = typeof window.location === 'object' && window.location && /^https?:$/i.test(window.location.protocol);
     if (reviewBanner) reviewBanner.classList.toggle('hidden', !isHostedHttp);
+    const appHeader = document.getElementById('appHeader');
+    if (appHeader) appHeader.classList.toggle('is-hosted', Boolean(isHostedHttp));
 
     // Header chrome
     const modeBadge = document.getElementById('modeBadge');
     const headerTitle = document.getElementById('headerTitle');
     const headerSubtitle = document.getElementById('headerSubtitle');
     const btnModeLabel = document.getElementById('btnModeLabel');
+    document.getElementById('btnModeSwitch').title = isClinician ? 'პაციენტის რეჟიმში გადასვლა' : 'ექიმის რეჟიმში გადასვლა';
     const patientProgressWrap = document.getElementById('patientProgressWrap');
     const patientFooter = document.getElementById('patientFooter');
 
     if (isClinician) {
       if (modeBadge) modeBadge.title = clinicianView === 'queue' ? 'DrX — ანესთეზიოლოგის კალენდარი' : 'DrX — ანესთეზიოლოგის პანელი';
-      headerTitle.textContent = clinicianView === 'queue' ? 'დღის პაციენტები და კალენდარი' : 'ანესთეზიოლოგის პანელი';
-      headerSubtitle.textContent = 'ანესთეზიოლოგის პანელი • DrX';
+      headerTitle.textContent = clinicianView === 'queue' ? 'დღის სია და კალენდარი' : 'ექიმის პანელი';
+      headerSubtitle.textContent = 'თოდუას კლინიკა • DrX';
       btnModeLabel.textContent = 'პაციენტი';
       patientProgressWrap.classList.add('hidden');
       patientFooter.classList.add('hidden');
@@ -5354,14 +5510,11 @@
       document.getElementById('progressText').textContent = `შევსებულია ${comp.pct}%`;
       document.getElementById('progressBar').style.width = `${Math.max(8, comp.pct)}%`;
 
+      const openSteps = new Set(getMissingItems().map(m => m.step));
       document.getElementById('stepPills').innerHTML = PATIENT_STEPS.map(st => {
-        const active = st.id === state.step;
-        return `<button type="button" data-goto-step="${st.id}" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${active ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#5F5F5F] border-[#E0E0E0] hover:bg-slate-50'}">${st.short}</button>`;
+        const [num, name] = st.short.split('. ');
+        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${st.title}" aria-label="ნაბიჯი ${num}: ${st.title}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}><span class="step-num">${num}</span><span class="step-name">${name}</span></button>`;
       }).join('');
-
-      const pills = document.getElementById('stepPills');
-      const activePill = pills.children && pills.children[state.step];
-      if (activePill) pills.scrollLeft = activePill.offsetLeft - pills.offsetLeft - (pills.clientWidth - activePill.offsetWidth) / 2;
 
       // Missing button in footer (replaces old dangerous "All No" button)
       const stepMissing = getMissingItems(state.step);
@@ -5370,7 +5523,7 @@
       const quickStatusWrap = document.getElementById('quickStatusWrap');
       if (stepMissing.length > 0 && state.step > 0 && state.step < 6) {
         btnMissing.classList.remove('hidden');
-        btnMissingText.textContent = `გამოტოვებული (${stepMissing.length})`;
+        btnMissingText.textContent = `დარჩა ${stepMissing.length}`;
         if (quickStatusWrap) {
           quickStatusWrap.classList.remove('sm:block');
           quickStatusWrap.classList.add('hidden');
@@ -5912,6 +6065,9 @@
     setTimeout(() => inp.focus(), 50);
   }
 
+  document.getElementById('btnZoomOut').onclick = () => changeTextScale(-1);
+  document.getElementById('btnZoomIn').onclick = () => changeTextScale(1);
+
   document.getElementById('btnModeSwitch').onclick = () => {
     if (state.mode === 'clinician') {
       syncActiveQueueRecord();
@@ -5964,6 +6120,8 @@
     activeQueueId = null;
     clinicianView = 'queue';
     state = defaultState();
+    textScale.patient = 0;
+    saveTextScale();
     saveState();
     const rm = document.getElementById('resetModal');
     if (rm) rm.classList.add('hidden');
@@ -5992,6 +6150,10 @@
   }
 
   if (typeof window.addEventListener === 'function') {
+    window.addEventListener('resize', () => {
+      applyTextScale();
+      if (typeof window.onresize === 'function') window.onresize();
+    });
     window.addEventListener('beforeprint', () => {
       buildPrintArea(lastPrintMode);
     });

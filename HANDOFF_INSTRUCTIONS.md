@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.43)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.44)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.43` (`schemaVersion: 3`, 130/130 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.44` (`schemaVersion: 3`, 130/130 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -24,8 +24,9 @@
 
 2. **Patient UX Rules:**
    - **Neutral calm styling in Patient Mode:** Selected `დიახ`/`არა` buttons use calm DrX charcoal/slate (`#111111`/`#52525b`, never alarming red).
-   - **Compact inline `32px` buttons** (`min-height: 32px`), zero scroll-jump on tap (`render(false)`).
-   - **Zero `"ყველა არა"` (All-No) button** — replaced with `"გამოტოვებული (N)"` jump-to-first-missing navigation.
+   - **Compact `32px` Yes/No buttons beside the question** (`min-height: 2rem`; owner's choice, do not enlarge), zero scroll-jump on tap (`render(false)`). Rows use `.q-row` / `.q-text` / `.yn-group`. Questions with a third answer (`"არ ვიცი"` / `"ვერ ვცდი"`) use `.q-row-below`: buttons below the text. With enlarged text the buttons may also drop below when there is no room.
+   - **Text size buttons `ა−` / `ა+`** (`TEXT_SCALES`, `applyTextScale()`) change the root font size. Therefore: write sizes in `rem`, never in `px`; never use `@media (min-width: …)` for layout, use `sm:` classes, which follow the `.w-sm` class on `<html>` (screen width divided by the text size). Header and footer sizes are in `em` inside `.bar`.
+   - **Zero `"ყველა არა"` (All-No) button** — replaced with `"დარჩა N"` jump-to-first-missing navigation.
    - **ASA/ESAIC 8–6–2 Fasting Card:** Informational only (no last-food/last-drink time inputs), using the 4 custom minimalist white-background 3D illustrations (`app/assets/fasting_*.jpg`) + acknowledgment checkbox.
    - **No clinical scores or Red Flags shown to the patient.** After stroke-validated, hash-bound signing, the patient sees a calm completion screen.
 

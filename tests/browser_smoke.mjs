@@ -56,6 +56,8 @@ const inkBox = page => page.evaluate(() => {
   return { left: l * kx, right: rt * kx, top: t * ky, bottom: b * ky };
 });
 
+const fontOf = (page, selector) => page.evaluate(sel => parseFloat(getComputedStyle(document.querySelector(sel)).fontSize), selector);
+
 let failed = 0;
 for (const engine of engines) {
   const problems = [];
@@ -93,8 +95,28 @@ for (const engine of engines) {
       // Unanswered step: "back", "missing" and "next" all fit on the phone screen
       const next = await page.locator('#btnNext').boundingBox();
       check(`step ${step + 1}: "next" button cut off`, next.x + next.width <= 375 - 8, next.x + next.width);
+      if (step === 1) {
+        // Text size buttons: text grows 1.75 times, nothing leaves the screen, the question being read stays in place
+        const base = await fontOf(page, '#card_q5 .q-text');
+        await page.waitForTimeout(600); // the new step scrolls to the top first
+        check('smallest size: "smaller" is off', await page.isDisabled('#btnZoomOut'));
+        await page.evaluate(() => window.scrollBy(0, document.getElementById('card_q5').getBoundingClientRect().top - document.getElementById('appHeader').getBoundingClientRect().height - 5));
+        for (let i = 1; i <= 4; i++) {
+          await page.click('#btnZoomIn');
+          await noSideScroll(`text size ${i + 1}`);
+          const top = await page.evaluate(() => document.getElementById('card_q5').getBoundingClientRect().top - document.getElementById('appHeader').getBoundingClientRect().bottom);
+          check(`text size ${i + 1}: question moved away from the header`, Math.abs(top - 5) < 6, top);
+          const nextBig = await page.locator('#btnNext').boundingBox();
+          check(`text size ${i + 1}: "next" button cut off`, nextBig.x + nextBig.width <= 375, nextBig.x + nextBig.width);
+        }
+        check('largest size: text 1.75 times larger', Math.abs(await fontOf(page, '#card_q5 .q-text') / base - 1.75) < 0.02, await fontOf(page, '#card_q5 .q-text'));
+        check('largest size: "larger" is off', await page.isDisabled('#btnZoomIn'));
+        await page.reload();
+        check('reload keeps the text size', Math.abs(await fontOf(page, '#card_q5 .q-text') / base - 1.75) < 0.02);
+      }
       await answerAllNo(page);
       await noSideScroll(`step ${step + 1}`);
+      if (step === 2) for (let i = 0; i < 4; i++) await page.click('#btnZoomOut');
       if (step === 3) {
         await page.reload();
         const s = await getState(page);
@@ -144,6 +166,15 @@ for (const engine of engines) {
     await page.mouse.down();
     for (let i = 0; i < 160; i++) await page.mouse.move(box.x + 40 + i * 3, box.y + 70 + Math.sin(i / 3) * 45 + Math.cos(i / 7) * 15);
     await page.mouse.up();
+    // Changing the text size resizes the pad: the ink keeps its shape and the signature stays valid
+    const inkBefore = await inkBox(page);
+    await page.click('#btnConfirmSig');
+    await page.click('#btnZoomIn');
+    await page.click('#btnZoomIn');
+    await page.waitForTimeout(300);
+    ink = await inkBox(page);
+    const shape = b => (b.right - b.left) / (b.bottom - b.top);
+    check('ink after a text size change', Math.abs(shape(ink) / shape(inkBefore) - 1) < 0.05 && (await getState(page)).signature.valid, [inkBefore, ink]);
     await page.click('#btnNext');
     await page.waitForSelector('#btnOpenClinicianFromDone');
     await page.setViewportSize({ width: 375, height: 667 });
@@ -154,6 +185,7 @@ for (const engine of engines) {
     await page.click('#btnOpenClinicianFromDone');
     await page.fill('#pinInput', '1234');
     await page.click('#confirmPin');
+    check('clinician keeps an own text size', await fontOf(page, 'html') === 16, await fontOf(page, 'html'));
     await noSideScroll('patient detail');
     await page.click('#btnOpenQueue');
     await noSideScroll('calendar');
@@ -213,6 +245,7 @@ for (const engine of engines) {
     await page.click('#confirmReset');
     const fresh = await getState(page);
     check('new patient starts empty', fresh.mode === 'patient' && !fresh.patient.fullName && !fresh.signature.dataUrl);
+    check('new patient starts at the normal text size', await fontOf(page, 'html') === 16, await fontOf(page, 'html'));
   } catch (e) {
     problems.push('stopped: ' + e.message.split('\n').slice(0, 4).join(' | '));
   }
