@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 132-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.45
+ * 136-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.46
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.45') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.46') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1077,11 +1077,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.45') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.46') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.45') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.46') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1143,8 +1143,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.45')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.45"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.46')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.46"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1155,7 +1155,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.45')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.46')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1439,6 +1439,66 @@ addCase(132, 'v0.45 visit time is hidden only when the link gives both date and 
   sandbox.window.location = { search: '?visit=2026-12-24T10:30' };
   if (!api.renderStep0().includes('id="p_visitDate"')) issues.push('A different saved visit must stay visible');
   delete sandbox.window.location;
+});
+
+// ==================== v0.46 CFS CHART & MINI-COG (133–136) ====================
+const cogState = (age, clinician = {}, chips = []) => {
+  const s = baseHealthy(age, 'female', 64, 165, 'P-COG' + age);
+  if (chips.length) { s.modernAnswers.m4_neuro = 'yes'; s.modernChips.m4_neuro = chips; }
+  Object.assign(s.clinician, clinician);
+  api.setState(s);
+  return s;
+};
+
+addCase(133, 'v0.46 CFS chart: nine pictures with texts, the chosen level is marked', () => { const s = baseHealthy(74, 'male', 76, 172, 'P133'); s.clinician.cfsConfirmed = 5; return s; }, (s, t, r, sum, issues) => {
+  const panel = api.renderClinicianDashboard();
+  const tiles = panel.match(/<button type="button" class="cfs-tile"[\s\S]*?<\/button>/g) || [];
+  if (tiles.length !== 9 || tiles.some((x, i) => !x.includes(`data-val="${i + 1}"`) || !/<svg[^>]*><[\s\S]+<\/svg>/.test(x) || !/cfs-desc">[^<]{15,}</.test(x))) issues.push('CFS tiles incomplete: ' + tiles.length);
+  if (tiles.filter(x => x.includes('aria-pressed="true"')).length !== 1 || !tiles[4].includes('aria-pressed="true"')) issues.push('Chosen level is not marked');
+  // Records saved before v0.46 hold the level as text
+  s.clinician.cfsConfirmed = '7'; api.setState(s);
+  if (api.calcCFS().score !== 7 || !/data-val="7"[^>]*aria-pressed="true"/.test(api.renderClinicianDashboard())) issues.push('Old text value is not shown');
+});
+
+addCase(134, 'v0.46 Mini-Cog is recommended at 70+, or under 70 with CFS >= 5 or stroke/TIA', () => baseHealthy(70, 'female', 64, 165, 'P134'), (s, t, r, sum, issues) => {
+  const active = (...args) => { cogState(...args); return api.getScaleTriggers().miniCog.active; };
+  const expected = [
+    [true, 70], [true, 85], [false, 69], [false, 40], [false, 69, { cfsConfirmed: 4 }], [true, 69, { cfsConfirmed: 5 }],
+    [true, 50, {}, ['stroke_tia']], [false, 50, { confirmedCVA: false }, ['stroke_tia']], [true, 50, { confirmedCVA: true }],
+    [false, 50, {}, ['epilepsy']], [true, 40, { manualScales: { miniCog: true } }]
+  ];
+  expected.forEach(([want, ...args]) => { if (active(...args) !== want) issues.push(`${JSON.stringify(args)} should be ${want}`); });
+  cogState(40);
+  if (api.calcMiniCog().status !== 'not_indicated' || api.renderClinicianDashboard().includes('class="mc-step"')) issues.push('Healthy 40F must not see Mini-Cog');
+});
+
+addCase(135, 'v0.46 Mini-Cog score: words 0-3 + clock 0/2, cut-off 2/3, zero is an answer', () => baseHealthy(72, 'male', 76, 172, 'P135'), (s, t, r, sum, issues) => {
+  const run = (miniCogWords, miniCogClock) => { cogState(72, { miniCogWords, miniCogClock }); return api.calcMiniCog(); };
+  for (const words of [0, 1, 2, 3]) for (const clock of [0, 2]) {
+    const m = run(words, clock), total = words + clock;
+    if (m.status !== 'complete' || m.score !== total || m.level !== (total <= 2 ? 'high' : 'low')) issues.push(`${words}+${clock} → ${JSON.stringify(m)}`);
+  }
+  for (const [w, c, missing] of [[null, null, 2], [0, null, 1], [null, 0, 1], [7, 2, 1], [3, 1, 1]]) {
+    const m = run(w, c);
+    if (m.status !== 'incomplete' || m.score !== null || m.missingFields.length !== missing) issues.push(`${w}/${c} must stay incomplete`);
+  }
+});
+
+addCase(136, 'v0.46 Mini-Cog is in the report and full print, not in the official form; other scores and signature do not change', () => { const s = baseHealthy(76, 'female', 64, 165, 'P136'); s.clinician.cfsConfirmed = 6; return s; }, (s, t, r, sum, issues) => {
+  const others = () => JSON.stringify([api.calcASA(), api.calcRCRI(), api.calcApfel(), api.calcARISCAT(), api.calcVTEScreen(), api.calcStopBang(), api.calcOBESE(), api.calcCFS(), api.calcSNAQ(), api.buildClinicianSummary()]);
+  const before = others();
+  Object.assign(s.clinician, { miniCogWords: 1, miniCogClock: 0 });
+  api.setState(s);
+  if (others() !== before) issues.push('Mini-Cog changed another score');
+  api.invalidateSignatureIfEdited();
+  if (!s.signature.valid) issues.push('Mini-Cog broke the signature');
+  if (!api.buildPlainTextReport().includes('Mini-Cog 1 / 5')) issues.push('Report has no Mini-Cog');
+  api.buildPrintArea('full');
+  if (!els.printArea.innerHTML.includes('Mini-Cog 1 / 5')) issues.push('Full print has no Mini-Cog');
+  api.buildPrintArea('official');
+  if (els.printArea.innerHTML.includes('Mini-Cog')) issues.push('Official form must not show Mini-Cog');
+  const back = api.migrateV2toV3(JSON.parse(JSON.stringify(s)));
+  if (back.clinician.miniCogWords !== 1 || back.clinician.miniCogClock !== 0) issues.push('Import lost the Mini-Cog answers');
 });
 
 let passed = 0;

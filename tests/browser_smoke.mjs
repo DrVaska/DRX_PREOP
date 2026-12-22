@@ -207,6 +207,46 @@ for (const engine of engines) {
       return [s.patient.cardNumber, s.patient.wardNumber, s.signature.valid, rec.data.patient.cardNumber, rec.data.patient.wardNumber, rec.data.signature.valid];
     });
     check('card and ward number in the clinician panel', JSON.stringify(staffed) === '["77-A","512",true,"77-A","512",true]', staffed);
+    // CFS chart and Mini-Cog: a tap chooses, a second tap clears; one column on a phone, three on a computer, at every text size
+    const press = (field, val) => page.click(`[data-clin-num="${field}"][data-val="${val}"]`);
+    const clin = async () => { const c = (await getState(page)).clinician; return [c.cfsConfirmed, c.miniCogWords, c.miniCogClock]; };
+    const columns = () => page.evaluate(() => getComputedStyle(document.querySelector('.cfs-grid')).gridTemplateColumns.split(' ').length);
+    await page.click('[data-toggle-scale="cfs"]');
+    check('CFS pictures', await page.locator('.cfs-tile svg').count() === 9);
+    check('Mini-Cog closed at 45', await page.locator('.mc-step').count() === 0);
+    await press('cfsConfirmed', 6);
+    check('CFS 6 opens Mini-Cog', await page.locator('.mc-step').count() === 3);
+    await press('miniCogWords', 0);
+    await press('miniCogClock', 2);
+    check('CFS and Mini-Cog answers', JSON.stringify(await clin()) === '[6,0,2]', await clin());
+    await press('miniCogWords', 0);
+    check('second tap clears', JSON.stringify(await clin()) === '[6,null,2]', await clin());
+    await press('miniCogWords', 1);
+    check('CFS on a phone: one column', await columns() === 1, await columns());
+    const nameSize = await fontOf(page, '.cfs-name');
+    for (let i = 1; i <= 4; i++) {
+      await page.click('#btnZoomIn');
+      await noSideScroll(`clinician text size ${i + 1}`);
+      const cut = await page.$$eval('.cfs-tile, .mc-body', els => els.filter(e => e.scrollWidth > e.clientWidth + 1).length);
+      check(`clinician text size ${i + 1}: CFS or Mini-Cog text cut off`, cut === 0, cut);
+      const split = await page.$$eval('.cfs-name, .cfs-desc, .mc-head, .mc-hint, .mc-word', els => els.flatMap(e => {
+        const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), found = [];
+        for (let n = texts.nextNode(); n; n = texts.nextNode()) for (const m of n.data.matchAll(/[^\s-]+/g)) {
+          const r = document.createRange();
+          r.setStart(n, m.index);
+          r.setEnd(n, m.index + m[0].length);
+          if (new Set([...r.getClientRects()].map(b => Math.round(b.top))).size > 1) found.push(m[0]);
+        }
+        return found;
+      }));
+      check(`clinician text size ${i + 1}: words split between lines`, split.length === 0, split);
+    }
+    check('CFS text follows the text size', Math.abs(await fontOf(page, '.cfs-name') / nameSize - 1.75) < 0.02, await fontOf(page, '.cfs-name'));
+    for (let i = 0; i < 4; i++) await page.click('#btnZoomOut');
+    await page.setViewportSize({ width: 1100, height: 900 });
+    await page.waitForTimeout(300);
+    check('CFS on a computer: three columns', await columns() === 3, await columns());
+    await page.setViewportSize({ width: 375, height: 667 });
     await page.click('#btnOpenQueue');
     await noSideScroll('calendar');
     const row = page.locator('[data-open-queue-id]', { hasText: NAME });
@@ -229,9 +269,9 @@ for (const engine of engines) {
       const print = await page.evaluate(() => {
         const area = document.getElementById('printArea');
         const right = area.getBoundingClientRect().right;
-        return { text: area.textContent.length, staff: area.textContent.includes('77-A') && area.textContent.includes('512'), over: [...area.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > right + 1).length };
+        return { text: area.textContent.length, staff: area.textContent.includes('77-A') && area.textContent.includes('512'), cog: area.textContent.includes('Mini-Cog 3 / 5'), over: [...area.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > right + 1).length };
       });
-      check(`${id}: printed form`, print.text > 3000 && print.staff && print.over === 0, print);
+      check(`${id}: printed form`, print.text > 3000 && print.staff && print.over === 0 && print.cog === (id === '#btnPrintFull'), print);
       await page.emulateMedia({ media: 'screen' });
       await page.setViewportSize({ width: 375, height: 667 });
     }

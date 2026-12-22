@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.45)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.46)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.45` (`schemaVersion: 3`, 132/132 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.46` (`schemaVersion: 3`, 136/136 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -40,7 +40,8 @@
      - **Caprini / VTE:** `q43` bleeding ≠ thrombophilia (`+3`); `Port-a-Cath` alone ≠ active cancer (`+2`).
      - **STOP-Bang:** Requires all 8 items including clinician neck circumference (`>40 cm`) to mark `complete`.
      - **OBESE (BMV):** Partial denture (`q9_b`/`q9_c`) triggers clinician check but NEVER auto-marks `edentulous`.
-     - **CFS (1–9):** Never auto-filled from age; clinician selects 1–9.
+     - **CFS (1–9):** Never auto-filled from age; clinician taps one of nine picture tiles (a second tap clears it). Texts are our own short Georgian wording and pictures are original drawings from `scripts/cfs_figures.mjs`; neither is the official chart. Dalhousie University's permission for CFS use and translation has not been obtained yet.
+     - **Mini-Cog (0–5):** `calcMiniCog()` = recalled words `miniCogWords` (0–3) + clock `miniCogClock` (0 or 2); 0–2 = higher likelihood of cognitive impairment. Recommended at age ≥ 70, or under 70 with CFS ≥ 5 or stroke/TIA (`A4` chip, or `confirmedCVA`, which overrides the chip); otherwise opened by hand. It does not change any other score, the summary or the signature.
      - **IBW / LBW / AdjBW / VT:** Devine IBW + Janmahasatian LBW; displays clinical caution note when height `< 152.4 cm`.
 
 4. **Privacy, Persistence & Signature Integrity:**
@@ -90,9 +91,10 @@ todua_preop_handoff/
 │   ├── Todua_Preop_Gemini_Brief_KA.md          # Clinical & technical audit brief
 │   └── official_form_iv_300_7a_reference.pdf   # Depersonalized Form IV-300-7/a reference PDF
 ├── scripts/
-│   └── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
+│   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
+│   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 132-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 136-case automated clinical, integrity, offline & print suite
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
@@ -101,7 +103,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 132-case clinical, integrity, offline & print simulation suite
+# 2. Run the 136-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

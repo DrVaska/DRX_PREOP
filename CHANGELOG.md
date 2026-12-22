@@ -1,5 +1,13 @@
 # Changelog
 
+## `v0.46` (2026-12-22) — CFS Picture Chart & Mini-Cog
+
+Clinician panel only. The questionnaire, the official form and all other scores are unchanged.
+
+- **CFS:** nine tiles with a picture and a short Georgian description replace the drop-down list; a second tap clears the choice. Three columns on a computer, one on a phone; at large text sizes the picture moves above the text. Pictures are original drawings (`scripts/cfs_figures.mjs`) and the texts are our own wording, not the official chart.
+- **Mini-Cog:** three words, clock drawing on paper (11:10) and recall, given by the anesthesiologist; the program adds the score (0–5). Recommended at age ≥ 70, or under 70 with CFS ≥ 5 or stroke/TIA; can also be opened by hand. The result is in the risk grid, the text report and the full print.
+- **QA:** simulation suite **136/136**; the browser test covers both cards at all five text sizes and looks for words split between lines.
+
 ## `v0.45` (2026-12-22) — Shorter Questionnaire & First Page
 
 The official form №IV-300-7/ა is unchanged: 43 items, 17 sub-questions, SNAQ, gynecology and all fields in both prints.
