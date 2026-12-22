@@ -1,5 +1,17 @@
 # Changelog
 
+## `v0.43` (2026-12-22) — Real-Browser Stability Fixes
+
+Tested with real clicks in Chrome, Edge and WebKit (phone, tablet, desktop). Questions, scores, risk rules and texts are unchanged.
+
+- **Signature:** the line stays under the finger after the screen is turned; a palm or second finger no longer pulls the line sideways.
+- **Storage:** signatures are stored as a small black PNG. 200 signed patients now fit in one tab (before: 50–100). If the calendar cannot be saved, the existing storage message is shown instead of failing silently.
+- **Print:** a very long word no longer pushes the answer column off the page; table rows, SNAQ and the signature block stay on one page; the form is cleared on the next touch after printing instead of immediately (phones and tablets could print a blank page).
+- **Phone footer:** "შემდეგი" was cut off at the screen edge on phones up to 390 px wide; all three buttons now fit from 320 px.
+- **Input:** weight `72,5` is read as `72.5` (it became `725` in Chrome and Edge). A double tap on "შემდეგი" / "უკან" moves one step only.
+- **Layout:** a very long word no longer makes the page wider than the screen; the active step button scrolls into view.
+- **QA (F10):** added `tests/browser_smoke.mjs` (`npm run test:browser`) and a CI job that runs it in Chromium, Firefox and WebKit. Simulation suite: **130/130**.
+
 ## `v0.42` (2026-12-22) — Calendar Queue Fixes (F11–F13)
 
 - **F11:** two patients with the same name on the same day stay separate when their personal IDs differ. Name + date is used only when at least one ID is missing.

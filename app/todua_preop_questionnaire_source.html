@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.42)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.43)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -430,9 +430,22 @@
     }
     .step-pill::-webkit-scrollbar { display: none; }
     .step-pill { -ms-overflow-style: none; scrollbar-width: none; }
+    #stepContainer { overflow-wrap: break-word; }
+    #stepContainer [id^="card_"] { overflow-wrap: normal; }
+    #stepContainer .chip-btn { overflow-wrap: anywhere; }
+    #printArea td, #printArea li, #printArea div { overflow-wrap: anywhere; }
     canvas#sigCanvas {
       touch-action: none;
       cursor: crosshair;
+    }
+    /* Phones: "back", "missing" and "next" must fit side by side */
+    @media (max-width: 429px) {
+      #patientFooter { padding-left: 12px; padding-right: 12px; }
+      #patientFooter button { padding-left: 10px; padding-right: 10px; }
+      #btnShowMissing > :first-child { display: none; }
+    }
+    @media (max-width: 359px) {
+      #btnPrev > :first-child, #btnNext > :last-child { display: none; }
     }
     @keyframes pulseBorder {
       0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
@@ -451,10 +464,11 @@
         display: block !important;
         box-shadow: none !important;
         border: none !important;
-        padding: 0 !important;
+        padding: 0 1px !important;
         margin: 0 !important;
         max-width: 100% !important;
       }
+      #printArea tr, #printArea li, #printArea .print-keep { break-inside: avoid; page-break-inside: avoid; }
       .page-break { page-break-before: always; break-before: page; }
       table { border-collapse: collapse; width: 100%; }
       th, td { border: 1px solid #64748b; padding: 3px 5px; text-align: left; vertical-align: top; }
@@ -548,7 +562,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.42</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.43</span></span>
     </div>
   </main>
 
@@ -639,7 +653,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.42';
+  const APP_VERSION = 'v0.43';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -1346,11 +1360,15 @@
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
-      const now = Date.now();
-      if (now - lastStorageWarningAt > 5000) {
-        lastStorageWarningAt = now;
-        showToast('ყურადღება: ბრაუზერის საცავში შენახვა ვერ მოხერხდა');
-      }
+      reportStorageError();
+    }
+  }
+
+  function reportStorageError() {
+    const now = Date.now();
+    if (now - lastStorageWarningAt > 5000) {
+      lastStorageWarningAt = now;
+      showToast('ყურადღება: ბრაუზერის საცავში შენახვა ვერ მოხერხდა');
     }
   }
 
@@ -3228,7 +3246,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">წონა (კგ) *</label>
-              <input id="p_weight" type="number" step="0.5" min="20" max="300" inputmode="decimal" data-p="weight" value="${esc(p.weight)}" placeholder="მაგ.: 72"
+              <input id="p_weight" type="text" maxlength="6" inputmode="decimal" data-p="weight" value="${esc(p.weight)}" placeholder="მაგ.: 72"
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_weight" class="${dv.weightError ? '' : 'hidden'} text-[11px] text-amber-700 font-medium mt-1">${esc(dv.weightError)}</p>
             </div>
@@ -4058,7 +4076,9 @@
   function saveQueue() {
     try {
       sessionStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(queueRecords));
-    } catch (e) {}
+    } catch (e) {
+      reportStorageError();
+    }
   }
 
   function cloneJson(obj) {
@@ -4479,7 +4499,7 @@
         <!-- Clinician Action Toolbar -->
         <div class="bg-[#111111] text-white rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="space-y-1">
+            <div class="space-y-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <svg class="h-5 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
                   <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
@@ -4866,7 +4886,7 @@
         </tbody>
       </table>
 
-      <div style="margin:6px 0;border:1px solid #334155;padding:4px;">
+      <div class="print-keep" style="margin:6px 0;border:1px solid #334155;padding:4px;">
         <div style="font-weight:bold;font-size:10px;margin-bottom:3px;">მოკლე ნუტრიციული შეფასება SNAQ (65 წლამდე პაციენტებში)</div>
         <table style="font-size:9.5px;">
           <tbody>
@@ -4891,7 +4911,7 @@
         ${gynHtml}
       </div>
 
-      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:flex-end;font-size:9.5px;">
+      <div class="print-keep" style="margin-top:10px;display:flex;justify-content:space-between;align-items:flex-end;font-size:9.5px;">
         <div>
           <div>უზმოობის (8–6–2) წესების გაცნობა: ${p.npoAcknowledged ? '<strong>☑ დადასტურებულია</strong>' : '☐ არ არის მონიშნული'}</div>
           <div style="font-size:8.5px;color:#475569;margin-top:2px;">
@@ -5046,27 +5066,60 @@
     const canvas = document.getElementById('sigCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const ratio = Math.max(window.devicePixelRatio || 1, 1);
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(rect.width, 300) * ratio;
-    canvas.height = Math.max(rect.height, 144) * ratio;
-    ctx.scale(ratio, ratio);
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#0f172a';
 
-    if (state.signature.dataUrl) {
-      const img = new Image();
-      img.onload = () => ctx.drawImage(img, 0, 0, rect.width || 300, rect.height || 144);
-      img.src = state.signature.dataUrl;
+    // Match the drawing buffer to the visible size and redraw the saved signature without stretching it
+    function fitCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width || 300;
+      const h = rect.height || 144;
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#000000';
+      fittedWidth = w;
+      if (state.signature.dataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          if (fittedWidth !== w) return; // the screen was turned again meanwhile
+          const k = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+          ctx.drawImage(img, 0, 0, img.naturalWidth * k, img.naturalHeight * k);
+        };
+        img.src = state.signature.dataUrl;
+      }
     }
 
-    let drawing = false;
-    let lastX = 0;
-    let lastY = 0;
-    let strokeLen = state.signature.strokeLengthPx || 0;
-    let strokePts = state.signature.strokePoints || 0;
+    // One image pixel per screen pixel, plain black with 8 opacity steps: sharp in print, small in browser storage
+    function exportSignature() {
+      const out = document.createElement('canvas');
+      out.width = Math.round(canvas.clientWidth || 300);
+      out.height = Math.round(canvas.clientHeight || 144);
+      const octx = out.getContext('2d');
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(canvas, 0, 0, out.width, out.height);
+      const px = octx.getImageData(0, 0, out.width, out.height);
+      for (let i = 0; i < px.data.length; i += 4) {
+        px.data[i] = px.data[i + 1] = px.data[i + 2] = 0;
+        px.data[i + 3] = Math.min(255, Math.round(px.data[i + 3] / 32) * 32);
+      }
+      octx.putImageData(px, 0, 0);
+      return out.toDataURL('image/png');
+    }
+
+    let fittedWidth = 0;
+    fitCanvas();
+    window.onresize = () => {
+      if (!canvas.isConnected) { window.onresize = null; return; }
+      if (Math.abs(canvas.getBoundingClientRect().width - fittedWidth) > 1) fitCanvas();
+    };
+
+    // Every finger keeps its own line, so a resting palm neither pulls the stroke away nor blocks it
+    const pointers = new Map();
+    let strokeLen = 0;
+    let strokePts = 0;
 
     function getPos(e) {
       const r = canvas.getBoundingClientRect();
@@ -5076,45 +5129,42 @@
     canvas.onpointerdown = (e) => {
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
-      strokeLen = state.signature.strokeLengthPx || 0;
-      strokePts = state.signature.strokePoints || 0;
-      drawing = true;
-      const pos = getPos(e);
-      lastX = pos.x;
-      lastY = pos.y;
-      ctx.beginPath();
-      ctx.moveTo(lastX, lastY);
+      if (pointers.size === 0) {
+        strokeLen = state.signature.strokeLengthPx || 0;
+        strokePts = state.signature.strokePoints || 0;
+      }
+      pointers.set(e.pointerId, getPos(e));
       const ph = document.getElementById('sigPlaceholder');
       if (ph) ph.classList.add('hidden');
     };
 
     canvas.onpointermove = (e) => {
-      if (!drawing) return;
+      const last = pointers.get(e.pointerId);
+      if (!last) return;
       e.preventDefault();
       const pos = getPos(e);
-      const dx = pos.x - lastX;
-      const dy = pos.y - lastY;
-      const dist = Math.hypot(dx, dy);
+      const dist = Math.hypot(pos.x - last.x, pos.y - last.y);
       if (dist >= 1) {
+        ctx.beginPath();
+        ctx.moveTo(last.x, last.y);
         ctx.lineTo(pos.x, pos.y);
         ctx.stroke();
         strokeLen += dist;
         strokePts += 1;
-        lastX = pos.x;
-        lastY = pos.y;
+        pointers.set(e.pointerId, pos);
       }
     };
 
-    const endStroke = () => {
-      if (!drawing) return;
-      drawing = false;
-      state.signature.dataUrl = canvas.toDataURL('image/png');
+    const endStroke = (e) => {
+      if (!pointers.delete(e.pointerId)) return;
+      state.signature.dataUrl = exportSignature();
       state.signature.strokeLengthPx = Math.round(strokeLen);
       state.signature.strokePoints = strokePts;
       saveState();
     };
     canvas.onpointerup = endStroke;
     canvas.onpointercancel = endStroke;
+    canvas.onlostpointercapture = endStroke;
 
     const btnClear = document.getElementById('btnClearSig');
     if (btnClear) {
@@ -5309,6 +5359,10 @@
         return `<button type="button" data-goto-step="${st.id}" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${active ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#5F5F5F] border-[#E0E0E0] hover:bg-slate-50'}">${st.short}</button>`;
       }).join('');
 
+      const pills = document.getElementById('stepPills');
+      const activePill = pills.children && pills.children[state.step];
+      if (activePill) pills.scrollLeft = activePill.offsetLeft - pills.offsetLeft - (pills.clientWidth - activePill.offsetWidth) / 2;
+
       // Missing button in footer (replaces old dangerous "All No" button)
       const stepMissing = getMissingItems(state.step);
       const btnMissing = document.getElementById('btnShowMissing');
@@ -5388,6 +5442,10 @@
     document.querySelectorAll('[data-p]').forEach(inp => {
       const handlePatientField = () => {
         const key = inp.getAttribute('data-p');
+        if (key === 'weight') {
+          const clean = inp.value.replace(/,/g, '.').replace(/[^\d.]/g, '');
+          if (clean !== inp.value) inp.value = clean;
+        }
         state.patient[key] = inp.value;
         invalidateSignatureIfEdited();
         saveState();
@@ -5937,12 +5995,23 @@
     window.addEventListener('beforeprint', () => {
       buildPrintArea(lastPrintMode);
     });
+    // Mobile browsers fire afterprint while the preview is still being drawn, so clear on the next touch / key instead
     window.addEventListener('afterprint', () => {
-      clearPrintArea();
+      ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, clearPrintArea, { once: true, capture: true }));
     });
   }
 
+  // A double tap on "next" / "back" must move one step only
+  let lastStepNavAt = 0;
+  function isDoubleStepTap() {
+    const now = Date.now();
+    if (now - lastStepNavAt < 350) return true;
+    lastStepNavAt = now;
+    return false;
+  }
+
   document.getElementById('btnPrev').onclick = () => {
+    if (isDoubleStepTap()) return;
     if (state.step > 0) {
       state.step -= 1;
       saveState();
@@ -5969,6 +6038,7 @@
   };
 
   document.getElementById('btnNext').onclick = () => {
+    if (isDoubleStepTap()) return;
     if (state.step < PATIENT_STEPS.length - 1) {
       state.step += 1;
       saveState();

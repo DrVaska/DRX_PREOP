@@ -34,3 +34,23 @@ jobs:
 
       - name: Test freshly rebuilt standalone HTML
         run: node tests/run_60_patient_simulations.js
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright and browsers
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox webkit
+
+      - name: Fill, sign and print the form in real browsers
+        run: npm run test:browser

@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.42)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.43)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.42` (`schemaVersion: 3`, 130/130 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.43` (`schemaVersion: 3`, 130/130 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -89,7 +89,8 @@ todua_preop_handoff/
 ├── scripts/
 │   └── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 └── tests/
-    └── run_60_patient_simulations.js           # 117-patient automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 130-case automated clinical, integrity, offline & print suite
+    └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
 ### Build & Test Commands
@@ -97,15 +98,18 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 117-patient clinical, integrity, offline & print simulation suite
+# 2. Run the 130-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
+
+# 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)
+npm run test:browser
 ```
 
 ---
 
 ## 4. Code Review Findings & Status (F1–F7, F9 & F11–F13 FIXED)
 
-**Status: F1–F7 and F9 are FIXED in `v0.36` (115/115 tests passing).** F8 (prototype PIN) and F10 (browser E2E smoke test) remain deferred.
+**Status: F1–F7 and F9 are FIXED in `v0.36` (115/115 tests passing).** F8 (prototype PIN) remains deferred. F10 (browser smoke test) is done in `v0.43`.
 Evidence: **[run]** = reproduced by executing the standalone script in the Node test sandbox; **[read]** = found by reading the code, not executed. Nothing was checked in a real browser.
 Line numbers refer to `app/todua_preop_questionnaire_source.html` at commit `4ff248e`; they will shift as you edit, so search by function name.
 
@@ -137,7 +141,7 @@ Line numbers refer to `app/todua_preop_questionnaire_source.html` at commit `4ff
 ### Deferred / housekeeping
 - **F8.** PIN `1234` is hardcoded and displayed in the PIN dialog. Known prototype limit; replace with real authentication in Section 5.
 - **F9.** **FIXED (v0.35, `.gitignore`)** — Added `.claude/` to `.gitignore` so the local SQLite database is ignored.
-- **F10.** The test suite mocks the DOM, so real clicks, signature drawing and printing are untested. Add a browser smoke test (e.g. Playwright): sign → edit → re-sign, and print → wipe → print.
+- **F10.** **DONE (`v0.43`)** — `tests/browser_smoke.mjs` fills, signs, prints and resets the form in Chromium, Firefox and WebKit; CI runs it on every push. Run it after any change to the signature, print, footer or navigation code.
 
 ### Fixed in v0.41 — answer → calculator audit
 

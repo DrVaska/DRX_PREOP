@@ -1,0 +1,225 @@
+#!/usr/bin/env node
+/**
+ * Real-browser smoke test (handoff item F10): fills the form with real clicks, signs, opens the calendar and prints.
+ * Setup:  npm ci && npx playwright install chromium firefox webkit
+ * Usage:  npm run test:browser            (all three engines)
+ *         BROWSERS=chromium npm run test:browser
+ * APP_HTML=<path> tests another build. Only fictional patients are used.
+ */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as playwright from 'playwright';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const app = process.env.APP_HTML || path.resolve(here, '..', 'app', 'todua_preop_questionnaire_standalone.html');
+const engines = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',');
+const NAME = 'ტესტი პაციენტი';
+
+const server = http.createServer((req, res) => {
+  if (req.url.startsWith('/favicon')) { res.writeHead(204); res.end(); return; }
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+  res.end(fs.readFileSync(app));
+});
+await new Promise(done => server.listen(0, '127.0.0.1', done));
+const url = `http://127.0.0.1:${server.address().port}/`;
+
+const getState = page => page.evaluate(() => window.__TODUA_PREOP_V3__.getState());
+
+async function answerAllNo(page) {
+  // Every click re-renders the step, so controls are looked up again by id
+  const ids = await page.$$eval('#stepContainer [data-yn-val="no"]', els => els.map(e => [e.dataset.ynType, e.dataset.ynId]));
+  for (const [type, id] of ids) await page.click(`[data-yn-type="${type}"][data-yn-id="${id}"][data-yn-val="no"]`);
+}
+
+async function drawLine(page, x1, y1, x2, y2) {
+  const canvas = page.locator('#sigCanvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const b = await canvas.boundingBox();
+  await page.mouse.move(b.x + x1, b.y + y1);
+  await page.mouse.down();
+  for (let i = 1; i <= 20; i++) await page.mouse.move(b.x + x1 + (x2 - x1) * i / 20, b.y + y1 + (y2 - y1) * i / 20);
+  await page.mouse.up();
+}
+
+// Left, right, top and bottom edge of the drawn ink, in screen pixels of the canvas
+const inkBox = page => page.evaluate(() => {
+  const c = document.getElementById('sigCanvas');
+  const r = c.getBoundingClientRect();
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let l = 1e9, t = 1e9, rt = -1, b = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    if (d[(y * c.width + x) * 4 + 3] > 60) { l = Math.min(l, x); t = Math.min(t, y); rt = Math.max(rt, x); b = Math.max(b, y); }
+  }
+  const kx = r.width / c.width, ky = r.height / c.height;
+  return { left: l * kx, right: rt * kx, top: t * ky, bottom: b * ky };
+});
+
+let failed = 0;
+for (const engine of engines) {
+  const problems = [];
+  const check = (label, ok, detail) => { if (!ok) problems.push(label + (detail === undefined ? '' : ' → ' + JSON.stringify(detail))); };
+  const browser = await playwright[engine].launch();
+  const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, deviceScaleFactor: 2, locale: 'ka-GE' });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', e => problems.push('JS error: ' + e.message));
+  const noSideScroll = async label => {
+    const [content, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    check(`${label}: page is wider than the screen`, content <= screen, [content, screen]);
+  };
+
+  try {
+    await page.goto(url);
+    // Step 1: demographics, weight typed with a comma
+    await page.fill('#p_fullName', NAME);
+    await page.fill('#p_personalId', '01000000099');
+    await page.fill('#p_age', '45');
+    await page.click('[data-sex="female"]');
+    await page.click('#p_weight');
+    await page.keyboard.type('72,5');
+    await page.fill('#p_height', '168');
+    check('weight 72,5', (await getState(page)).patient.weight === '72.5', (await getState(page)).patient.weight);
+
+    // A double tap on "next" moves one step (tablet width: the button stays under the finger)
+    await page.setViewportSize({ width: 810, height: 1080 });
+    await page.dblclick('#btnNext');
+    await page.setViewportSize({ width: 375, height: 667 });
+    check('double tap on next', (await getState(page)).step === 1, (await getState(page)).step);
+
+    // Steps 2–6
+    for (let step = 1; step <= 5; step++) {
+      // Unanswered step: "back", "missing" and "next" all fit on the phone screen
+      const next = await page.locator('#btnNext').boundingBox();
+      check(`step ${step + 1}: "next" button cut off`, next.x + next.width <= 375 - 8, next.x + next.width);
+      await answerAllNo(page);
+      await noSideScroll(`step ${step + 1}`);
+      if (step === 3) {
+        await page.reload();
+        const s = await getState(page);
+        check('reload keeps step and answers', s.step === 3 && s.officialAnswers.q1 === 'no' && s.patient.fullName === NAME);
+      }
+      await page.waitForTimeout(400);
+      await page.click('#btnNext');
+    }
+
+    // Step 7: the line stays under the finger after the phone is turned
+    await page.check('#chkNpo');
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.waitForTimeout(300);
+    await drawLine(page, 50, 40, 250, 100);
+    let ink = await inkBox(page);
+    check('signature after rotation', Math.abs(ink.left - 50) < 4 && Math.abs(ink.right - 250) < 4, ink);
+    await page.click('#btnClearSig');
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.waitForTimeout(300);
+
+    // A palm on the screen does not pull the line away
+    await page.evaluate(() => {
+      const c = document.getElementById('sigCanvas');
+      const r = c.getBoundingClientRect();
+      const original = c.setPointerCapture;
+      c.setPointerCapture = () => {};
+      const fire = (type, id, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: r.left + x, clientY: r.top + y, bubbles: true, pointerType: 'touch' }));
+      fire('pointerdown', 1, 30, 20);
+      for (let i = 1; i <= 10; i++) fire('pointermove', 1, 30 + i * 8, 20);
+      fire('pointerdown', 2, 250, 130);
+      for (let i = 11; i <= 20; i++) fire('pointermove', 1, 30 + i * 8, 20);
+      fire('pointerup', 2, 250, 130);
+      fire('pointerup', 1, 190, 20);
+      c.setPointerCapture = original;
+    });
+    ink = await inkBox(page);
+    check('palm does not move the line', Math.abs(ink.right - 190) < 4 && ink.bottom < 24, ink);
+
+    // Final signature: dense, on a tablet, as large as signatures get
+    await page.setViewportSize({ width: 810, height: 1080 });
+    await page.waitForTimeout(300);
+    await page.click('#btnClearSig');
+    const pad = page.locator('#sigCanvas');
+    await pad.scrollIntoViewIfNeeded();
+    const box = await pad.boundingBox();
+    await page.mouse.move(box.x + 40, box.y + 85);
+    await page.mouse.down();
+    for (let i = 0; i < 160; i++) await page.mouse.move(box.x + 40 + i * 3, box.y + 70 + Math.sin(i / 3) * 45 + Math.cos(i / 7) * 15);
+    await page.mouse.up();
+    await page.click('#btnNext');
+    await page.waitForSelector('#btnOpenClinicianFromDone');
+    await page.setViewportSize({ width: 375, height: 667 });
+    const signed = await getState(page);
+    check('completed and signed', signed.patientCompleted && signed.signature.valid);
+
+    // Clinician: PIN → detail → calendar → detail
+    await page.click('#btnOpenClinicianFromDone');
+    await page.fill('#pinInput', '1234');
+    await page.click('#confirmPin');
+    await noSideScroll('patient detail');
+    await page.click('#btnOpenQueue');
+    await noSideScroll('calendar');
+    const row = page.locator('[data-open-queue-id]', { hasText: NAME });
+    check('one calendar row', await row.count() === 1, await row.count());
+    await row.first().click();
+
+    // Print: a very long word must not push the answer column off the page
+    await page.evaluate(() => {
+      window.print = () => {};
+      const api = window.__TODUA_PREOP_V3__;
+      const s = api.getState();
+      s.officialAnswers.q34 = 'yes';
+      s.texts.q34 = 'ა'.repeat(300);
+      api.setState(s);
+    });
+    for (const id of ['#btnPrintOfficial', '#btnPrintFull']) {
+      await page.click(id);
+      await page.setViewportSize({ width: 718, height: 1000 }); // A4 width minus 10 mm margins
+      await page.emulateMedia({ media: 'print' });
+      const print = await page.evaluate(() => {
+        const area = document.getElementById('printArea');
+        const right = area.getBoundingClientRect().right;
+        return { text: area.textContent.length, over: [...area.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > right + 1).length };
+      });
+      check(`${id}: printed form`, print.text > 3000 && print.over === 0, print);
+      await page.emulateMedia({ media: 'screen' });
+      await page.setViewportSize({ width: 375, height: 667 });
+    }
+    // Phones report "printed" while the preview is still open, so the form is cleared on the next touch only
+    const afterPrint = await page.evaluate(() => {
+      const area = document.getElementById('printArea');
+      window.dispatchEvent(new Event('afterprint'));
+      const kept = area.innerHTML.length > 0;
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      return { kept, cleared: area.innerHTML.length === 0 };
+    });
+    check('print area after printing', afterPrint.kept && afterPrint.cleared, afterPrint);
+
+    // 200 signed patients fit into browser storage
+    const stored = await page.evaluate(signedJson => {
+      const records = Array.from({ length: 200 }, (_, i) => ({ id: 'load' + i, reviewStatus: 'new', isDemoRecord: false, data: JSON.parse(signedJson) }));
+      window.__TODUA_PREOP_V3__.setQueueRecords(records);
+      return JSON.parse(sessionStorage.getItem('todua_preop_queue_v1')).length;
+    }, JSON.stringify(signed));
+    check('200 patients stored', stored === 200, stored);
+    await page.evaluate(signedJson => {
+      const big = JSON.parse(signedJson);
+      big.texts.q35 = 'ა'.repeat(200000);
+      window.__TODUA_PREOP_V3__.setQueueRecords(Array.from({ length: 100 }, (_, i) => ({ id: 'full' + i, reviewStatus: 'new', isDemoRecord: false, data: JSON.parse(JSON.stringify(big)) })));
+    }, JSON.stringify(signed));
+    check('full storage is reported', (await page.textContent('#toastMsg')).includes('საცავში შენახვა ვერ მოხერხდა'));
+    await page.evaluate(() => window.__TODUA_PREOP_V3__.setQueueRecords([]));
+
+    // New patient wipes the session
+    await page.click('#btnNewPatient');
+    await page.click('#confirmReset');
+    const fresh = await getState(page);
+    check('new patient starts empty', fresh.mode === 'patient' && !fresh.patient.fullName && !fresh.signature.dataUrl);
+  } catch (e) {
+    problems.push('stopped: ' + e.message.split('\n').slice(0, 4).join(' | '));
+  }
+  console.log(`${engine} ${browser.version()}: ${problems.length ? 'FAILED' : 'OK'}`);
+  problems.forEach(p => console.log('  - ' + p));
+  if (problems.length) failed++;
+  await browser.close();
+}
+server.close();
+process.exit(failed ? 1 : 0);
