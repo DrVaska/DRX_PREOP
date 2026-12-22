@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.41)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.42)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -548,7 +548,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.41</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.42</span></span>
     </div>
   </main>
 
@@ -639,7 +639,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.41';
+  const APP_VERSION = 'v0.42';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -1170,18 +1170,61 @@
     return false;
   }
 
+  function isPlainObject(v) {
+    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  // Repairs a v3 record in place: a missing or damaged section falls back to its default. Valid records stay unchanged.
+  function sanitizeV3State(s) {
+    const def = defaultState();
+    const isScalar = v => typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
+    const cleanMap = (raw, keep) => {
+      const out = {};
+      if (isPlainObject(raw)) Object.keys(raw).forEach(k => { if (keep(raw[k])) out[k] = raw[k]; });
+      return out;
+    };
+    const mergeSection = (defaults, raw) => {
+      const out = Object.assign({}, defaults, cleanMap(raw, v => v === null || isScalar(v)));
+      Object.keys(defaults).forEach(k => {
+        const d = defaults[k];
+        if (typeof d === 'string') out[k] = out[k] === null ? d : String(out[k]);
+        else if (typeof d === 'boolean') out[k] = Boolean(out[k]);
+        else if (typeof d === 'number') out[k] = Number(out[k]) || 0;
+      });
+      return out;
+    };
+    s.patient = mergeSection(def.patient, s.patient);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s.patient.visitDate)) s.patient.visitDate = '';
+    if (!/^\d{2}:\d{2}$/.test(s.patient.visitTime)) s.patient.visitTime = '';
+    s.gyn = mergeSection(def.gyn, s.gyn);
+    s.signature = mergeSection(def.signature, s.signature);
+    const manualScales = cleanMap(isPlainObject(s.clinician) ? s.clinician.manualScales : null, isScalar);
+    const clinDefaults = Object.assign({}, def.clinician);
+    delete clinDefaults.manualScales;
+    s.clinician = Object.assign(mergeSection(clinDefaults, s.clinician), { manualScales });
+    ['officialAnswers', 'snaqAnswers', 'modernAnswers', 'modernLastDose', 'modernChipLastDose'].forEach(k => {
+      s[k] = cleanMap(s[k], v => typeof v === 'string');
+    });
+    s.texts = cleanMap(s.texts, isScalar);
+    Object.keys(s.texts).forEach(k => { s.texts[k] = String(s.texts[k]); });
+    s.modernChips = cleanMap(s.modernChips, Array.isArray);
+    Object.keys(s.modernChips).forEach(k => { s.modernChips[k] = s.modernChips[k].filter(x => typeof x === 'string'); });
+    s.legacyUnverified = (Array.isArray(s.legacyUnverified) ? s.legacyUnverified : []).filter(isPlainObject)
+      .map(x => mergeSection({ key: '', label: '', text: '' }, x));
+    s.schemaVersion = SCHEMA_VERSION;
+    s.mode = s.mode === 'clinician' ? 'clinician' : 'patient';
+    s.step = Number.isInteger(s.step) && s.step >= 0 && s.step < PATIENT_STEPS.length ? s.step : 0;
+    s.patientCompleted = Boolean(s.patientCompleted);
+    s.isDemo = Boolean(s.isDemo);
+    return s;
+  }
+
   // Safe v2 -> v3 migration: legacy bundled keys go to legacyUnverified, NEVER auto-scored
   function migrateV2toV3(raw) {
     const next = defaultState();
     if (!raw || typeof raw !== 'object') return next;
     if (raw.schemaVersion === 3) {
-      const merged = Object.assign(next, raw, {
-        patient: Object.assign(next.patient, raw.patient || {}),
-        gyn: Object.assign(next.gyn, raw.gyn || {}),
-        modernChipLastDose: Object.assign({}, raw.modernChipLastDose || {}),
-        signature: Object.assign(next.signature, raw.signature || {}),
-        clinician: Object.assign(next.clinician, raw.clinician || {}, { manualScales: Object.assign({}, (raw.clinician && raw.clinician.manualScales) || {}) })
-      });
+      const merged = sanitizeV3State(Object.assign(next, raw));
       if (merged.signature.dataUrl && !isValidPngDataUrl(merged.signature.dataUrl)) {
         merged.signature.dataUrl = '';
       }
@@ -1282,7 +1325,7 @@
       }
     });
     clearSignatureDrawing(next.signature, 'იმპორტირებულია v2 ფორმატიდან — საჭიროა გადამოწმება და ხელმოწერა.');
-    return next;
+    return sanitizeV3State(next);
   }
 
   function loadState() {
@@ -3991,7 +4034,13 @@
       const saved = sessionStorage.getItem(QUEUE_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          // Clean only: a signature is never re-checked or cleared here
+          return parsed.filter(r => isPlainObject(r) && isPlainObject(r.data)).map(r => {
+            r.data = sanitizeV3State(r.data);
+            return r;
+          });
+        }
       }
     } catch (e) {}
     return buildDemoQueue();
@@ -4016,32 +4065,83 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  let queueSeq = 0;
+  function newQueueId(prefix) {
+    queueSeq += 1;
+    return `${prefix}_${Date.now()}_${queueSeq}`;
+  }
+
+  // Calendar slot of a record. The fallback lives on the record, so signed patient data is never edited after signing.
+  function recordVisit(rec) {
+    const p = (rec && rec.data && rec.data.patient) || {};
+    return {
+      visitDate: p.visitDate || (rec && rec.visitDate) || '',
+      visitTime: p.visitTime || (rec && rec.visitTime) || ''
+    };
+  }
+
+  function addQueueRecord(id, data, fallbackDate) {
+    const rec = {
+      id,
+      reviewStatus: 'new',
+      isDemoRecord: Boolean(data.isDemo),
+      visitDate: fallbackDate || formatLocalDate(0),
+      visitTime: '09:00',
+      data
+    };
+    queueRecords.unshift(rec);
+    saveQueue();
+    return rec;
+  }
+
+  function findQueueIndexForPatient(p) {
+    const norm = v => String(v || '').trim();
+    const pid = norm(p.personalId);
+    const name = norm(p.fullName);
+    const date = p.visitDate || formatLocalDate(0);
+    const patientOf = r => (!r.isDemoRecord && r.data && r.data.patient) || null;
+    if (pid) {
+      const byId = queueRecords.findIndex(r => patientOf(r) && norm(patientOf(r).personalId) === pid);
+      if (byId >= 0) return byId;
+    }
+    if (!name) return -1;
+    // Name + date identifies a patient only when at least one side has no personal ID
+    return queueRecords.findIndex(r => {
+      const q = patientOf(r);
+      return Boolean(q) && !(pid && norm(q.personalId)) && norm(q.fullName) === name && recordVisit(r).visitDate === date;
+    });
+  }
+
   function upsertCurrentPatientIntoQueue() {
     if (!hasSessionData(state)) return null;
     const snap = cloneJson(state);
-    if (!snap.patient.visitDate) snap.patient.visitDate = formatLocalDate(0);
-    if (!snap.patient.visitTime) snap.patient.visitTime = '09:00';
     const existingIdx = activeQueueId
       ? queueRecords.findIndex(r => r.id === activeQueueId)
-      : queueRecords.findIndex(r => !r.isDemoRecord && (
-          (snap.patient.personalId && r.data && r.data.patient && r.data.patient.personalId === snap.patient.personalId) ||
-          (snap.patient.fullName && r.data && r.data.patient && r.data.patient.fullName === snap.patient.fullName && r.data.patient.visitDate === snap.patient.visitDate)
-        ));
+      : findQueueIndexForPatient(snap.patient);
     if (existingIdx >= 0) {
       queueRecords[existingIdx].data = snap;
       activeQueueId = queueRecords[existingIdx].id;
+      saveQueue();
     } else {
-      const id = 'pt_' + Date.now();
-      queueRecords.unshift({
-        id,
-        reviewStatus: 'new',
-        isDemoRecord: Boolean(snap.isDemo),
-        data: snap
-      });
-      activeQueueId = id;
+      activeQueueId = addQueueRecord(newQueueId('pt'), snap).id;
     }
-    saveQueue();
     return activeQueueId;
+  }
+
+  // Opens a loaded demo / JSON patient as its own calendar record; the previously open record keeps its data
+  function openLoadedPatient(next, recordId) {
+    syncActiveQueueRecord();
+    queueRecords = queueRecords.filter(r => r.id !== recordId);
+    clearPrintArea();
+    lastPrintMode = 'official';
+    state = next;
+    state.mode = 'clinician';
+    clinicianView = 'detail';
+    const rec = addQueueRecord(recordId, cloneJson(state));
+    activeQueueId = rec.id;
+    selectedDate = recordVisit(rec).visitDate;
+    calendarMonth = selectedDate.slice(0, 7);
+    saveState();
   }
 
   function syncActiveQueueRecord() {
@@ -4074,7 +4174,7 @@
     // Build per-date summary map for calendar dots
     const byDate = {};
     enriched.forEach(item => {
-      const vd = (item.rec.data && item.rec.data.patient && item.rec.data.patient.visitDate) || '';
+      const vd = recordVisit(item.rec).visitDate;
       if (!vd) return;
       if (!byDate[vd]) byDate[vd] = { total: 0, high: 0, moderate: 0, low: 0 };
       byDate[vd].total++;
@@ -4116,7 +4216,7 @@
     // Filter by selectedDate
     const dateFiltered = enriched.filter(item => {
       if (selectedDate === 'all') return true;
-      return ((item.rec.data && item.rec.data.patient && item.rec.data.patient.visitDate) || '') === selectedDate;
+      return recordVisit(item.rec).visitDate === selectedDate;
     });
     const counts = {
       all: dateFiltered.length,
@@ -4135,8 +4235,8 @@
           String(p.cardNumber || '').toLowerCase().includes(qSearch);
       })
       .sort((a, b) => {
-        const pa = (a.rec.data && a.rec.data.patient) || {};
-        const pb = (b.rec.data && b.rec.data.patient) || {};
+        const pa = recordVisit(a.rec);
+        const pb = recordVisit(b.rec);
         const ka = `${pa.visitDate || '9999-99-99'} ${pa.visitTime || '99:99'}`;
         const kb = `${pb.visitDate || '9999-99-99'} ${pb.visitTime || '99:99'}`;
         return ka.localeCompare(kb);
@@ -4286,13 +4386,14 @@
               const statusBadge = rec.reviewStatus === 'reviewed'
                 ? '<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">გადახედილი</span>'
                 : '<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#111111] text-white">ახალი</span>';
-              const dateSub = selectedDate === 'all' && p.visitDate ? `<div class="text-[10px] text-[#5F5F5F]">${esc(formatDateKA(p.visitDate))}</div>` : '';
+              const visit = recordVisit(rec);
+              const dateSub = selectedDate === 'all' && visit.visitDate ? `<div class="text-[10px] text-[#5F5F5F]">${esc(formatDateKA(visit.visitDate))}</div>` : '';
               return `
                 <button type="button" data-open-queue-id="${esc(rec.id)}"
                   class="w-full text-left rounded-xl border border-[#E0E0E0] ${triage.rowClass} p-3 shadow-sm transition-all">
                   <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start sm:items-center">
                     <div class="sm:col-span-1">
-                      <div class="text-xs font-extrabold font-mono text-[#111111]">${esc(p.visitTime || '—')}</div>
+                      <div class="text-xs font-extrabold font-mono text-[#111111]">${esc(visit.visitTime || '—')}</div>
                       ${dateSub}
                     </div>
                     <div class="sm:col-span-3 min-w-0">
@@ -5091,10 +5192,7 @@
       valid: true,
       invalidatedReason: ''
     };
-    clearPrintArea();
-    lastPrintMode = 'official';
-    state = next;
-    saveState();
+    openLoadedPatient(next, 'demo_loaded');
     showToast('ჩატვირთულია სადემონსტრაციო პაციენტი (DEMO)');
     render(true);
   }
@@ -5124,11 +5222,9 @@
   }
 
   function applyImportedPayload(parsed) {
-    clearPrintArea();
-    lastPrintMode = 'official';
-    state = migrateV2toV3(parsed);
-    state.mode = 'clinician';
-    saveState();
+    const next = migrateV2toV3(parsed);
+    computeTriageSummary(next); // throws before anything is replaced if the record is unusable
+    openLoadedPatient(next, newQueueId('imp'));
     showToast('ფაილი წარმატებით ჩაიტვირთა (v3)');
     render(true);
   }
@@ -5549,12 +5645,9 @@
               return;
             }
             const migrated = migrateV2toV3(parsed);
-            if (!migrated.patient.visitDate) migrated.patient.visitDate = selectedDate !== 'all' ? selectedDate : formatLocalDate(0);
-            if (!migrated.patient.visitTime) migrated.patient.visitTime = '09:00';
-            const id = 'imp_' + Date.now();
-            queueRecords.unshift({ id, reviewStatus: 'new', isDemoRecord: Boolean(migrated.isDemo), data: migrated });
-            saveQueue();
-            selectedDate = migrated.patient.visitDate;
+            computeTriageSummary(migrated); // throws before saving if the record is unusable
+            const rec = addQueueRecord(newQueueId('imp'), migrated, selectedDate !== 'all' ? selectedDate : '');
+            selectedDate = recordVisit(rec).visitDate;
             calendarMonth = selectedDate.slice(0, 7);
             showToast('JSON დამატებულია კალენდარში');
             render(false);
@@ -5958,6 +6051,9 @@
     VISIT_TIME_SLOTS,
     buildDemoQueue,
     upsertCurrentPatientIntoQueue,
+    loadDemoPatient,
+    sanitizeV3State,
+    loadQueue,
     getQueueRecords: () => queueRecords,
     setQueueRecords: (arr) => { queueRecords = Array.isArray(arr) ? arr : []; saveQueue(); },
     scoreColor,
@@ -5968,6 +6064,12 @@
     MODERN_ITEMS,
     LAST_DOSE_OPTIONS
   };
+
+  // Drop stored calendar records that still cannot be evaluated, so one bad record never blocks the calendar
+  queueRecords = queueRecords.filter(rec => {
+    try { return Boolean(computeTriageSummary(rec.data)); } catch (e) { return false; }
+  });
+  saveQueue();
 
   // Initial Render
   render(false);

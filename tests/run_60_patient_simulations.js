@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 127-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.41
+ * 130-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.42
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.41') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.42') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1077,11 +1077,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.41') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.42') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.41') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.42') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1143,8 +1143,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.41')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.41"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.42')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.42"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1155,7 +1155,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.41')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.42')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1325,6 +1325,86 @@ addCase(127, 'v0.41 closed STOP-Bang / OBESE cards do not affect the calendar', 
   s.modernAnswers.m5_osa = 'yes';
   const open = api.computeTriageSummary(s);
   if (open.level !== 'high' || !open.reasons.some(x => x.includes('STOP-Bang 6/8'))) issues.push('Open STOP-Bang missing from calendar');
+});
+
+// ==================== v0.42 CALENDAR QUEUE FIXES (128–130) ====================
+addCase(128, 'v0.42 F11: same name on the same day stays two patients when personal IDs differ', () => baseHealthy(40, 'male', 80, 178, 'P128'), (s, t, r, sum, issues) => {
+  const finish = (pid, card) => {
+    api.resetSession();
+    const p = baseHealthy(40, 'male', 80, 178, 'გიორგი ბერიძე');
+    p.patient.personalId = pid; p.patient.visitDate = '2026-12-21'; p.patient.cardNumber = card;
+    api.setState(p);
+    return api.upsertCurrentPatientIntoQueue();
+  };
+  const cards = () => api.getQueueRecords().map(x => x.data.patient.cardNumber).sort().join();
+  api.setQueueRecords([]);
+  finish('111', 'A'); finish('222', 'B');
+  if (cards() !== 'A,B') issues.push('Different IDs merged: ' + cards());
+  finish(' 111 ', 'A2');
+  if (cards() !== 'A2,B') issues.push('Same ID must update its own record: ' + cards());
+  api.setQueueRecords([]);
+  finish('', 'C'); finish('333', 'C2');
+  if (cards() !== 'C2') issues.push('Missing ID must still match on name + date: ' + cards());
+  // No visit date given: the calendar shows today, the signed data stays as signed
+  api.setQueueRecords([]); api.resetSession();
+  const u = baseHealthy(40, 'male', 80, 178, 'უთარიღო პაციენტი');
+  api.setState(u); api.upsertCurrentPatientIntoQueue();
+  const d = api.getQueueRecords()[0].data;
+  if (api.computePayloadHash(d) !== d.signature.signedPayloadHash || !api.migrateV2toV3(d).signature.valid) issues.push('Calendar changed signed data');
+  if (!api.renderClinicianQueue().includes('უთარიღო პაციენტი')) issues.push('Undated patient missing from today');
+});
+
+addCase(129, 'v0.42 F12: loading a demo or JSON never replaces the open patient record', () => baseHealthy(40, 'male', 80, 178, 'P129'), (s, t, r, sum, issues) => {
+  const names = () => api.getQueueRecords().map(x => x.data.patient.fullName);
+  const openOriginal = () => {
+    api.resetSession(); api.setQueueRecords([]);
+    const p = baseHealthy(40, 'male', 80, 178, 'ORIGINAL');
+    api.setState(p); api.upsertCurrentPatientIntoQueue();
+    els.btnOpenClinicianFromDone.onclick();
+    els.pinInput.value = '1234'; els.confirmPin.onclick();
+  };
+  openOriginal();
+  api.applyImportedPayload(JSON.parse(JSON.stringify(baseHealthy(50, 'female', 60, 165, 'IMPORTED'))));
+  els.btnOpenQueue.onclick();
+  if (names().sort().join() !== 'IMPORTED,ORIGINAL') issues.push('Import: ' + names().join());
+  openOriginal();
+  api.requestLoadDemo(); els.confirmOverwrite.onclick();
+  els.btnOpenQueue.onclick();
+  if (names().length !== 2 || !names().includes('ORIGINAL') || !names().some(n => n.includes('სადემონსტრაციო'))) issues.push('Demo: ' + names().join());
+  if (!api.getState().signature.valid || !api.migrateV2toV3(api.getState()).signature.valid) issues.push('Demo signature broken');
+});
+
+addCase(130, 'v0.42 F13: damaged JSON and damaged stored records never block the calendar', () => baseHealthy(40, 'male', 80, 178, 'P130'), (s, t, r, sum, issues) => {
+  const base = () => JSON.parse(JSON.stringify(baseHealthy(40, 'male', 80, 178, 'DAMAGED')));
+  const sections = ['snaqAnswers', 'modernAnswers', 'modernChips', 'modernLastDose', 'modernChipLastDose', 'texts', 'gyn', 'signature', 'clinician', 'legacyUnverified'];
+  const files = [];
+  sections.forEach(k => [null, 5, 'x', [null]].forEach(v => files.push([k, Object.assign(base(), { [k]: v })])));
+  const num = base(); num.patient.visitDate = 20261221; num.patient.fullName = 5; num.patient.age = 40; files.push(['numeric patient', num]);
+  const chip = base(); chip.modernAnswers.m9_anticoag = 'yes'; chip.modernChips = { m9_anticoag: 'aspirin', m5_osa: [null, 'snore'] }; files.push(['chips', chip]);
+  const txt = base(); txt.officialAnswers.q34 = 'yes'; txt.texts = { q34: 7, q31: {} }; files.push(['texts', txt]);
+  const key = 'todua_preop_queue_v1';
+  files.forEach(([name, file]) => {
+    try {
+      // Already stored in a blocked tab
+      storage[key] = JSON.stringify([{ id: 'bad', data: file }, { id: 'none', data: null }, null]);
+      api.setQueueRecords(api.loadQueue());
+      if (api.getQueueRecords().length !== 1) issues.push(name + ': stored record not recovered');
+      api.renderClinicianQueue();
+      // Fresh import
+      api.applyImportedPayload(JSON.parse(JSON.stringify(file)));
+      api.renderClinicianDashboard(); api.renderClinicianQueue(); api.renderStep0();
+      [1, 2, 3, 4, 5].forEach(n => api.renderQuestionStep(n));
+      api.renderStep6ReviewAndSign(); api.buildPlainTextReport(); api.buildPrintArea('full');
+    } catch (e) { issues.push(`${name}: ${e.message}`); }
+  });
+  // Valid records pass through the clean-up unchanged, signature included
+  api.buildDemoQueue().map(x => x.data).concat([baseHealthy(33, 'female', 60, 165, 'OK')]).forEach(d => {
+    const m = api.migrateV2toV3(JSON.parse(JSON.stringify(d)));
+    let same = true;
+    try { require('assert').deepStrictEqual(JSON.parse(JSON.stringify(m)), JSON.parse(JSON.stringify(d))); } catch (e) { same = false; }
+    if (!same) issues.push('Valid record changed: ' + d.patient.fullName);
+  });
+  api.setQueueRecords([]); api.resetSession();
 });
 
 let passed = 0;

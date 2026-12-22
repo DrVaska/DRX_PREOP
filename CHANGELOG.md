@@ -1,5 +1,13 @@
 # Changelog
 
+## `v0.42` (2026-12-22) — Calendar Queue Fixes (F11–F13)
+
+- **F11:** two patients with the same name on the same day stay separate when their personal IDs differ. Name + date is used only when at least one ID is missing.
+- **F12:** loading the demo or a JSON file no longer replaces the open patient's record; the loaded patient gets its own calendar record.
+- **F13:** a damaged JSON section falls back to its default instead of crashing. Stored calendar records are cleaned on load, so an already blocked tab recovers.
+- **Signature:** a missing visit date is kept on the calendar record (today, 09:00) instead of being written into the signed patient data, which had broken the signature on reload or re-import.
+- **QA:** Added Cases `128–130` (**130/130** passing).
+
 ## `v0.41` (2026-12-22) — Answer → Calculator Fixes
 
 - **Last dose:** a dose no longer carries over when one A10/A11 drug is unticked and another is ticked.

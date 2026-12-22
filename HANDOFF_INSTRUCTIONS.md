@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.41)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.42)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.41` (`schemaVersion: 3`, 127/127 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.42` (`schemaVersion: 3`, 130/130 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -103,7 +103,7 @@ node tests/run_60_patient_simulations.js
 
 ---
 
-## 4. Code Review Findings & Status (F1–F7 & F9 FIXED; F11–F13 OPEN)
+## 4. Code Review Findings & Status (F1–F7, F9 & F11–F13 FIXED)
 
 **Status: F1–F7 and F9 are FIXED in `v0.36` (115/115 tests passing).** F8 (prototype PIN) and F10 (browser E2E smoke test) remain deferred.
 Evidence: **[run]** = reproduced by executing the standalone script in the Node test sandbox; **[read]** = found by reading the code, not executed. Nothing was checked in a real browser.
@@ -141,25 +141,25 @@ Line numbers refer to `app/todua_preop_questionnaire_source.html` at commit `4ff
 
 ### Fixed in v0.41 — answer → calculator audit
 
-Six defects fixed (last-dose carry-over, A11 insulin in RCRI/ASA, A12 in Apfel, stale №34 drugs, BMI rounding at thresholds, closed STOP-Bang/OBESE in the calendar). Details: `CHANGELOG.md`; tests `122–127`. F11–F13 below are **not** part of v0.41 and are still open; their line numbers and quoted code refer to v0.40.
+Six defects fixed (last-dose carry-over, A11 insulin in RCRI/ASA, A12 in Apfel, stale №34 drugs, BMI rounding at thresholds, closed STOP-Bang/OBESE in the calendar). Details: `CHANGELOG.md`; tests `122–127`. F11–F13 below were fixed in v0.42; their quoted code refers to v0.40.
 
-### Open — v0.40 stability review (3 code defects, calendar queue)
+### Fixed in v0.42 — v0.40 stability review (3 code defects, calendar queue)
 
-Reviewed at commit `c44e130`. About 8,900 random UI actions in a real browser produced no errors; only these three defects need fixing. **Scope (owner's decision): fix only these. Do not change questions, scoring, triage or clinical texts, and do not add new warnings or dialogs.**
+Reviewed at commit `c44e130`. About 8,900 random UI actions in a real browser produced no errors; only these three defects needed fixing; all are fixed in `v0.42`. **Scope (owner's decision): fix only these. Do not change questions, scoring, triage or clinical texts, and do not add new warnings or dialogs.**
 
-**F11. OPEN — Two patients with the same name on the same day overwrite each other [run]** — `upsertCurrentPatientIntoQueue()`
+**F11. FIXED (`v0.42`, Case 128) — Two patients with the same name on the same day overwrite each other [run]** — `upsertCurrentPatientIntoQueue()`
 - Reproduce: finish patient "გიორგი ბერიძე", ID `111`, visit 2026-12-21 → "ახალი პაციენტი" → finish "გიორგი ბერიძე", ID `222`, same date. The queue holds only `222`.
 - Cause: the `fullName` + `visitDate` match is tried even when both records have a personal ID and the IDs differ.
 - Fix: if both records have a `personalId`, match on the ID only. Use name + date only when at least one ID is missing.
 - Done when: the case above leaves two records, and re-finishing the same patient (same ID) still updates one record.
 
-**F12. OPEN — Loading a demo or a JSON file replaces the open patient in the list [run, browser]** — `loadDemoPatient()`, `applyImportedPayload()`, `syncActiveQueueRecord()`
+**F12. FIXED (`v0.42`, Case 129) — Loading a demo or a JSON file replaces the open patient in the list [run, browser]** — `loadDemoPatient()`, `applyImportedPayload()`, `syncActiveQueueRecord()`
 - Reproduce: open a patient from the calendar → load demo (or import JSON) inside the detail view → "← დღის სია / კალენდარი". The original record now contains the demo/imported patient.
 - Cause: `state` is replaced but `activeQueueId` still points to the previous patient, so the next sync writes over that record.
 - Fix: before replacing `state`, call `syncActiveQueueRecord()`, then set `activeQueueId = null`. Add the loaded patient to the queue as its own record, so that it is not lost when the clinician returns to the list.
 - Done when: the original record is unchanged and the loaded patient is a separate record, for both demo and import.
 
-**F13. OPEN — A damaged JSON file permanently blocks the clinician calendar [run, browser]** — `inputImportJsonQueue` handler, `validateImportedPayload()`, `migrateV2toV3()`, `loadQueue()`
+**F13. FIXED (`v0.42`, Case 130) — A damaged JSON file permanently blocks the clinician calendar [run, browser]** — `inputImportJsonQueue` handler, `validateImportedPayload()`, `migrateV2toV3()`, `loadQueue()`
 - Reproduce: in the calendar, import a v3 file with `"snaqAnswers": null` (same with `modernAnswers` or `texts` = `null`, or a numeric `patient.visitDate`). The toast says the file could not be read, but the record was already saved. The calendar then fails to render after every reload and after "სრულად წაშლა"; only closing the tab helps. `"modernChips": null` is accepted but crashes patient step 5.
 - Cause: the v3 branch of `migrateV2toV3()` copies `null` sections over the defaults, and the record is saved before it is rendered.
 - Fix: in the v3 branch, replace any missing or non-object section with its default and convert `patient` fields to strings. In `loadQueue()`, pass each stored record through the same clean-up and skip entries that are not usable, so an already blocked tab recovers.
@@ -185,7 +185,7 @@ Verified all three findings (`F11–F13`) directly against `app/todua_preop_ques
 
 ### Working rules for these fixes
 1. Edit the **source** HTML only, then run `python scripts/build_standalone.py`; never hand-edit the standalone file.
-2. Fix the open findings in order (now F11 → F13), with at least one new regression test per finding. Confirm the test fails before the fix. Do not weaken existing tests.
+2. Fix open findings in order (none open now), with at least one new regression test per finding. Confirm the test fails before the fix. Do not weaken existing tests.
 3. All Section 1 constraints still apply, especially the official form wording.
 4. Mark each finding `FIXED (version, test number)` here and update `CHANGELOG.md`.
 
