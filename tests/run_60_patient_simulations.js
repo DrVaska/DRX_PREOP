@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 130-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.44
+ * 132-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.45
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -42,6 +42,7 @@ const sandbox = {
   URL: { createObjectURL: () => 'blob:1', revokeObjectURL(){} },
   Blob: class {},
   Image: class {},
+  URLSearchParams,
   setTimeout: () => 0,
   clearTimeout: () => {},
   console
@@ -185,10 +186,10 @@ addCase(36, '38F Penicillin + Latex', () => { const s = baseHealthy(38, 'female'
 addCase(37, '30M MH history', () => { const s = baseHealthy(30, 'male', 74, 178, 'P37'); s.modernAnswers.m11_prev_anesth = 'yes'; s.modernChips.m11_prev_anesth = ['mh_history']; return s; }, (s, t, r, sum, issues) => {
   if (!sum.immediate.some(x => x.includes('MH'))) issues.push('MH failed');
 });
-addCase(38, '45F Blood refusal', () => { const s = baseHealthy(45, 'female', 62, 166, 'P38'); s.modernAnswers.m12_peri_safety = 'yes'; s.modernChips.m12_peri_safety = ['blood_refuse']; return s; }, (s, t, r, sum, issues) => {
+addCase(38, '45F Blood refusal', () => { const s = baseHealthy(45, 'female', 62, 166, 'P38'); s.modernAnswers.m13_blood_refuse = 'yes'; return s; }, (s, t, r, sum, issues) => {
   if (!sum.immediate.some(x => x.includes('სისხლის გადასხმა'))) issues.push('Blood refusal failed');
 });
-addCase(39, '78F frail + SNAQ 4', () => { const s = baseHealthy(78, 'female', 52, 160, 'P39'); s.snaqAnswers.snaq1 = 'yes'; s.snaqAnswers.snaq3 = 'yes'; s.modernAnswers.m12_peri_safety = 'yes'; s.modernChips.m12_peri_safety = ['frailty_help']; return s; }, (s, t, r, sum, issues) => {
+addCase(39, '78F frail + SNAQ 4', () => { const s = baseHealthy(78, 'female', 52, 160, 'P39'); s.snaqAnswers.snaq1 = 'yes'; s.snaqAnswers.snaq3 = 'yes'; return s; }, (s, t, r, sum, issues) => {
   if (!t.cfs.active || r.cfs.status !== 'incomplete' || r.snaq.score !== 4) issues.push('Frail 78F failed');
 });
 addCase(40, '58M SNAQ 5', () => { const s = baseHealthy(58, 'male', 54, 175, 'P40'); s.snaqAnswers.snaq1 = 'yes'; s.snaqAnswers.snaq2 = 'yes'; return s; }, (s, t, r, sum, issues) => {
@@ -242,7 +243,6 @@ addCase(52, '82M multi-morbid', () => {
   s.modernAnswers.m5_osa = 'yes'; s.modernChips.m5_osa = ['snore', 'cpap'];
   s.modernAnswers.m6_pulm_airway = 'yes'; s.modernChips.m6_pulm_airway = ['copd'];
   s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['insulin'];
-  s.modernAnswers.m12_peri_safety = 'yes'; s.modernChips.m12_peri_safety = ['frailty_help'];
   return s;
 }, (s, t, r, sum, issues) => {
   ['rcri','ariscat','vte','stopBang','obese','cfs'].forEach(k => { if (!t[k].active) issues.push(`82M multimorbid missed ${k}`); });
@@ -361,7 +361,7 @@ addCase(65, 'Manual CFS override on healthy 30M returns incomplete (not not_indi
   if (!t.cfs.active || r.cfs.status !== 'incomplete') issues.push(`Expected CFS active+incomplete, got active=${t.cfs.active} status=${r.cfs.status}`);
 });
 
-addCase(66, 'A11 reused med:ოზემპიკი chip triggers Immediate and strips med: prefix', () => {
+addCase(66, 'A10 reused med:ოზემპიკი chip triggers Immediate and strips med: prefix', () => {
   const s = baseHealthy(52, 'female', 82, 165, 'P66');
   s.officialAnswers.q34 = 'yes'; s.texts.q34 = 'ოზემპიკი 1მგ';
   s.modernAnswers.m10_diabetes_weight = 'yes';
@@ -373,7 +373,7 @@ addCase(66, 'A11 reused med:ოზემპიკი chip triggers Immediate and
   if (joined.includes('med:')) issues.push('Raw med: prefix leaked into clinician summary');
 });
 
-addCase(67, 'Per-chip last doses on A11 (glp1 + insulin) stay separate in summary & annex', () => {
+addCase(67, 'Per-chip last doses on A10 (glp1 + insulin) stay separate in summary & annex', () => {
   const s = baseHealthy(54, 'male', 86, 176, 'P67');
   s.officialAnswers.q26 = 'yes'; s.officialAnswers.q34 = 'yes';
   s.modernAnswers.m10_diabetes_weight = 'yes';
@@ -390,7 +390,7 @@ addCase(67, 'Per-chip last doses on A11 (glp1 + insulin) stay separate in summar
   if (!pHtml.includes('2–3 დღის წინ') || !pHtml.includes('დღეს')) issues.push('Annex missing per-chip last doses');
 });
 
-addCase(68, 'Dedicated A14 (m13_blood_refuse) triggers Immediate verification', () => {
+addCase(68, 'Dedicated A12 (m13_blood_refuse) triggers Immediate verification', () => {
   const s = baseHealthy(42, 'female', 62, 166, 'P68');
   s.modernAnswers.m13_blood_refuse = 'yes';
   s.texts.m13_blood_refuse = 'რელიგიური მიზეზი';
@@ -472,10 +472,10 @@ addCase(73, 'Full print includes SNAQ ageNote for 70yo and hides stale chips whe
   api.buildPrintArea('full');
   const pHtml = els.printArea.innerHTML;
   if (!pHtml.includes('65 წლამდე პაციენტებში')) issues.push('Full print missing SNAQ ageNote for 70yo');
-  const a10Row = pHtml.match(/<tr[^>]*>\s*<td[^>]*>A10<\/td>[\s\S]*?<\/tr>/);
-  const a10Cells = a10Row ? a10Row[0].match(/<td[^>]*>([\s\S]*?)<\/td>/g) : [];
-  const a10AnswerCell = a10Cells && a10Cells[2] ? a10Cells[2] : '';
-  if (!a10AnswerCell || a10AnswerCell.includes('ვარფარინი')) issues.push('Stale chip leaked into A10 Annex answer cell when answer is no');
+  const a9Row = pHtml.match(/<tr[^>]*>\s*<td[^>]*>A9<\/td>[\s\S]*?<\/tr>/);
+  const a10Cells = a9Row ? a9Row[0].match(/<td[^>]*>([\s\S]*?)<\/td>/g) : [];
+  const a9AnswerCell = a10Cells && a10Cells[2] ? a10Cells[2] : '';
+  if (!a9AnswerCell || a9AnswerCell.includes('ვარფარინი')) issues.push('Stale chip leaked into A9 Annex answer cell when answer is no');
 });
 
 addCase(74, 'computeCompletion() matches getMissingItems() on female gyn.pregnant', () => {
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.44') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.45') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -701,14 +701,16 @@ addCase(95, 'A7 dialysis alert includes K+, last dialysis, and patient text', ()
   if (!sum.immediate.some(x => x.includes('K+') && x.includes('მარცხენა AV ფისტულა'))) issues.push('Dialysis K+/text missing');
 });
 
-addCase(96, 'S36 A8 (spine_fixation, metal_implant, difficult_iv) surface in Group 2', () => {
-  const s = baseHealthy(70, 'female', 72, 160, 'P96');
-  s.modernAnswers.m8_implants_iv = 'yes'; s.modernChips.m8_implants_iv = ['spine_fixation', 'metal_implant', 'difficult_iv'];
-  return s;
-}, (s, t, r, sum, issues) => {
-  if (!sum.verify.some(x => x.includes('ხერხემლის ფიქსაცია'))) issues.push('spine_fixation missing from Group 2');
-  if (!sum.verify.some(x => x.includes('მეტალის იმპლანტი'))) issues.push('metal_implant missing from Group 2');
-  if (!sum.verify.some(x => x.includes('რთული ვენური წვდომა'))) issues.push('difficult_iv missing from Group 2');
+addCase(96, 'v0.45 annex is A1–A12 without gaps; the official form is complete', () => baseHealthy(70, 'female', 72, 160, 'P96'), (s, t, r, sum, issues) => {
+  const nums = api.MODERN_ITEMS.map(m => m.num).join();
+  if (nums !== Array.from({ length: 12 }, (_, i) => 'A' + (i + 1)).join()) issues.push('Annex numbering: ' + nums);
+  if (api.MODERN_ITEMS.some(m => ['m8_implants_iv', 'm12_peri_safety'].includes(m.id))) issues.push('Removed question is back');
+  const drugChips = api.MODERN_ITEMS.find(m => m.id === 'm10_diabetes_weight').chips.map(c => c.id).join();
+  if (drugChips !== 'insulin,glp1,sglt2,steroids,other_pills') issues.push('A10 chips: ' + drugChips);
+  const officialNums = api.OFFICIAL_ITEMS.map(i => Number(i.num)).sort((a, b) => a - b).join();
+  const subs = api.OFFICIAL_ITEMS.reduce((n, i) => n + (i.subs || []).length, 0);
+  if (officialNums !== Array.from({ length: 43 }, (_, i) => i + 1).join() || subs !== 17 || api.SNAQ_ITEMS.length !== 4) issues.push('Official form changed');
+  if (api.getMissingItems().length) issues.push('Fully answered form still has missing items');
 });
 
 addCase(97, 'S24 q41 (narcotics) in Group 1; q40 (alcohol) in Group 2', () => {
@@ -729,16 +731,13 @@ addCase(98, 'S45 m1_mets unknown ("ვერ ვცდი") appears only ONCE in
   if (hits !== 1) issues.push(`Expected 1 "ვერ ვცდი" entry in Group 2, got ${hits}`);
 });
 
-addCase(99, 'S26/S42 thyroid (q27), glaucoma (q8_a), no_escort, accessories in Group 2', () => {
+addCase(99, 'S26/S42 thyroid (q27), glaucoma (q8_a) in Group 2', () => {
   const s = baseHealthy(86, 'female', 50, 155, 'P99');
   s.officialAnswers.q27 = 'yes'; s.officialAnswers.q8_a = 'yes';
-  s.modernAnswers.m12_peri_safety = 'yes'; s.modernChips.m12_peri_safety = ['no_escort', 'accessories'];
   return s;
 }, (s, t, r, sum, issues) => {
   if (!sum.verify.some(x => x.includes('ფარისებური'))) issues.push('q27 thyroid missing');
   if (!sum.verify.some(x => x.includes('გლაუკომა'))) issues.push('q8_a glaucoma missing');
-  if (!sum.verify.some(x => x.includes('თანმხლები პირი'))) issues.push('no_escort missing');
-  if (!sum.verify.some(x => x.includes('აქსესუარები'))) issues.push('accessories missing');
 });
 
 addCase(100, 'S17 clinician thrombophiliaConfirmed=true keeps VTE trigger active', () => {
@@ -846,7 +845,7 @@ addCase(104, 'v0.35 patient Step 0, Step 5 & Step 6 visual upgrades stay calm & 
 }, (s, t, r, sum, issues) => {
   const s0 = api.renderStep0();
   if (!s0.includes('პაციენტის საყურადღებოდ') || !s0.includes('data-lucide="shield-alert"')) issues.push('Step 0 official legal notice missing');
-  if (!s0.includes('სიმსუქნე II–III') || s0.includes('bg-red-50')) issues.push('Step 0 BMI pill missing or uses alarming red');
+  if (s0.includes('BMI') || s0.includes('სიმსუქნე') || s0.includes('bg-red-50')) issues.push('Step 0 shows BMI to the patient or uses alarming red');
   const s5young = api.renderQuestionStep(5);
   if (!s5young.includes('border-dashed') || !s5young.includes('card_gyn_lactating') || !s5young.includes('border-teal-200')) {
     issues.push('Step 5 missing dashed SNAQ, teal modern styling, or lactation for 32F');
@@ -893,7 +892,7 @@ addCase(106, 'v0.35 zero-regression guardrail check on standalone HTML', () => b
 });
 
 // ==================== v0.36 CODE REVIEW REGRESSION TESTS (107–115, F1–F7) ====================
-addCase(107, 'F1a: q34 free-text drugs cross-checked against A10/A11 without mutating state', () => {
+addCase(107, 'F1a: q34 free-text drugs cross-checked against A9/A10 without mutating state', () => {
   const s = baseHealthy(58, 'male', 82, 175, 'P107');
   s.officialAnswers.q34 = 'yes';
   s.texts.q34 = 'ვარფარინი 5მგ, ოზემპიკი 1მგ, ჯარდიანსი 10მგ, ლანტუსი, მედროლი 4მგ';
@@ -905,7 +904,7 @@ addCase(107, 'F1a: q34 free-text drugs cross-checked against A10/A11 without mut
     if (!sum.immediate.some(x => x.includes(drug))) issues.push(`q34 drug missing from Group 1 alert: ${drug}`);
   });
   if (s.modernAnswers.m9_anticoag !== 'no' || s.modernAnswers.m10_diabetes_weight !== 'no') {
-    issues.push('q34 cross-check must NOT auto-mutate A10/A11 answers');
+    issues.push('q34 cross-check must NOT auto-mutate A9/A10 answers');
   }
   if (r.rcri.provisionalCount !== 0) issues.push('q34 cross-check must NOT auto-score RCRI');
   s.modernAnswers.m9_anticoag = '';
@@ -913,11 +912,11 @@ addCase(107, 'F1a: q34 free-text drugs cross-checked against A10/A11 without mut
   api.setState(s);
   const sum2 = api.buildClinicianSummary();
   if (!sum2.immediate.some(x => x.includes('ვარფარინი')) || !sum2.immediate.some(x => x.includes('ოზემპიკი'))) {
-    issues.push('Unanswered/unknown A10/A11 still must alert for q34 drugs');
+    issues.push('Unanswered/unknown A9/A10 still must alert for q34 drugs');
   }
 });
 
-addCase(108, 'F1b: A11 reused med: chip is NOT suppressed when insulin is also selected', () => {
+addCase(108, 'F1b: A10 reused med: chip is NOT suppressed when insulin is also selected', () => {
   const s = baseHealthy(55, 'female', 84, 165, 'P108');
   s.officialAnswers.q26 = 'yes'; s.officialAnswers.q34 = 'yes';
   s.texts.q34 = 'ოზემპიკი 1მგ';
@@ -1011,8 +1010,8 @@ addCase(113, 'F5: Full Annex print includes Group 2 verify; Official print omits
   }
   api.buildPrintArea('full');
   const fullHtml = els.printArea.innerHTML;
-  if (!fullHtml.includes('წინასაოპერაციოდ დასაზუსტებელი') || !fullHtml.includes('A10')) {
-    issues.push('Full Annex print missing Group 2 verify block / A10 unknown alert');
+  if (!fullHtml.includes('წინასაოპერაციოდ დასაზუსტებელი') || !fullHtml.includes('A9')) {
+    issues.push('Full Annex print missing Group 2 verify block / A9 unknown alert');
   }
 });
 
@@ -1078,11 +1077,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.44') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.45') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.44') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.45') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1144,8 +1143,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.44')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.44"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.45')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.45"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1156,7 +1155,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.44')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.45')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1254,20 +1253,20 @@ addCase(122, 'v0.41 last dose never carries over to a different drug', () => bas
   api.setState(s);
   api.toggleChip('m9_anticoag', 'aspirin');
   api.toggleChip('m9_anticoag', 'warfarin');
-  const line = api.buildClinicianSummary().immediate.find(x => x.includes('(A10'));
+  const line = api.buildClinicianSummary().immediate.find(x => x.includes('(A9'));
   if (!line || !line.includes('ბოლო მიღება უცნობია')) issues.push('Aspirin dose moved to warfarin: ' + line);
   s.modernAnswers.m10_diabetes_weight = 'yes';
   s.modernLastDose.m10_diabetes_weight = 'yesterday';
   api.toggleChip('m10_diabetes_weight', 'insulin');
   const ins = api.buildClinicianSummary().immediate.find(x => x.startsWith('ინსულინოთერაპია'));
-  if (!ins || !ins.includes('ბოლო მიღება უცნობია')) issues.push('General A11 dose moved to insulin: ' + ins);
+  if (!ins || !ins.includes('ბოლო მიღება უცნობია')) issues.push('General A10 dose moved to insulin: ' + ins);
   // A record that only has the question-level dose keeps it on its own drug
   s.modernChips.m10_diabetes_weight = ['glp1']; s.modernChipLastDose = {}; s.modernLastDose.m10_diabetes_weight = 'yesterday';
   api.toggleChip('m10_diabetes_weight', 'insulin');
   if (s.modernChipLastDose['m10_diabetes_weight:glp1'] !== 'yesterday' || s.modernChipLastDose['m10_diabetes_weight:insulin']) issues.push('Legacy GLP-1 dose lost or copied');
 });
 
-addCase(123, 'v0.41 A11 yes without a drug class leaves RCRI insulin missing; Lantus from №34 counts', () => {
+addCase(123, 'v0.41 A10 yes without a drug class leaves RCRI insulin missing; Lantus from №34 counts', () => {
   const s = baseHealthy(50, 'male', 75, 178, 'P123');
   s.officialAnswers.q19 = 'yes'; s.modernAnswers.m10_diabetes_weight = 'yes';
   Object.assign(s.clinician, { confirmedIHD: false, confirmedHF: false, confirmedCVA: false, creatinineOver2: false, highRiskSurgery: false });
@@ -1283,17 +1282,17 @@ addCase(123, 'v0.41 A11 yes without a drug class leaves RCRI insulin missing; La
   if (api.calcRCRI().score !== 1 || api.calcASA().score !== 'III') issues.push('Ticked Lantus not counted as insulin');
 });
 
-addCase(124, 'v0.41 A12 yes without a detail leaves Apfel PONV missing', () => {
+addCase(124, 'v0.41 A11 yes without a detail leaves Apfel PONV missing', () => {
   const s = baseHealthy(40, 'female', 60, 165, 'P124');
   s.modernAnswers.m11_prev_anesth = 'yes'; s.clinician.postopOpioids = false;
   return s;
 }, (s, t, r, sum, issues) => {
-  if (r.apfel.status !== 'incomplete' || !api.renderClinicianDashboard().includes('data-clin-bool="confirmedPonvMotion"')) issues.push('Empty A12 yes scored as no');
+  if (r.apfel.status !== 'incomplete' || !api.renderClinicianDashboard().includes('data-clin-bool="confirmedPonvMotion"')) issues.push('Empty A11 yes scored as no');
   s.modernChips.m11_prev_anesth = ['difficult_intubation'];
   if (api.calcApfel().score !== 2) issues.push('Difficult intubation only must stay 2/4');
 });
 
-addCase(125, 'v0.41 drugs removed from №34 disappear from A10/A11', () => {
+addCase(125, 'v0.41 drugs removed from №34 disappear from A9/A10', () => {
   const s = baseHealthy(50, 'male', 75, 178, 'P125');
   s.officialAnswers.q34 = 'yes'; s.texts.q34 = 'ლანტუსი, მეტფორმინი';
   s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['steroids', 'med:ლანტუსი', 'med:მეტფორმინი'];
@@ -1406,6 +1405,40 @@ addCase(130, 'v0.42 F13: damaged JSON and damaged stored records never block the
     if (!same) issues.push('Valid record changed: ' + d.patient.fullName);
   });
   api.setQueueRecords([]); api.resetSession();
+});
+
+// ==================== v0.45 SHORTER FIRST PAGE (131–132) ====================
+addCase(131, 'v0.45 card no., ward and department: staff fill them in, the signature stays valid, both prints show them', () => baseHealthy(40, 'male', 104, 178, 'P131'), (s, t, r, sum, issues) => {
+  const fields = ['p_cardNumber', 'p_wardNumber', 'p_department'];
+  const first = api.renderStep0(), panel = api.renderClinicianDashboard();
+  if (fields.some(f => first.includes(f)) || first.includes('BMI')) issues.push('First page still asks for staff fields or shows BMI');
+  if (fields.some(f => !panel.includes(`id="${f}"`))) issues.push('Clinician panel has no staff fields');
+  Object.assign(s.patient, { cardNumber: 'ახალი-77', wardNumber: '512', department: 'ქირურგია-2' });
+  api.invalidateSignatureIfEdited();
+  if (!s.signature.valid || !api.migrateV2toV3(JSON.parse(JSON.stringify(s))).signature.valid) issues.push('Staff fields broke the signature');
+  ['official', 'full'].forEach(mode => {
+    api.buildPrintArea(mode);
+    if (['ახალი-77', '512', 'ქირურგია-2'].some(x => !els.printArea.innerHTML.includes(x))) issues.push(mode + ' print misses a staff field');
+  });
+  s.patient.weight = '90'; api.invalidateSignatureIfEdited();
+  if (s.signature.valid) issues.push('Patient data edit must still cancel the signature');
+});
+
+addCase(132, 'v0.45 visit time is hidden only when the link gives both date and time', () => baseHealthy(40, 'male', 80, 178, 'P132'), (s, t, r, sum, issues) => {
+  const shown = search => {
+    s.patient.visitDate = ''; s.patient.visitTime = '';
+    sandbox.window.location = { search };
+    api.applyUrlParams();
+    return api.renderStep0().includes('id="p_visitDate"');
+  };
+  if (shown('?visit=2026-12-24T10:30') || s.patient.visitDate !== '2026-12-24' || s.patient.visitTime !== '10:30') issues.push('Full link: still asked or not saved');
+  if (shown('?visitDate=2026-12-24&visitTime=10:30') || s.patient.visitTime !== '10:30') issues.push('Two-parameter link: still asked or not saved');
+  if (!shown('?visit=2026-12-24') || s.patient.visitDate !== '2026-12-24') issues.push('Date-only link must still ask');
+  if (!shown('?visit=bad') || !shown('')) issues.push('No visit in the link must still ask');
+  s.patient.visitDate = '2026-12-30'; s.patient.visitTime = '12:00';
+  sandbox.window.location = { search: '?visit=2026-12-24T10:30' };
+  if (!api.renderStep0().includes('id="p_visitDate"')) issues.push('A different saved visit must stay visible');
+  delete sandbox.window.location;
 });
 
 let passed = 0;

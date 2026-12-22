@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.44)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.45)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -656,7 +656,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.44</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.45</span></span>
     </div>
   </main>
 
@@ -747,7 +747,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.44';
+  const APP_VERSION = 'v0.45';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -898,7 +898,7 @@
     { id: 'snaq4', num: '4', pts: 1, text: 'კვებით დანამატებს ან ენერგეტიკულ სასმელებს ხომ არ იღებთ' }
   ];
 
-  // Streamlined 14 Core Modern Anesthesiology Annex Questions (A1–A14)
+  // 12 Modern Anesthesiology Annex Questions (A1–A12)
   // Selective 'unknown' ("არ ვიცი" / "ვერ ვცდი") ONLY on modern annex questions where clinically appropriate
   const MODERN_ITEMS = [
     {
@@ -972,17 +972,7 @@
       hasText: true, textPlaceholder: 'მხარე (მარჯვ/მარცხ), პრეპარატი ან ბოლო დიალიზი'
     },
     {
-      id: 'm8_implants_iv', num: 'A8', step: 3, allowUnknown: false,
-      text: 'გაქვთ თუ არა მეტალის იმპლანტი/ენდოპროთეზი, ან უჭირთ თუ არა ხოლმე თქვენთვის ვენის პოვნა?',
-      chips: [
-        { id: 'metal_implant', label: 'მეტალის იმპლანტი / პროთეზი' },
-        { id: 'spine_fixation', label: 'ხერხემლის ფიქსაცია' },
-        { id: 'difficult_iv', label: 'რთული ვენური წვდომა' }
-      ],
-      hasText: true, textPlaceholder: 'იმპლანტის ლოკალიზაცია (სურვილისამებრ)'
-    },
-    {
-      id: 'm_allergy_extra', num: 'A9', step: 4, allowUnknown: true,
+      id: 'm_allergy_extra', num: 'A8', step: 4, allowUnknown: true,
       text: 'გაქვთ თუ არა ალერგია ლატექსზე, იოდზე ან საკონტრასტო ნივთიერებაზე?',
       chips: [
         { id: 'latex', label: 'ლატექსი' },
@@ -991,7 +981,7 @@
       ]
     },
     {
-      id: 'm9_anticoag', num: 'A10', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
+      id: 'm9_anticoag', num: 'A9', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
       perChipLastDose: ['aspirin', 'clopidogrel', 'doac', 'warfarin', 'lmwh'],
       text: 'იღებთ თუ არა სისხლის გამათხელებელ პრეპარატებს (ასპირინი, კარდიომაგნილი, პლავიქსი, ქსარელტო, ელიქვისი, ვარფარინი)?',
       chips: [
@@ -1004,22 +994,20 @@
       hasText: true, textPlaceholder: 'სხვა დასახელება ან ზუსტი დოზა (სურვილისამებრ)'
     },
     {
-      id: 'm10_diabetes_weight', num: 'A11', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
+      id: 'm10_diabetes_weight', num: 'A10', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
       perChipLastDose: ['insulin', 'glp1', 'sglt2', 'steroids'],
-      text: 'იღებთ თუ არა ინსულინს, წონის კლების/დიაბეტის ინექციებს ან აბებს (GLP-1: ოზემპიკი, მუნჯარო, ვეგოვი, რიბელსუსი), SGLT-2 აბებს (ფორქსიგა, ჯარდიანსი) ან სტეროიდებს/ფსიქოტროპულებს/ბად-ებს?',
+      text: 'იღებთ თუ არა ინსულინს, დიაბეტის ან წონის კლების პრეპარატებს (ოზემპიკი, მუნჯარო, ვეგოვი, რიბელსუსი, ფორქსიგა, ჯარდიანსი) ან სტეროიდებს?',
       chips: [
         { id: 'insulin', label: 'ინსულინი (ინექცია / პომპა)' },
         { id: 'glp1', label: 'GLP-1 (ოზემპიკი / მუნჯარო / ვეგოვი / რიბელსუსი აბი)' },
         { id: 'sglt2', label: 'SGLT-2 აბები (ფორქსიგა / ჯარდიანსი)' },
         { id: 'steroids', label: 'სტეროიდები (ბოლო 3 თვე)' },
-        { id: 'opioids_psych', label: 'ქრონიკული ოპიოიდები / ფსიქოტროპულები' },
-        { id: 'herbal', label: 'მცენარეული დანამატები (გინკგო, ომეგა-3, კრაზანა)' },
         { id: 'other_pills', label: 'სხვა აბები / არ მახსოვს' }
       ],
       hasText: true, textPlaceholder: 'დასახელება ან ბოლო მიღების თარიღი (სურვილისამებრ)'
     },
     {
-      id: 'm11_prev_anesth', num: 'A12', step: 4, allowUnknown: true,
+      id: 'm11_prev_anesth', num: 'A11', step: 4, allowUnknown: true,
       text: 'გქონიათ თუ არა წინა ოპერაციაზე ანესთეზიის გართულება, ძლიერი გულისრევა/ღებინება (PONV) ან მგზავრობისას გულისრევა?',
       chips: [
         { id: 'ponv', label: 'ოპერაციის შემდეგ გულისრევა/ღებინება (PONV)' },
@@ -1031,17 +1019,7 @@
       hasText: true, textPlaceholder: 'აღწერეთ დეტალები (სურვილისამებრ)'
     },
     {
-      id: 'm12_peri_safety', num: 'A13', step: 5, allowUnknown: false,
-      text: 'გჭირდებათ თუ არა დახმარება ყოველდღიურ გადაადგილებაში (ან დაცემა ბოლო 6 თვეში), ატარებთ კონტაქტურ ლინზებს/სმენის აპარატს/პირსინგს, ან გაქვთ გაწერისას თანმხლები პირის პრობლემა?',
-      chips: [
-        { id: 'frailty_help', label: 'დახმარება გადაადგილებაში / დაცემის ეპიზოდი' },
-        { id: 'accessories', label: 'კონტაქტური ლინზები / სმენის აპარატი / პირსინგი' },
-        { id: 'no_escort', label: 'არ მეყოლება თანმხლები პირი გაწერისას' }
-      ],
-      hasText: true, textPlaceholder: 'დამატებითი შენიშვნა (სურვილისამებრ)'
-    },
-    {
-      id: 'm13_blood_refuse', num: 'A14', step: 5, allowUnknown: false,
+      id: 'm13_blood_refuse', num: 'A12', step: 5, allowUnknown: false,
       text: 'გაქვთ თუ არა პირადი ან რელიგიური მიზეზით უარი სისხლის ან სისხლის კომპონენტების გადასხმაზე?',
       hasText: true, textPlaceholder: 'დამატებითი მითითება (სურვილისამებრ)'
     }
@@ -1168,7 +1146,8 @@
     return typeof url === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(url);
   }
 
-  // Deterministic lightweight hash (FNV-1a 64-bit hex-like) for signature payload binding
+  // Deterministic lightweight hash (FNV-1a 64-bit hex-like) for signature payload binding.
+  // Card no., ward no. and department are not included: staff fill them in after the patient has signed.
   function computePayloadHash(s) {
     const payload = JSON.stringify(canonicalize({
       v: SCHEMA_VERSION,
@@ -1180,8 +1159,6 @@
         date: s.patient.date,
         visitDate: s.patient.visitDate || '',
         visitTime: s.patient.visitTime || '',
-        cardNumber: s.patient.cardNumber,
-        wardNumber: s.patient.wardNumber,
         weight: s.patient.weight,
         height: s.patient.height,
         npoAcknowledged: s.patient.npoAcknowledged
@@ -1518,27 +1495,36 @@
     return { visitDate: '', visitTime: '' };
   }
 
-  function applyUrlParams() {
+  // Visit given by the link: ?visit=YYYY-MM-DDTHH:MM or ?visitDate=…&visitTime=…
+  function visitFromUrl() {
     try {
-      if (typeof window.location !== 'object' || !window.location || !window.location.search) return;
+      if (typeof window.location !== 'object' || !window.location || !window.location.search) return parseVisitParam('');
       const params = new URLSearchParams(window.location.search);
-      const visitRaw = params.get('visit');
+      const visit = parseVisitParam(params.get('visit'));
       const vDateParam = params.get('visitDate');
       const vTimeParam = params.get('visitTime');
-      let changed = false;
-      if (visitRaw) {
-        const parsed = parseVisitParam(visitRaw);
-        if (parsed.visitDate && !state.patient.visitDate) { state.patient.visitDate = parsed.visitDate; changed = true; }
-        if (parsed.visitTime && !state.patient.visitTime) { state.patient.visitTime = parsed.visitTime; changed = true; }
-      }
-      if (vDateParam && /^\d{4}-\d{2}-\d{2}$/.test(vDateParam) && !state.patient.visitDate) {
-        state.patient.visitDate = vDateParam; changed = true;
-      }
-      if (vTimeParam && /^\d{2}:\d{2}$/.test(vTimeParam) && !state.patient.visitTime) {
-        state.patient.visitTime = vTimeParam; changed = true;
-      }
-      if (changed) saveState();
-    } catch (e) {}
+      if (!visit.visitDate && vDateParam && /^\d{4}-\d{2}-\d{2}$/.test(vDateParam)) visit.visitDate = vDateParam;
+      if (!visit.visitTime && vTimeParam && /^\d{2}:\d{2}$/.test(vTimeParam)) visit.visitTime = vTimeParam;
+      return visit;
+    } catch (e) {
+      return parseVisitParam('');
+    }
+  }
+
+  function applyUrlParams() {
+    const visit = visitFromUrl();
+    let changed = false;
+    ['visitDate', 'visitTime'].forEach(k => {
+      if (visit[k] && !state.patient[k]) { state.patient[k] = visit[k]; changed = true; }
+    });
+    if (changed) saveState();
+  }
+
+  // The patient is not asked for a visit time that the link already gave in full
+  function isVisitSetByLink() {
+    const visit = visitFromUrl();
+    return Boolean(visit.visitDate && visit.visitTime) &&
+      state.patient.visitDate === visit.visitDate && state.patient.visitTime === visit.visitTime;
   }
 
   applyUrlParams();
@@ -1568,11 +1554,11 @@
     return raw.split(/[,;\n]+/).map(s => s.trim()).filter(s => s.length >= 2).slice(0, 8);
   }
 
-  // High-risk drug dictionary for cross-checking №34 free text against A10/A11 (Georgian & Latin generic/brand stems).
+  // High-risk drug dictionary for cross-checking №34 free text against A9/A10 (Georgian & Latin generic/brand stems).
   // Clinician review recommended (Dr. Khachiashvili) to expand with clinic-specific local brands.
   const HIGH_RISK_Q34_DRUGS = {
     anticoag: {
-      label: 'ანტიკოაგულანტი / ანტიაგრეგანტი (A10)',
+      label: 'ანტიკოაგულანტი / ანტიაგრეგანტი (A9)',
       patterns: [
         'ვარფარინ', 'warfarin', 'აცენოკუმაროლ', 'acenocoumarol', 'სინკუმ', 'sincoum', 'sintrom', 'სინტრომ',
         'რივაროქსაბან', 'rivaroxaban', 'ქსარელტ', 'xarelto',
@@ -1592,7 +1578,7 @@
       ]
     },
     glp1: {
-      label: 'GLP-1 აგონისტი (A11)',
+      label: 'GLP-1 აგონისტი (A10)',
       patterns: [
         'ოზემპიკ', 'ოზემპიც', 'ozempic', 'ვეგოვ', 'wegovy', 'რიბელსუს', 'rybelsus',
         'სემაგლუტიდ', 'semaglutide', 'მაუნჯარო', 'მუნჯარო', 'mounjaro', 'ზეპბაუნდ', 'zepbound',
@@ -1602,7 +1588,7 @@
       ]
     },
     sglt2: {
-      label: 'SGLT-2 ინჰიბიტორი (A11)',
+      label: 'SGLT-2 ინჰიბიტორი (A10)',
       patterns: [
         'ჯარდიანს', 'იარდიანს', 'jardiance', 'ემპაგლიფლოზინ', 'empagliflozin',
         'ფორქსიგ', 'ფორსიგ', 'forxiga', 'farxiga', 'დაპაგლიფლოზინ', 'dapagliflozin',
@@ -1612,7 +1598,7 @@
       ]
     },
     insulin: {
-      label: 'ინსულინი (A11)',
+      label: 'ინსულინი (A10)',
       patterns: [
         'ინსულინ', 'insulin', 'ლანტუს', 'lantus', 'ტუჯეო', 'toujeo', 'ტრესიბ', 'tresiba',
         'ლევერმირ', 'ლევემირ', 'levemir', 'ნოვორაპიდ', 'novorapid', 'აპიდრ', 'apidra',
@@ -1623,7 +1609,7 @@
       ]
     },
     steroids: {
-      label: 'სტეროიდი (A11)',
+      label: 'სტეროიდი (A10)',
       patterns: [
         'პრედნიზოლონ', 'prednisolone', 'პრედნიზონ', 'prednisone',
         'მეთილპრედნიზოლონ', 'methylprednisolone', 'მედროლ', 'medrol', 'მეტიპრედ', 'metipred',
@@ -1706,7 +1692,7 @@
     return isModernActiveAnswer(modernId) && hasChip(modernId, chipId);
   }
 
-  // A11 insulin: the chip itself, or a №34 drug the patient ticked under A11 that is a known insulin
+  // A10 insulin: the chip itself, or a №34 drug the patient ticked under A10 that is a known insulin
   function patientReportsInsulin() {
     if (activeChip('m10_diabetes_weight', 'insulin')) return true;
     if (state.modernAnswers.m10_diabetes_weight !== 'yes') return false;
@@ -1714,16 +1700,16 @@
       typeof c === 'string' && c.startsWith('med:') && detectHighRiskMedsInQ34(c.slice(4)).insulin.length > 0);
   }
 
-  // A11 unanswered / unknown, or "yes" without any drug class selected
+  // A10 unanswered / unknown, or "yes" without any drug class selected
   function insulinStatusUnresolved() {
     const ans = state.modernAnswers.m10_diabetes_weight;
     if (!ans || ans === 'unknown') return true;
     if (ans !== 'yes' || patientReportsInsulin()) return false;
-    const knownClasses = ['glp1', 'sglt2', 'insulin', 'steroids', 'opioids_psych', 'herbal'];
+    const knownClasses = ['glp1', 'sglt2', 'insulin', 'steroids'];
     return !knownClasses.some(k => hasChip('m10_diabetes_weight', k));
   }
 
-  // A12 unanswered / unknown, or "yes" without any detail selected
+  // A11 unanswered / unknown, or "yes" without any detail selected
   function ponvStatusUnresolved() {
     const ans = state.modernAnswers.m11_prev_anesth;
     return !ans || ans === 'unknown' || (ans === 'yes' && !(state.modernChips.m11_prev_anesth || []).length);
@@ -2052,7 +2038,7 @@
     if (m.m1_mets === 'no' || m.m1_mets === 'unknown') rcriReasons.push(m.m1_mets === 'unknown' ? 'A1 დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი)' : 'A1 დატვირთვის ამტანობა <4 METs');
     if (m.m2_cied === 'yes') rcriReasons.push('A2 CIED / სტენტი / სარქველი');
     if (activeChip('m4_neuro', 'stroke_tia')) rcriReasons.push('A4 ინსულტი / TIA');
-    if (patientReportsInsulin()) rcriReasons.push('A11 ინსულინოთერაპია');
+    if (patientReportsInsulin()) rcriReasons.push('A10 ინსულინოთერაპია');
 
     // STOP-Bang
     const stopBangReasons = [];
@@ -2067,12 +2053,11 @@
     if (activeChip('m5_osa', 'snore')) obeseReasons.push('A5 ხვრინვა');
     if (o.q9_b === 'yes' || o.q9_c === 'yes') obeseReasons.push('№9 პროთეზი (გადაამოწმეთ უკბილობა)');
     if (activeChip('m6_pulm_airway', 'limited_neck_mouth')) obeseReasons.push('A6 კისრის/პირის შეზღუდვა');
-    if (activeChip('m11_prev_anesth', 'difficult_intubation')) obeseReasons.push('A12 წინა რთული ინტუბაცია');
+    if (activeChip('m11_prev_anesth', 'difficult_intubation')) obeseReasons.push('A11 წინა რთული ინტუბაცია');
 
     // CFS
     const cfsReasons = [];
     if (age >= 65) cfsReasons.push(`ასაკი ${age} (≥65)`);
-    if (activeChip('m12_peri_safety', 'frailty_help')) cfsReasons.push('A13 დახმარების საჭიროება / დაცემა');
     if (snaq.score !== null && snaq.score >= 3) cfsReasons.push(`SNAQ ${snaq.score} (≥3)`);
 
     return {
@@ -2807,56 +2792,56 @@
     if (state.modernAnswers.m_allergy_extra === 'yes') {
       const mAll = mById('m_allergy_extra');
       const chips = (state.modernChips.m_allergy_extra || []).map(cid => formatChipLabel(mAll, cid)).join(', ');
-      immediate.push(`ლატექსი/იოდი/კონტრასტი (A9): გადაამოწმეთ პროტოკოლი (${chips || 'დასაზუსტებელია'}).`);
+      immediate.push(`ლატექსი/იოდი/კონტრასტი (A8): გადაამოწმეთ პროტოკოლი (${chips || 'დასაზუსტებელია'}).`);
     }
     if (state.modernAnswers.m9_anticoag === 'yes') {
       const mAnt = mById('m9_anticoag');
       const selected = (state.modernChips.m9_anticoag || []).map(cid => formatChipLabel(mAnt, cid)).join(', ');
       const dose = getEffectiveLastDoseText(mAnt) || 'ბოლო მიღება უცნობია';
-      immediate.push(`ანტიკოაგულანტი/ანტიაგრეგანტი (A10${selected ? ': ' + selected : ''}): გადაამოწმეთ ბოლო დოზის ფანჯარა (${dose}) და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
+      immediate.push(`ანტიკოაგულანტი/ანტიაგრეგანტი (A9${selected ? ': ' + selected : ''}): გადაამოწმეთ ბოლო დოზის ფანჯარა (${dose}) და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
     }
     if (state.modernAnswers.m10_diabetes_weight === 'yes') {
       const m10 = mById('m10_diabetes_weight');
       const rawChips = state.modernChips.m10_diabetes_weight || [];
       if (hasChip('m10_diabetes_weight', 'glp1')) {
         const d = getChipLastDoseLabel('m10_diabetes_weight', 'glp1') || 'ბოლო მიღება უცნობია';
-        immediate.push(`GLP-1 აგონისტი (A11 — მათ შორის პერორალური ფორმა): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და ასპირაციის რისკის შეფასება.`);
+        immediate.push(`GLP-1 აგონისტი (A10 — მათ შორის პერორალური ფორმა): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და ასპირაციის რისკის შეფასება.`);
       }
       if (hasChip('m10_diabetes_weight', 'sglt2')) {
         const d = getChipLastDoseLabel('m10_diabetes_weight', 'sglt2') || 'ბოლო მიღება უცნობია';
-        immediate.push(`SGLT-2 ინჰიბიტორი (A11): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და კეტოაციდოზის რისკი.`);
+        immediate.push(`SGLT-2 ინჰიბიტორი (A10): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და კეტოაციდოზის რისკი.`);
       }
       if (hasChip('m10_diabetes_weight', 'insulin')) {
         const d = getChipLastDoseLabel('m10_diabetes_weight', 'insulin') || 'ბოლო მიღება უცნობია';
-        immediate.push(`ინსულინოთერაპია (A11): გადაამოწმეთ ბოლო მიღება (${d}) და პერიოპერაციული გლიკემიის გეგმა.`);
+        immediate.push(`ინსულინოთერაპია (A10): გადაამოწმეთ ბოლო მიღება (${d}) და პერიოპერაციული გლიკემიის გეგმა.`);
       }
-      const hasKnownClass = ['glp1', 'sglt2', 'insulin', 'steroids', 'opioids_psych', 'herbal'].some(k => rawChips.includes(k));
+      const hasKnownClass = ['glp1', 'sglt2', 'insulin', 'steroids'].some(k => rawChips.includes(k));
       const medChips = rawChips.filter(k => typeof k === 'string' && k.startsWith('med:')).map(k => k.slice(4));
       if (medChips.length > 0) {
         const d = getEffectiveLastDoseText(m10) || 'ბოლო მიღება უცნობია';
-        immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A11 — ${medChips.join(', ')}): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
+        immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A10 — ${medChips.join(', ')}): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
       } else if (!hasKnownClass && rawChips.includes('other_pills')) {
         const d = getEffectiveLastDoseText(m10) || 'ბოლო მიღება უცნობია';
-        immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A11 — სხვა აბები / სახელი არ ახსოვს): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
+        immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A10 — სხვა აბები / სახელი არ ახსოვს): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
       }
     }
-    // Cross-check №34 free text against A10/A11 without auto-mutating patient answers or scores (F1)
+    // Cross-check №34 free text against A9/A10 without auto-mutating patient answers or scores (F1)
     if (state.officialAnswers.q34 !== 'no' && String(state.texts.q34 || '').trim()) {
       const detected = detectHighRiskMedsInQ34(state.texts.q34);
-      const a10Ans = state.modernAnswers.m9_anticoag;
-      const a11Ans = state.modernAnswers.m10_diabetes_weight;
+      const anticoagAns = state.modernAnswers.m9_anticoag;
+      const diabetesAns = state.modernAnswers.m10_diabetes_weight;
       const describeMismatch = (ans, missingLabel) => {
         if (ans === 'no') return `წინააღმდეგობა: ${missingLabel} = „არა“`;
         if (ans === 'unknown') return `${missingLabel} = „არ ვიცი“`;
         if (!ans) return `${missingLabel} არ არის შევსებული`;
         return `${missingLabel}-ში შესაბამისი ჯგუფი არ არის მონიშნული`;
       };
-      if (detected.anticoag.length && a10Ans !== 'yes') {
-        immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${detected.anticoag.join(', ')} (${describeMismatch(a10Ans, 'A10')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
+      if (detected.anticoag.length && anticoagAns !== 'yes') {
+        immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${detected.anticoag.join(', ')} (${describeMismatch(anticoagAns, 'A9')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
       }
       ['glp1', 'sglt2', 'insulin', 'steroids'].forEach(cls => {
         if (detected[cls].length && !activeChip('m10_diabetes_weight', cls)) {
-          immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${detected[cls].join(', ')} (${describeMismatch(a11Ans, 'A11')}) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
+          immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${detected[cls].join(', ')} (${describeMismatch(diabetesAns, 'A10')}) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
         }
       });
     }
@@ -2880,7 +2865,7 @@
     }
     if (activeChip('m11_prev_anesth', 'mh_history') || activeChip('m11_prev_anesth', 'difficult_intubation')) {
       const paNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
-      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A12 — რთული ინტუბაცია ან MH)${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
+      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A11 — რთული ინტუბაცია ან MH)${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
     }
     if (activeChip('m7_organ_onco', 'dialysis')) {
       const dNote = state.texts.m7_organ_onco ? ` (${state.texts.m7_organ_onco})` : '';
@@ -2890,9 +2875,9 @@
       const mNote = state.texts.m7_organ_onco ? ` (${state.texts.m7_organ_onco})` : '';
       immediate.push(`მასტექტომია / ლიმფოდისექცია (A7)${mNote}: დააზუსტეთ მხარე მანჟეტისა და IV წვდომის შეზღუდვისთვის.`);
     }
-    if (state.modernAnswers.m13_blood_refuse === 'yes' || activeChip('m12_peri_safety', 'blood_refuse')) {
+    if (state.modernAnswers.m13_blood_refuse === 'yes') {
       const note = state.texts.m13_blood_refuse ? ` (${state.texts.m13_blood_refuse})` : '';
-      immediate.push(`სისხლის გადასხმაზე უარი (A14): გადაამოწმეთ წერილობითი ინფორმირებული უარი და PBM გეგმა${note}.`);
+      immediate.push(`სისხლის გადასხმაზე უარი (A12): გადაამოწმეთ წერილობითი ინფორმირებული უარი და PBM გეგმა${note}.`);
     }
     if (state.patient.sex === 'female' && state.gyn.pregnant === 'yes') {
       immediate.push('ორსულობა (გინეკოლოგია): დააზუსტეთ გესტაციის ვადა, მეან-გინეკოლოგის შეფასება და ანესთეზიის უსაფრთხოება.');
@@ -2966,13 +2951,13 @@
     }
     // Conflict checks
     if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'insulin')) {
-      verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A11-ში მონიშნულია ინსულინი.');
+      verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A10-ში მონიშნულია ინსულინი.');
     }
     if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'sglt2')) {
       verify.push('დასაზუსტებელია SGLT-2 ჩვენება (№26 დიაბეტი = „არა“): მიღებულია გულის უკმარისობის/CKD-სთვის თუ დიაბეტისთვის?');
     }
     if (state.officialAnswers.q34 === 'no' && (state.modernAnswers.m9_anticoag === 'yes' || state.modernAnswers.m10_diabetes_weight === 'yes')) {
-      verify.push('წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A10/A11-ში მონიშნულია მაღალი რისკის პრეპარატები.');
+      verify.push('წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A9/A10-ში მონიშნულია მაღალი რისკის პრეპარატები.');
     }
     if (state.officialAnswers.q9 === 'no' && (state.officialAnswers.q9_a === 'yes' || state.officialAnswers.q9_b === 'yes' || state.officialAnswers.q9_c === 'yes')) {
       verify.push('დასაზუსტებელი: №9 (პირის ღრუ) = „არა“, თუმცა მონიშნულია მერყევი კბილი ან პროთეზი.');
@@ -3013,35 +2998,14 @@
     }
     if (activeChip('m10_diabetes_weight', 'steroids')) {
       const d = getChipLastDoseLabel('m10_diabetes_weight', 'steroids');
-      verify.push(`ქრონიკული სტეროიდები ბოლო 3 თვეში (A11${d ? ', ბოლო: ' + d : ''}): გადაამოწმეთ დოზა/ხანგრძლივობა და ადრენალური სტრეს-დოზის საჭიროება.`);
-    }
-    if (activeChip('m10_diabetes_weight', 'opioids_psych')) {
-      verify.push('ქრონიკული ოპიოიდები / ფსიქოტროპულები (A11): გადაამოწმეთ ტოლერანტობა, ურთიერთქმედება და პოსტოპერაციული ანალგეზიის გეგმა.');
-    }
-    if (activeChip('m10_diabetes_weight', 'herbal')) {
-      verify.push('მცენარეული დანამატები (A11): გადაამოწმეთ სისხლდენისა და მედიკამენტური ურთიერთქმედების რისკი.');
+      verify.push(`ქრონიკული სტეროიდები ბოლო 3 თვეში (A10${d ? ', ბოლო: ' + d : ''}): გადაამოწმეთ დოზა/ხანგრძლივობა და ადრენალური სტრეს-დოზის საჭიროება.`);
     }
     if (activeChip('m11_prev_anesth', 'prolonged_wake')) {
       const pwNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
-      verify.push(`გახანგრძლივებული გამოღვიძება წინა ანესთეზიისას (A12)${pwNote}: დააზუსტეთ შესაძლო მიზეზები.`);
+      verify.push(`გახანგრძლივებული გამოღვიძება წინა ანესთეზიისას (A11)${pwNote}: დააზუსტეთ შესაძლო მიზეზები.`);
     }
     if (activeChip('m7_organ_onco', 'liver')) {
       verify.push('ღვიძლის ქრონიკული დაავადება / ციროზი (A7): გადაამოწმეთ INR, თრომბოციტები და მედიკამენტების მეტაბოლიზმი.');
-    }
-    if (activeChip('m8_implants_iv', 'spine_fixation')) {
-      verify.push('ხერხემლის ფიქსაცია (A8): გაითვალისწინეთ ნეიროაქსიალური (სპინალური/ეპიდურული) ბლოკის ტექნიკური შეზღუდვა.');
-    }
-    if (activeChip('m8_implants_iv', 'metal_implant')) {
-      verify.push('მეტალის იმპლანტი / პროთეზი (A8): გაითვალისწინეთ ელექტროკოაგულატორის ფირფიტის განთავსება და პოზიციონირება.');
-    }
-    if (activeChip('m8_implants_iv', 'difficult_iv')) {
-      verify.push('რთული ვენური წვდომა (A8): წინასწარ მოამზადეთ ულტრაბგერითი ნავიგაცია IV კათეტერიზაციისთვის.');
-    }
-    if (activeChip('m12_peri_safety', 'no_escort')) {
-      verify.push('გაწერისას თანმხლები პირი არ ეყოლება (A13): გადაამოწმეთ ამბულატორიული გაწერის უსაფრთხოება.');
-    }
-    if (activeChip('m12_peri_safety', 'accessories')) {
-      verify.push('აქსესუარები (A13 — ლინზები / სმენის აპარატი / პირსინგი): შეახსენეთ მოხსნა საოპერაციოში შესვლამდე.');
     }
     if (state.patient.sex === 'female' && state.gyn.lactating === 'yes') {
       verify.push('ლაქტაცია / ძუძუთი კვება (დამატება): შეარჩიეთ ლაქტაციასთან თავსებადი ანესთეტიკები და ანალგეტიკები.');
@@ -3242,28 +3206,9 @@
     `;
   }
 
-  function renderBmiPill(anthro) {
-    if (!anthro || anthro.status !== 'complete') return '';
-    const bmi = anthro.bmi;
-    const bmiExact = anthro.bmiExact;
-    let cls = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-    let cat = 'ნორმა';
-    if (bmiExact < 18.5) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; cat = 'წონის დეფიციტი'; }
-    else if (bmiExact >= 35) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; cat = 'სიმსუქნე II–III'; }
-    else if (bmiExact >= 30) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; cat = 'სიმსუქნე I'; }
-    else if (bmiExact >= 25) { cls = 'bg-blue-50 text-blue-800 border-blue-200'; cat = 'ჭარბი წონა'; }
-    return `
-      <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-600 flex flex-wrap items-center justify-between gap-2">
-        <span>სხეულის მასის ინდექსი (BMI):</span>
-        <span class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-lg border ${cls}">${bmi} კგ/მ² (${cat})</span>
-      </div>
-    `;
-  }
-
   function renderStep0() {
     const p = state.patient;
     const dv = validateDemographics(p);
-    const anthro = calcAnthropometrics();
     return `
       <div class="space-y-3.5">
         <div class="bg-white border border-[#E0E0E0] rounded-2xl p-4 shadow-sm">
@@ -3279,6 +3224,7 @@
         <div class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3.5">
           <h2 class="text-base font-bold text-[#111111]">პაციენტის საიდენტიფიკაციო მონაცემები</h2>
 
+          ${isVisitSetByLink() ? '' : `
           <div class="p-3 rounded-xl bg-[#F6F6F6] border border-[#E0E0E0] space-y-2">
             <div class="flex items-center gap-1.5 text-sm font-bold text-[#111111]">
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
@@ -3301,6 +3247,7 @@
               </div>
             </div>
           </div>
+          `}
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
@@ -3350,28 +3297,6 @@
               <input id="p_height" type="number" min="100" max="230" inputmode="numeric" data-p="height" value="${esc(p.height)}" placeholder="მაგ.: 170"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_height" class="${dv.heightError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.heightError)}</p>
-            </div>
-
-            <div id="liveBmiBox" class="sm:col-span-2">
-              ${renderBmiPill(anthro)}
-            </div>
-
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">ბარათის ნომერი</label>
-              <input id="p_cardNumber" type="text" data-p="cardNumber" value="${esc(p.cardNumber)}" placeholder="სამედიცინო ბარათის №"
-                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
-            </div>
-
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">პალატის ნომერი</label>
-              <input id="p_wardNumber" type="text" data-p="wardNumber" value="${esc(p.wardNumber)}" placeholder="მაგ.: 405"
-                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
-            </div>
-
-            <div class="sm:col-span-2">
-              <label class="block text-sm font-semibold text-slate-700 mb-1">განყოფილება</label>
-              <input id="p_department" type="text" data-p="department" value="${esc(p.department)}"
-                class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
           </div>
         </div>
@@ -3695,7 +3620,7 @@
       </div>
     `));
 
-    // 2. Apfel PONV (Always on — 3/4 from patient, 1 click for doctor; extra toggle if A12 unknown/unanswered)
+    // 2. Apfel PONV (Always on — 3/4 from patient, 1 click for doctor; extra toggle if A11 unknown/unanswered)
     cards.push(wrapCard(triggers.apfel, results.apfel, `
       ${(ponvStatusUnresolved() || c.confirmedPonvMotion !== null) ? renderClinToggle('confirmedPonvMotion', 'წინა PONV / კინეტოზი (ექიმის დაზუსტება)') : ''}
       ${renderClinToggle('postopOpioids', 'დაგეგმილი პოსტოპერაციული ოპიოიდები')}
@@ -4618,7 +4543,7 @@
             </div>
             <div class="text-lg font-bold leading-snug">${esc(state.patient.fullName || 'პაციენტი არ არის შეყვანილი')}</div>
             <div class="text-[13px] text-slate-300">
-              ${detailVisitLbl ? `ვიზიტი: <strong class="text-white">${esc(detailVisitLbl)}</strong> • ` : ''}ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • ბარათი №: ${esc(state.patient.cardNumber || '—')} • პალატა №: ${esc(state.patient.wardNumber || '—')} • შევსება: ${comp.pct}%
+              ${detailVisitLbl ? `ვიზიტი: <strong class="text-white">${esc(detailVisitLbl)}</strong> • ` : ''}ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • შევსება: ${comp.pct}%
             </div>
           </div>
 
@@ -4654,6 +4579,23 @@
             <button id="btnReturnPatient" type="button" class="tb-btn tb-quiet">
               პაციენტის რეჟიმი
             </button>
+          </div>
+        </div>
+
+        <!-- Official form fields filled in by staff -->
+        <div id="clinCardFields" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${[
+              ['cardNumber', 'ბარათის ნომერი', ''],
+              ['wardNumber', 'პალატის ნომერი', ''],
+              ['department', 'განყოფილება', 'sm:col-span-2']
+            ].map(([key, label, cls]) => `
+              <div class="${cls}">
+                <label for="p_${key}" class="block text-[13px] font-semibold text-slate-600 mb-1">${label}</label>
+                <input id="p_${key}" type="text" data-p="${key}" value="${esc(state.patient[key])}"
+                  class="w-full px-3 py-2 text-[13px] rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
+              </div>
+            `).join('')}
           </div>
         </div>
 
@@ -5591,7 +5533,7 @@
       };
     });
 
-    // Patient demographic inputs (with live BMI & progress refresh without losing focus)
+    // Patient demographic inputs (with live progress refresh without losing focus)
     document.querySelectorAll('[data-p]').forEach(inp => {
       const handlePatientField = () => {
         const key = inp.getAttribute('data-p');
@@ -5602,6 +5544,7 @@
         state.patient[key] = inp.value;
         invalidateSignatureIfEdited();
         saveState();
+        syncActiveQueueRecord();
         const comp = computeCompletion();
         const pt = document.getElementById('progressText');
         const pb = document.getElementById('progressBar');
@@ -5614,12 +5557,6 @@
           if (errEl) {
             errEl.textContent = errMap[key] || '';
             errEl.classList.toggle('hidden', !errMap[key]);
-          }
-        }
-        if (key === 'weight' || key === 'height') {
-          const box = document.getElementById('liveBmiBox');
-          if (box) {
-            box.innerHTML = renderBmiPill(calcAnthropometrics());
           }
         }
       };
@@ -5663,7 +5600,7 @@
       };
     });
 
-    // Per-chip last-dose chips (e.g. A10/A11 split drug groups)
+    // Per-chip last-dose chips (e.g. A9/A10 split drug groups)
     document.querySelectorAll('[data-chip-dose-key]').forEach(btn => {
       btn.onclick = () => {
         const key = btn.getAttribute('data-chip-dose-key');
@@ -6274,6 +6211,7 @@
     invalidateSignatureIfEdited,
     confirmSignature,
     renderStep0,
+    applyUrlParams,
     renderQuestionStep,
     renderStep6ReviewAndSign,
     renderClinicianDashboard,

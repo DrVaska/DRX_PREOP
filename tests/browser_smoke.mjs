@@ -73,7 +73,15 @@ for (const engine of engines) {
   };
 
   try {
+    // Link with a visit: the first page does not ask for it again, also after a reload
+    await page.goto(url + '?visit=2030-05-06T10:30');
+    await page.reload();
+    const linked = (await getState(page)).patient;
+    check('visit from the link', linked.visitDate === '2030-05-06' && linked.visitTime === '10:30' && await page.locator('#p_visitDate').count() === 0, linked);
+    await page.evaluate(() => sessionStorage.clear());
     await page.goto(url);
+    check('visit fields without a link', await page.locator('#p_visitDate').count() === 1);
+    check('staff fields and BMI on the first page', await page.locator('#p_cardNumber, #p_wardNumber, #p_department, #liveBmiBox').count() === 0);
     // Step 1: demographics, weight typed with a comma
     await page.fill('#p_fullName', NAME);
     await page.fill('#p_personalId', '01000000099');
@@ -187,6 +195,18 @@ for (const engine of engines) {
     await page.click('#confirmPin');
     check('clinician keeps an own text size', await fontOf(page, 'html') === 16, await fontOf(page, 'html'));
     await noSideScroll('patient detail');
+    // Staff fill in the card and ward number: focus stays, the signature stays valid, the calendar record gets them
+    await page.click('#p_cardNumber');
+    await page.keyboard.type('77-A');
+    await page.click('#p_wardNumber');
+    await page.keyboard.type('512');
+    const staffed = await page.evaluate(() => {
+      const api = window.__TODUA_PREOP_V3__;
+      const s = api.getState();
+      const rec = api.getQueueRecords().find(r => r.data.patient.personalId === s.patient.personalId);
+      return [s.patient.cardNumber, s.patient.wardNumber, s.signature.valid, rec.data.patient.cardNumber, rec.data.patient.wardNumber, rec.data.signature.valid];
+    });
+    check('card and ward number in the clinician panel', JSON.stringify(staffed) === '["77-A","512",true,"77-A","512",true]', staffed);
     await page.click('#btnOpenQueue');
     await noSideScroll('calendar');
     const row = page.locator('[data-open-queue-id]', { hasText: NAME });
@@ -209,9 +229,9 @@ for (const engine of engines) {
       const print = await page.evaluate(() => {
         const area = document.getElementById('printArea');
         const right = area.getBoundingClientRect().right;
-        return { text: area.textContent.length, over: [...area.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > right + 1).length };
+        return { text: area.textContent.length, staff: area.textContent.includes('77-A') && area.textContent.includes('512'), over: [...area.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > right + 1).length };
       });
-      check(`${id}: printed form`, print.text > 3000 && print.over === 0, print);
+      check(`${id}: printed form`, print.text > 3000 && print.staff && print.over === 0, print);
       await page.emulateMedia({ media: 'screen' });
       await page.setViewportSize({ width: 375, height: 667 });
     }

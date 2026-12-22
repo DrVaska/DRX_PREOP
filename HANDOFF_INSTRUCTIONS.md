@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.44)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.45)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.44` (`schemaVersion: 3`, 130/130 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.45` (`schemaVersion: 3`, 132/132 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -16,9 +16,9 @@
      - `17` sub-questions (`q1`×3, `q2`×3, `q6`×4, `q8`×2, `q9`×3, `q12`×2)
      - `4` Todua Clinic SNAQ items (`snaq1`–`snaq4`, printed right after №31)
      - `2` Gynecology items (`lastCycle`, `pregnant`)
-     - Separate metadata fields for `ბარათის ნომერი` (`cardNumber`) and `პალატის ნომერი` (`wardNumber`)
+     - Separate metadata fields for `ბარათის ნომერი` (`cardNumber`) and `პალატის ნომერი` (`wardNumber`); since `v0.45` staff enter them (with `department`) in the clinician panel, they stay in both prints
      - Official header, confidentiality notice, and patient signature line.
-   - **Official PDF Answers = STRICTLY `დიახ` / `არა` ONLY.** Never add `"არ ვიცი"` (Unknown) to official Form №IV-300-7/ა questions. `"არ ვიცი"` / `"ვერ ვცდი"` is allowed **only** on modern anesthesiology annex questions (`A1`–`A14`).
+   - **Official PDF Answers = STRICTLY `დიახ` / `არა` ONLY.** Never add `"არ ვიცი"` (Unknown) to official Form №IV-300-7/ა questions. `"არ ვიცი"` / `"ვერ ვცდი"` is allowed **only** on modern anesthesiology annex questions (`A1`–`A12`).
    - **Never fabricate `"no"` for unanswered conditional sub-questions** in JSON or print output. `q8` (vision) and `q9` (oral/dentures) sub-questions are always visible; `q1`, `q2`, `q6`, `q12` sub-questions expand conditionally on parent `"yes"` and print as `— (მშობელი: არა)` when parent is `"no"`. Flipping `დიახ → არა` or `female → male` cleanly clears dependent sub-answers, chips, last-dose entries, free text, and gynecology values.
    - **Depersonalized Reference PDF:** `docs/official_form_iv_300_7a_reference.pdf` has had patient name, 11-digit personal ID, visit timestamp, and internal record ID metadata redacted. **Never hardcode real patient PII** into code, tests, or demo mode.
 
@@ -47,8 +47,10 @@
    - Uses `sessionStorage` (`todua_preop_iv300_7a_v3`) with explicit **"ახალი პაციენტი"** full wipe (never `localStorage`) and surfaces storage write errors via toast.
    - Demo mode is isolated (`isDemo: true`) inside Clinician Mode (prototype PIN: `1234`) with a red/amber banner and `DEMO` print watermark.
    - JSON export filename (`todua_preop_v3_YYYYMMDD_HHMM.json`) **never** contains `personalId` or `fullName`.
-   - Signature requires real stroke length (`>= 45 px`, `>= 10` points), auto-confirms a valid drawn stroke when clicking `"დასრულება"`, validates PNG data URLs on print, and binds to canonicalized `signedPayloadHash` (including `patient.date` and `modernChipLastDose`); any subsequent patient edit or tampered import automatically invalidates the signature (`signature.valid = false`).
+   - Signature requires real stroke length (`>= 45 px`, `>= 10` points), auto-confirms a valid drawn stroke when clicking `"დასრულება"`, validates PNG data URLs on print, and binds to canonicalized `signedPayloadHash` (including `patient.date` and `modernChipLastDose`; `cardNumber`, `wardNumber` and `department` are not bound, because staff fill them in after signing); any subsequent patient edit or tampered import automatically invalidates the signature (`signature.valid = false`).
    - Includes `migrateV2toV3(raw)` which preserves official answers, maps `m_blood_refuse → m13_blood_refuse`, and flags **all** remaining bundled/legacy v2 keys in `legacyUnverified[]` without silently dropping data or auto-scoring.
+
+5. **Annex numbering (changed in `v0.45`):** old `A8` (implants, difficult IV) and `A13` (help with moving, lenses, escort) were removed by the owner; do not add them back. Old → new: `A9→A8`, `A10→A9`, `A11→A10`, `A12→A11`, `A14→A12`. Item ids (`m9_anticoag`, `m13_blood_refuse`, …) did not change. Sections 4+ below and older `CHANGELOG.md` entries use the old numbers.
 
 ---
 
@@ -56,10 +58,10 @@
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
 - **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~262 KB):**
-  - **Patient Mode:** 7 steps (Demographics with live BMI/progress → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A14` blood refusal → 8–6–2 Fasting, Pre-Sign Review, incomplete-finish modal & auto-confirmed Signature) + Calm Completion Screen (no red flags shown to patient).
+  - **Patient Mode:** 7 steps (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal → 8–6–2 Fasting, Pre-Sign Review, incomplete-finish modal & auto-confirmed Signature) + Calm Completion Screen (no red flags shown to patient).
   - **Clinician Mode (PIN `1234`):** 4-Group Summary + `"კოპირება EMR-ში"` plain-text report:
-    1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A11`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).
-    2. *Preop Verification & Conflicts* (`"არ ვიცი"`/`"ვერ ვცდი"` answers, `legacyUnverified`, contradictions `q26` vs insulin/SGLT-2, `q34` vs anticoag/A11, `q9` vs denture, `q43`, `DVT/PE`, `<4 METs` with reason, chronic steroids, opioids/psych, herbal supplements, prolonged wake, cirrhosis/liver, `"yes"` without chips).
+    1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A10`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).
+    2. *Preop Verification & Conflicts* (`"არ ვიცი"`/`"ვერ ვცდი"` answers, `legacyUnverified`, contradictions `q26` vs insulin/SGLT-2, `q34` vs anticoag/A10, `q9` vs denture, `q43`, `DVT/PE`, `<4 METs` with reason, chronic steroids, prolonged wake, cirrhosis/liver, `"yes"` without chips).
     3. *Patient Positives, Meds & SNAQ* (mandatory and scored across all ages, with explicit `65+` / missing-age applicability note).
     4. *Two-Tier Inline Calculators (with clinician override toggles for `"არ ვიცი"` & false-positive patient entries):*
        - **Always On:** `IBW/LBW/VT` (0 clicks), `ASA-PS` (1 click), `Apfel PONV` (3/4 auto-filled, 1 click).
@@ -67,7 +69,7 @@
        - **Collapsed Drawer (`+` buttons):** 1-click surgical override for any non-triggered calculator.
 - **Dual Print Output:**
   1. *Official Form №IV-300-7/ა Only* (includes exact PDF warning & confidentiality notice, wrapped `q35` with no duplication, male gynecology hidden, PNG signature validated).
-  2. *Full Package* (Official Form + page-break Anesthesiology Annex with `A1`–`A14`, `SNAQ` age note, and only active/completed calculators).
+  2. *Full Package* (Official Form + page-break Anesthesiology Annex with `A1`–`A12`, `SNAQ` age note, and only active/completed calculators).
 
 ---
 
@@ -90,7 +92,7 @@ todua_preop_handoff/
 ├── scripts/
 │   └── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 └── tests/
-    ├── run_60_patient_simulations.js           # 130-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 132-case automated clinical, integrity, offline & print suite
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
@@ -99,7 +101,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 130-case clinical, integrity, offline & print simulation suite
+# 2. Run the 132-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.45` (2026-12-22) — Shorter Questionnaire & First Page
+
+The official form №IV-300-7/ა is unchanged: 43 items, 17 sub-questions, SNAQ, gynecology and all fields in both prints.
+
+- **Removed annex questions:** `A8` (metal implant, spine fixation, difficult IV) and `A13` (help with moving / falls, lenses / hearing aid / piercing, no escort), with their reminders. CFS still opens at age ≥ 65, SNAQ ≥ 3 or by hand; under 65 the "help with moving" answer no longer opens it.
+- **Shorter diabetes / weight-loss / steroid question:** opioids / psychotropics and herbal supplements are no longer listed there; №34 asks for all medicines.
+- **New numbers, A1–A12:** `A9→A8`, `A10→A9`, `A11→A10`, `A12→A11`, `A14→A12`. Item ids in the data are the same.
+- **First page:** card number, ward number and department moved to the clinician panel. They can be filled in after signing, so they are no longer part of the signature code; test records signed in `v0.44` or earlier ask for a new signature when imported or edited.
+- **Visit time** is hidden when the link gives both date and time. **BMI** is shown to the clinician only.
+- **QA:** simulation suite **132/132**; the browser test covers the link, the first page and the staff fields.
+
 ## `v0.44` (2026-12-22) — Text Size Buttons & Visual Refresh
 
 Questions, answers, scores, risk rules and both printed documents are unchanged.
