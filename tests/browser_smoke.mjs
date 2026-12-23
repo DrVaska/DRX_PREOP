@@ -134,8 +134,14 @@ for (const engine of engines) {
       await page.click('#btnNext');
     }
 
-    // Step 7: the line stays under the finger after the phone is turned
-    await page.check('#chkNpo');
+    // Step 7, signature. An empty pad: a message, the pad is on the screen, nothing is signed
+    check('no extra questions at 45', (await getState(page)).step === 7 && await page.locator('.step-btn').count() === 8, (await getState(page)).step);
+    await page.waitForTimeout(400); // a second tap within 400 ms is ignored
+    await page.click('#btnNext');
+    await page.waitForTimeout(700);
+    const emptyPad = await page.locator('#sigCanvas').boundingBox();
+    check('empty pad', (await getState(page)).step === 7 && !(await getState(page)).signature.valid && emptyPad.y < 400, emptyPad.y);
+    // The line stays under the finger after the phone is turned
     await page.setViewportSize({ width: 667, height: 375 });
     await page.waitForTimeout(300);
     await drawLine(page, 50, 40, 250, 100);
@@ -163,6 +169,35 @@ for (const engine of engines) {
     ink = await inkBox(page);
     check('palm does not move the line', Math.abs(ink.right - 190) < 4 && ink.bottom < 24, ink);
 
+    // DASI: an own step "6+" that appears when the age becomes 70; "next" goes on also without an answer
+    const dasi = async () => { const s = await getState(page); return [s.step, s.dasiStatus, Object.keys(s.dasiAnswers).length]; };
+    await page.click('[data-goto-step="0"]');
+    await page.fill('#p_age', '70');
+    await page.click('[data-goto-step="5"]');
+    await page.waitForTimeout(400);
+    await page.click('#btnNext');
+    check('DASI at 70: 12 questions', (await dasi())[0] === 6 && await page.locator('[data-yn-type="dasi"][data-yn-val="yes"]').count() === 12, await dasi());
+    await page.waitForTimeout(400);
+    await page.click('#btnNext');
+    check('DASI skipped', JSON.stringify(await dasi()) === '[7,"skipped",0]', await dasi());
+    await page.waitForTimeout(400);
+    await page.click('#btnPrev');
+    for (let i = 1; i <= 4; i++) {
+      await page.click('#btnZoomIn');
+      await noSideScroll(`DASI text size ${i + 1}`);
+      const cut = await page.$$eval('#card_dasi, #card_dasi .q-row, .step-btn', els => els.filter(e => e.scrollWidth > e.clientWidth + 1).length);
+      check(`DASI text size ${i + 1}: text cut off`, cut === 0, cut);
+    }
+    for (let i = 0; i < 4; i++) await page.click('#btnZoomOut');
+    for (let i = 1; i <= 3; i++) await page.click(`[data-yn-id="dasi${i}"][data-yn-val="yes"]`);
+    await page.click('#btnShowMissing');
+    await page.waitForTimeout(200);
+    check('"N left" shows question 4', await page.evaluate(() => document.getElementById('card_dasi4').classList.contains('missing-highlight')) && (await page.textContent('#btnShowMissingText')).includes('9'));
+    for (let i = 4; i <= 12; i++) await page.click(`[data-yn-id="dasi${i}"][data-yn-val="${i <= 4 ? 'yes' : 'no'}"]`);
+    check('DASI answered', (await dasi())[2] === 12 && (await page.textContent('#progressText')) === '12/12', await dasi());
+    await page.waitForTimeout(400);
+    await page.click('#btnNext');
+
     // Final signature: dense, on a tablet, as large as signatures get
     await page.setViewportSize({ width: 810, height: 1080 });
     await page.waitForTimeout(300);
@@ -176,13 +211,26 @@ for (const engine of engines) {
     await page.mouse.up();
     // Changing the text size resizes the pad: the ink keeps its shape and the signature stays valid
     const inkBefore = await inkBox(page);
-    await page.click('#btnConfirmSig');
+    // Confirming opens the fasting rules and already saves the patient to the calendar
+    await page.click('#btnNext');
+    const saved = await page.evaluate(name => window.__TODUA_PREOP_V3__.getQueueRecords().filter(r => r.data.patient.fullName === name).map(r => [r.data.signature.valid, r.data.patientCompleted]), NAME);
+    check('signed: fasting rules open', (await getState(page)).step === 8 && (await getState(page)).signature.valid && JSON.stringify(saved) === '[[true,false]]', saved);
+    await page.waitForTimeout(400);
+    await page.click('#btnPrev');
     await page.click('#btnZoomIn');
     await page.click('#btnZoomIn');
     await page.waitForTimeout(300);
     ink = await inkBox(page);
     const shape = b => (b.right - b.left) / (b.bottom - b.top);
     check('ink after a text size change', Math.abs(shape(ink) / shape(inkBefore) - 1) < 0.05 && (await getState(page)).signature.valid, [inkBefore, ink]);
+    await page.waitForTimeout(400);
+    await page.click('#btnNext');
+    await page.waitForTimeout(400);
+    await page.click('#btnNext');
+    check('no tick: not finished', !(await getState(page)).patientCompleted && (await getState(page)).step === 8);
+    await page.check('#chkNpo');
+    check('the tick keeps the signature', (await getState(page)).signature.valid);
+    await page.waitForTimeout(400);
     await page.click('#btnNext');
     await page.waitForSelector('#btnOpenClinicianFromDone');
     await page.setViewportSize({ width: 375, height: 667 });
@@ -207,15 +255,22 @@ for (const engine of engines) {
       return [s.patient.cardNumber, s.patient.wardNumber, s.signature.valid, rec.data.patient.cardNumber, rec.data.patient.wardNumber, rec.data.signature.valid];
     });
     check('card and ward number in the clinician panel', JSON.stringify(staffed) === '["77-A","512",true,"77-A","512",true]', staffed);
+    // DASI: 12.75 from the patient; the clinician's correction is kept apart and a tap on the patient's answer undoes it
+    const duke = () => page.evaluate(() => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); return [a.calcDASI().score, s.dasiAnswers.dasi12, s.clinicianDasi.dasi12 || '', s.signature.valid]; });
+    check('DASI score', JSON.stringify(await duke()) === '[12.75,"no","",true]', await duke());
+    check('DASI answers folded', !(await page.isVisible('[data-clin-dasi="dasi12"]')));
+    await page.click('details summary');
+    await page.click('[data-clin-dasi="dasi12"][data-val="yes"]');
+    check('DASI corrected by the clinician', JSON.stringify(await duke()) === '[20.25,"no","yes",true]' && await page.isVisible('[data-clin-dasi="dasi12"]'), await duke());
+    await page.click('[data-clin-dasi="dasi12"][data-val="no"]');
+    check('DASI correction undone', JSON.stringify(await duke()) === '[12.75,"no","",true]', await duke());
     // CFS chart and Mini-Cog: a tap chooses, a second tap clears; one column on a phone, three on a computer, at every text size
     const press = (field, val) => page.click(`[data-clin-num="${field}"][data-val="${val}"]`);
     const clin = async () => { const c = (await getState(page)).clinician; return [c.cfsConfirmed, c.miniCogWords, c.miniCogClock]; };
     const columns = () => page.evaluate(() => getComputedStyle(document.querySelector('.cfs-grid')).gridTemplateColumns.split(' ').length);
-    await page.click('[data-toggle-scale="cfs"]');
     check('CFS pictures', await page.locator('.cfs-tile svg').count() === 9);
-    check('Mini-Cog closed at 45', await page.locator('.mc-step').count() === 0);
     await press('cfsConfirmed', 6);
-    check('CFS 6 opens Mini-Cog', await page.locator('.mc-step').count() === 3);
+    check('Mini-Cog open at 70', await page.locator('.mc-step').count() === 3);
     await press('miniCogWords', 0);
     await press('miniCogClock', 2);
     check('CFS and Mini-Cog answers', JSON.stringify(await clin()) === '[6,0,2]', await clin());
@@ -269,9 +324,9 @@ for (const engine of engines) {
       const print = await page.evaluate(() => {
         const area = document.getElementById('printArea');
         const right = area.getBoundingClientRect().right;
-        return { text: area.textContent.length, staff: area.textContent.includes('77-A') && area.textContent.includes('512'), cog: area.textContent.includes('Mini-Cog 3 / 5'), over: [...area.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > right + 1).length };
+        return { text: area.textContent.length, staff: area.textContent.includes('77-A') && area.textContent.includes('512'), cog: area.textContent.includes('Mini-Cog 3 / 5'), dasi: area.textContent.includes('DASI 12.75 / 58.2'), over: [...area.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > right + 1).length };
       });
-      check(`${id}: printed form`, print.text > 3000 && print.staff && print.over === 0 && print.cog === (id === '#btnPrintFull'), print);
+      check(`${id}: printed form`, print.text > 3000 && print.staff && print.over === 0 && print.cog === (id === '#btnPrintFull') && print.dasi === print.cog, print);
       await page.emulateMedia({ media: 'screen' });
       await page.setViewportSize({ width: 375, height: 667 });
     }

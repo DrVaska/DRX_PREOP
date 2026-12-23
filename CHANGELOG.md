@@ -1,5 +1,19 @@
 # Changelog
 
+## `v0.47` (2026-12-23) — DASI for Selected Patients & Separate Last Screens
+
+The official form, A1–A12 and all other scores are unchanged.
+
+- **Last step split into separate screens:** extra questions (`6+`, selected patients only) → 7 signature → 8 fasting rules with the tick and "დასრულება". The footer button "დადასტურება" confirms the signature, saves the patient to the calendar and opens the fasting rules; the separate confirm button is gone.
+- **Fasting tick** is made after signing, so it is no longer covered by the signature; it is still printed in the official form. The fasting text is slightly shorter and fits one ordinary phone screen.
+- **Header:** step buttons show numbers on all screens and the step name is written above them. On narrow phones the app title is hidden, because it ran into the text size buttons.
+
+- **Who sees it:** patients with a cardiac risk marker (age ≥ 65, №1–5, №19, №26, №39, `A2`, stroke/TIA, insulin) who answered "no" or "could not try" to `A1` (two floors). The clinician can open it for anyone.
+- **Patient:** the 12 questions (the clinic's own Georgian version) on an own screen before the signature, marked as desirable. "შემდეგი" goes on without answers, skipping does not block the signature, the answers are covered by it, and no score is shown.
+- **Clinician:** a DASI card with the score (0–58.2, cut-off ≤ 34) and the 12 answers. An answer can be added or corrected; the patient's own answer stays visible and the signature stays valid. The result is in the risk grid, the text report and the full print.
+- **Records signed in `v0.45`–`v0.46`** keep a valid signature.
+- **QA:** simulation suite **143/143**, including all 4096 DASI answer sets; the browser test skips, fills in and corrects DASI with real clicks and checks the 12 questions at all five text sizes.
+
 ## `v0.46` (2026-12-22) — CFS Picture Chart & Mini-Cog
 
 Clinician panel only. The questionnaire, the official form and all other scores are unchanged.

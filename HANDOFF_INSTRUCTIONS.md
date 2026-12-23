@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.46)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.47)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.46` (`schemaVersion: 3`, 136/136 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.47` (`schemaVersion: 3`, 143/143 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -27,7 +27,7 @@
    - **Compact `32px` Yes/No buttons beside the question** (`min-height: 2rem`; owner's choice, do not enlarge), zero scroll-jump on tap (`render(false)`). Rows use `.q-row` / `.q-text` / `.yn-group`. Questions with a third answer (`"არ ვიცი"` / `"ვერ ვცდი"`) use `.q-row-below`: buttons below the text. With enlarged text the buttons may also drop below when there is no room.
    - **Text size buttons `ა−` / `ა+`** (`TEXT_SCALES`, `applyTextScale()`) change the root font size. Therefore: write sizes in `rem`, never in `px`; never use `@media (min-width: …)` for layout, use `sm:` classes, which follow the `.w-sm` class on `<html>` (screen width divided by the text size). Header and footer sizes are in `em` inside `.bar`.
    - **Zero `"ყველა არა"` (All-No) button** — replaced with `"დარჩა N"` jump-to-first-missing navigation.
-   - **ASA/ESAIC 8–6–2 Fasting Card:** Informational only (no last-food/last-drink time inputs), using the 4 custom minimalist white-background 3D illustrations (`app/assets/fasting_*.jpg`) + acknowledgment checkbox.
+   - **ASA/ESAIC 8–6–2 Fasting Card:** Informational only (no last-food/last-drink time inputs), using the 4 custom minimalist white-background 3D illustrations (`app/assets/fasting_*.jpg`) + acknowledgment checkbox. Since `v0.47` it is the last screen, opened after the signature is confirmed (owner's decision); the checkbox is therefore not bound to the signature.
    - **No clinical scores or Red Flags shown to the patient.** After stroke-validated, hash-bound signing, the patient sees a calm completion screen.
 
 3. **Clinical Safety & Calculator Integrity Rules:**
@@ -42,13 +42,14 @@
      - **OBESE (BMV):** Partial denture (`q9_b`/`q9_c`) triggers clinician check but NEVER auto-marks `edentulous`.
      - **CFS (1–9):** Never auto-filled from age; clinician taps one of nine picture tiles (a second tap clears it). Texts are our own short Georgian wording and pictures are original drawings from `scripts/cfs_figures.mjs`; neither is the official chart. Dalhousie University's permission for CFS use and translation has not been obtained yet.
      - **Mini-Cog (0–5):** `calcMiniCog()` = recalled words `miniCogWords` (0–3) + clock `miniCogClock` (0 or 2); 0–2 = higher likelihood of cognitive impairment. Recommended at age ≥ 70, or under 70 with CFS ≥ 5 or stroke/TIA (`A4` chip, or `confirmedCVA`, which overrides the chip); otherwise opened by hand. It does not change any other score, the summary or the signature.
+     - **DASI (0–58.2):** `DASI_ITEMS` is the clinic's own Georgian version (item 10 is a family gathering, 5.25); do not reword it or change the points. The patient gets the questions as a separate step `6+` (`STEP_DASI`, before the signature) only with a cardiac risk marker (age ≥ 65, №1–5, №19, №26, №39, `A2`, stroke/TIA, insulin) **and** `A1` = no / could not try. It is optional ("შემდეგი" goes on without answers; the owner wants the text to end with "შევსება სასურველია", without "not mandatory"): never add it to `getMissingItems()`, `computeCompletion()` or the signing conditions, and never show the score to the patient. `calcDASI()` gives a score only when all 12 are answered; ≤ 34 = reduced. Above 34 the text must not say "low risk". `dasiAnswers` (patient) is in the signature hash only when not empty, so older signatures stay valid; `clinicianDasi` (clinician's corrections) and `dasiStatus` are not in the hash. The DASI licence question is still open.
      - **IBW / LBW / AdjBW / VT:** Devine IBW + Janmahasatian LBW; displays clinical caution note when height `< 152.4 cm`.
 
 4. **Privacy, Persistence & Signature Integrity:**
    - Uses `sessionStorage` (`todua_preop_iv300_7a_v3`) with explicit **"ახალი პაციენტი"** full wipe (never `localStorage`) and surfaces storage write errors via toast.
    - Demo mode is isolated (`isDemo: true`) inside Clinician Mode (prototype PIN: `1234`) with a red/amber banner and `DEMO` print watermark.
    - JSON export filename (`todua_preop_v3_YYYYMMDD_HHMM.json`) **never** contains `personalId` or `fullName`.
-   - Signature requires real stroke length (`>= 45 px`, `>= 10` points), auto-confirms a valid drawn stroke when clicking `"დასრულება"`, validates PNG data URLs on print, and binds to canonicalized `signedPayloadHash` (including `patient.date` and `modernChipLastDose`; `cardNumber`, `wardNumber` and `department` are not bound, because staff fill them in after signing); any subsequent patient edit or tampered import automatically invalidates the signature (`signature.valid = false`).
+   - Signature requires real stroke length (`>= 45 px`, `>= 10` points), is confirmed by the footer button `"დადასტურება"` on step 7, which also saves the patient to the calendar and opens the fasting rules, validates PNG data URLs on print, and binds to canonicalized `signedPayloadHash` (including `patient.date` and `modernChipLastDose`; `cardNumber`, `wardNumber` and `department` are not bound, because staff fill them in after signing; the fasting tick is not bound either: the hash holds a constant `npoAcknowledged: true`, which keeps older signatures valid); any subsequent patient edit or tampered import automatically invalidates the signature (`signature.valid = false`).
    - Includes `migrateV2toV3(raw)` which preserves official answers, maps `m_blood_refuse → m13_blood_refuse`, and flags **all** remaining bundled/legacy v2 keys in `legacyUnverified[]` without silently dropping data or auto-scoring.
 
 5. **Annex numbering (changed in `v0.45`):** old `A8` (implants, difficult IV) and `A13` (help with moving, lenses, escort) were removed by the owner; do not add them back. Old → new: `A9→A8`, `A10→A9`, `A11→A10`, `A12→A11`, `A14→A12`. Item ids (`m9_anticoag`, `m13_blood_refuse`, …) did not change. Sections 4+ below and older `CHANGELOG.md` entries use the old numbers.
@@ -59,7 +60,7 @@
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
 - **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~262 KB):**
-  - **Patient Mode:** 7 steps (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal → 8–6–2 Fasting, Pre-Sign Review, incomplete-finish modal & auto-confirmed Signature) + Calm Completion Screen (no red flags shown to patient).
+  - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal → Pre-Sign Review, incomplete-form modal & Signature → 8–6–2 Fasting rules) + Calm Completion Screen (no red flags shown to patient).
   - **Clinician Mode (PIN `1234`):** 4-Group Summary + `"კოპირება EMR-ში"` plain-text report:
     1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A10`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).
     2. *Preop Verification & Conflicts* (`"არ ვიცი"`/`"ვერ ვცდი"` answers, `legacyUnverified`, contradictions `q26` vs insulin/SGLT-2, `q34` vs anticoag/A10, `q9` vs denture, `q43`, `DVT/PE`, `<4 METs` with reason, chronic steroids, prolonged wake, cirrhosis/liver, `"yes"` without chips).
@@ -94,7 +95,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 136-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 143-case automated clinical, integrity, offline & print suite
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
@@ -103,7 +104,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 136-case clinical, integrity, offline & print simulation suite
+# 2. Run the 143-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

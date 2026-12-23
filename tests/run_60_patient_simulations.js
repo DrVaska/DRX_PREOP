@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 136-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.46
+ * 143-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.47
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.46') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.47') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -854,9 +854,9 @@ addCase(104, 'v0.35 patient Step 0, Step 5 & Step 6 visual upgrades stay calm & 
   api.setState(s);
   const s5older = api.renderQuestionStep(5);
   if (s5older.includes('card_gyn_lactating')) issues.push('Lactation should be hidden for age > 52');
-  const s6 = api.renderStep6ReviewAndSign();
+  const s6 = api.renderNpoStep();
   ['border-red-200', 'border-amber-200', 'border-sky-200', 'border-teal-200', 'bg-[#F6F6F6]', 'data-lucide="clock"'].forEach(tok => {
-    if (!s6.includes(tok)) issues.push(`Step 6 fasting card missing ${tok}`);
+    if (!s6.includes(tok)) issues.push(`Fasting card missing ${tok}`);
   });
 });
 
@@ -1077,11 +1077,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.46') || !pDec.includes('ნაბიჯი 4/7')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.47') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.46') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.47') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1143,8 +1143,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.46')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.46"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.47')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.47"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1155,7 +1155,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.46')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.47')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1394,7 +1394,7 @@ addCase(130, 'v0.42 F13: damaged JSON and damaged stored records never block the
       api.applyImportedPayload(JSON.parse(JSON.stringify(file)));
       api.renderClinicianDashboard(); api.renderClinicianQueue(); api.renderStep0();
       [1, 2, 3, 4, 5].forEach(n => api.renderQuestionStep(n));
-      api.renderStep6ReviewAndSign(); api.buildPlainTextReport(); api.buildPrintArea('full');
+      api.renderDasiStep(); api.renderSignStep(); api.renderNpoStep(); api.buildPlainTextReport(); api.buildPrintArea('full');
     } catch (e) { issues.push(`${name}: ${e.message}`); }
   });
   // Valid records pass through the clean-up unchanged, signature included
@@ -1499,6 +1499,153 @@ addCase(136, 'v0.46 Mini-Cog is in the report and full print, not in the officia
   if (els.printArea.innerHTML.includes('Mini-Cog')) issues.push('Official form must not show Mini-Cog');
   const back = api.migrateV2toV3(JSON.parse(JSON.stringify(s)));
   if (back.clinician.miniCogWords !== 1 || back.clinician.miniCogClock !== 0) issues.push('Import lost the Mini-Cog answers');
+});
+
+// ==================== v0.47 DASI FOR SELECTED PATIENTS (137–142) ====================
+const dasiState = (age, answers = {}, extra = () => {}) => {
+  const s = baseHealthy(age, 'female', 64, 165, 'P-DUKE' + age);
+  s.modernAnswers.m1_mets = 'no';
+  extra(s);
+  s.dasiAnswers = answers;
+  s.signature.signedPayloadHash = api.computePayloadHash(s);
+  api.setState(s);
+  return s;
+};
+const dasiAll = (yes) => Object.fromEntries(api.DASI_ITEMS.map((i, n) => [i.id, yes(n) ? 'yes' : 'no']));
+const offered = () => api.visibleSteps().some(st => st.id === 6);
+
+addCase(137, 'v0.47 DASI is offered only with a cardiac risk marker and A1 = no / could not try', () => baseHealthy(70, 'female', 64, 165, 'P137'), (s, t, r, sum, issues) => {
+  const a1 = v => x => { x.modernAnswers.m1_mets = v; };
+  const official = (...ids) => x => ids.forEach(id => { x.officialAnswers[id] = 'yes'; });
+  const expected = [
+    [true, 70, a1('no')], [true, 65, a1('unknown')], [false, 70, a1('yes')], [false, 64, a1('no')], [false, 40, a1('no')],
+    ...['q1', 'q2', 'q3', 'q4', 'q5', 'q19', 'q26', 'q39'].map(q => [true, 40, official(q)]),
+    [false, 40, official('q13', 'q25', 'q31')],
+    [false, 40, x => { official('q4')(x); a1('yes')(x); }],
+    [true, 40, x => { x.modernAnswers.m2_cied = 'yes'; }],
+    [true, 40, x => { x.modernAnswers.m4_neuro = 'yes'; x.modernChips.m4_neuro = ['stroke_tia']; }],
+    [false, 40, x => { x.modernAnswers.m4_neuro = 'yes'; x.modernChips.m4_neuro = ['epilepsy']; }],
+    [true, 40, x => { x.modernAnswers.m10_diabetes_weight = 'yes'; x.modernChips.m10_diabetes_weight = ['insulin']; }]
+  ];
+  expected.forEach(([want, age, extra], n) => {
+    dasiState(age, {}, extra);
+    if (offered() !== want || api.getScaleTriggers().dasi.active !== want) issues.push(`row ${n} (${age}) should be ${want}`);
+  });
+  // The clinician can open it for anyone; the patient's page stays as it was
+  dasiState(40, {}, x => { a1('yes')(x); x.clinician.manualScales.dasi = true; });
+  if (!api.renderClinicianDashboard().includes('data-clin-dasi="dasi12"') || offered()) issues.push('Manual opening failed');
+  dasiState(40, {}, a1('yes'));
+  if (api.calcDASI().status !== 'not_indicated' || api.renderClinicianDashboard().includes('data-clin-dasi')) issues.push('Healthy 40F must not see DASI');
+});
+
+addCase(138, 'v0.47 DASI score: every one of the 4096 answer sets, cut-off 34 inclusive', () => baseHealthy(70, 'female', 64, 165, 'P138'), (s, t, r, sum, issues) => {
+  const cents = [275, 175, 275, 550, 800, 270, 350, 800, 450, 525, 600, 750]; // the clinic's form
+  let atCutoff = 0;
+  const x = dasiState(70);
+  for (let mask = 0; mask < 4096; mask++) {
+    x.dasiAnswers = dasiAll(n => mask & (1 << n));
+    const total = cents.reduce((a, c, n) => a + (mask & (1 << n) ? c : 0), 0);
+    const d = api.calcDASI();
+    if (total === 3400) atCutoff++;
+    if (d.status !== 'complete' || Math.round(d.score * 100) !== total || d.level !== (total <= 3400 ? 'moderate' : 'low') || Boolean(d.rec) !== (total <= 3400)) { issues.push(`${mask}: ${JSON.stringify(d)}`); break; }
+    if (total === 5820 && d.score !== 58.2) issues.push('Maximum must be 58.2');
+    if (total > 3400 && /დაბალი/.test(d.label)) issues.push('Must not be called low risk');
+  }
+  if (!atCutoff) issues.push('No answer set gives exactly 34');
+});
+
+addCase(139, 'v0.47 DASI partial or skipped: no score, nothing missing, signing is not blocked', () => baseHealthy(70, 'female', 64, 165, 'P139'), (s, t, r, sum, issues) => {
+  const x = dasiState(70);
+  const pct = api.computeCompletion().pct;
+  if (api.getMissingItems().length || pct !== 100) issues.push('An unanswered DASI must not count as missing');
+  const card = api.renderDasiStep();
+  if ((card.match(/data-yn-type="dasi"/g) || []).length !== 24 || /2\.75|58\.2/.test(card)) issues.push('12 yes/no questions without points expected');
+  if (!card.includes('შევსება სასურველია.') || card.includes('სავალდებულო')) issues.push('Wording of the recommendation changed');
+  if (api.visibleSteps().map(st => st.id).join() !== '0,1,2,3,4,5,6,7,8') issues.push('The questions must come right before the signature');
+  x.dasiStatus = 'skipped';
+  api.invalidateSignatureIfEdited();
+  if (!x.signature.valid) issues.push('Skipping must not touch the signature');
+  let d = api.calcDASI();
+  if (d.status !== 'incomplete' || d.score !== null || d.label !== 'პაციენტმა გამოტოვა') issues.push('Skipped: ' + JSON.stringify(d));
+  x.dasiAnswers = { dasi1: 'yes', dasi2: 'yes', dasi3: 'no', dasi4: 'no', dasi5: 'no' };
+  d = api.calcDASI();
+  if (d.status !== 'incomplete' || d.score !== null || !d.label.includes('5/12')) issues.push('Partial: ' + JSON.stringify(d));
+  // A1 changed afterwards: the answers stay and the card stays reachable
+  x.modernAnswers.m1_mets = 'yes';
+  if (!offered() || !api.getScaleTriggers().dasi.active) issues.push('Given answers must not disappear');
+});
+
+addCase(140, 'v0.47 DASI: a patient answer is signed, a clinician answer is kept apart', () => baseHealthy(70, 'female', 64, 165, 'P140'), (s, t, r, sum, issues) => {
+  let x = dasiState(70, dasiAll(n => n < 4)); // 12.75
+  x.clinicianDasi.dasi12 = 'yes';
+  api.invalidateSignatureIfEdited();
+  if (!x.signature.valid) issues.push('A clinician answer must not break the signature');
+  if (api.calcDASI().score !== 20.25 || x.dasiAnswers.dasi12 !== 'no') issues.push('Clinician answer not used: ' + api.calcDASI().score);
+  if (!api.renderClinicianDashboard().includes('(პაციენტი: არა)')) issues.push('The patient answer must stay visible');
+  api.buildPrintArea('full');
+  if (!els.printArea.innerHTML.includes('(ექიმი; პაციენტი: არა)')) issues.push('Print must show both answers');
+  x.dasiAnswers.dasi5 = 'yes';
+  api.invalidateSignatureIfEdited();
+  if (x.signature.valid) issues.push('A changed patient answer must cancel the signature');
+  // Skipped by the patient, filled in by the clinician
+  x = dasiState(70);
+  x.dasiStatus = 'skipped';
+  x.clinicianDasi = dasiAll(() => true);
+  if (api.calcDASI().score !== 58.2 || Object.keys(x.dasiAnswers).length) issues.push('Clinician-only DASI failed');
+});
+
+addCase(141, 'v0.47 A record signed in v0.46 stays valid; damaged DASI data is repaired', () => baseHealthy(70, 'female', 64, 165, 'P141'), (s, t, r, sum, issues) => {
+  s.patient.date = '2026-12-22T10:00';
+  s.modernAnswers.m1_mets = 'no';
+  const old = JSON.parse(JSON.stringify(s));
+  ['dasiAnswers', 'dasiStatus', 'clinicianDasi'].forEach(k => delete old[k]);
+  old.signature.signedPayloadHash = 'AB123ABAB37397F7'; // made by the released v0.46 code
+  old.signature.dataUrl = 'data:image/png;base64,AAAA';
+  const back = api.migrateV2toV3(old);
+  if (!back.signature.valid) issues.push('v0.46 signature was cancelled');
+  api.setState(back);
+  if (!offered()) issues.push('DASI must work on an old record');
+  for (const bad of [null, 'x', [1], { dasi1: 5, dasi2: 'maybe', other: 'yes' }]) {
+    const fixed = api.migrateV2toV3(Object.assign(JSON.parse(JSON.stringify(old)), { dasiAnswers: bad, clinicianDasi: bad, dasiStatus: 7 }));
+    if (Object.keys(fixed.dasiAnswers).length || Object.keys(fixed.clinicianDasi).length || fixed.dasiStatus !== '') issues.push('Not repaired: ' + JSON.stringify(bad));
+  }
+});
+
+addCase(142, 'v0.47 DASI is in the report and full print, not in the official form; other scores do not change', () => dasiState(76), (s, t, r, sum, issues) => {
+  const others = () => JSON.stringify([api.calcASA(), api.calcRCRI(), api.getScaleTriggers().rcri, api.calcApfel(), api.calcARISCAT(), api.calcVTEScreen(), api.calcStopBang(), api.calcOBESE(), api.calcCFS(), api.calcMiniCog(), api.calcSNAQ(), api.buildClinicianSummary()]);
+  const before = others();
+  s.dasiAnswers = dasiAll(n => n < 4);
+  s.signature.signedPayloadHash = api.computePayloadHash(s);
+  api.setState(s);
+  if (others() !== before) issues.push('DASI changed another score');
+  if (!api.buildPlainTextReport().includes('DASI 12.75 / 58.2')) issues.push('Report has no DASI');
+  api.buildPrintArea('official');
+  if (els.printArea.innerHTML.includes('DASI')) issues.push('Official form must not show DASI');
+  api.buildPrintArea('full');
+  if (!els.printArea.innerHTML.includes('DASI 12.75 / 58.2') || !els.printArea.innerHTML.includes(api.DASI_ITEMS[11].text)) issues.push('Full print has no DASI');
+  s.signature.dataUrl = 'data:image/png;base64,AAAA';
+  const back = api.migrateV2toV3(JSON.parse(JSON.stringify(s)));
+  if (JSON.stringify(back.dasiAnswers) !== JSON.stringify(s.dasiAnswers) || !back.signature.valid) issues.push('Import lost the DASI answers or the signature');
+});
+
+addCase(143, 'v0.47 Signature first, fasting rules after it: the tick does not cancel the signature', () => baseHealthy(45, 'male', 80, 178, 'P143'), (s, t, r, sum, issues) => {
+  if (api.visibleSteps().map(st => st.id).join() !== '0,1,2,3,4,5,7,8') issues.push('Steps without DASI: ' + api.visibleSteps().map(st => st.id).join());
+  s.patient.npoAcknowledged = false;
+  s.signature.signedPayloadHash = api.computePayloadHash(s);
+  api.setState(s);
+  const open = api.getMissingItems();
+  if (open.length !== 1 || open[0].id !== 'card_npo' || open[0].step !== 8) issues.push('Fasting tick expected on step 8: ' + JSON.stringify(open));
+  s.patient.npoAcknowledged = true;
+  api.invalidateSignatureIfEdited();
+  if (!s.signature.valid) issues.push('The fasting tick cancelled the signature');
+  api.buildPrintArea('official');
+  if (!els.printArea.innerHTML.includes('☑ დადასტურებულია')) issues.push('The official form must print the tick');
+  s.officialAnswers.q3 = 'yes';
+  api.invalidateSignatureIfEdited();
+  if (s.signature.valid) issues.push('A changed answer must still cancel the signature');
+  const sign = api.renderSignStep(), npo = api.renderNpoStep();
+  if (!sign.includes('sigCanvas') || sign.includes('card_npo') || sign.includes('card_dasi')) issues.push('The signature screen must hold only the review and the signature');
+  if (!npo.includes('chkNpo') || npo.includes('sigCanvas')) issues.push('The fasting screen must hold only the rules');
 });
 
 let passed = 0;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.46)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.47)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -550,7 +550,6 @@
     .step-btn:hover { border-color: #111111; }
     .step-btn[data-done="yes"] { background-color: #E9E9E9; border-color: #E9E9E9; color: #111111; }
     .step-btn[aria-current="step"] { background-color: #111111; border-color: #111111; color: #ffffff; }
-    .step-name { display: none; }
     .ft-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.625em; }
     .ft-btn { min-height: 3em; padding: 0 1em; border-radius: 0.75em; font-weight: 600; white-space: nowrap; }
     .ft-btn svg { width: 1.1em; height: 1.1em; flex-shrink: 0; }
@@ -562,14 +561,11 @@
     .w-sm .hdr-label { display: inline; }
     .w-sm .max-w-2xl .hdr-label-wide { display: none; }
     .w-sm .zoom-btn { width: 2.75em; }
-    .w-sm .step-name { display: inline; }
-    .w-sm .step-num { display: none; }
-    .w-sm .step-btn { flex: 1 1 auto; font-size: 0.75em; }
     /* Small screens: the pink banner already has the feedback link */
     html:not(.w-sm) .is-hosted #btnFeedback { display: none; }
     .no-title .hdr-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .no-title .hdr-tools { flex: 1 1 auto; justify-content: flex-end; }
-    .w-xs .ft-btn svg { display: none; }
+    .w-xs .ft-btn svg, .w-xs #progressWord { display: none; }
     .w-xs #mainWrap { padding-left: 8px; padding-right: 8px; }
     .w-xs #stepContainer .p-4, .w-xs #stepContainer .p-5 { padding: 12px; }
     .w-xs #btnOpenClinicianFromDone svg { display: none; }
@@ -681,7 +677,7 @@
       <div id="patientProgressWrap" class="mt-2">
         <div class="hdr-meta mb-1">
           <span id="stepLabel" class="font-bold text-[#111111]">ნაბიჯი 1 / 7</span>
-          <span id="progressText">შევსებულია 0%</span>
+          <span><span id="progressWord">შევსებულია </span><span id="progressText">0%</span></span>
         </div>
         <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
           <div id="progressBar" class="h-full bg-[#C8102E] transition-all duration-300 rounded-full" style="width: 14%"></div>
@@ -703,7 +699,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.46</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.47</span></span>
     </div>
   </main>
 
@@ -770,9 +766,9 @@
         <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
         <h3 class="text-lg font-bold text-slate-900">შეუვსებელი კითხვები</h3>
       </div>
-      <p class="text-base text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც დაასრულოთ?</p>
+      <p class="text-base text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც გააგრძელოთ?</p>
       <div class="flex flex-wrap justify-end gap-2 pt-2">
-        <button id="btnForceComplete" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">მაინც დასრულება</button>
+        <button id="btnForceComplete" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">მაინც გაგრძელება</button>
         <button id="btnGoMissingFromModal" type="button" class="px-4 py-2.5 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-[#262626]">გამოტოვებულზე გადასვლა</button>
       </div>
     </div>
@@ -794,7 +790,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.46';
+  const APP_VERSION = 'v0.47';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -859,8 +855,35 @@
     { id: 3, short: '4. ორგანოები', title: 'საჭმლის მომნელებელი, თირკმელი და სხვა სისტემები' },
     { id: 4, short: '5. მედიკამენტები', title: 'ალერგიები, მედიკამენტები და წინა ანესთეზია' },
     { id: 5, short: '6. კვება/ჩვევები', title: 'კვება (SNAQ), ჩვევები და გინეკოლოგია' },
-    { id: 6, short: '7. გადამოწმება', title: 'უზმოობის წესი, გადამოწმება და ხელმოწერა' }
+    { id: 6, short: '6+. დამატებითი', title: 'დამატებითი კითხვები' },
+    { id: 7, short: '7. ხელმოწერა', title: 'გადამოწმება და ხელმოწერა' },
+    { id: 8, short: '8. კვების წესი', title: 'კვებისა და სითხის წესები ოპერაციის წინ' }
   ];
+  const STEP_DASI = 6;
+  const STEP_SIGN = 7;
+  const STEP_NPO = 8;
+
+  // Step 6+ exists only for the patients who are offered DASI; the counter stays "of 8" for everyone
+  function dasiVisible() {
+    return getScaleTriggers().dasi.triggered || Object.keys(state.dasiAnswers).length > 0;
+  }
+
+  function visibleSteps() {
+    return PATIENT_STEPS.filter(st => st.id !== STEP_DASI || dasiVisible());
+  }
+
+  function neighbourStep(delta) {
+    const steps = visibleSteps();
+    const next = steps[steps.findIndex(st => st.id === state.step) + delta];
+    return next ? next.id : state.step;
+  }
+
+  // Open items of one step. DASI counts only here, once it has been started: it never blocks the signature
+  function openItemsOfStep(step) {
+    if (step !== STEP_DASI) return getMissingItems(step);
+    const left = DASI_ITEMS.filter(i => !state.dasiAnswers[i.id]).map(i => ({ step, id: `card_${i.id}`, label: `DASI №${i.num}` }));
+    return left.length < DASI_ITEMS.length ? left : [];
+  }
 
   // Official Form IV-300-7/a exact 43 questions + 17 sub-questions (100% preserved, strictly Yes/No only)
   // alwaysShowSubs: true for q8 (vision) and q9 (oral/dentures) per hybrid sub-question architecture
@@ -943,6 +966,22 @@
     { id: 'snaq2', num: '2', pts: 2, text: 'უნებლიეთ ხომ არ დაგიკლიათ წონაში 3 კილოზე მეტი ბოლო თვეში' },
     { id: 'snaq3', num: '3', pts: 1, text: 'ბოლო თვეში მადის დაკარგვას ხომ არ შეუწუხებიხართ' },
     { id: 'snaq4', num: '4', pts: 1, text: 'კვებით დანამატებს ან ენერგეტიკულ სასმელებს ხომ არ იღებთ' }
+  ];
+
+  // DASI, the clinic's own Georgian version (item 10 is a family gathering). Offered only to selected patients; sum 58.2
+  const DASI_ITEMS = [
+    { id: 'dasi1', num: '1', pts: 2.75, text: 'შეგიძლიათ საკუთარ თავზე ზრუნვა (ჭამა, ჩაცმა, დაბანა, ტუალეტის გამოყენება)?' },
+    { id: 'dasi2', num: '2', pts: 1.75, text: 'შეგიძლიათ სიარული სახლში, ოთახიდან ოთახში?' },
+    { id: 'dasi3', num: '3', pts: 2.75, text: 'შეგიძლიათ 100–200 მეტრის გავლა სწორ ზედაპირზე?' },
+    { id: 'dasi4', num: '4', pts: 5.5, text: 'შეგიძლიათ 1 სართულზე ასვლა ან აღმართზე სიარული?' },
+    { id: 'dasi5', num: '5', pts: 8, text: 'შეგიძლიათ მოკლე დისტანციაზე სირბილი?' },
+    { id: 'dasi6', num: '6', pts: 2.7, text: 'შეგიძლიათ მსუბუქი საოჯახო საქმეების კეთება (მტვრის გადაწმენდა, ჭურჭლის გარეცხვა)?' },
+    { id: 'dasi7', num: '7', pts: 3.5, text: 'შეგიძლიათ საშუალო სირთულის საოჯახო საქმეების კეთება (მტვერსასრუტის გამოყენება, პროდუქტების ტარება)?' },
+    { id: 'dasi8', num: '8', pts: 8, text: 'შეგიძლიათ მძიმე საოჯახო საქმეების კეთება (იატაკის ხეხვა, ავეჯის გადაადგილება)?' },
+    { id: 'dasi9', num: '9', pts: 4.5, text: 'შეგიძლიათ ეზოს სამუშაოების კეთება (ფოთლების აკრეფა, სარეველას ამოძრობა, ბალახის ხელის მანქანით მოჭრა)?' },
+    { id: 'dasi10', num: '10', pts: 5.25, text: 'შეგიძლიათ მონაწილეობა ოჯახურ შეკრებაში (დაახლოებით 2–3 საათი — ჯდომა/დგომა, საუბარი, ჭამა და ბავშვებთან მარტივი თამაშები)?' },
+    { id: 'dasi11', num: '11', pts: 6, text: 'შეგიძლიათ მონაწილეობა საშუალო ინტენსივობის გართობით აქტივობებში (გოლფი, ბოულინგი, ცეკვა, წყვილებში ტენისი, ბურთის სროლა)?' },
+    { id: 'dasi12', num: '12', pts: 7.5, text: 'შეგიძლიათ მონაწილეობა მაღალი ინტენსივობის სპორტში (ცურვა, ტენისი ერთზე ერთში, ფეხბურთი, კალათბურთი, თხილამურები)?' }
   ];
 
   // 12 Modern Anesthesiology Annex Questions (A1–A12)
@@ -1135,6 +1174,9 @@
       },
       officialAnswers: {}, // { q1: 'yes'|'no', q1_a: 'yes'|'no', ... }
       snaqAnswers: {},     // { snaq1: 'yes'|'no', ... }
+      dasiAnswers: {},     // { dasi1: 'yes'|'no', ... } patient's answers, signed
+      dasiStatus: '',      // '' | 'skipped' = left without an answer
+      clinicianDasi: {},   // answers added or corrected by the clinician, not part of the signature
       modernAnswers: {},     // { m1_mets: 'yes'|'no'|'unknown', ... }
       modernChips: {},       // { m9_anticoag: ['aspirin'], ... }
       modernLastDose: {},    // { m9_anticoag: 'yesterday', ... } (fallback / single-dose)
@@ -1212,6 +1254,7 @@
 
   // Deterministic lightweight hash (FNV-1a 64-bit hex-like) for signature payload binding.
   // Card no., ward no. and department are not included: staff fill them in after the patient has signed.
+  // DASI answers are included only when there are any, so signatures made before v0.47 stay valid.
   function computePayloadHash(s) {
     const payload = JSON.stringify(canonicalize({
       v: SCHEMA_VERSION,
@@ -1225,7 +1268,7 @@
         visitTime: s.patient.visitTime || '',
         weight: s.patient.weight,
         height: s.patient.height,
-        npoAcknowledged: s.patient.npoAcknowledged
+        npoAcknowledged: true // constant: the tick is made after signing; keeps older signatures valid
       },
       officialAnswers: s.officialAnswers,
       snaqAnswers: s.snaqAnswers,
@@ -1234,7 +1277,8 @@
       modernLastDose: s.modernLastDose,
       modernChipLastDose: s.modernChipLastDose || {},
       texts: s.texts,
-      gyn: s.gyn
+      gyn: s.gyn,
+      dasiAnswers: Object.keys(s.dasiAnswers || {}).length ? s.dasiAnswers : undefined
     }));
     let h1 = 0x811c9dc5;
     let h2 = 0xcbf29ce4;
@@ -1312,6 +1356,7 @@
     if (Object.keys(s.officialAnswers || {}).length > 0) return true;
     if (Object.keys(s.snaqAnswers || {}).length > 0) return true;
     if (Object.keys(s.modernAnswers || {}).length > 0) return true;
+    if (Object.keys(s.dasiAnswers || {}).length > 0) return true;
     if (Object.keys(s.texts || {}).some(k => String(s.texts[k] || '').trim())) return true;
     if (s.gyn && (s.gyn.lastCycle || s.gyn.pregnant || s.gyn.lactating)) return true;
     if (s.signature && (s.signature.dataUrl || s.signature.valid)) return true;
@@ -1354,6 +1399,11 @@
     ['officialAnswers', 'snaqAnswers', 'modernAnswers', 'modernLastDose', 'modernChipLastDose'].forEach(k => {
       s[k] = cleanMap(s[k], v => typeof v === 'string');
     });
+    ['dasiAnswers', 'clinicianDasi'].forEach(k => {
+      s[k] = cleanMap(s[k], v => v === 'yes' || v === 'no');
+      Object.keys(s[k]).forEach(id => { if (!DASI_ITEMS.some(i => i.id === id)) delete s[k][id]; });
+    });
+    s.dasiStatus = s.dasiStatus === 'skipped' ? 'skipped' : '';
     s.texts = cleanMap(s.texts, isScalar);
     Object.keys(s.texts).forEach(k => { s.texts[k] = String(s.texts[k]); });
     s.modernChips = cleanMap(s.modernChips, Array.isArray);
@@ -1945,10 +1995,10 @@
 
     if (checkStep(6)) {
       if (!state.patient.npoAcknowledged) {
-        missing.push({ step: 6, id: 'card_npo', label: 'უზმოობის წესის გაცნობა' });
+        missing.push({ step: STEP_NPO, id: 'card_npo', label: 'უზმოობის წესის გაცნობა' });
       }
       if (!state.signature.valid) {
-        missing.push({ step: 6, id: 'card_sig', label: 'პაციენტის ხელმოწერა' });
+        missing.push({ step: STEP_SIGN, id: 'card_sig', label: 'პაციენტის ხელმოწერა' });
       }
     }
     return missing;
@@ -2089,20 +2139,28 @@
     if (age >= 61) vteReasons.push(`ასაკი ${age} (≥61)`);
     if (c.thrombophiliaConfirmed === true) vteReasons.push('დადასტურებული თრომბოფილია (+3)');
 
-    // RCRI
-    const rcriReasons = [];
-    if (age >= 65) rcriReasons.push(`ასაკი ${age} (≥65)`);
-    if (o.q1 === 'yes') rcriReasons.push('№1 ტკივილი გულის არეში');
-    if (o.q2 === 'yes') rcriReasons.push('№2 ქოშინი');
-    if (o.q3 === 'yes') rcriReasons.push('№3 არითმია');
-    if (o.q4 === 'yes') rcriReasons.push('№4 ჰიპერტენზია');
-    if (o.q5 === 'yes') rcriReasons.push('№5 გულ-სისხლძარღვთა ანამნეზი');
-    if (o.q19 === 'yes') rcriReasons.push('№19 თირკმლის დაავადება');
-    if (o.q26 === 'yes') rcriReasons.push('№26 დიაბეტი');
-    if (m.m1_mets === 'no' || m.m1_mets === 'unknown') rcriReasons.push(m.m1_mets === 'unknown' ? 'A1 დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი)' : 'A1 დატვირთვის ამტანობა <4 METs');
-    if (m.m2_cied === 'yes') rcriReasons.push('A2 CIED / სტენტი / სარქველი');
-    if (activeChip('m4_neuro', 'stroke_tia')) rcriReasons.push('A4 ინსულტი / TIA');
-    if (patientReportsInsulin()) rcriReasons.push('A10 ინსულინოთერაპია');
+    // Cardiac risk markers shared by RCRI and DASI; A1 (stairs) sits between the two lists
+    const cardiacReasons = [];
+    const cardiacReasons2 = [];
+    if (age >= 65) cardiacReasons.push(`ასაკი ${age} (≥65)`);
+    if (o.q1 === 'yes') cardiacReasons.push('№1 ტკივილი გულის არეში');
+    if (o.q2 === 'yes') cardiacReasons.push('№2 ქოშინი');
+    if (o.q3 === 'yes') cardiacReasons.push('№3 არითმია');
+    if (o.q4 === 'yes') cardiacReasons.push('№4 ჰიპერტენზია');
+    if (o.q5 === 'yes') cardiacReasons.push('№5 გულ-სისხლძარღვთა ანამნეზი');
+    if (o.q19 === 'yes') cardiacReasons.push('№19 თირკმლის დაავადება');
+    if (o.q26 === 'yes') cardiacReasons.push('№26 დიაბეტი');
+    const stairsReasons = [];
+    if (m.m1_mets === 'no' || m.m1_mets === 'unknown') stairsReasons.push(m.m1_mets === 'unknown' ? 'A1 დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი)' : 'A1 დატვირთვის ამტანობა <4 METs');
+    if (m.m2_cied === 'yes') cardiacReasons2.push('A2 CIED / სტენტი / სარქველი');
+    if (activeChip('m4_neuro', 'stroke_tia')) cardiacReasons2.push('A4 ინსულტი / TIA');
+    if (patientReportsInsulin()) cardiacReasons2.push('A10 ინსულინოთერაპია');
+    const rcriReasons = [...cardiacReasons, ...stairsReasons, ...cardiacReasons2];
+
+    // DASI: recommended when there is a cardiac risk marker (or smoking) and the patient cannot, or did not try to, climb two floors
+    const dasiRisk = [...cardiacReasons, ...cardiacReasons2, ...(o.q39 === 'yes' ? ['№39 თამბაქოს მოწევა'] : [])];
+    const dasiReasons = stairsReasons.length && dasiRisk.length ? [...stairsReasons, ...dasiRisk] : [];
+    const dasiAnswered = Object.keys(state.dasiAnswers).length + Object.keys(state.clinicianDasi).length > 0;
 
     // STOP-Bang
     const stopBangReasons = [];
@@ -2134,6 +2192,7 @@
       asa:      { key: 'asa',      name: 'ASA-PS',            alwaysOn: true,  triggered: true,                       manual: false,                active: true,                                              reasons: ['სავალდებულოა ყველა პაციენტისთვის'] },
       apfel:    { key: 'apfel',    name: 'Apfel PONV',        alwaysOn: true,  triggered: true,                       manual: false,                active: true,                                              reasons: ['ზოგადი ანესთეზიის სტანდარტი (3/4 პაციენტიდან)'] },
       rcri:     { key: 'rcri',     name: 'RCRI (გული)',       alwaysOn: false, triggered: rcriReasons.length > 0,     manual: Boolean(manual.rcri), active: rcriReasons.length > 0 || Boolean(manual.rcri),    reasons: rcriReasons },
+      dasi:     { key: 'dasi',     name: 'DASI (ამტანობა)',   alwaysOn: false, triggered: dasiReasons.length > 0,     manual: Boolean(manual.dasi), active: dasiReasons.length > 0 || Boolean(manual.dasi) || dasiAnswered, reasons: dasiReasons, reasonLabel: 'რეკომენდებულია' },
       ariscat:  { key: 'ariscat',  name: 'ARISCAT (ფილტვი)',  alwaysOn: false, triggered: ariscatReasons.length > 0,  manual: Boolean(manual.ariscat), active: ariscatReasons.length > 0 || Boolean(manual.ariscat), reasons: ariscatReasons },
       vte:      { key: 'vte',      name: 'Caprini / VTE',     alwaysOn: false, triggered: vteReasons.length > 0,      manual: Boolean(manual.vte),  active: vteReasons.length > 0 || Boolean(manual.vte) || c.vteSurgeryBand !== null || c.thrombophiliaConfirmed === true, reasons: vteReasons },
       stopBang: { key: 'stopBang', name: 'STOP-Bang (OSA)',   alwaysOn: false, triggered: stopBangReasons.length > 0, manual: Boolean(manual.stopBang), active: stopBangReasons.length > 0 || Boolean(manual.stopBang), reasons: stopBangReasons },
@@ -2717,6 +2776,34 @@
       missingFields: [],
       label: `CFS ${v} / 9 — ${risk}`
     };
+  }
+
+  // The clinician's answer, when there is one, replaces the patient's
+  function dasiAnswer(id) {
+    return state.clinicianDasi[id] || state.dasiAnswers[id] || '';
+  }
+
+  // DASI: scored only when all 12 are answered. AHA/ACC 2024 cut-off for further assessment: <= 34
+  function calcDASI() {
+    const base = { model: 'DASI', version: 'ფიზიკური ამტანობა, კლინიკის ვერსია', score: null, level: null, rec: '', usedFactors: [], missingFields: [] };
+    if (!getScaleTriggers().dasi.active) {
+      return Object.assign(base, { status: 'not_indicated', label: 'რეკომენდებულია, თუ გულის რისკია და 2 სართულზე ასვლა უჭირს' });
+    }
+    const answered = DASI_ITEMS.filter(i => dasiAnswer(i.id)).length;
+    if (answered < DASI_ITEMS.length) {
+      const label = answered ? `არასრულია, ${answered}/${DASI_ITEMS.length}` : (state.dasiStatus === 'skipped' ? 'პაციენტმა გამოტოვა' : 'არ არის შევსებული');
+      return Object.assign(base, { status: 'incomplete', label });
+    }
+    const sum = DASI_ITEMS.reduce((acc, i) => acc + (dasiAnswer(i.id) === 'yes' ? i.pts : 0), 0);
+    const score = Math.round(sum * 100) / 100;
+    const reduced = score <= 34;
+    return Object.assign(base, {
+      status: 'complete',
+      score,
+      level: reduced ? 'moderate' : 'low',
+      rec: reduced ? 'განიხილეთ დამატებითი შეფასება (მაგ. BNP/NT-proBNP) ასაკისა და სხვა რისკების გათვალისწინებით' : '',
+      label: `DASI ${score} / 58.2 — ${reduced ? 'ფიზიკური ამტანობა დაქვეითებულია (≤34)' : '34-ზე მეტი'}`
+    });
   }
 
   // Mini-Cog: recalled words 0-3 + clock 0 or 2. Total 0-2 = higher likelihood of cognitive impairment
@@ -3480,23 +3567,39 @@
     return html;
   }
 
-  function renderStep6ReviewAndSign() {
-    const missingBeforeSign = getMissingItems().filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
+  // Optional: "next" always goes on, and the answers never count among the missing questions
+  function renderDasiStep() {
     return `
-      <div class="space-y-4">
+      <div id="card_dasi" class="bg-white rounded-2xl border border-teal-200 p-4 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-lg font-bold text-teal-900 leading-snug">როგორ იტანთ ფიზიკურ დატვირთვას?</h2>
+          <p class="text-base text-slate-600 mt-0.5">ეს 12 მოკლე კითხვა დააზუსტებს თქვენს პასუხს კიბეზე ასვლის შესახებ და ექიმს დაეხმარება. შევსება სასურველია.</p>
+        </div>
+        ${DASI_ITEMS.map(item => `
+          <div id="card_${item.id}" class="q-row pt-3 border-t border-slate-200">
+            <div class="q-text text-base font-medium text-slate-900 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(item.text)}</div>
+            ${renderYNControl('dasi', item.id, state.dasiAnswers[item.id] || '', false)}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderNpoStep() {
+    return `
+      <div>
         <!-- ASA/ESAIC 8-6-2 Fasting Information Card with 4 Color-Coded Illustrations -->
-        <div id="card_npo" class="bg-[#F6F6F6] rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3">
+        <div id="card_npo" class="bg-[#F6F6F6] rounded-2xl border border-[#E0E0E0] p-3 shadow-sm space-y-2">
           <div class="head-row">
             <div class="head-text flex items-start gap-2">
               <i data-lucide="clock" class="w-5 h-5 text-[#C8102E] shrink-0"></i>
               <h2 class="text-base font-bold text-[#111111] leading-snug">ოპერაციის წინ კვებისა და სითხის წესები (ASA / ESAIC 8–6–2)</h2>
             </div>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-[#111111] border border-[#E0E0E0] shrink-0">საინფორმაციო</span>
           </div>
-          <p class="text-sm text-slate-600">გეგმიური ოპერაციის უსაფრთხოდ ჩასატარებლად გთხოვთ გაეცნოთ და დაიცვათ შემდეგი ვადები:</p>
+          <p class="text-sm text-slate-600">გთხოვთ, დაიცვათ ეს ვადები:</p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="flex items-start gap-3 p-2.5 rounded-xl border border-red-200 bg-white shadow-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex items-start gap-3 p-2 rounded-xl border border-red-200 bg-white shadow-sm">
               <img src="assets/fasting_8h_heavy.jpg" alt="ხინკალი და მწვადი" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
                 <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ 8 საათით ადრე</span>
@@ -3505,7 +3608,7 @@
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2.5 rounded-xl border border-amber-200 bg-white shadow-sm">
+            <div class="flex items-start gap-3 p-2 rounded-xl border border-amber-200 bg-white shadow-sm">
               <img src="assets/fasting_6h_light.jpg" alt="ტოსტის პური, ფაფა და რძე" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
                 <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ 6 საათით ადრე</span>
@@ -3514,7 +3617,7 @@
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2.5 rounded-xl border border-sky-200 bg-white shadow-sm">
+            <div class="flex items-start gap-3 p-2 rounded-xl border border-sky-200 bg-white shadow-sm">
               <img src="assets/fasting_2h_clear.jpg" alt="სუფთა წყალი და გამჭვირვალე ჩაი" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
                 <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ 2 საათით ადრე</span>
@@ -3523,22 +3626,29 @@
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2.5 rounded-xl border border-teal-200 bg-white shadow-sm">
+            <div class="flex items-start gap-3 p-2 rounded-xl border border-teal-200 bg-white shadow-sm">
               <img src="assets/fasting_meds.jpg" alt="მედიკამენტები მცირე ყლუპ წყალთან" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
                 <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 mb-0.5">ყოველდღიური წამლები</span>
                 <p class="text-sm font-bold text-slate-900">მცირე ყლუპ წყალთან ერთად</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">ექიმთან შეთანხმებით დასაშვებია მცირე ყლუპ წყალთან</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">მხოლოდ ექიმთან შეთანხმებით</p>
               </div>
             </div>
           </div>
 
-          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
+          <label id="card_npo_tick" class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
             <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="w-6 h-6 accent-[#111111] rounded shrink-0" />
             <span class="text-[15px] font-semibold text-slate-800">გავეცანი ოპერაციის წინ კვებისა და სითხის მიღების (8–6–2) წესებს და გავითვალისწინებ.</span>
           </label>
         </div>
+      </div>
+    `;
+  }
 
+  function renderSignStep() {
+    const missingBeforeSign = getMissingItems().filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
+    return `
+      <div class="space-y-4">
         <!-- Pre-Sign Review Status -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <h3 class="text-base font-bold text-slate-900">ხელმოწერამდე გადამოწმება</h3>
@@ -3553,7 +3663,7 @@
           ` : `
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 font-semibold flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-              ყველა ძირითადი და დამატებითი კითხვა შევსებულია. შეგიძლიათ მოაწეროთ ხელი.
+              ყველა სავალდებულო კითხვა შევსებულია. შეგიძლიათ მოაწეროთ ხელი.
             </div>
           `}
         </div>
@@ -3576,17 +3686,12 @@
 
           <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden relative">
             <canvas id="sigCanvas" class="w-full h-36 block bg-white"></canvas>
-            <div id="sigPlaceholder" class="${state.signature.dataUrl ? 'hidden' : ''} pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-slate-600">
+            <div id="sigPlaceholder" class="${state.signature.dataUrl ? 'hidden' : ''} pointer-events-none absolute inset-0 flex items-center justify-center text-center px-4 text-sm text-slate-600">
               მოაწერეთ ხელი თითით ან კურსორით
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-600">
-            <span id="sigStatusText">${state.signature.valid ? `დადასტურებულია • კოდი: ${state.signature.signedPayloadHash}` : 'ხელმოწერა არ არის დადასტურებული'}</span>
-            <button id="btnConfirmSig" type="button" class="px-4 py-2.5 rounded-xl bg-[#111111] text-white font-semibold text-sm hover:bg-[#262626]">
-              ხელმოწერის დადასტურება
-            </button>
-          </div>
+          <p id="sigStatusText" class="text-[13px] text-slate-600">${state.signature.valid ? `დადასტურებულია • კოდი: ${state.signature.signedPayloadHash}` : ''}</p>
         </div>
       </div>
     `;
@@ -3699,6 +3804,32 @@
     `;
   }
 
+  // All 12 answered by the patient: the list is folded. Otherwise it is open for the clinician to fill in
+  function renderDasiAnswers() {
+    const isOpen = Object.keys(state.clinicianDasi).length > 0 || DASI_ITEMS.some(i => !state.dasiAnswers[i.id]);
+    return `
+      <details ${isOpen ? 'open' : ''}>
+        <summary class="text-xs font-semibold text-slate-600 py-1 cursor-pointer">12 კითხვა და პასუხი</summary>
+        ${DASI_ITEMS.map(item => {
+          const val = dasiAnswer(item.id);
+          const patientVal = state.dasiAnswers[item.id];
+          const changed = patientVal && val !== patientVal;
+          return `
+            <div class="clin-row py-1.5 border-b border-slate-100 last:border-0">
+              <span class="text-[13px] text-slate-700">${item.num}. ${esc(item.text)}${changed ? ` <span class="text-xs text-amber-700 font-medium">(პაციენტი: ${patientVal === 'yes' ? 'დიახ' : 'არა'})</span>` : ''}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-clin-dasi="${item.id}" data-val="yes" data-active="${val === 'yes' ? 'true' : ''}"
+                  class="clin-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">დიახ</button>
+                <button type="button" data-clin-dasi="${item.id}" data-val="no" data-active="${val === 'no' ? 'false' : ''}"
+                  class="clin-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">არა</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </details>
+    `;
+  }
+
   function renderInlineCalcCards(triggers, results) {
     const c = state.clinician;
     const m = state.modernAnswers;
@@ -3786,6 +3917,11 @@
         ${renderClinToggle('creatinineOver2', 'კრეატინინი > 2.0 მგ/დლ')}
         ${renderClinToggle('highRiskSurgery', 'მაღალი რისკის ოპერაცია (RCRI)')}
       `));
+    }
+
+    // DASI (recommended or manual)
+    if (triggers.dasi.active) {
+      cards.push(wrapCard(triggers.dasi, results.dasi, renderDasiAnswers()));
     }
 
     // 4. ARISCAT (Triggered or manual)
@@ -3924,6 +4060,7 @@
       [triggers.asa, results.asa],
       [triggers.apfel, results.apfel],
       [triggers.rcri, results.rcri],
+      [triggers.dasi, results.dasi],
       [triggers.ariscat, results.ariscat],
       [triggers.vte, results.vte],
       [triggers.stopBang, results.stopBang],
@@ -4661,7 +4798,7 @@
     const asaStripBadge = asa.status === 'complete'
       ? `ASA ${asa.score}`
       : (asa.status === 'auto' ? `ASA ${asa.score} (ავტო)` : 'ASA: არასრულია');
-    const resultsObj = { asa, rcri, apfel, stopBang, obese, vte, ariscat, cfs, miniCog };
+    const resultsObj = { asa, rcri, dasi: calcDASI(), apfel, stopBang, obese, vte, ariscat, cfs, miniCog };
     const activeRec = activeQueueId ? queueRecords.find(r => r.id === activeQueueId) : null;
     const isReviewed = activeRec && activeRec.reviewStatus === 'reviewed';
     const detailVisitLbl = formatVisitLabel(state.patient);
@@ -4906,6 +5043,7 @@
       [trigs.asa, calcASA()],
       [trigs.apfel, calcApfel()],
       [trigs.rcri, calcRCRI()],
+      [trigs.dasi, calcDASI()],
       [trigs.ariscat, calcARISCAT()],
       [trigs.vte, calcVTEScreen()],
       [trigs.stopBang, calcStopBang()],
@@ -5124,6 +5262,7 @@
         [trigs.asa, calcASA()],
         [trigs.apfel, calcApfel()],
         [trigs.rcri, calcRCRI()],
+        [trigs.dasi, calcDASI()],
         [trigs.ariscat, calcARISCAT()],
         [trigs.vte, calcVTEScreen()],
         [trigs.stopBang, calcStopBang()],
@@ -5176,6 +5315,30 @@
             ` : ''}
           </tbody>
         </table>
+
+        ${DASI_ITEMS.some(i => dasiAnswer(i.id)) ? `
+          <table style="font-size:9.5px;margin-bottom:8px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="width:36px;">№</th>
+                <th>DASI — ფიზიკური ამტანობა</th>
+                <th style="width:150px;">პასუხი</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DASI_ITEMS.map(i => {
+                const val = dasiAnswer(i.id);
+                return `
+                  <tr>
+                    <td style="text-align:center;font-weight:bold;">${i.num}</td>
+                    <td>${esc(i.text)}</td>
+                    <td><strong>${val === 'yes' ? 'დიახ' : (val === 'no' ? 'არა' : '—')}</strong>${state.clinicianDasi[i.id] ? ` <span style="font-size:8.5px;">(ექიმი${state.dasiAnswers[i.id] ? `; პაციენტი: ${state.dasiAnswers[i.id] === 'yes' ? 'დიახ' : 'არა'}` : ''})</span>` : ''}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        ` : ''}
 
         <div style="font-size:9px;margin-bottom:6px;padding:4px 6px;border:1px solid #cbd5e1;background:#f8fafc;">
           <strong>SNAQ ნუტრიციული სკრინი:</strong> ${esc(snaq.label)}${snaq.ageNote ? '<br/><span style="color:#92400e;">' + esc(snaq.ageNote) + '</span>' : ''}
@@ -5240,9 +5403,13 @@
   }
 
   // ==================== SIGNATURE CANVAS ====================
+  function hasFullStroke() {
+    return state.signature.strokeLengthPx >= 45 && state.signature.strokePoints >= 10 && isValidPngDataUrl(state.signature.dataUrl);
+  }
+
   function confirmSignature() {
-    if (state.signature.strokeLengthPx < 45 || state.signature.strokePoints < 10 || !isValidPngDataUrl(state.signature.dataUrl)) {
-      showToast('გთხოვთ შეასრულოთ სრული ხელმოწერა (მხოლოდ წერტილი საკმარისი არ არის)');
+    if (!hasFullStroke()) {
+      showToast('გთხოვთ, მოაწეროთ ხელი');
       return false;
     }
     const now = new Date();
@@ -5373,15 +5540,6 @@
         render(false);
       };
     }
-
-    const btnConfirm = document.getElementById('btnConfirmSig');
-    if (btnConfirm) {
-      btnConfirm.onclick = () => {
-        if (!confirmSignature()) return;
-        showToast('ხელმოწერა დადასტურებულია');
-        render(false);
-      };
-    }
   }
 
   // ==================== DEMO PATIENT (ISOLATED) ====================
@@ -5483,7 +5641,7 @@
       screenCtx = `${APP_VERSION} • დასრულების ეკრანი`;
     } else {
       const stepMeta = PATIENT_STEPS[state.step] || PATIENT_STEPS[0];
-      screenCtx = `${APP_VERSION} • ნაბიჯი ${state.step + 1}/7 (${stepMeta.short})`;
+      screenCtx = `${APP_VERSION} • ნაბიჯი ${stepMeta.short.split('. ')[0]}/8 (${stepMeta.short})`;
     }
     return `${FEEDBACK_FORM_BASE}?usp=pp_url&${FEEDBACK_CTX_ENTRY}=${encodeURIComponent(screenCtx)}`;
   }
@@ -5514,7 +5672,7 @@
     root.classList.toggle('w-xs', root.clientWidth / k < 330);
     // The header and footer stop growing at 20px (.bar)
     const bar = Math.min(16 * k, 20);
-    root.classList.toggle('no-title', root.clientWidth / bar < 22.4);
+    root.classList.toggle('no-title', root.clientWidth / bar < 25.5);
     root.classList.toggle('h-low', root.clientHeight / bar < 29);
     document.getElementById('btnZoomOut').disabled = idx === 0;
     document.getElementById('btnZoomIn').disabled = idx === TEXT_SCALES.length - 1;
@@ -5603,22 +5761,28 @@
     // Progress & pills
     if (!isClinician && !isDone) {
       const comp = computeCompletion();
-      document.getElementById('stepLabel').textContent = `ნაბიჯი ${state.step + 1} / ${PATIENT_STEPS.length}`;
-      document.getElementById('progressText').textContent = `შევსებულია ${comp.pct}%`;
+      if (state.step === STEP_DASI && !dasiVisible()) state.step = STEP_SIGN;
+      const [curNum, curName] = PATIENT_STEPS[state.step].short.split('. ');
+      const dasiCount = DASI_ITEMS.filter(i => state.dasiAnswers[i.id]).length;
+      const onDasi = state.step === STEP_DASI;
+      document.getElementById('stepLabel').textContent = onDasi ? PATIENT_STEPS[STEP_DASI].title : `ნაბიჯი ${curNum} / 8 · ${curName}`;
+      document.getElementById('progressWord').textContent = onDasi ? 'პასუხი: ' : 'შევსებულია ';
+      document.getElementById('progressText').textContent = onDasi ? `${dasiCount}/${DASI_ITEMS.length}` : `${comp.pct}%`;
       document.getElementById('progressBar').style.width = `${Math.max(8, comp.pct)}%`;
 
       const openSteps = new Set(getMissingItems().map(m => m.step));
-      document.getElementById('stepPills').innerHTML = PATIENT_STEPS.map(st => {
-        const [num, name] = st.short.split('. ');
-        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${st.title}" aria-label="ნაბიჯი ${num}: ${st.title}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}><span class="step-num">${num}</span><span class="step-name">${name}</span></button>`;
+      if (dasiCount < DASI_ITEMS.length && state.dasiStatus !== 'skipped') openSteps.add(STEP_DASI);
+      document.getElementById('stepPills').innerHTML = visibleSteps().map(st => {
+        const [num] = st.short.split('. ');
+        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${st.title}" aria-label="ნაბიჯი ${num}: ${st.title}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}>${num}</button>`;
       }).join('');
 
       // Missing button in footer (replaces old dangerous "All No" button)
-      const stepMissing = getMissingItems(state.step);
+      const stepMissing = openItemsOfStep(state.step);
       const btnMissing = document.getElementById('btnShowMissing');
       const btnMissingText = document.getElementById('btnShowMissingText');
       const quickStatusWrap = document.getElementById('quickStatusWrap');
-      if (stepMissing.length > 0 && state.step > 0 && state.step < 6) {
+      if (stepMissing.length > 0 && state.step > 0 && state.step <= STEP_DASI) {
         btnMissing.classList.remove('hidden');
         btnMissingText.textContent = `დარჩა ${stepMissing.length}`;
         if (quickStatusWrap) {
@@ -5634,7 +5798,7 @@
 
       const btnPrev = document.getElementById('btnPrev');
       btnPrev.disabled = state.step === 0;
-      document.getElementById('btnNextText').textContent = state.step === PATIENT_STEPS.length - 1 ? 'დასრულება' : 'შემდეგი';
+      document.getElementById('btnNextText').textContent = state.step === STEP_NPO ? 'დასრულება' : (state.step === STEP_SIGN && !state.signature.valid ? 'დადასტურება' : 'შემდეგი');
     }
 
     // Main Container
@@ -5647,12 +5811,16 @@
       container.innerHTML = renderStep0();
     } else if (state.step >= 1 && state.step <= 5) {
       container.innerHTML = renderQuestionStep(state.step);
+    } else if (state.step === STEP_DASI) {
+      container.innerHTML = renderDasiStep();
+    } else if (state.step === STEP_SIGN) {
+      container.innerHTML = renderSignStep();
     } else {
-      container.innerHTML = renderStep6ReviewAndSign();
+      container.innerHTML = renderNpoStep();
     }
 
     bindDynamicEvents();
-    if (!isClinician && !isDone && state.step === 6) {
+    if (!isClinician && !isDone && state.step === STEP_SIGN) {
       setupSignatureCanvas();
     }
     renderIcons();
@@ -5703,7 +5871,7 @@
         const comp = computeCompletion();
         const pt = document.getElementById('progressText');
         const pb = document.getElementById('progressBar');
-        if (pt) pt.textContent = `შევსებულია ${comp.pct}%`;
+        if (pt) pt.textContent = `${comp.pct}%`;
         if (pb) pb.style.width = `${Math.max(8, comp.pct)}%`;
         if (key === 'age' || key === 'weight' || key === 'height') {
           const dv = validateDemographics(state.patient);
@@ -5739,6 +5907,7 @@
         const val = btn.getAttribute('data-yn-val');
         if (type === 'official') state.officialAnswers[id] = val;
         else if (type === 'snaq') state.snaqAnswers[id] = val;
+        else if (type === 'dasi') state.dasiAnswers[id] = val;
         else if (type === 'modern') state.modernAnswers[id] = val;
         else if (type === 'gyn') state.gyn[id] = val;
         clearDependentData(type, id, val);
@@ -5820,7 +5989,6 @@
     if (chkNpo) {
       chkNpo.onchange = () => {
         state.patient.npoAcknowledged = chkNpo.checked;
-        invalidateSignatureIfEdited();
         saveState();
         render(false);
       };
@@ -5839,6 +6007,7 @@
     if (btnBackToEdit) {
       btnBackToEdit.onclick = () => {
         state.patientCompleted = false;
+        state.step = STEP_SIGN;
         saveState();
         render(true);
       };
@@ -6010,6 +6179,19 @@
         const v = Number(btn.getAttribute('data-val'));
         const cur = state.clinician[f];
         state.clinician[f] = cur !== null && Number(cur) === v ? null : v;
+        saveState();
+        syncActiveQueueRecord();
+        render(false);
+      };
+    });
+
+    // Tapping the clinician's own answer again removes it; choosing the patient's answer restores the patient's
+    document.querySelectorAll('[data-clin-dasi]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute('data-clin-dasi');
+        const v = btn.getAttribute('data-val');
+        if (state.clinicianDasi[id] === v || state.dasiAnswers[id] === v) delete state.clinicianDasi[id];
+        else state.clinicianDasi[id] = v;
         saveState();
         syncActiveQueueRecord();
         render(false);
@@ -6279,14 +6461,14 @@
   document.getElementById('btnPrev').onclick = () => {
     if (isDoubleStepTap()) return;
     if (state.step > 0) {
-      state.step -= 1;
+      state.step = neighbourStep(-1);
       saveState();
       render(true);
     }
   };
 
   document.getElementById('btnShowMissing').onclick = () => {
-    const stepMissing = getMissingItems(state.step);
+    const stepMissing = openItemsOfStep(state.step);
     if (stepMissing.length > 0) jumpToItem(stepMissing[0]);
   };
 
@@ -6295,46 +6477,61 @@
     const first = getMissingItems().find(m => m.id !== 'card_npo' && m.id !== 'card_sig');
     if (first) jumpToItem(first);
   };
-  document.getElementById('btnForceComplete').onclick = () => {
-    document.getElementById('incompleteModal').classList.add('hidden');
-    state.patientCompleted = true;
-    upsertCurrentPatientIntoQueue();
+  function goToStep(step) {
+    state.step = step;
     saveState();
     render(true);
+  }
+
+  function signAndContinue() {
+    if (!confirmSignature()) {
+      jumpToItem({ step: STEP_SIGN, id: 'card_sig' });
+      return;
+    }
+    // Saved to the calendar already here: a patient may stop after signing
+    upsertCurrentPatientIntoQueue();
+    goToStep(STEP_NPO);
+  }
+
+  document.getElementById('btnForceComplete').onclick = () => {
+    document.getElementById('incompleteModal').classList.add('hidden');
+    signAndContinue();
   };
 
   document.getElementById('btnNext').onclick = () => {
     if (isDoubleStepTap()) return;
-    if (state.step < PATIENT_STEPS.length - 1) {
-      state.step += 1;
-      saveState();
-      render(true);
-    } else {
-      if (!state.patient.npoAcknowledged) {
-        showToast('გთხოვთ მონიშნოთ უზმოობის წესების გაცნობა');
-        jumpToItem({ step: 6, id: 'card_npo' });
-        return;
-      }
-      if (!state.signature.valid) {
-        // Auto-confirm valid drawn stroke so patient doesn't need two taps
-        if (!confirmSignature()) {
-          jumpToItem({ step: 6, id: 'card_sig' });
-          return;
-        }
-      }
+    if (state.step === STEP_DASI) {
+      state.dasiStatus = Object.keys(state.dasiAnswers).length ? '' : 'skipped';
+    }
+    if (state.step === STEP_SIGN && !state.signature.valid) {
       const missingBeforeSign = getMissingItems().filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
-      if (missingBeforeSign.length > 0) {
-        const cntEl = document.getElementById('incompleteModalCount');
-        if (cntEl) cntEl.textContent = String(missingBeforeSign.length);
+      if (hasFullStroke() && missingBeforeSign.length > 0) {
+        document.getElementById('incompleteModalCount').textContent = String(missingBeforeSign.length);
         document.getElementById('incompleteModal').classList.remove('hidden');
         renderIcons();
         return;
       }
-      state.patientCompleted = true;
-      upsertCurrentPatientIntoQueue();
-      saveState();
-      render(true);
+      signAndContinue();
+      return;
     }
+    if (state.step !== STEP_NPO) {
+      goToStep(neighbourStep(1));
+      return;
+    }
+    if (!state.patient.npoAcknowledged) {
+      showToast('გთხოვთ მონიშნოთ უზმოობის წესების გაცნობა');
+      jumpToItem({ step: STEP_NPO, id: 'card_npo_tick' });
+      return;
+    }
+    if (!state.signature.valid) {
+      showToast('გთხოვთ, დაადასტუროთ ხელმოწერა');
+      jumpToItem({ step: STEP_SIGN, id: 'card_sig' });
+      return;
+    }
+    state.patientCompleted = true;
+    upsertCurrentPatientIntoQueue();
+    saveState();
+    render(true);
   };
 
   // Expose testable API for automated clinical & integrity verification
@@ -6362,6 +6559,7 @@
     calcVTEScreen,
     calcCFS,
     calcMiniCog,
+    calcDASI,
     renderInlineCalcCards,
     calcASA,
     calcSNAQ,
@@ -6382,7 +6580,10 @@
     renderStep0,
     applyUrlParams,
     renderQuestionStep,
-    renderStep6ReviewAndSign,
+    renderDasiStep,
+    renderSignStep,
+    renderNpoStep,
+    visibleSteps,
     renderClinicianDashboard,
     renderClinicianQueue,
     computeTriageSummary,
@@ -6400,6 +6601,7 @@
     ICONS,
     OFFICIAL_ITEMS,
     SNAQ_ITEMS,
+    DASI_ITEMS,
     MODERN_ITEMS,
     LAST_DOSE_OPTIONS
   };

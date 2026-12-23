@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.46)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.47)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -550,7 +550,6 @@
     .step-btn:hover { border-color: #111111; }
     .step-btn[data-done="yes"] { background-color: #E9E9E9; border-color: #E9E9E9; color: #111111; }
     .step-btn[aria-current="step"] { background-color: #111111; border-color: #111111; color: #ffffff; }
-    .step-name { display: none; }
     .ft-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.625em; }
     .ft-btn { min-height: 3em; padding: 0 1em; border-radius: 0.75em; font-weight: 600; white-space: nowrap; }
     .ft-btn svg { width: 1.1em; height: 1.1em; flex-shrink: 0; }
@@ -562,14 +561,11 @@
     .w-sm .hdr-label { display: inline; }
     .w-sm .max-w-2xl .hdr-label-wide { display: none; }
     .w-sm .zoom-btn { width: 2.75em; }
-    .w-sm .step-name { display: inline; }
-    .w-sm .step-num { display: none; }
-    .w-sm .step-btn { flex: 1 1 auto; font-size: 0.75em; }
     /* Small screens: the pink banner already has the feedback link */
     html:not(.w-sm) .is-hosted #btnFeedback { display: none; }
     .no-title .hdr-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .no-title .hdr-tools { flex: 1 1 auto; justify-content: flex-end; }
-    .w-xs .ft-btn svg { display: none; }
+    .w-xs .ft-btn svg, .w-xs #progressWord { display: none; }
     .w-xs #mainWrap { padding-left: 8px; padding-right: 8px; }
     .w-xs #stepContainer .p-4, .w-xs #stepContainer .p-5 { padding: 12px; }
     .w-xs #btnOpenClinicianFromDone svg { display: none; }
@@ -681,7 +677,7 @@
       <div id="patientProgressWrap" class="mt-2">
         <div class="hdr-meta mb-1">
           <span id="stepLabel" class="font-bold text-[#111111]">ნაბიჯი 1 / 7</span>
-          <span id="progressText">შევსებულია 0%</span>
+          <span><span id="progressWord">შევსებულია </span><span id="progressText">0%</span></span>
         </div>
         <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
           <div id="progressBar" class="h-full bg-[#C8102E] transition-all duration-300 rounded-full" style="width: 14%"></div>
@@ -703,7 +699,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.46</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.47</span></span>
     </div>
   </main>
 
@@ -770,9 +766,9 @@
         <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
         <h3 class="text-lg font-bold text-slate-900">შეუვსებელი კითხვები</h3>
       </div>
-      <p class="text-base text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც დაასრულოთ?</p>
+      <p class="text-base text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც გააგრძელოთ?</p>
       <div class="flex flex-wrap justify-end gap-2 pt-2">
-        <button id="btnForceComplete" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">მაინც დასრულება</button>
+        <button id="btnForceComplete" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">მაინც გაგრძელება</button>
         <button id="btnGoMissingFromModal" type="button" class="px-4 py-2.5 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-[#262626]">გამოტოვებულზე გადასვლა</button>
       </div>
     </div>
@@ -794,7 +790,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.46';
+  const APP_VERSION = 'v0.47';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -859,8 +855,35 @@
     { id: 3, short: '4. ორგანოები', title: 'საჭმლის მომნელებელი, თირკმელი და სხვა სისტემები' },
     { id: 4, short: '5. მედიკამენტები', title: 'ალერგიები, მედიკამენტები და წინა ანესთეზია' },
     { id: 5, short: '6. კვება/ჩვევები', title: 'კვება (SNAQ), ჩვევები და გინეკოლოგია' },
-    { id: 6, short: '7. გადამოწმება', title: 'უზმოობის წესი, გადამოწმება და ხელმოწერა' }
+    { id: 6, short: '6+. დამატებითი', title: 'დამატებითი კითხვები' },
+    { id: 7, short: '7. ხელმოწერა', title: 'გადამოწმება და ხელმოწერა' },
+    { id: 8, short: '8. კვების წესი', title: 'კვებისა და სითხის წესები ოპერაციის წინ' }
   ];
+  const STEP_DASI = 6;
+  const STEP_SIGN = 7;
+  const STEP_NPO = 8;
+
+  // Step 6+ exists only for the patients who are offered DASI; the counter stays "of 8" for everyone
+  function dasiVisible() {
+    return getScaleTriggers().dasi.triggered || Object.keys(state.dasiAnswers).length > 0;
+  }
+
+  function visibleSteps() {
+    return PATIENT_STEPS.filter(st => st.id !== STEP_DASI || dasiVisible());
+  }
+
+  function neighbourStep(delta) {
+    const steps = visibleSteps();
+    const next = steps[steps.findIndex(st => st.id === state.step) + delta];
+    return next ? next.id : state.step;
+  }
+
+  // Open items of one step. DASI counts only here, once it has been started: it never blocks the signature
+  function openItemsOfStep(step) {
+    if (step !== STEP_DASI) return getMissingItems(step);
+    const left = DASI_ITEMS.filter(i => !state.dasiAnswers[i.id]).map(i => ({ step, id: `card_${i.id}`, label: `DASI №${i.num}` }));
+    return left.length < DASI_ITEMS.length ? left : [];
+  }
 
   // Official Form IV-300-7/a exact 43 questions + 17 sub-questions (100% preserved, strictly Yes/No only)
   // alwaysShowSubs: true for q8 (vision) and q9 (oral/dentures) per hybrid sub-question architecture
@@ -943,6 +966,22 @@
     { id: 'snaq2', num: '2', pts: 2, text: 'უნებლიეთ ხომ არ დაგიკლიათ წონაში 3 კილოზე მეტი ბოლო თვეში' },
     { id: 'snaq3', num: '3', pts: 1, text: 'ბოლო თვეში მადის დაკარგვას ხომ არ შეუწუხებიხართ' },
     { id: 'snaq4', num: '4', pts: 1, text: 'კვებით დანამატებს ან ენერგეტიკულ სასმელებს ხომ არ იღებთ' }
+  ];
+
+  // DASI, the clinic's own Georgian version (item 10 is a family gathering). Offered only to selected patients; sum 58.2
+  const DASI_ITEMS = [
+    { id: 'dasi1', num: '1', pts: 2.75, text: 'შეგიძლიათ საკუთარ თავზე ზრუნვა (ჭამა, ჩაცმა, დაბანა, ტუალეტის გამოყენება)?' },
+    { id: 'dasi2', num: '2', pts: 1.75, text: 'შეგიძლიათ სიარული სახლში, ოთახიდან ოთახში?' },
+    { id: 'dasi3', num: '3', pts: 2.75, text: 'შეგიძლიათ 100–200 მეტრის გავლა სწორ ზედაპირზე?' },
+    { id: 'dasi4', num: '4', pts: 5.5, text: 'შეგიძლიათ 1 სართულზე ასვლა ან აღმართზე სიარული?' },
+    { id: 'dasi5', num: '5', pts: 8, text: 'შეგიძლიათ მოკლე დისტანციაზე სირბილი?' },
+    { id: 'dasi6', num: '6', pts: 2.7, text: 'შეგიძლიათ მსუბუქი საოჯახო საქმეების კეთება (მტვრის გადაწმენდა, ჭურჭლის გარეცხვა)?' },
+    { id: 'dasi7', num: '7', pts: 3.5, text: 'შეგიძლიათ საშუალო სირთულის საოჯახო საქმეების კეთება (მტვერსასრუტის გამოყენება, პროდუქტების ტარება)?' },
+    { id: 'dasi8', num: '8', pts: 8, text: 'შეგიძლიათ მძიმე საოჯახო საქმეების კეთება (იატაკის ხეხვა, ავეჯის გადაადგილება)?' },
+    { id: 'dasi9', num: '9', pts: 4.5, text: 'შეგიძლიათ ეზოს სამუშაოების კეთება (ფოთლების აკრეფა, სარეველას ამოძრობა, ბალახის ხელის მანქანით მოჭრა)?' },
+    { id: 'dasi10', num: '10', pts: 5.25, text: 'შეგიძლიათ მონაწილეობა ოჯახურ შეკრებაში (დაახლოებით 2–3 საათი — ჯდომა/დგომა, საუბარი, ჭამა და ბავშვებთან მარტივი თამაშები)?' },
+    { id: 'dasi11', num: '11', pts: 6, text: 'შეგიძლიათ მონაწილეობა საშუალო ინტენსივობის გართობით აქტივობებში (გოლფი, ბოულინგი, ცეკვა, წყვილებში ტენისი, ბურთის სროლა)?' },
+    { id: 'dasi12', num: '12', pts: 7.5, text: 'შეგიძლიათ მონაწილეობა მაღალი ინტენსივობის სპორტში (ცურვა, ტენისი ერთზე ერთში, ფეხბურთი, კალათბურთი, თხილამურები)?' }
   ];
 
   // 12 Modern Anesthesiology Annex Questions (A1–A12)
@@ -1135,6 +1174,9 @@
       },
       officialAnswers: {}, // { q1: 'yes'|'no', q1_a: 'yes'|'no', ... }
       snaqAnswers: {},     // { snaq1: 'yes'|'no', ... }
+      dasiAnswers: {},     // { dasi1: 'yes'|'no', ... } patient's answers, signed
+      dasiStatus: '',      // '' | 'skipped' = left without an answer
+      clinicianDasi: {},   // answers added or corrected by the clinician, not part of the signature
       modernAnswers: {},     // { m1_mets: 'yes'|'no'|'unknown', ... }
       modernChips: {},       // { m9_anticoag: ['aspirin'], ... }
       modernLastDose: {},    // { m9_anticoag: 'yesterday', ... } (fallback / single-dose)
@@ -1212,6 +1254,7 @@
 
   // Deterministic lightweight hash (FNV-1a 64-bit hex-like) for signature payload binding.
   // Card no., ward no. and department are not included: staff fill them in after the patient has signed.
+  // DASI answers are included only when there are any, so signatures made before v0.47 stay valid.
   function computePayloadHash(s) {
     const payload = JSON.stringify(canonicalize({
       v: SCHEMA_VERSION,
@@ -1225,7 +1268,7 @@
         visitTime: s.patient.visitTime || '',
         weight: s.patient.weight,
         height: s.patient.height,
-        npoAcknowledged: s.patient.npoAcknowledged
+        npoAcknowledged: true // constant: the tick is made after signing; keeps older signatures valid
       },
       officialAnswers: s.officialAnswers,
       snaqAnswers: s.snaqAnswers,
@@ -1234,7 +1277,8 @@
       modernLastDose: s.modernLastDose,
       modernChipLastDose: s.modernChipLastDose || {},
       texts: s.texts,
-      gyn: s.gyn
+      gyn: s.gyn,
+      dasiAnswers: Object.keys(s.dasiAnswers || {}).length ? s.dasiAnswers : undefined
     }));
     let h1 = 0x811c9dc5;
     let h2 = 0xcbf29ce4;
@@ -1312,6 +1356,7 @@
     if (Object.keys(s.officialAnswers || {}).length > 0) return true;
     if (Object.keys(s.snaqAnswers || {}).length > 0) return true;
     if (Object.keys(s.modernAnswers || {}).length > 0) return true;
+    if (Object.keys(s.dasiAnswers || {}).length > 0) return true;
     if (Object.keys(s.texts || {}).some(k => String(s.texts[k] || '').trim())) return true;
     if (s.gyn && (s.gyn.lastCycle || s.gyn.pregnant || s.gyn.lactating)) return true;
     if (s.signature && (s.signature.dataUrl || s.signature.valid)) return true;
@@ -1354,6 +1399,11 @@
     ['officialAnswers', 'snaqAnswers', 'modernAnswers', 'modernLastDose', 'modernChipLastDose'].forEach(k => {
       s[k] = cleanMap(s[k], v => typeof v === 'string');
     });
+    ['dasiAnswers', 'clinicianDasi'].forEach(k => {
+      s[k] = cleanMap(s[k], v => v === 'yes' || v === 'no');
+      Object.keys(s[k]).forEach(id => { if (!DASI_ITEMS.some(i => i.id === id)) delete s[k][id]; });
+    });
+    s.dasiStatus = s.dasiStatus === 'skipped' ? 'skipped' : '';
     s.texts = cleanMap(s.texts, isScalar);
     Object.keys(s.texts).forEach(k => { s.texts[k] = String(s.texts[k]); });
     s.modernChips = cleanMap(s.modernChips, Array.isArray);
@@ -1945,10 +1995,10 @@
 
     if (checkStep(6)) {
       if (!state.patient.npoAcknowledged) {
-        missing.push({ step: 6, id: 'card_npo', label: 'უზმოობის წესის გაცნობა' });
+        missing.push({ step: STEP_NPO, id: 'card_npo', label: 'უზმოობის წესის გაცნობა' });
       }
       if (!state.signature.valid) {
-        missing.push({ step: 6, id: 'card_sig', label: 'პაციენტის ხელმოწერა' });
+        missing.push({ step: STEP_SIGN, id: 'card_sig', label: 'პაციენტის ხელმოწერა' });
       }
     }
     return missing;
@@ -2089,20 +2139,28 @@
     if (age >= 61) vteReasons.push(`ასაკი ${age} (≥61)`);
     if (c.thrombophiliaConfirmed === true) vteReasons.push('დადასტურებული თრომბოფილია (+3)');
 
-    // RCRI
-    const rcriReasons = [];
-    if (age >= 65) rcriReasons.push(`ასაკი ${age} (≥65)`);
-    if (o.q1 === 'yes') rcriReasons.push('№1 ტკივილი გულის არეში');
-    if (o.q2 === 'yes') rcriReasons.push('№2 ქოშინი');
-    if (o.q3 === 'yes') rcriReasons.push('№3 არითმია');
-    if (o.q4 === 'yes') rcriReasons.push('№4 ჰიპერტენზია');
-    if (o.q5 === 'yes') rcriReasons.push('№5 გულ-სისხლძარღვთა ანამნეზი');
-    if (o.q19 === 'yes') rcriReasons.push('№19 თირკმლის დაავადება');
-    if (o.q26 === 'yes') rcriReasons.push('№26 დიაბეტი');
-    if (m.m1_mets === 'no' || m.m1_mets === 'unknown') rcriReasons.push(m.m1_mets === 'unknown' ? 'A1 დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი)' : 'A1 დატვირთვის ამტანობა <4 METs');
-    if (m.m2_cied === 'yes') rcriReasons.push('A2 CIED / სტენტი / სარქველი');
-    if (activeChip('m4_neuro', 'stroke_tia')) rcriReasons.push('A4 ინსულტი / TIA');
-    if (patientReportsInsulin()) rcriReasons.push('A10 ინსულინოთერაპია');
+    // Cardiac risk markers shared by RCRI and DASI; A1 (stairs) sits between the two lists
+    const cardiacReasons = [];
+    const cardiacReasons2 = [];
+    if (age >= 65) cardiacReasons.push(`ასაკი ${age} (≥65)`);
+    if (o.q1 === 'yes') cardiacReasons.push('№1 ტკივილი გულის არეში');
+    if (o.q2 === 'yes') cardiacReasons.push('№2 ქოშინი');
+    if (o.q3 === 'yes') cardiacReasons.push('№3 არითმია');
+    if (o.q4 === 'yes') cardiacReasons.push('№4 ჰიპერტენზია');
+    if (o.q5 === 'yes') cardiacReasons.push('№5 გულ-სისხლძარღვთა ანამნეზი');
+    if (o.q19 === 'yes') cardiacReasons.push('№19 თირკმლის დაავადება');
+    if (o.q26 === 'yes') cardiacReasons.push('№26 დიაბეტი');
+    const stairsReasons = [];
+    if (m.m1_mets === 'no' || m.m1_mets === 'unknown') stairsReasons.push(m.m1_mets === 'unknown' ? 'A1 დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი)' : 'A1 დატვირთვის ამტანობა <4 METs');
+    if (m.m2_cied === 'yes') cardiacReasons2.push('A2 CIED / სტენტი / სარქველი');
+    if (activeChip('m4_neuro', 'stroke_tia')) cardiacReasons2.push('A4 ინსულტი / TIA');
+    if (patientReportsInsulin()) cardiacReasons2.push('A10 ინსულინოთერაპია');
+    const rcriReasons = [...cardiacReasons, ...stairsReasons, ...cardiacReasons2];
+
+    // DASI: recommended when there is a cardiac risk marker (or smoking) and the patient cannot, or did not try to, climb two floors
+    const dasiRisk = [...cardiacReasons, ...cardiacReasons2, ...(o.q39 === 'yes' ? ['№39 თამბაქოს მოწევა'] : [])];
+    const dasiReasons = stairsReasons.length && dasiRisk.length ? [...stairsReasons, ...dasiRisk] : [];
+    const dasiAnswered = Object.keys(state.dasiAnswers).length + Object.keys(state.clinicianDasi).length > 0;
 
     // STOP-Bang
     const stopBangReasons = [];
@@ -2134,6 +2192,7 @@
       asa:      { key: 'asa',      name: 'ASA-PS',            alwaysOn: true,  triggered: true,                       manual: false,                active: true,                                              reasons: ['სავალდებულოა ყველა პაციენტისთვის'] },
       apfel:    { key: 'apfel',    name: 'Apfel PONV',        alwaysOn: true,  triggered: true,                       manual: false,                active: true,                                              reasons: ['ზოგადი ანესთეზიის სტანდარტი (3/4 პაციენტიდან)'] },
       rcri:     { key: 'rcri',     name: 'RCRI (გული)',       alwaysOn: false, triggered: rcriReasons.length > 0,     manual: Boolean(manual.rcri), active: rcriReasons.length > 0 || Boolean(manual.rcri),    reasons: rcriReasons },
+      dasi:     { key: 'dasi',     name: 'DASI (ამტანობა)',   alwaysOn: false, triggered: dasiReasons.length > 0,     manual: Boolean(manual.dasi), active: dasiReasons.length > 0 || Boolean(manual.dasi) || dasiAnswered, reasons: dasiReasons, reasonLabel: 'რეკომენდებულია' },
       ariscat:  { key: 'ariscat',  name: 'ARISCAT (ფილტვი)',  alwaysOn: false, triggered: ariscatReasons.length > 0,  manual: Boolean(manual.ariscat), active: ariscatReasons.length > 0 || Boolean(manual.ariscat), reasons: ariscatReasons },
       vte:      { key: 'vte',      name: 'Caprini / VTE',     alwaysOn: false, triggered: vteReasons.length > 0,      manual: Boolean(manual.vte),  active: vteReasons.length > 0 || Boolean(manual.vte) || c.vteSurgeryBand !== null || c.thrombophiliaConfirmed === true, reasons: vteReasons },
       stopBang: { key: 'stopBang', name: 'STOP-Bang (OSA)',   alwaysOn: false, triggered: stopBangReasons.length > 0, manual: Boolean(manual.stopBang), active: stopBangReasons.length > 0 || Boolean(manual.stopBang), reasons: stopBangReasons },
@@ -2717,6 +2776,34 @@
       missingFields: [],
       label: `CFS ${v} / 9 — ${risk}`
     };
+  }
+
+  // The clinician's answer, when there is one, replaces the patient's
+  function dasiAnswer(id) {
+    return state.clinicianDasi[id] || state.dasiAnswers[id] || '';
+  }
+
+  // DASI: scored only when all 12 are answered. AHA/ACC 2024 cut-off for further assessment: <= 34
+  function calcDASI() {
+    const base = { model: 'DASI', version: 'ფიზიკური ამტანობა, კლინიკის ვერსია', score: null, level: null, rec: '', usedFactors: [], missingFields: [] };
+    if (!getScaleTriggers().dasi.active) {
+      return Object.assign(base, { status: 'not_indicated', label: 'რეკომენდებულია, თუ გულის რისკია და 2 სართულზე ასვლა უჭირს' });
+    }
+    const answered = DASI_ITEMS.filter(i => dasiAnswer(i.id)).length;
+    if (answered < DASI_ITEMS.length) {
+      const label = answered ? `არასრულია, ${answered}/${DASI_ITEMS.length}` : (state.dasiStatus === 'skipped' ? 'პაციენტმა გამოტოვა' : 'არ არის შევსებული');
+      return Object.assign(base, { status: 'incomplete', label });
+    }
+    const sum = DASI_ITEMS.reduce((acc, i) => acc + (dasiAnswer(i.id) === 'yes' ? i.pts : 0), 0);
+    const score = Math.round(sum * 100) / 100;
+    const reduced = score <= 34;
+    return Object.assign(base, {
+      status: 'complete',
+      score,
+      level: reduced ? 'moderate' : 'low',
+      rec: reduced ? 'განიხილეთ დამატებითი შეფასება (მაგ. BNP/NT-proBNP) ასაკისა და სხვა რისკების გათვალისწინებით' : '',
+      label: `DASI ${score} / 58.2 — ${reduced ? 'ფიზიკური ამტანობა დაქვეითებულია (≤34)' : '34-ზე მეტი'}`
+    });
   }
 
   // Mini-Cog: recalled words 0-3 + clock 0 or 2. Total 0-2 = higher likelihood of cognitive impairment
@@ -3480,23 +3567,39 @@
     return html;
   }
 
-  function renderStep6ReviewAndSign() {
-    const missingBeforeSign = getMissingItems().filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
+  // Optional: "next" always goes on, and the answers never count among the missing questions
+  function renderDasiStep() {
     return `
-      <div class="space-y-4">
+      <div id="card_dasi" class="bg-white rounded-2xl border border-teal-200 p-4 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-lg font-bold text-teal-900 leading-snug">როგორ იტანთ ფიზიკურ დატვირთვას?</h2>
+          <p class="text-base text-slate-600 mt-0.5">ეს 12 მოკლე კითხვა დააზუსტებს თქვენს პასუხს კიბეზე ასვლის შესახებ და ექიმს დაეხმარება. შევსება სასურველია.</p>
+        </div>
+        ${DASI_ITEMS.map(item => `
+          <div id="card_${item.id}" class="q-row pt-3 border-t border-slate-200">
+            <div class="q-text text-base font-medium text-slate-900 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(item.text)}</div>
+            ${renderYNControl('dasi', item.id, state.dasiAnswers[item.id] || '', false)}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderNpoStep() {
+    return `
+      <div>
         <!-- ASA/ESAIC 8-6-2 Fasting Information Card with 4 Color-Coded Illustrations -->
-        <div id="card_npo" class="bg-[#F6F6F6] rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3">
+        <div id="card_npo" class="bg-[#F6F6F6] rounded-2xl border border-[#E0E0E0] p-3 shadow-sm space-y-2">
           <div class="head-row">
             <div class="head-text flex items-start gap-2">
               <i data-lucide="clock" class="w-5 h-5 text-[#C8102E] shrink-0"></i>
               <h2 class="text-base font-bold text-[#111111] leading-snug">ოპერაციის წინ კვებისა და სითხის წესები (ASA / ESAIC 8–6–2)</h2>
             </div>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-[#111111] border border-[#E0E0E0] shrink-0">საინფორმაციო</span>
           </div>
-          <p class="text-sm text-slate-600">გეგმიური ოპერაციის უსაფრთხოდ ჩასატარებლად გთხოვთ გაეცნოთ და დაიცვათ შემდეგი ვადები:</p>
+          <p class="text-sm text-slate-600">გთხოვთ, დაიცვათ ეს ვადები:</p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="flex items-start gap-3 p-2.5 rounded-xl border border-red-200 bg-white shadow-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex items-start gap-3 p-2 rounded-xl border border-red-200 bg-white shadow-sm">
               <img src="data:image/jpeg;base64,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" alt="ხინკალი და მწვადი" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
                 <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ 8 საათით ადრე</span>
@@ -3505,7 +3608,7 @@
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2.5 rounded-xl border border-amber-200 bg-white shadow-sm">
+            <div class="flex items-start gap-3 p-2 rounded-xl border border-amber-200 bg-white shadow-sm">
               <img src="data:image/jpeg;base64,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" alt="ტოსტის პური, ფაფა და რძე" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
                 <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ 6 საათით ადრე</span>
@@ -3514,7 +3617,7 @@
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2.5 rounded-xl border border-sky-200 bg-white shadow-sm">
+            <div class="flex items-start gap-3 p-2 rounded-xl border border-sky-200 bg-white shadow-sm">
               <img src="data:image/jpeg;base64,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" alt="სუფთა წყალი და გამჭვირვალე ჩაი" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
                 <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ 2 საათით ადრე</span>
@@ -3523,22 +3626,29 @@
               </div>
             </div>
 
-            <div class="flex items-start gap-3 p-2.5 rounded-xl border border-teal-200 bg-white shadow-sm">
+            <div class="flex items-start gap-3 p-2 rounded-xl border border-teal-200 bg-white shadow-sm">
               <img src="data:image/jpeg;base64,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" alt="მედიკამენტები მცირე ყლუპ წყალთან" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
                 <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 mb-0.5">ყოველდღიური წამლები</span>
                 <p class="text-sm font-bold text-slate-900">მცირე ყლუპ წყალთან ერთად</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">ექიმთან შეთანხმებით დასაშვებია მცირე ყლუპ წყალთან</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">მხოლოდ ექიმთან შეთანხმებით</p>
               </div>
             </div>
           </div>
 
-          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
+          <label id="card_npo_tick" class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
             <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="w-6 h-6 accent-[#111111] rounded shrink-0" />
             <span class="text-[15px] font-semibold text-slate-800">გავეცანი ოპერაციის წინ კვებისა და სითხის მიღების (8–6–2) წესებს და გავითვალისწინებ.</span>
           </label>
         </div>
+      </div>
+    `;
+  }
 
+  function renderSignStep() {
+    const missingBeforeSign = getMissingItems().filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
+    return `
+      <div class="space-y-4">
         <!-- Pre-Sign Review Status -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <h3 class="text-base font-bold text-slate-900">ხელმოწერამდე გადამოწმება</h3>
@@ -3553,7 +3663,7 @@
           ` : `
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 font-semibold flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-              ყველა ძირითადი და დამატებითი კითხვა შევსებულია. შეგიძლიათ მოაწეროთ ხელი.
+              ყველა სავალდებულო კითხვა შევსებულია. შეგიძლიათ მოაწეროთ ხელი.
             </div>
           `}
         </div>
@@ -3576,17 +3686,12 @@
 
           <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden relative">
             <canvas id="sigCanvas" class="w-full h-36 block bg-white"></canvas>
-            <div id="sigPlaceholder" class="${state.signature.dataUrl ? 'hidden' : ''} pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-slate-600">
+            <div id="sigPlaceholder" class="${state.signature.dataUrl ? 'hidden' : ''} pointer-events-none absolute inset-0 flex items-center justify-center text-center px-4 text-sm text-slate-600">
               მოაწერეთ ხელი თითით ან კურსორით
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-600">
-            <span id="sigStatusText">${state.signature.valid ? `დადასტურებულია • კოდი: ${state.signature.signedPayloadHash}` : 'ხელმოწერა არ არის დადასტურებული'}</span>
-            <button id="btnConfirmSig" type="button" class="px-4 py-2.5 rounded-xl bg-[#111111] text-white font-semibold text-sm hover:bg-[#262626]">
-              ხელმოწერის დადასტურება
-            </button>
-          </div>
+          <p id="sigStatusText" class="text-[13px] text-slate-600">${state.signature.valid ? `დადასტურებულია • კოდი: ${state.signature.signedPayloadHash}` : ''}</p>
         </div>
       </div>
     `;
@@ -3699,6 +3804,32 @@
     `;
   }
 
+  // All 12 answered by the patient: the list is folded. Otherwise it is open for the clinician to fill in
+  function renderDasiAnswers() {
+    const isOpen = Object.keys(state.clinicianDasi).length > 0 || DASI_ITEMS.some(i => !state.dasiAnswers[i.id]);
+    return `
+      <details ${isOpen ? 'open' : ''}>
+        <summary class="text-xs font-semibold text-slate-600 py-1 cursor-pointer">12 კითხვა და პასუხი</summary>
+        ${DASI_ITEMS.map(item => {
+          const val = dasiAnswer(item.id);
+          const patientVal = state.dasiAnswers[item.id];
+          const changed = patientVal && val !== patientVal;
+          return `
+            <div class="clin-row py-1.5 border-b border-slate-100 last:border-0">
+              <span class="text-[13px] text-slate-700">${item.num}. ${esc(item.text)}${changed ? ` <span class="text-xs text-amber-700 font-medium">(პაციენტი: ${patientVal === 'yes' ? 'დიახ' : 'არა'})</span>` : ''}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-clin-dasi="${item.id}" data-val="yes" data-active="${val === 'yes' ? 'true' : ''}"
+                  class="clin-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">დიახ</button>
+                <button type="button" data-clin-dasi="${item.id}" data-val="no" data-active="${val === 'no' ? 'false' : ''}"
+                  class="clin-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">არა</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </details>
+    `;
+  }
+
   function renderInlineCalcCards(triggers, results) {
     const c = state.clinician;
     const m = state.modernAnswers;
@@ -3786,6 +3917,11 @@
         ${renderClinToggle('creatinineOver2', 'კრეატინინი > 2.0 მგ/დლ')}
         ${renderClinToggle('highRiskSurgery', 'მაღალი რისკის ოპერაცია (RCRI)')}
       `));
+    }
+
+    // DASI (recommended or manual)
+    if (triggers.dasi.active) {
+      cards.push(wrapCard(triggers.dasi, results.dasi, renderDasiAnswers()));
     }
 
     // 4. ARISCAT (Triggered or manual)
@@ -3924,6 +4060,7 @@
       [triggers.asa, results.asa],
       [triggers.apfel, results.apfel],
       [triggers.rcri, results.rcri],
+      [triggers.dasi, results.dasi],
       [triggers.ariscat, results.ariscat],
       [triggers.vte, results.vte],
       [triggers.stopBang, results.stopBang],
@@ -4661,7 +4798,7 @@
     const asaStripBadge = asa.status === 'complete'
       ? `ASA ${asa.score}`
       : (asa.status === 'auto' ? `ASA ${asa.score} (ავტო)` : 'ASA: არასრულია');
-    const resultsObj = { asa, rcri, apfel, stopBang, obese, vte, ariscat, cfs, miniCog };
+    const resultsObj = { asa, rcri, dasi: calcDASI(), apfel, stopBang, obese, vte, ariscat, cfs, miniCog };
     const activeRec = activeQueueId ? queueRecords.find(r => r.id === activeQueueId) : null;
     const isReviewed = activeRec && activeRec.reviewStatus === 'reviewed';
     const detailVisitLbl = formatVisitLabel(state.patient);
@@ -4906,6 +5043,7 @@
       [trigs.asa, calcASA()],
       [trigs.apfel, calcApfel()],
       [trigs.rcri, calcRCRI()],
+      [trigs.dasi, calcDASI()],
       [trigs.ariscat, calcARISCAT()],
       [trigs.vte, calcVTEScreen()],
       [trigs.stopBang, calcStopBang()],
@@ -5124,6 +5262,7 @@
         [trigs.asa, calcASA()],
         [trigs.apfel, calcApfel()],
         [trigs.rcri, calcRCRI()],
+        [trigs.dasi, calcDASI()],
         [trigs.ariscat, calcARISCAT()],
         [trigs.vte, calcVTEScreen()],
         [trigs.stopBang, calcStopBang()],
@@ -5176,6 +5315,30 @@
             ` : ''}
           </tbody>
         </table>
+
+        ${DASI_ITEMS.some(i => dasiAnswer(i.id)) ? `
+          <table style="font-size:9.5px;margin-bottom:8px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="width:36px;">№</th>
+                <th>DASI — ფიზიკური ამტანობა</th>
+                <th style="width:150px;">პასუხი</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DASI_ITEMS.map(i => {
+                const val = dasiAnswer(i.id);
+                return `
+                  <tr>
+                    <td style="text-align:center;font-weight:bold;">${i.num}</td>
+                    <td>${esc(i.text)}</td>
+                    <td><strong>${val === 'yes' ? 'დიახ' : (val === 'no' ? 'არა' : '—')}</strong>${state.clinicianDasi[i.id] ? ` <span style="font-size:8.5px;">(ექიმი${state.dasiAnswers[i.id] ? `; პაციენტი: ${state.dasiAnswers[i.id] === 'yes' ? 'დიახ' : 'არა'}` : ''})</span>` : ''}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        ` : ''}
 
         <div style="font-size:9px;margin-bottom:6px;padding:4px 6px;border:1px solid #cbd5e1;background:#f8fafc;">
           <strong>SNAQ ნუტრიციული სკრინი:</strong> ${esc(snaq.label)}${snaq.ageNote ? '<br/><span style="color:#92400e;">' + esc(snaq.ageNote) + '</span>' : ''}
@@ -5240,9 +5403,13 @@
   }
 
   // ==================== SIGNATURE CANVAS ====================
+  function hasFullStroke() {
+    return state.signature.strokeLengthPx >= 45 && state.signature.strokePoints >= 10 && isValidPngDataUrl(state.signature.dataUrl);
+  }
+
   function confirmSignature() {
-    if (state.signature.strokeLengthPx < 45 || state.signature.strokePoints < 10 || !isValidPngDataUrl(state.signature.dataUrl)) {
-      showToast('გთხოვთ შეასრულოთ სრული ხელმოწერა (მხოლოდ წერტილი საკმარისი არ არის)');
+    if (!hasFullStroke()) {
+      showToast('გთხოვთ, მოაწეროთ ხელი');
       return false;
     }
     const now = new Date();
@@ -5373,15 +5540,6 @@
         render(false);
       };
     }
-
-    const btnConfirm = document.getElementById('btnConfirmSig');
-    if (btnConfirm) {
-      btnConfirm.onclick = () => {
-        if (!confirmSignature()) return;
-        showToast('ხელმოწერა დადასტურებულია');
-        render(false);
-      };
-    }
   }
 
   // ==================== DEMO PATIENT (ISOLATED) ====================
@@ -5483,7 +5641,7 @@
       screenCtx = `${APP_VERSION} • დასრულების ეკრანი`;
     } else {
       const stepMeta = PATIENT_STEPS[state.step] || PATIENT_STEPS[0];
-      screenCtx = `${APP_VERSION} • ნაბიჯი ${state.step + 1}/7 (${stepMeta.short})`;
+      screenCtx = `${APP_VERSION} • ნაბიჯი ${stepMeta.short.split('. ')[0]}/8 (${stepMeta.short})`;
     }
     return `${FEEDBACK_FORM_BASE}?usp=pp_url&${FEEDBACK_CTX_ENTRY}=${encodeURIComponent(screenCtx)}`;
   }
@@ -5514,7 +5672,7 @@
     root.classList.toggle('w-xs', root.clientWidth / k < 330);
     // The header and footer stop growing at 20px (.bar)
     const bar = Math.min(16 * k, 20);
-    root.classList.toggle('no-title', root.clientWidth / bar < 22.4);
+    root.classList.toggle('no-title', root.clientWidth / bar < 25.5);
     root.classList.toggle('h-low', root.clientHeight / bar < 29);
     document.getElementById('btnZoomOut').disabled = idx === 0;
     document.getElementById('btnZoomIn').disabled = idx === TEXT_SCALES.length - 1;
@@ -5603,22 +5761,28 @@
     // Progress & pills
     if (!isClinician && !isDone) {
       const comp = computeCompletion();
-      document.getElementById('stepLabel').textContent = `ნაბიჯი ${state.step + 1} / ${PATIENT_STEPS.length}`;
-      document.getElementById('progressText').textContent = `შევსებულია ${comp.pct}%`;
+      if (state.step === STEP_DASI && !dasiVisible()) state.step = STEP_SIGN;
+      const [curNum, curName] = PATIENT_STEPS[state.step].short.split('. ');
+      const dasiCount = DASI_ITEMS.filter(i => state.dasiAnswers[i.id]).length;
+      const onDasi = state.step === STEP_DASI;
+      document.getElementById('stepLabel').textContent = onDasi ? PATIENT_STEPS[STEP_DASI].title : `ნაბიჯი ${curNum} / 8 · ${curName}`;
+      document.getElementById('progressWord').textContent = onDasi ? 'პასუხი: ' : 'შევსებულია ';
+      document.getElementById('progressText').textContent = onDasi ? `${dasiCount}/${DASI_ITEMS.length}` : `${comp.pct}%`;
       document.getElementById('progressBar').style.width = `${Math.max(8, comp.pct)}%`;
 
       const openSteps = new Set(getMissingItems().map(m => m.step));
-      document.getElementById('stepPills').innerHTML = PATIENT_STEPS.map(st => {
-        const [num, name] = st.short.split('. ');
-        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${st.title}" aria-label="ნაბიჯი ${num}: ${st.title}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}><span class="step-num">${num}</span><span class="step-name">${name}</span></button>`;
+      if (dasiCount < DASI_ITEMS.length && state.dasiStatus !== 'skipped') openSteps.add(STEP_DASI);
+      document.getElementById('stepPills').innerHTML = visibleSteps().map(st => {
+        const [num] = st.short.split('. ');
+        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${st.title}" aria-label="ნაბიჯი ${num}: ${st.title}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}>${num}</button>`;
       }).join('');
 
       // Missing button in footer (replaces old dangerous "All No" button)
-      const stepMissing = getMissingItems(state.step);
+      const stepMissing = openItemsOfStep(state.step);
       const btnMissing = document.getElementById('btnShowMissing');
       const btnMissingText = document.getElementById('btnShowMissingText');
       const quickStatusWrap = document.getElementById('quickStatusWrap');
-      if (stepMissing.length > 0 && state.step > 0 && state.step < 6) {
+      if (stepMissing.length > 0 && state.step > 0 && state.step <= STEP_DASI) {
         btnMissing.classList.remove('hidden');
         btnMissingText.textContent = `დარჩა ${stepMissing.length}`;
         if (quickStatusWrap) {
@@ -5634,7 +5798,7 @@
 
       const btnPrev = document.getElementById('btnPrev');
       btnPrev.disabled = state.step === 0;
-      document.getElementById('btnNextText').textContent = state.step === PATIENT_STEPS.length - 1 ? 'დასრულება' : 'შემდეგი';
+      document.getElementById('btnNextText').textContent = state.step === STEP_NPO ? 'დასრულება' : (state.step === STEP_SIGN && !state.signature.valid ? 'დადასტურება' : 'შემდეგი');
     }
 
     // Main Container
@@ -5647,12 +5811,16 @@
       container.innerHTML = renderStep0();
     } else if (state.step >= 1 && state.step <= 5) {
       container.innerHTML = renderQuestionStep(state.step);
+    } else if (state.step === STEP_DASI) {
+      container.innerHTML = renderDasiStep();
+    } else if (state.step === STEP_SIGN) {
+      container.innerHTML = renderSignStep();
     } else {
-      container.innerHTML = renderStep6ReviewAndSign();
+      container.innerHTML = renderNpoStep();
     }
 
     bindDynamicEvents();
-    if (!isClinician && !isDone && state.step === 6) {
+    if (!isClinician && !isDone && state.step === STEP_SIGN) {
       setupSignatureCanvas();
     }
     renderIcons();
@@ -5703,7 +5871,7 @@
         const comp = computeCompletion();
         const pt = document.getElementById('progressText');
         const pb = document.getElementById('progressBar');
-        if (pt) pt.textContent = `შევსებულია ${comp.pct}%`;
+        if (pt) pt.textContent = `${comp.pct}%`;
         if (pb) pb.style.width = `${Math.max(8, comp.pct)}%`;
         if (key === 'age' || key === 'weight' || key === 'height') {
           const dv = validateDemographics(state.patient);
@@ -5739,6 +5907,7 @@
         const val = btn.getAttribute('data-yn-val');
         if (type === 'official') state.officialAnswers[id] = val;
         else if (type === 'snaq') state.snaqAnswers[id] = val;
+        else if (type === 'dasi') state.dasiAnswers[id] = val;
         else if (type === 'modern') state.modernAnswers[id] = val;
         else if (type === 'gyn') state.gyn[id] = val;
         clearDependentData(type, id, val);
@@ -5820,7 +5989,6 @@
     if (chkNpo) {
       chkNpo.onchange = () => {
         state.patient.npoAcknowledged = chkNpo.checked;
-        invalidateSignatureIfEdited();
         saveState();
         render(false);
       };
@@ -5839,6 +6007,7 @@
     if (btnBackToEdit) {
       btnBackToEdit.onclick = () => {
         state.patientCompleted = false;
+        state.step = STEP_SIGN;
         saveState();
         render(true);
       };
@@ -6010,6 +6179,19 @@
         const v = Number(btn.getAttribute('data-val'));
         const cur = state.clinician[f];
         state.clinician[f] = cur !== null && Number(cur) === v ? null : v;
+        saveState();
+        syncActiveQueueRecord();
+        render(false);
+      };
+    });
+
+    // Tapping the clinician's own answer again removes it; choosing the patient's answer restores the patient's
+    document.querySelectorAll('[data-clin-dasi]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute('data-clin-dasi');
+        const v = btn.getAttribute('data-val');
+        if (state.clinicianDasi[id] === v || state.dasiAnswers[id] === v) delete state.clinicianDasi[id];
+        else state.clinicianDasi[id] = v;
         saveState();
         syncActiveQueueRecord();
         render(false);
@@ -6279,14 +6461,14 @@
   document.getElementById('btnPrev').onclick = () => {
     if (isDoubleStepTap()) return;
     if (state.step > 0) {
-      state.step -= 1;
+      state.step = neighbourStep(-1);
       saveState();
       render(true);
     }
   };
 
   document.getElementById('btnShowMissing').onclick = () => {
-    const stepMissing = getMissingItems(state.step);
+    const stepMissing = openItemsOfStep(state.step);
     if (stepMissing.length > 0) jumpToItem(stepMissing[0]);
   };
 
@@ -6295,46 +6477,61 @@
     const first = getMissingItems().find(m => m.id !== 'card_npo' && m.id !== 'card_sig');
     if (first) jumpToItem(first);
   };
-  document.getElementById('btnForceComplete').onclick = () => {
-    document.getElementById('incompleteModal').classList.add('hidden');
-    state.patientCompleted = true;
-    upsertCurrentPatientIntoQueue();
+  function goToStep(step) {
+    state.step = step;
     saveState();
     render(true);
+  }
+
+  function signAndContinue() {
+    if (!confirmSignature()) {
+      jumpToItem({ step: STEP_SIGN, id: 'card_sig' });
+      return;
+    }
+    // Saved to the calendar already here: a patient may stop after signing
+    upsertCurrentPatientIntoQueue();
+    goToStep(STEP_NPO);
+  }
+
+  document.getElementById('btnForceComplete').onclick = () => {
+    document.getElementById('incompleteModal').classList.add('hidden');
+    signAndContinue();
   };
 
   document.getElementById('btnNext').onclick = () => {
     if (isDoubleStepTap()) return;
-    if (state.step < PATIENT_STEPS.length - 1) {
-      state.step += 1;
-      saveState();
-      render(true);
-    } else {
-      if (!state.patient.npoAcknowledged) {
-        showToast('გთხოვთ მონიშნოთ უზმოობის წესების გაცნობა');
-        jumpToItem({ step: 6, id: 'card_npo' });
-        return;
-      }
-      if (!state.signature.valid) {
-        // Auto-confirm valid drawn stroke so patient doesn't need two taps
-        if (!confirmSignature()) {
-          jumpToItem({ step: 6, id: 'card_sig' });
-          return;
-        }
-      }
+    if (state.step === STEP_DASI) {
+      state.dasiStatus = Object.keys(state.dasiAnswers).length ? '' : 'skipped';
+    }
+    if (state.step === STEP_SIGN && !state.signature.valid) {
       const missingBeforeSign = getMissingItems().filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
-      if (missingBeforeSign.length > 0) {
-        const cntEl = document.getElementById('incompleteModalCount');
-        if (cntEl) cntEl.textContent = String(missingBeforeSign.length);
+      if (hasFullStroke() && missingBeforeSign.length > 0) {
+        document.getElementById('incompleteModalCount').textContent = String(missingBeforeSign.length);
         document.getElementById('incompleteModal').classList.remove('hidden');
         renderIcons();
         return;
       }
-      state.patientCompleted = true;
-      upsertCurrentPatientIntoQueue();
-      saveState();
-      render(true);
+      signAndContinue();
+      return;
     }
+    if (state.step !== STEP_NPO) {
+      goToStep(neighbourStep(1));
+      return;
+    }
+    if (!state.patient.npoAcknowledged) {
+      showToast('გთხოვთ მონიშნოთ უზმოობის წესების გაცნობა');
+      jumpToItem({ step: STEP_NPO, id: 'card_npo_tick' });
+      return;
+    }
+    if (!state.signature.valid) {
+      showToast('გთხოვთ, დაადასტუროთ ხელმოწერა');
+      jumpToItem({ step: STEP_SIGN, id: 'card_sig' });
+      return;
+    }
+    state.patientCompleted = true;
+    upsertCurrentPatientIntoQueue();
+    saveState();
+    render(true);
   };
 
   // Expose testable API for automated clinical & integrity verification
@@ -6362,6 +6559,7 @@
     calcVTEScreen,
     calcCFS,
     calcMiniCog,
+    calcDASI,
     renderInlineCalcCards,
     calcASA,
     calcSNAQ,
@@ -6382,7 +6580,10 @@
     renderStep0,
     applyUrlParams,
     renderQuestionStep,
-    renderStep6ReviewAndSign,
+    renderDasiStep,
+    renderSignStep,
+    renderNpoStep,
+    visibleSteps,
     renderClinicianDashboard,
     renderClinicianQueue,
     computeTriageSummary,
@@ -6400,6 +6601,7 @@
     ICONS,
     OFFICIAL_ITEMS,
     SNAQ_ITEMS,
+    DASI_ITEMS,
     MODERN_ITEMS,
     LAST_DOSE_OPTIONS
   };
