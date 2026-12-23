@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.47)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.48)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -699,7 +699,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.47</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.48</span></span>
     </div>
   </main>
 
@@ -790,7 +790,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.47';
+  const APP_VERSION = 'v0.48';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -989,7 +989,7 @@
   const MODERN_ITEMS = [
     {
       id: 'm1_mets', num: 'A1', step: 1, allowUnknown: true, unknownLabel: 'ვერ ვცდი', safeYes: true, chipsOnNoOrUnknown: true,
-      text: 'შეგიძლიათ თუ არა შეუსვენებლად 2 სართულზე (2 ფრთა კიბეზე) ასვლა?',
+      text: 'შეგიძლიათ კიბით ორი სართულის ავლა შეუსვენებლად?',
       hint: 'ფიზიკური დატვირთვის ამტანობის შეფასება',
       chips: [
         { id: 'dyspnea', label: 'ქოშინი' },
@@ -2157,9 +2157,16 @@
     if (patientReportsInsulin()) cardiacReasons2.push('A10 ინსულინოთერაპია');
     const rcriReasons = [...cardiacReasons, ...stairsReasons, ...cardiacReasons2];
 
-    // DASI: recommended when there is a cardiac risk marker (or smoking) and the patient cannot, or did not try to, climb two floors
+    // DASI: recommended when there is a cardiac risk marker (or smoking) and the patient cannot, or did not try to, climb two floors;
+    // also with chest pain on exertion or dyspnea on stairs, whatever the answer to A1
     const dasiRisk = [...cardiacReasons, ...cardiacReasons2, ...(o.q39 === 'yes' ? ['№39 თამბაქოს მოწევა'] : [])];
-    const dasiReasons = stairsReasons.length && dasiRisk.length ? [...stairsReasons, ...dasiRisk] : [];
+    const exertionReasons = [];
+    if (o.q1 === 'yes' && o.q1_a === 'yes') exertionReasons.push('№1 გულის ტკივილი დატვირთვის დროს');
+    if (o.q2 === 'yes' && o.q2_a === 'yes') exertionReasons.push('№2 ქოშინი კიბეზე ასვლისას');
+    const exertionNums = exertionReasons.map(r => r.split(' ')[0]);
+    const dasiReasons = exertionReasons.length || (stairsReasons.length && dasiRisk.length)
+      ? [...stairsReasons, ...exertionReasons, ...dasiRisk.filter(r => !exertionNums.includes(r.split(' ')[0]))]
+      : [];
     const dasiAnswered = Object.keys(state.dasiAnswers).length + Object.keys(state.clinicianDasi).length > 0;
 
     // STOP-Bang
@@ -2787,7 +2794,7 @@
   function calcDASI() {
     const base = { model: 'DASI', version: 'ფიზიკური ამტანობა, კლინიკის ვერსია', score: null, level: null, rec: '', usedFactors: [], missingFields: [] };
     if (!getScaleTriggers().dasi.active) {
-      return Object.assign(base, { status: 'not_indicated', label: 'რეკომენდებულია, თუ გულის რისკია და 2 სართულზე ასვლა უჭირს' });
+      return Object.assign(base, { status: 'not_indicated', label: 'რეკომენდებულია, თუ გულის რისკია და დატვირთვა უჭირს' });
     }
     const answered = DASI_ITEMS.filter(i => dasiAnswer(i.id)).length;
     if (answered < DASI_ITEMS.length) {
@@ -3573,7 +3580,7 @@
       <div id="card_dasi" class="bg-white rounded-2xl border border-teal-200 p-4 shadow-sm space-y-3">
         <div>
           <h2 class="text-lg font-bold text-teal-900 leading-snug">როგორ იტანთ ფიზიკურ დატვირთვას?</h2>
-          <p class="text-base text-slate-600 mt-0.5">ეს 12 მოკლე კითხვა დააზუსტებს თქვენს პასუხს კიბეზე ასვლის შესახებ და ექიმს დაეხმარება. შევსება სასურველია.</p>
+          <p class="text-base text-slate-600 mt-0.5">ეს 12 მოკლე კითხვა ექიმს დაეხმარება, შეაფასოს, როგორ იტანთ ფიზიკურ დატვირთვას. შევსება სასურველია.</p>
         </div>
         ${DASI_ITEMS.map(item => `
           <div id="card_${item.id}" class="q-row pt-3 border-t border-slate-200">

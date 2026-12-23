@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.47)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.48)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.47` (`schemaVersion: 3`, 143/143 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.48` (`schemaVersion: 3`, 144/144 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -42,7 +42,7 @@
      - **OBESE (BMV):** Partial denture (`q9_b`/`q9_c`) triggers clinician check but NEVER auto-marks `edentulous`.
      - **CFS (1–9):** Never auto-filled from age; clinician taps one of nine picture tiles (a second tap clears it). Texts are our own short Georgian wording and pictures are original drawings from `scripts/cfs_figures.mjs`; neither is the official chart. Dalhousie University's permission for CFS use and translation has not been obtained yet.
      - **Mini-Cog (0–5):** `calcMiniCog()` = recalled words `miniCogWords` (0–3) + clock `miniCogClock` (0 or 2); 0–2 = higher likelihood of cognitive impairment. Recommended at age ≥ 70, or under 70 with CFS ≥ 5 or stroke/TIA (`A4` chip, or `confirmedCVA`, which overrides the chip); otherwise opened by hand. It does not change any other score, the summary or the signature.
-     - **DASI (0–58.2):** `DASI_ITEMS` is the clinic's own Georgian version (item 10 is a family gathering, 5.25); do not reword it or change the points. The patient gets the questions as a separate step `6+` (`STEP_DASI`, before the signature) only with a cardiac risk marker (age ≥ 65, №1–5, №19, №26, №39, `A2`, stroke/TIA, insulin) **and** `A1` = no / could not try. It is optional ("შემდეგი" goes on without answers; the owner wants the text to end with "შევსება სასურველია", without "not mandatory"): never add it to `getMissingItems()`, `computeCompletion()` or the signing conditions, and never show the score to the patient. `calcDASI()` gives a score only when all 12 are answered; ≤ 34 = reduced. Above 34 the text must not say "low risk". `dasiAnswers` (patient) is in the signature hash only when not empty, so older signatures stay valid; `clinicianDasi` (clinician's corrections) and `dasiStatus` are not in the hash. The DASI licence question is still open.
+     - **DASI (0–58.2):** `DASI_ITEMS` is the clinic's own Georgian version (item 10 is a family gathering, 5.25); do not reword it or change the points. The patient gets the questions as a separate step `6+` (`STEP_DASI`, before the signature) only with a cardiac risk marker (age ≥ 65, №1–5, №19, №26, №39, `A2`, stroke/TIA, insulin) **and** `A1` = no / could not try; since `v0.48` also with chest pain on exertion (№1) or dyspnea on stairs (№2), whatever the answer to `A1`. It is optional ("შემდეგი" goes on without answers; the owner wants the text to end with "შევსება სასურველია", without "not mandatory"): never add it to `getMissingItems()`, `computeCompletion()` or the signing conditions, and never show the score to the patient. `calcDASI()` gives a score only when all 12 are answered; ≤ 34 = reduced. Above 34 the text must not say "low risk". `dasiAnswers` (patient) is in the signature hash only when not empty, so older signatures stay valid; `clinicianDasi` (clinician's corrections) and `dasiStatus` are not in the hash. The DASI licence question is still open.
      - **IBW / LBW / AdjBW / VT:** Devine IBW + Janmahasatian LBW; displays clinical caution note when height `< 152.4 cm`.
 
 4. **Privacy, Persistence & Signature Integrity:**
@@ -95,7 +95,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 143-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 144-case automated clinical, integrity, offline & print suite
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
@@ -104,7 +104,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 143-case clinical, integrity, offline & print simulation suite
+# 2. Run the 144-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

@@ -1,5 +1,14 @@
 # Changelog
 
+## `v0.48` (2026-12-23) — Clearer A1 Wording & DASI for Complaints on Exertion
+
+The official form and all scores are unchanged.
+
+- **`A1`:** the question now reads "შეგიძლიათ კიბით ორი სართულის ავლა შეუსვენებლად?". "2 ფრთა კიბე" was not natural Georgian and could be taken for one floor. The meaning and the answers are the same.
+- **DASI is also offered** to a patient with chest pain on exertion (№1) or dyspnea on stairs (№2), whatever the answer to `A1`. Before, "yes" to `A1` hid it. The earlier rule (cardiac risk marker and `A1` = no / could not try) stays.
+- **DASI introduction** no longer mentions only the stairs answer.
+- **QA:** simulation suite **144/144**.
+
 ## `v0.47` (2026-12-23) — DASI for Selected Patients & Separate Last Screens
 
 The official form, A1–A12 and all other scores are unchanged.

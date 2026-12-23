@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 143-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.47
+ * 144-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.48
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.47') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.48') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1077,11 +1077,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.47') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.48') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.47') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.48') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1143,8 +1143,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.47')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.47"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.48')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.48"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1155,7 +1155,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.47')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.48')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1646,6 +1646,27 @@ addCase(143, 'v0.47 Signature first, fasting rules after it: the tick does not c
   const sign = api.renderSignStep(), npo = api.renderNpoStep();
   if (!sign.includes('sigCanvas') || sign.includes('card_npo') || sign.includes('card_dasi')) issues.push('The signature screen must hold only the review and the signature');
   if (!npo.includes('chkNpo') || npo.includes('sigCanvas')) issues.push('The fasting screen must hold only the rules');
+});
+
+addCase(144, 'v0.48 Chest pain on exertion or dyspnea on stairs offers DASI whatever the answer to A1', () => baseHealthy(40, 'female', 64, 165, 'P144'), (s, t, r, sum, issues) => {
+  const rows = [
+    ['q1', 'q1_a', true], ['q1', 'q1_b', false], ['q1', 'q1_c', false],
+    ['q2', 'q2_a', true], ['q2', 'q2_b', false], ['q2', 'q2_c', false], ['q4', 'q4', false], ['q7', 'q7', false]
+  ];
+  rows.forEach(([q, sub, want]) => {
+    dasiState(40, {}, x => { x.modernAnswers.m1_mets = 'yes'; x.officialAnswers[q] = 'yes'; x.officialAnswers[sub] = 'yes'; });
+    if (offered() !== want) issues.push(`A1 = yes, ${sub}: should be ${want}`);
+  });
+  // A detail left behind under a "no" does not count
+  dasiState(40, {}, x => { x.modernAnswers.m1_mets = 'yes'; x.officialAnswers.q2 = 'no'; x.officialAnswers.q2_a = 'yes'; });
+  if (offered()) issues.push('A detail under №2 = no must not offer DASI');
+  // Each complaint is named once, and RCRI reasons stay as they were
+  dasiState(40, {}, x => { ['q1', 'q1_a', 'q2', 'q2_a', 'q19'].forEach(k => { x.officialAnswers[k] = 'yes'; }); });
+  const trig = api.getScaleTriggers();
+  if (trig.dasi.reasons.map(x => x.split(' ')[0]).join() !== 'A1,№1,№2,№19') issues.push('DASI reasons: ' + trig.dasi.reasons.join(' | '));
+  if (trig.rcri.reasons.map(x => x.split(' ')[0]).join() !== '№1,№2,№19,A1') issues.push('RCRI reasons: ' + trig.rcri.reasons.join(' | '));
+  if (!api.renderQuestionStep(1).includes('შეგიძლიათ კიბით ორი სართულის ავლა შეუსვენებლად?')) issues.push('A1 wording');
+  if (!api.renderDasiStep().includes('ექიმს დაეხმარება, შეაფასოს, როგორ იტანთ ფიზიკურ დატვირთვას. შევსება სასურველია.')) issues.push('DASI introduction');
 });
 
 let passed = 0;
