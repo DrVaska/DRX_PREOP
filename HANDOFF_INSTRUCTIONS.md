@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.49)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.50)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.49` (`schemaVersion: 3`, 153/153 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.50` (`schemaVersion: 3`, 158/158 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -35,13 +35,16 @@
    - **Incomplete scales return `{ status: 'incomplete', score: null, missingFields: [...] }`** — never assign `ASA I` or `"no critical risk found"` on an empty/incomplete form. `buildClinicianSummary().unanswered` lists the open questions; the panel, the text report and the annex print name them in one line.
    - **Zero prescriptive drug-stopping/dosing orders** — use non-prescriptive verification language only.
    - **Exact clinical formula guardrails:**
-     - **ASA-PS (automatic suggestion, rule approved by the owner in `v0.49`):** №5 = at least III; №1, №2, №36 and epilepsy = at least II; №35 and №37 set no class but are named on the card instead of "no systemic illness". The clinician's yes / no (stroke, insulin, COPD, DVT/PE, cancer, pregnancy, sleep symptoms) replaces the patient's answer; confirmed IHD / HF = III, creatinine > 2 = II. ASA I is given only when all health questions (official, `A1`–`A12`, pregnancy) are answered. `asaConfirmed` always wins.
+     - **ASA-PS (automatic suggestion, rule approved by the owner in `v0.49`):** №5 = at least III; №1, №2, №36 and epilepsy = at least II; №35 and №37 set no class but are named on the card instead of "no systemic illness". The clinician's yes / no (stroke, insulin, COPD, DVT/PE, cancer, pregnancy, sleep symptoms) replaces the patient's answer; confirmed IHD / HF = III, creatinine > 2 = II. ASA I is given only when all health questions (official, `A1`–`A12`, pregnancy) are answered. `asaConfirmed` always wins. Since `v0.50` (owner's decision) also at least II: №10, №12a, №17, №40, №41, steroids, GLP-1, SGLT-2 (`A10`), CFS 5, DASI ≤ 34.
+     - **Clinician's correction:** every patient answer that is scored and has a `confirmed…` field shows its yes / no buttons in the card when the patient said yes or left it unclear.
+     - **Pregnancy:** use `pregnancyReported()` / `lactationAnswer()`; both also count while the sex is not chosen, because the block is shown then.
+     - **Calendar row:** RCRI ≥ 2, ARISCAT ≥ 45, Caprini ≥ 5, CFS ≥ 5, Mini-Cog ≤ 2 and DASI ≤ 34 are named in the row and make it at least yellow. By themselves they do not make it red (owner's decision: Caprini ≥ 5 is too common).
      - **`A6` chips:** `copd` is COPD only; `inhaler` is separate, opens ARISCAT and gives no points.
      - **Open cards:** a trigger-driven card is shown if it has a reason, was opened by hand, or holds data entered by the clinician. `manualScales[key]`: `true` = opened with "+", `false` = closed with ✕, absent = automatic.
      - **RCRI:** Epilepsy ≠ CVA/TIA; GLP-1/SGLT-2 ≠ insulin; patient symptoms (e.g. chest pain) trigger RCRI but require clinician confirmation of IHD/HF/Cr>2.
      - **Apfel PONV:** Difficult intubation does NOT add a point; PONV + motion sickness combined = max `+1`.
      - **Caprini / VTE:** `q43` bleeding ≠ thrombophilia (`+3`); `Port-a-Cath` alone ≠ active cancer (`+2`).
-     - **STOP-Bang:** Requires all 8 items including clinician neck circumference (`>40 cm`) to mark `complete`.
+     - **STOP-Bang:** Requires all 8 items including clinician neck circumference (`>40 cm`) to mark `complete`. `stopBangRisk()`: 5–8 = high; 3–4 = high with ≥ 2 STOP items plus male sex, BMI > 35 or neck > 40 cm (Chung 2014, 2016), otherwise moderate. CPAP ticked by the patient = "OSA უკვე დადგენილია", never "low", unless the clinician answers "no" to apnea / CPAP.
      - **OBESE (BMV):** Partial denture (`q9_b`/`q9_c`) triggers clinician check but NEVER auto-marks `edentulous`.
      - **CFS (1–9):** Never auto-filled from age; clinician taps one of nine picture tiles (a second tap clears it). Texts are our own short Georgian wording and pictures are original drawings from `scripts/cfs_figures.mjs`; neither is the official chart. Dalhousie University's permission for CFS use and translation has not been obtained yet.
      - **Mini-Cog (0–5):** `calcMiniCog()` = recalled words `miniCogWords` (0–3) + clock `miniCogClock` (0 or 2); 0–2 = higher likelihood of cognitive impairment. Recommended at age ≥ 70, or under 70 with CFS ≥ 5 or stroke/TIA (`A4` chip, or `confirmedCVA`, which overrides the chip); otherwise opened by hand. It does not change any other score, the summary or the signature.
@@ -98,7 +101,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 153-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 158-case automated clinical, integrity, offline & print suite
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
@@ -107,7 +110,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 153-case clinical, integrity, offline & print simulation suite
+# 2. Run the 158-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 153-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.49
+ * 158-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.50
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.49') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.50') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1077,11 +1077,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.49') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.50') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.49') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.50') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1143,8 +1143,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.49')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.49"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.50')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.50"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1155,7 +1155,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.49')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.50')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1615,13 +1615,15 @@ addCase(141, 'v0.47 A record signed in v0.46 stays valid; damaged DASI data is r
   }
 });
 
-addCase(142, 'v0.47 DASI is in the report and full print, not in the official form; other scores do not change', () => dasiState(76), (s, t, r, sum, issues) => {
-  const others = () => JSON.stringify([api.calcASA(), api.calcRCRI(), api.getScaleTriggers().rcri, api.calcApfel(), api.calcARISCAT(), api.calcVTEScreen(), api.calcStopBang(), api.calcOBESE(), api.calcCFS(), api.calcMiniCog(), api.calcSNAQ(), api.buildClinicianSummary()]);
-  const before = others();
+addCase(142, 'v0.50 DASI is in the report and full print, not in the official form; of the other scores only ASA counts it', () => dasiState(76), (s, t, r, sum, issues) => {
+  const others = () => JSON.stringify([api.calcRCRI(), api.getScaleTriggers().rcri, api.calcApfel(), api.calcARISCAT(), api.calcVTEScreen(), api.calcStopBang(), api.calcOBESE(), api.calcCFS(), api.calcMiniCog(), api.calcSNAQ(), api.buildClinicianSummary()]);
+  const before = others(), asaBefore = api.calcASA();
   s.dasiAnswers = dasiAll(n => n < 4);
   s.signature.signedPayloadHash = api.computePayloadHash(s);
   api.setState(s);
   if (others() !== before) issues.push('DASI changed another score');
+  const asaNow = api.calcASA();
+  if (asaNow.score !== asaBefore.score || asaNow.usedFactors.filter(f => !f.startsWith('DASI')).join() !== asaBefore.usedFactors.join()) issues.push('DASI must only add its own ASA II factor');
   if (!api.buildPlainTextReport().includes('DASI 12.75 / 58.2')) issues.push('Report has no DASI');
   api.buildPrintArea('official');
   if (els.printArea.innerHTML.includes('DASI')) issues.push('Official form must not show DASI');
@@ -1858,6 +1860,116 @@ addCase(153, 'v0.49 AdjBW at BMI 30, lactation by age, Caprini 3–4 text, inter
   Object.assign(i.clinician, { neckOver40: true, postopOpioids: true }); api.setState(i);
   if (!api.calcStopBang().usedFactors.some(x => x.startsWith('N:'))) issues.push('Interim STOP-Bang drops the neck');
   if (!api.calcApfel().usedFactors.some(x => x.includes('ოპიოიდები'))) issues.push('Interim Apfel drops the opioids');
+});
+
+// ==================== v0.50 SECOND REVIEW (154–158) ====================
+const caseOf = (change, p = {}) => {
+  const s = baseHealthy(p.age || 40, p.sex || 'female', p.w || 64, p.h || 165, 'P50');
+  change(s, (id, ...chips) => { s.modernAnswers[id] = 'yes'; s.modernChips[id] = chips; });
+  api.setState(s);
+  return s;
+};
+const lowDasi = s => { for (let i = 1; i <= 12; i++) s.dasiAnswers['dasi' + i] = i < 3 ? 'yes' : 'no'; };
+
+addCase(154, 'v0.50 pregnancy and lactation count while the sex is not chosen', () => baseHealthy(30, 'female', 60, 165, 'P154'), (s, t, r, sum, issues) => {
+  const x = caseOf(y => { y.patient.sex = ''; y.gyn.pregnant = 'yes'; y.gyn.lactating = 'yes'; y.clinician.vteSurgeryBand = 'minor'; });
+  const now = api.buildClinicianSummary();
+  if (!now.immediate.some(m => m.startsWith('ორსულობა'))) issues.push('Pregnancy alert missing');
+  if (!now.verify.some(m => m.startsWith('ლაქტაცია'))) issues.push('Lactation missing');
+  if (api.computeTriageSummary(x).level !== 'high') issues.push('Calendar misses the pregnancy');
+  if (!api.calcVTEScreen().usedFactors.includes('ორსულობა (+1)')) issues.push('Caprini misses the pregnancy');
+  if (api.calcASA().score !== 'II') issues.push('ASA misses the pregnancy');
+  x.patient.sex = 'male';
+  if (api.buildClinicianSummary().immediate.some(m => m.startsWith('ორსულობა')) || api.calcASA().usedFactors.join().includes('ორსულობა')) issues.push('Male patient reported pregnant');
+});
+
+addCase(155, 'v0.50 the clinician can refute every scored patient answer in its card', () => baseHealthy(50, 'female', 64, 165, 'P155'), (s, t, r, sum, issues) => {
+  const rows = [
+    ['confirmedCopd', (x, c) => c('m6_pulm_airway', 'copd'), () => api.calcVTEScreen()],
+    ['confirmedDvtPe', x => { x.modernAnswers.m3_vte = 'yes'; }, () => api.calcVTEScreen()],
+    ['confirmedPregnant', x => { x.gyn.pregnant = 'yes'; }, () => api.calcVTEScreen()],
+    ['confirmedVaricose', x => { x.officialAnswers.q25 = 'yes'; }, () => api.calcVTEScreen()],
+    ['confirmedSnore', (x, c) => c('m5_osa', 'snore'), () => api.calcStopBang()],
+    ['confirmedTired', (x, c) => c('m5_osa', 'tired'), () => api.calcStopBang()],
+    ['confirmedApnea', (x, c) => c('m5_osa', 'cpap'), () => api.calcStopBang()],
+    ['confirmedPonvMotion', (x, c) => c('m11_prev_anesth', 'ponv'), () => api.calcApfel()]
+  ];
+  rows.forEach(([field, change, calc]) => {
+    const x = caseOf((y, c) => { change(y, c); y.clinician.vteSurgeryBand = 'minor'; y.clinician.manualScales.stopBang = true; });
+    if (!api.renderClinicianDashboard().includes(`data-clin-bool="${field}"`)) issues.push(field + ': no button');
+    const before = calc().score;
+    x.clinician[field] = false;
+    if (!(calc().score < before)) issues.push(`${field}: refuted, but the score stays ${before}`);
+  });
+  caseOf(y => { y.clinician.vteSurgeryBand = 'minor'; y.clinician.manualScales.stopBang = true; });
+  const clean = api.renderClinicianDashboard();
+  rows.forEach(([field]) => { if (clean.includes(`data-clin-bool="${field}"`)) issues.push(field + ': extra button when the patient said no'); });
+});
+
+addCase(156, 'v0.50 STOP-Bang two-step rule and known OSA (CPAP)', () => baseHealthy(40, 'male', 80, 180, 'P156'), (s, t, r, sum, issues) => {
+  const sb = (label, level, score, change, p) => {
+    const x = caseOf((y, c) => { change(y, c); y.clinician.manualScales.stopBang = true; }, p);
+    const b = api.calcStopBang();
+    if (b.level !== level || b.score !== score) issues.push(`${label}: expected ${level} ${score}, got ${b.level} ${b.score}`);
+    return [b, api.computeTriageSummary(x)];
+  };
+  const man = { sex: 'male', w: 80, h: 180 }, woman = { sex: 'female' };
+  const [, red] = sb('2 STOP + male', 'high', 3, (x, c) => c('m5_osa', 'snore', 'tired'), man);
+  if (red.level !== 'high' || !red.reasons.includes('STOP-Bang 3/7')) issues.push('Calendar disagrees with the card: ' + red.reasons.join());
+  sb('1 STOP + male + age', 'moderate', 3, (x, c) => c('m5_osa', 'snore'), { sex: 'male', w: 80, h: 180, age: 55 });
+  sb('2 STOP, no more', 'low', 2, (x, c) => c('m5_osa', 'snore', 'tired'), woman);
+  sb('2 STOP + age only', 'moderate', 3, (x, c) => c('m5_osa', 'snore', 'tired'), { sex: 'female', age: 55 });
+  sb('2 STOP + neck', 'high', 3, (x, c) => { c('m5_osa', 'snore', 'tired'); x.clinician.neckOver40 = true; }, woman);
+  sb('2 STOP + BMI > 35', 'high', 3, (x, c) => c('m5_osa', 'snore', 'tired'), { sex: 'female', w: 100, h: 165 });
+  const [cpap, row] = sb('CPAP only', 'moderate', 1, (x, c) => c('m5_osa', 'cpap'), woman);
+  if (cpap.label.includes('დაბალი') || !cpap.label.includes('OSA უკვე დადგენილია') || !row.reasons.includes('OSA (CPAP)')) issues.push('CPAP: ' + cpap.label + ' / ' + row.reasons.join());
+  sb('CPAP refuted', 'low', 0, (x, c) => { c('m5_osa', 'cpap'); x.clinician.confirmedApnea = false; }, woman);
+});
+
+addCase(157, 'v0.50 no automatic ASA I with these answers', () => baseHealthy(40, 'female', 64, 165, 'P157'), (s, t, r, sum, issues) => {
+  const list = {
+    'q40': x => { x.officialAnswers.q40 = 'yes'; }, 'q41': x => { x.officialAnswers.q41 = 'yes'; },
+    'q10': x => { x.officialAnswers.q10 = 'yes'; }, 'q17': x => { x.officialAnswers.q17 = 'yes'; },
+    'q12a': x => { Object.assign(x.officialAnswers, { q12: 'yes', q12_a: 'yes', q12_b: 'no' }); },
+    'steroids': (x, c) => c('m10_diabetes_weight', 'steroids'), 'glp1': (x, c) => c('m10_diabetes_weight', 'glp1'), 'sglt2': (x, c) => c('m10_diabetes_weight', 'sglt2'),
+    'CFS 5': x => { x.clinician.cfsConfirmed = 5; }, 'DASI': lowDasi
+  };
+  Object.entries(list).forEach(([k, change]) => { caseOf(change); if (api.calcASA().score !== 'II') issues.push(`${k}: ${api.calcASA().label}`); });
+  const still = {
+    'cough without blood': x => { Object.assign(x.officialAnswers, { q12: 'yes', q12_a: 'no', q12_b: 'no' }); },
+    'CFS 4': x => { x.clinician.cfsConfirmed = 4; }, 'DASI 58.2': x => { for (let i = 1; i <= 12; i++) x.dasiAnswers['dasi' + i] = 'yes'; }
+  };
+  Object.entries(still).forEach(([k, change]) => { caseOf(change); if (api.calcASA().score !== 'I') issues.push(`${k}: ${api.calcASA().label}`); });
+});
+
+addCase(158, 'v0.50 high calculator results are named in the calendar and make the row at least yellow', () => baseHealthy(40, 'female', 64, 165, 'P158'), (s, t, r, sum, issues) => {
+  const row = change => api.computeTriageSummary(caseOf(change));
+  const ariscat67 = { spo2Band: '91_95', respInfection30d: true, preopHbUnder10: true, incisionSite: 'upper_abd', surgeryDuration: '2_3h', emergency: false };
+  const rows = [
+    ['ARISCAT 67', x => { Object.assign(x.clinician, ariscat67); }],
+    ['Caprini 6', x => { x.clinician.vteSurgeryBand = 'arthroplasty'; x.clinician.confirmedVaricose = true; }],
+    ['RCRI 2/6', x => { Object.assign(x.clinician, { confirmedIHD: false, confirmedHF: false, creatinineOver2: true, highRiskSurgery: true, confirmedCVA: false, confirmedInsulin: false }); }],
+    ['CFS 5/9', x => { x.clinician.cfsConfirmed = 5; }],
+    ['Mini-Cog 1/5', x => { x.clinician.miniCogWords = 1; x.clinician.miniCogClock = 0; }],
+    ['DASI 4.5', lowDasi]
+  ];
+  rows.forEach(([label, change]) => {
+    const x = row(change);
+    if (x.level !== 'moderate' || !x.reasons.some(y => label.startsWith('DASI') ? /^DASI \d/.test(y) : y === label)) issues.push(`${label}: ${x.level} / ${x.reasons.join(' | ')}`);
+  });
+  const closed = row(x => { x.clinician.miniCogWords = 1; x.clinician.miniCogClock = 0; x.clinician.manualScales.miniCog = false; });
+  if (closed.level !== 'low' || closed.reasons.length) issues.push('Closed card in the calendar: ' + closed.reasons.join());
+  const both = row((x, c) => { c('m6_pulm_airway', 'copd'); x.clinician.vteSurgeryBand = 'arthroplasty'; });
+  if (both.level !== 'high' || !both.reasons[0].startsWith('ფქოდ') || both.reasons[1] !== 'Caprini 6') issues.push('A red row must first name its ASA III cause: ' + both.reasons.join(' | '));
+  const good = row(x => { x.clinician.vteSurgeryBand = 'major45'; x.clinician.cfsConfirmed = 4; });
+  if (good.level !== 'low' || good.reasons.length) issues.push('Moderate results must not colour the row: ' + good.reasons.join());
+  // Smaller fixes
+  caseOf((x, c) => c('m6_pulm_airway', 'limited_neck_mouth'));
+  if (api.getScaleTriggers().ariscat.active) issues.push('Neck limitation alone opens ARISCAT');
+  caseOf(x => { x.modernAnswers.m6_pulm_airway = 'yes'; });
+  if (!api.getScaleTriggers().ariscat.active) issues.push('A6 yes without details must open ARISCAT');
+  caseOf(() => {}, { sex: 'male', w: 45, h: 120 });
+  if (api.calcAnthropometrics().adjbw !== null) issues.push('AdjBW above the real weight');
 });
 
 let passed = 0;

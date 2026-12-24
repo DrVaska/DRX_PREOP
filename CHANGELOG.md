@@ -1,5 +1,17 @@
 # Changelog
 
+## `v0.50` (2026-12-24) — Second Review: Clinician Corrections, STOP-Bang, ASA & Calendar
+
+The questions, the official form, its print, all signatures and the points of all calculators are unchanged.
+
+- **Pregnancy and lactation** are reported to the clinician also while the sex is not chosen.
+- **Clinician's yes / no** is now available for COPD, DVT/PE, pregnancy, varicose veins, snoring, tiredness, apnea and PONV also when the patient answered "yes", so a wrong answer can be corrected.
+- **STOP-Bang:** a score of 3–4 is high risk with at least two STOP items plus male sex, BMI > 35 or neck > 40 cm ([Chung 2014](https://doi.org/10.5664/jcsm.4022), [Chung 2016](https://doi.org/10.1378/chest.15-0903)). A patient who uses CPAP is shown as "OSA უკვე დადგენილია (CPAP)" instead of "low risk".
+- **ASA-PS suggestion:** at least II with alcohol (№40), narcotics (№41), №10, №12a, №17, steroids, GLP-1, SGLT-2, CFS 5 or DASI ≤ 34.
+- **Calendar:** RCRI ≥ 2, ARISCAT ≥ 45, Caprini ≥ 5, CFS ≥ 5, Mini-Cog ≤ 2 and DASI ≤ 34 are named in the row and make it at least yellow.
+- **Smaller fixes:** limited neck or mouth opening alone no longer opens ARISCAT; AdjBW is not given when the weight is below IBW; the step counter starts with "1 / 8".
+- **QA:** simulation suite **158/158**; ASA, STOP-Bang risk and the calendar compared with separately written rules, and everything else with `v0.49`, on 16,000 random patients; the browser test corrects a patient's answers in the clinician panel.
+
 ## `v0.49` (2026-12-24) — Audit Fixes: ASA, Clinician Panel & Calendar
 
 The official form, its print, all signatures and the scores of the other calculators are unchanged.

@@ -397,6 +397,42 @@ for (const engine of engines) {
     await tablet.click('#confirmPin');
     check('calendar opens on the current day', await tablet.inputValue('#queueDateInput') === '2026-12-25', await tablet.inputValue('#queueDateInput'));
     await night.close();
+
+    // The clinician corrects the patient's "yes"; a pregnancy is reported also while the sex is not chosen
+    const ward = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+    const panel = await ward.newPage();
+    panel.setDefaultTimeout(15000);
+    panel.on('pageerror', e => problems.push('JS error in the panel: ' + e.message));
+    await panel.goto(url);
+    const today = await panel.evaluate(() => document.getElementById('p_date').value.slice(0, 10));
+    await panel.evaluate(([json, day]) => {
+      const record = (id, sex) => {
+        const s = JSON.parse(json);
+        Object.assign(s.patient, { fullName: id, personalId: id, age: '40', sex, visitDate: day, visitTime: '10:00' });
+        Object.assign(s.modernAnswers, { m1_mets: 'yes', m5_osa: 'yes', m6_pulm_airway: 'yes' });
+        Object.assign(s.modernChips, { m5_osa: ['cpap'], m6_pulm_airway: ['copd'] });
+        s.dasiAnswers = {};
+        s.gyn.pregnant = 'yes';
+        s.clinician.vteSurgeryBand = 'minor';
+        return { id, reviewStatus: 'new', isDemoRecord: false, data: s };
+      };
+      window.__TODUA_PREOP_V3__.setQueueRecords([record('ward-female', 'female'), record('ward-blank', '')]);
+    }, [JSON.stringify(signed), today]);
+    const open = async id => { await panel.click(`[data-open-queue-id="${id}"]`); return panel.innerText('#mainWrap'); };
+    const seen = () => panel.evaluate(() => { const a = window.__TODUA_PREOP_V3__; return [a.calcStopBang().level, a.calcASA().score, a.calcVTEScreen().score]; });
+    await panel.click('#btnModeSwitch');
+    await panel.fill('#pinInput', '1234');
+    await panel.click('#confirmPin');
+    check('pregnancy without a chosen sex', (await open('ward-blank')).includes('ორსულობა (გინეკოლოგია): დააზუსტეთ'));
+    await panel.click('#btnOpenQueue');
+    check('CPAP is known OSA', (await open('ward-female')).includes('OSA უკვე დადგენილია (CPAP)'));
+    const before = await seen();
+    for (const field of ['confirmedApnea', 'confirmedCopd', 'confirmedPregnant']) await panel.click(`[data-clin-bool="${field}"][data-val="false"]`);
+    const after = await seen();
+    check('answers corrected by the clinician', before.join() === 'moderate,III,4' && after.join() === 'low,I,2', [before, after]);
+    const wide = await panel.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check('corrected panel fits the phone', wide <= 0, wide);
+    await ward.close();
   } catch (e) {
     problems.push('stopped: ' + e.message.split('\n').slice(0, 4).join(' | '));
   }
