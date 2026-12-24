@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 167-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.57
+ * 169-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.58
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.57') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.58') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1080,11 +1080,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.57') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.58') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.57') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.58') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.57')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.57"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.58')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.58"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.57')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.58')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2259,6 +2259,122 @@ addCase(167, 'v0.57 Cyrillic drug detection in №34 (with aspartate/aspartame f
   const falseHits = api.detectHighRiskMedsInQ34('аспартат калия, аспартам');
   const anyFalse = Object.keys(falseHits).some(k => falseHits[k].length > 0);
   if (anyFalse) issues.push(`Cyrillic false-positive detected: ${JSON.stringify(falseHits)}`);
+});
+
+addCase(168, 'v0.58 English (EN) complete coverage, passport ID, deep links, picture & hash invariance', () => baseHealthy(45, 'female', 65, 165, 'P168'), (s, t, r, sum, issues) => {
+  const ru = api.TRANSLATIONS && api.TRANSLATIONS.ru;
+  const en = api.TRANSLATIONS && api.TRANSLATIONS.en;
+  if (!en) { issues.push('Missing TRANSLATIONS.en'); return; }
+  if (!api.SUPPORTED_LANGS.includes('en')) issues.push('SUPPORTED_LANGS missing "en"');
+  if (ru && ru.ui) {
+    Object.keys(ru.ui).forEach(k => {
+      if (en.ui[k] === undefined || en.ui[k] === '') issues.push(`EN missing ui.${k}`);
+    });
+  }
+  if (/not mandatory/i.test(en.ui.dasiIntro || '')) issues.push('EN dasiIntro must not say "not mandatory"');
+  if (!(en.ui.dasiIntro || '').includes('Completion is recommended.')) issues.push('EN dasiIntro must end with "Completion is recommended."');
+  for (let i = 0; i <= 8; i++) {
+    if (!en.steps || !en.steps[i] || !en.steps[i].short || !en.steps[i].title) issues.push(`EN missing step ${i}`);
+  }
+  if (!en.steps[5] || !en.steps[5].titleFemale) issues.push('EN missing steps[5].titleFemale');
+  api.OFFICIAL_ITEMS.forEach(item => {
+    const off = en.official && en.official[item.id];
+    if (!off || !off.text) issues.push(`EN missing official ${item.id}`);
+    (item.subs || []).forEach(sub => {
+      if (!off || !off.subs || !off.subs[sub.id]) issues.push(`EN missing official sub ${sub.id}`);
+    });
+  });
+  api.SNAQ_ITEMS.forEach(item => {
+    if (!en.snaq || !en.snaq[item.id]) issues.push(`EN missing snaq ${item.id}`);
+  });
+  api.DASI_ITEMS.forEach(item => {
+    if (!en.dasi || !en.dasi[item.id]) issues.push(`EN missing dasi ${item.id}`);
+  });
+  api.MODERN_ITEMS.forEach(item => {
+    const m = en.modern && en.modern[item.id];
+    if (!m || !m.text) issues.push(`EN missing modern ${item.id}`);
+    (item.chips || []).forEach(ch => {
+      if (!m || !m.chips || !m.chips[ch.id]) issues.push(`EN missing modern chip ${item.id}.${ch.id}`);
+    });
+  });
+  api.LAST_DOSE_OPTIONS.forEach(opt => {
+    if (!en.lastDose || !en.lastDose[opt.id]) issues.push(`EN missing lastDose ${opt.id}`);
+  });
+  if (!en.prep || !Array.isArray(en.prep.fasting) || en.prep.fasting.length !== 4) issues.push('EN missing 4 prep fasting items');
+  let prepItemCount = 0;
+  ['before', 'day', 'bring'].forEach(k => {
+    const items = en.prep && en.prep.sections && en.prep.sections[k] && en.prep.sections[k].items;
+    if (!items || !items.length) issues.push(`EN missing prep section ${k}`);
+    else prepItemCount += items.length;
+  });
+  if (prepItemCount !== 15) issues.push(`EN prep total list items = ${prepItemCount}, expected 15`);
+
+  const hashKa = api.computePayloadHash(api.getState());
+  api.setLang('en');
+  if (api.curLang() !== 'en') issues.push('setLang("en") failed');
+  if (api.computePayloadHash(api.getState()) !== hashKa) issues.push('setLang("en") MUST NOT change signature payload hash');
+
+  const s0 = api.renderStep0();
+  if (!s0.includes('Personal ID (11 digits) / Passport No.')) issues.push('EN Step 0 missing passport label');
+  if (!s0.includes('inputmode="text"') || !s0.includes('maxlength="20"')) issues.push('EN Step 0 personalId must allow up to 20 alphanumeric chars');
+
+  // Verify paintPrepPicture() in EN preserves all words and strips bold markers
+  const drawn = [];
+  let images = 0;
+  const pen = new Proxy({ measureText: w => ({ width: w.length * 20 }), fillText: w => drawn.push(w), drawImage: () => { images++; } }, { get: (o, k) => o[k] || (() => {}), set: () => true });
+  const height = api.paintPrepPicture(pen, [1, 2, 3, 4]);
+  const words = h => h.replace(/<button[\s\S]*?<\/button>|<label[\s\S]*?<\/label>|<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').split(/\s+/).filter(Boolean);
+  const picture = drawn.join(' ');
+  const lost = words(api.renderNpoStep()).filter(w => /[A-Za-z0-9]/.test(w) && !picture.includes(w));
+  if (lost.length) issues.push('EN picture lost words: ' + lost.join(' '));
+  if (drawn.some(w => w.includes('*'))) issues.push('EN picture drew raw * marker');
+  if (images !== 4 || height < 2500) issues.push('EN picture invalid: ' + images + ' images, height ' + height);
+
+  // Verify ?lang=en and #prep-en via applyUrlParams()
+  const savedLoc = sandbox.window.location;
+  try {
+    api.setLang('ka');
+    sandbox.window.location = { protocol: 'https:', search: '?lang=en', hash: '' };
+    api.applyUrlParams();
+    if (api.curLang() !== 'en') issues.push('?lang=en did not switch language to EN');
+
+    api.setLang('ka');
+    sandbox.window.location = { protocol: 'https:', search: '', hash: '#prep-en' };
+    api.applyUrlParams();
+    if (api.curLang() !== 'en') issues.push('#prep-en did not switch language to EN');
+  } finally {
+    sandbox.window.location = savedLoc;
+  }
+  api.setLang('ka');
+});
+
+addCase(169, 'v0.58 English patient keeps official print, EMR & clinician panel Georgian with badges', () => {
+  const s = baseHealthy(52, 'male', 80, 175, 'P169');
+  s.lang = 'en';
+  s.mode = 'clinician';
+  s.officialAnswers.q4 = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  api.buildPrintArea('official');
+  const off = els.printArea.innerHTML;
+  if (!off.includes('ფორმა №IV-300-7/ა') || !off.includes('☑ დიახ')) issues.push('Official Form IV-300-7/a MUST remain 100% Georgian when state.lang=en');
+  if (off.includes('Preoperative Questionnaire') || off.includes('☑ Yes')) issues.push('Official Form leaked English strings');
+
+  const rep = api.buildPlainTextReport();
+  if (!rep.includes('თოდუას კლინიკა') && !rep.includes('პაციენტი')) issues.push('EMR plain text report must stay Georgian');
+  if (rep.includes('Preoperative Questionnaire')) issues.push('EMR plain text report leaked English');
+
+  const dash = api.renderClinicianDashboard();
+  if (!dash.includes('ენა: EN')) issues.push('Clinician dashboard missing "ენა: EN" badge for English patient');
+  if (!dash.includes('ბეჭდვა: პაციენტის ფურცელი')) issues.push('Clinician dashboard must stay Georgian');
+
+  api.buildPrintArea('full');
+  const full = els.printArea.innerHTML;
+  if (!full.includes('შევსების ენა: ინგლისური')) issues.push('Full Annex print missing "შევსების ენა: ინგლისური" note');
+
+  api.buildPrintArea('sheet');
+  const sheet = els.printArea.innerHTML;
+  if (!sheet.includes('How to Prepare for Surgery') || !sheet.includes('Todua Clinic')) issues.push('Patient sheet print should use patient language (EN)');
 });
 
 let passed = 0;

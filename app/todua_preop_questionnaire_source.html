@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.57)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.58)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -802,7 +802,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.57</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.58</span></span>
     </div>
   </main>
   </div>
@@ -894,14 +894,15 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.57';
+  const APP_VERSION = 'v0.58';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
-  const SUPPORTED_LANGS = ['ka', 'ru'];
+  const SUPPORTED_LANGS = ['ka', 'ru', 'en'];
   const LANG_META = {
     ka: { short: 'ქარ', full: 'ქართული', clinicName: 'თოდუას კლინიკა', clinicianBadge: 'ქარ', annexName: 'ქართული', zoomLetter: 'ა' },
-    ru: { short: 'РУ', full: 'Русский', clinicName: 'Клиника Тодуа', clinicianBadge: 'РУ', annexName: 'რუსული', zoomLetter: 'А' }
+    ru: { short: 'РУ', full: 'Русский', clinicName: 'Клиника Тодуа', clinicianBadge: 'РУ', annexName: 'რუსული', zoomLetter: 'А' },
+    en: { short: 'EN', full: 'English', clinicName: 'Todua Clinic', clinicianBadge: 'EN', annexName: 'ინგლისური', zoomLetter: 'A' }
   };
   const CLINICIAN_PIN = '1234';
   const FEEDBACK_FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSeWbPEG6rq4QgUAijkKmWiuSSFuFZehvugEe9h49Vlwfw243A/viewform';
@@ -1281,7 +1282,7 @@
     { id: 'unknown', label: 'არ მახსოვს' }
   ];
 
-  // ==================== PATIENT I18N (KA source + RU pack; Clinician/Official Form IV-300-7/a stay KA) ====================
+  // ==================== PATIENT I18N (KA source + RU + EN packs; Clinician/Official Form IV-300-7/a stay KA) ====================
   const TRANSLATIONS = {
     ru: {
       ui: {
@@ -1593,6 +1594,320 @@
             'Удобную *одежду* и личные вещи (халат, ночная рубашка).',
             '*Аппарат CPAP,* если вы пользуетесь им во сне.',
             '*Антитромботические чулки,* если их назначил врач.'
+          ]}
+        }
+      }
+    },
+    en: {
+      ui: {
+        appTitle: 'Preoperative Questionnaire',
+        appSubtitle: 'Form №IV-300-7/a • Todua Clinic',
+        prepSubtitle: 'Surgery Preparation',
+        modeDoctor: 'Doctor',
+        newPatient: 'New patient',
+        feedbackTitle: 'Send feedback or a suggestion',
+        zoomOut: 'Decrease text size',
+        zoomIn: 'Increase text size',
+        reviewBanner: 'Test version for colleague review — use a fictional or demo patient only (Doctor PIN: <strong class="font-mono">1234</strong>).',
+        reviewLink: 'Leave feedback',
+        demoBanner: 'Demo mode (DEMO) — do not use for a real patient',
+        demoExit: 'Clear',
+        stepWord: 'Step',
+        filledWord: 'Completed ',
+        answeredWord: 'Answered: ',
+        remaining: 'Remaining',
+        prev: 'Back',
+        next: 'Next',
+        confirm: 'Confirm',
+        finish: 'Finish',
+        autoSave: 'Auto-save is on',
+        yes: 'Yes',
+        no: 'No',
+        unknown: 'Not sure',
+        officialSub: 'Form №IV-300-7/a — core questions',
+        modernTitle: 'Additional Anesthesiology Questions',
+        modernSub: 'For your safety',
+        chipsPrompt: 'Select all that apply:',
+        chipsLimitPrompt: 'What limits you? (select all that apply):',
+        q34ReusePrompt: 'From your №34 list (tap if it belongs to this group):',
+        lastDose: 'Last taken:',
+        lastDoseFor: 'Last taken — ',
+        noticeTitle: 'Patient Notice',
+        noticeBody: 'Providing inaccurate information to your doctor may put the outcome of your surgery and your health at risk. All information provided is confidential.',
+        demoTitle: 'Patient Identification Details',
+        visitTitle: 'Consultation (Visit) Time',
+        visitDate: 'Visit date',
+        visitTime: 'Visit time (15-min slots)',
+        visitTimePlaceholder: '— Select time —',
+        fullName: 'Full name *',
+        fullNamePh: 'e.g.: Anna Smith',
+        personalId: 'Personal ID (11 digits) / Passport No.',
+        personalIdPh: '01000000000 or Passport No.',
+        fillDate: 'Date completed',
+        age: 'Age (years) *',
+        agePh: 'e.g.: 48',
+        sex: 'Sex *',
+        female: 'Female',
+        male: 'Male',
+        weight: 'Weight (kg) *',
+        weightPh: 'e.g.: 72',
+        height: 'Height (cm) *',
+        heightPh: 'e.g.: 170',
+        errAge: 'Age must be between 1 and 120 years',
+        errWeight: 'Weight must be between 20 and 300 kg',
+        errHeight: 'Enter height in cm (100–230 cm, e.g. 170)',
+        snaqTitle: 'Short Nutritional Assessment (SNAQ)',
+        snaqSub: 'Todua Clinic nutrition screening (patients under 65)',
+        gynTitle: 'Gynecological Section (female patients)',
+        gynCycle: '1. Last menstrual period (when expected)',
+        gynCyclePh: 'e.g.: 10.12.2026 / menopause',
+        gynPregnant: '2. Are you pregnant?',
+        gynLactBadge: 'Extra',
+        gynLactating: '3. Are you breastfeeding (lactating)?',
+        dasiTitle: 'How do you tolerate physical activity?',
+        dasiIntro: 'These 12 short questions help your doctor assess how you tolerate physical activity. Completion is recommended.',
+        prepAlt8: 'Khinkali and grilled meat',
+        prepAlt6: 'Toast, porridge, and milk',
+        prepAlt2: 'Clear water and plain tea',
+        prepAltMeds: 'Daily medications with a small sip of water',
+        npoTick: 'I have read the fasting (8–6–2) and surgery preparation rules and will follow them.',
+        savePicture: 'Save as image',
+        savePictureFail: 'Could not create the image',
+        savePictureDone: 'Image downloaded',
+        savePictureHold: 'If you cannot find it in your gallery, press and hold this image, then tap Save.',
+        savePictureAlt: 'Preparation rules as an image',
+        picFilename: 'surgery-preparation.jpg',
+        takeHomeTitle: 'Take the preparation rules with you',
+        takeHomeScan: 'Point your phone camera at the code: the rules will open on your phone.',
+        takeHomeSave: 'Save them to your phone to keep handy before surgery.',
+        preSignTitle: 'Review before signing',
+        preSignMissing: 'Unanswered items:',
+        preSignEtc: ' and more',
+        preSignJump: 'Go to first unanswered question',
+        preSignOk: 'All required questions are answered. You may sign below.',
+        sigTitle: 'Patient Signature',
+        sigSub: 'I confirm that the information I provided is accurate',
+        sigClear: 'Clear',
+        sigPlaceholder: 'Sign with your finger or cursor',
+        sigConfirmed: 'Confirmed • Code: ',
+        sigToastNeed: 'Please provide your signature',
+        sigInvalidated: 'Patient details changed after signing — please sign again.',
+        doneTitle: 'Questionnaire completed successfully',
+        doneBody: 'Thank you, {name}. Your answers and signature have been recorded. Please hand the device to your anesthesiologist or nurse.',
+        doneDefaultName: 'patient',
+        doneVisit: 'Visit: ',
+        doneSigCode: 'Signature code: ',
+        doneReview: 'Review answers',
+        doneOpenDoctor: 'Anesthesiologist panel (PIN)',
+        restartBtn: 'Fill in again',
+        restartToast: 'Answers cleared',
+        resetAllTitle: 'New patient — clear all data?',
+        resetAllText: 'All answers, clinician notes, and the signature in this session will be permanently cleared.',
+        resetAllBtn: 'Clear all',
+        resetAllToast: 'Session cleared — ready for a new patient',
+        resetAnsTitle: 'Fill in again?',
+        resetAnsText: 'Your answers and signature will be cleared. Your name, age, and other details on the first page will remain.',
+        resetAnsBtn: 'Fill in again',
+        cancel: 'Cancel',
+        incompleteTitle: 'Unanswered questions',
+        incompleteBody: 'There are <strong id="incompleteModalCount">{n}</strong> unanswered items in the questionnaire. Would you like to return to the first unanswered question or continue anyway?',
+        incompleteForce: 'Continue anyway',
+        incompleteGo: 'Go to unanswered',
+        npoToast: 'Please confirm that you have read the preparation rules',
+        sigNeedToast: 'Please confirm your signature',
+        pinTitle: 'Anesthesiologist Mode',
+        pinDesc: 'Enter the clinic PIN code to open the clinical assessment, scoring, and print panel.',
+        pinPh: 'PIN code',
+        pinError: 'Incorrect PIN code',
+        pinOpen: 'Open',
+        sheetPatient: 'Patient:',
+        sheetPrescription: 'Instructions:',
+        sheetStockings: 'Compression stockings',
+        sheetArrival: 'Clinic arrival:',
+        sheetDate: 'Date',
+        sheetTime: 'Time',
+        sheetDoctor: 'Anesthesiologist',
+        sheetPhone: 'Tel.'
+      },
+      steps: {
+        0: { short: '1. Details', title: 'Patient Details' },
+        1: { short: '2. Heart/Neuro', title: 'Cardiovascular, Neurology & Vision' },
+        2: { short: '3. Breathing', title: 'Oral Cavity, Airways & Sleep' },
+        3: { short: '4. Organs', title: 'Digestive, Renal & Other Systems' },
+        4: { short: '5. Meds', title: 'Allergies, Medications & Prior Anesthesia' },
+        5: { short: '6. Nutrition/Habits', title: 'Nutrition (SNAQ) & Habits', titleFemale: 'Nutrition (SNAQ), Habits & Gynecology' },
+        6: { short: '6+. Extra', title: 'Additional Questions' },
+        7: { short: '7. Signature', title: 'Review & Signature' },
+        8: { short: '8. Preparation', title: 'How to Prepare for Surgery' }
+      },
+      official: {
+        q1: { text: 'Do you have chest / heart pain', subs: { q1_a: 'with exertion', q1_b: 'at rest', q1_c: 'at night' } },
+        q2: { text: 'Do you experience shortness of breath', subs: { q2_a: 'when climbing stairs', q2_b: 'at rest', q2_c: 'at night' } },
+        q3: { text: 'Do you have an irregular heartbeat (arrhythmia)' },
+        q4: { text: 'Do you have high blood pressure' },
+        q5: { text: 'Have you had any cardiovascular diseases (please list)', textPlaceholder: 'e.g.: heart attack, angina, heart failure...' },
+        q6: { text: 'Do you have headaches', subs: {
+          q6_a: 'accompanied by nausea',
+          q6_b: 'accompanied by vomiting',
+          q6_c: 'accompanied by ringing in the ears',
+          q6_d: 'accompanied by dizziness'
+        }},
+        q7: { text: 'Have you ever lost consciousness (fainted)' },
+        q8: { text: 'Do you have vision problems', subs: { q8_a: 'do you have glaucoma', q8_b: 'do you have myopia (nearsightedness)' } },
+        q9: { text: 'Do you have any oral or dental problems', subs: { q9_a: 'do you have loose teeth', q9_b: 'do you have dental prostheses', q9_c: 'do you have removable dentures' } },
+        q10: { text: 'Do you have difficulty swallowing' },
+        q11: { text: 'Do you have a sore throat' },
+        q12: { text: 'Do you have a cough', subs: { q12_a: 'with blood-tinged sputum', q12_b: 'with yellowish sputum' } },
+        q13: { text: 'Do you have symptoms of bronchial asthma' },
+        q14: { text: 'Have you ever had pneumonia or pleurisy' },
+        q15: { text: 'Do you have abdominal pain' },
+        q16: { text: 'Do you have a stomach or duodenal ulcer' },
+        q17: { text: 'Have you ever had black stools' },
+        q18: { text: 'Do you have belching, heartburn, or hiccups' },
+        q19: { text: 'Do you have kidney disease' },
+        q20: { text: 'Do you have gallstones' },
+        q21: { text: 'Do you have lower back pain' },
+        q22: { text: 'Do you have difficulty urinating' },
+        q23: { text: 'Do you have frequent urination' },
+        q24: { text: 'Do you have hemorrhoids' },
+        q25: { text: 'Do you have varicose veins' },
+        q26: { text: 'Do you have diabetes', textPlaceholder: 'Type of diabetes or latest blood sugar (optional)' },
+        q27: { text: 'Do you have thyroid disease' },
+        q28: { text: 'Do you have any skin conditions' },
+        q29: { text: 'Do you have any reproductive organ conditions' },
+        q30: { text: 'Do you have any sexually transmitted infections' },
+        q35: { text: 'Please list any past illnesses or conditions', textPlaceholder: 'e.g.: chickenpox, surgeries, cancer, etc.' },
+        q36: { text: 'Are you HIV positive' },
+        q37: { text: 'Have you had hepatitis (A, B, C) or tuberculosis' },
+        q38: { text: 'Have you ever had a head injury (concussion / trauma)' },
+        q43: { text: 'Do you have blood clotting or bleeding problems' },
+        q31: { text: 'Do you have any drug allergies', textLabel: 'Medication name and reaction', textPlaceholder: 'e.g.: penicillin — rash / swelling' },
+        q32: { text: 'Do you have seasonal allergies' },
+        q33: { text: 'Do you have any food allergies', textPlaceholder: 'Specify food (optional)' },
+        q34: { text: 'Are you taking any medications', textLabel: 'Medication list and doses (comma-separated)', textPlaceholder: 'e.g.: aspirin 75mg, metformin 500mg, ozempic' },
+        q39: { text: 'Do you smoke tobacco', textPlaceholder: 'How many cigarettes per day / for how many years?' },
+        q40: { text: 'Do you drink alcohol' },
+        q41: { text: 'Do you use recreational drugs' },
+        q42: { text: 'Do you have trouble sleeping (insomnia)' }
+      },
+      snaq: {
+        snaq1: 'Have you lost more than 6 kg unintentionally over the past 6 months',
+        snaq2: 'Have you lost more than 3 kg unintentionally over the past month',
+        snaq3: 'Have you experienced a decreased appetite over the past month',
+        snaq4: 'Do you take nutritional supplements or energy drinks'
+      },
+      dasi: {
+        dasi1: 'Can you take care of yourself (eating, dressing, bathing, using the toilet)?',
+        dasi2: 'Can you walk indoors around the house?',
+        dasi3: 'Can you walk 100–200 meters on level ground?',
+        dasi4: 'Can you climb one flight of stairs or walk up a hill?',
+        dasi5: 'Can you run a short distance?',
+        dasi6: 'Can you do light housework (dusting, washing dishes)?',
+        dasi7: 'Can you do moderate housework (vacuuming, carrying groceries)?',
+        dasi8: 'Can you do heavy housework (scrubbing floors, moving heavy furniture)?',
+        dasi9: 'Can you do yard work (raking leaves, weeding, pushing a power mower)?',
+        dasi10: 'Can you participate in a family gathering (about 2–3 hours — sitting/standing, talking, eating, and light play with children)?',
+        dasi11: 'Can you participate in moderate recreational activities (golf, bowling, dancing, doubles tennis, throwing a ball)?',
+        dasi12: 'Can you participate in strenuous sports (swimming, singles tennis, football, basketball, skiing)?'
+      },
+      modern: {
+        m1_mets: {
+          text: 'Can you climb two flights of stairs without stopping?',
+          hint: 'Exercise tolerance check',
+          unknownLabel: 'Cannot test',
+          textPlaceholder: 'Specify reason for limitation (optional)',
+          chips: { dyspnea: 'Shortness of breath', chest_pain: 'Chest pain', joint_leg: 'Leg or joint pain', other_limit: 'Other reason' }
+        },
+        m2_cied: {
+          text: 'Do you have a heart device (pacemaker, defibrillator), coronary stent, or artificial heart valve?',
+          textPlaceholder: 'Implant date / model (if known)',
+          chips: { pacemaker: 'Pacemaker (PM)', icd: 'Defibrillator (ICD)', stent: 'Coronary stent', valve: 'Artificial valve' }
+        },
+        m3_vte: {
+          text: 'Have you ever had a deep vein thrombosis (DVT) or pulmonary embolism (PE)?'
+        },
+        m4_neuro: {
+          text: 'Have you had a stroke, transient ischemic attack (TIA), epilepsy, or a muscle-weakness disorder (e.g. myasthenia)?',
+          textPlaceholder: 'Specify date (optional)',
+          chips: { stroke_tia: 'Stroke / TIA', epilepsy: 'Epilepsy / seizures', neuromuscular: 'Neuromuscular disorder (myasthenia)' }
+        },
+        m5_osa: {
+          text: 'Do you have breathing problems during sleep (loud snoring, daytime sleepiness, pauses in breathing, or a CPAP machine)?',
+          chips: { snore: 'Loud snoring', tired: 'Daytime fatigue / sleepiness', observed_apnea: 'Breathing pauses during sleep', cpap: 'Use a CPAP machine' }
+        },
+        m6_pulm_airway: {
+          text: 'Do you have chronic lung disease (COPD), a cold/COVID in the past month, or limited neck/mouth movement?',
+          textPlaceholder: 'Specify symptom or inhaler (optional)',
+          chips: { copd: 'COPD', inhaler: 'Inhaler', recent_uri: 'Cold / COVID in the past 4 weeks', limited_neck_mouth: 'Limited neck or mouth opening', home_o2: 'Home oxygen' }
+        },
+        m7_organ_onco: {
+          text: 'Do you have chronic liver disease, hemodialysis/AV fistula, or cancer treatment (chemo/radiation, mastectomy, Port-a-Cath)?',
+          textPlaceholder: 'Side (left/right), medication, or last dialysis',
+          chips: { active_cancer: 'Active cancer / chemo-radiation', mastectomy: 'Mastectomy / lymph node dissection', portacath: 'Port-a-Cath', liver: 'Liver disease / cirrhosis', dialysis: 'Hemodialysis / AV fistula' }
+        },
+        m_allergy_extra: {
+          text: 'Are you allergic to latex, iodine, or contrast dye?',
+          chips: { latex: 'Latex', iodine: 'Iodine', contrast: 'Contrast dye' }
+        },
+        m9_anticoag: {
+          text: 'Do you take blood thinners (aspirin, cardomagnyl, clopidogrel/plavix, xarelto, eliquis, warfarin)?',
+          textPlaceholder: 'Other name or exact dose (optional)',
+          chips: { aspirin: 'Aspirin / cardomagnyl', clopidogrel: 'Plavix / Brilinta', doac: 'Xarelto / Eliquis / Pradaxa', warfarin: 'Warfarin', lmwh: 'Clexane / Fraxiparine' }
+        },
+        m10_diabetes_weight: {
+          text: 'Do you take insulin, diabetes or weight-loss medications (ozempic, mounjaro, wegovy, rybelsus, forxiga, jardiance), or steroids?',
+          textPlaceholder: 'Name or last dose date (optional)',
+          chips: { insulin: 'Insulin (injection / pump)', glp1: 'GLP-1 (ozempic / mounjaro / wegovy / rybelsus)', sglt2: 'SGLT-2 pills (forxiga / jardiance)', steroids: 'Steroids (within past 3 months)', other_pills: 'Other pills / unsure' }
+        },
+        m11_prev_anesth: {
+          text: 'Have you had anesthesia complications, severe postoperative nausea/vomiting (PONV), or motion sickness?',
+          textPlaceholder: 'Provide details (optional)',
+          chips: { ponv: 'Post-op nausea/vomiting (PONV)', motion_sickness: 'Motion sickness', difficult_intubation: 'Difficult intubation / airway issue', prolonged_wake: 'Prolonged waking up', mh_history: 'Malignant hyperthermia (self or family)' }
+        },
+        m13_blood_refuse: {
+          text: 'Do you have a personal or religious objection to blood or blood product transfusion?',
+          textPlaceholder: 'Additional note (optional)'
+        }
+      },
+      lastDose: {
+        today: 'Today',
+        yesterday: 'Yesterday',
+        '2_3_days': '2–3 days ago',
+        '4_7_days': '4–7 days ago',
+        gt_7_days: '>7 days ago',
+        unknown: 'Not sure'
+      },
+      prep: {
+        fastingTitle: 'Food & Drinks (8–6–2)',
+        fastingIntro: 'Times count back from your *arrival time at the clinic*. For example, if you arrive at 08:00: heavy meal until 00:00, light meal until 02:00, water until 06:00.',
+        fastingNote: 'Do not chew gum on the day of surgery. If these rules are not followed, your surgery may be postponed.',
+        fasting: [
+          { when: '8 hours before', title: 'Heavy & fatty food', text: 'Meat, fried food, khinkali, grilled meat, rich meals' },
+          { when: '6 hours before', title: 'Light meal & milk', text: 'Toast, porridge, milk, coffee with milk, juice with pulp' },
+          { when: '2 hours before', title: 'Clear liquids', text: 'Plain water, clear tea, or black coffee (no milk)' },
+          { when: 'Daily medicines', title: 'With a small sip of water', text: 'Only as agreed with your doctor' }
+        ],
+        sections: {
+          before: { title: 'Before surgery', items: [
+            'Stop *smoking* as early as possible, ideally 4 weeks before.',
+            'Stop *alcohol* at least 1 week before.',
+            'Eat balanced meals and drink plenty of *water.*',
+            'Take a *shower* the evening before and on the morning of surgery. Wash your belly button carefully.',
+            '*Do not shave* the surgical area.',
+            'If you develop a *fever, cough, vomiting, or rash,* call us before coming in.'
+          ]},
+          day: { title: 'On the day of surgery', items: [
+            'Leave *jewelry* at home.',
+            'Remove *piercings* (including tongue), *nail polish,* and *makeup.*',
+            'Remove *contact lenses* and *removable dentures* before surgery.',
+            'If going home the same day, an adult *companion* must accompany you.'
+          ]},
+          bring: { title: 'What to bring', items: [
+            '*Medications* you take regularly.',
+            'Medical *test results and scans.*',
+            'Comfortable *clothes* and personal items (robe, nightwear).',
+            'Your *CPAP machine,* if you use one at night.',
+            '*Compression stockings,* if prescribed by your doctor.'
           ]}
         }
       }

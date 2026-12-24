@@ -1,5 +1,12 @@
 # Changelog
 
+## `v0.58` (2026-12-24) — English Language (EN)
+
+- **Patient Mode & Preparation Rules in English (`EN`):** added `en` to `SUPPORTED_LANGS` / `LANG_META` and full `TRANSLATIONS.en` mirroring every key in `TRANSLATIONS.ru` (all 9 steps, 43 official items + 17 sub-questions, 4 `SNAQ`, 12 `DASI` with family gathering for item 10, 12 modern annex items + all chips/placeholders, 6 last-dose labels, Step 8 / `#prep-en` fasting & preparation sections, Canvas picture `surgery-preparation.jpg`, and `buildPatientSheet()`).
+- **Deep links & passport ID:** `?lang=en` and `#prep-en` open directly in English; `#p_personalId` accepts up to 20 alphanumeric characters (`inputmode="text"`). `state.lang` remains excluded from `computePayloadHash()`.
+- **Legal & clinician preservation:** Clinician Dashboard, Calendar Queue, EMR report, Official Form №IV-300-7/ა (`official`), and Anesthesiology Annex (`full`) stay 100% Georgian, displaying subtle badges (`ენა: EN`, `შევსების ენა: ინგლისური`).
+- **QA:** simulation suite **169/169** (Cases 168–169).
+
 ## `v0.57` (2026-12-24) — i18n Architecture & Russian Language (RU)
 
 - **Patient Mode & Preparation Rules in Russian (`RU`):** added `SUPPORTED_LANGS`, `LANG_META`, `TRANSLATIONS.ru`, and i18n helpers covering all 9 steps, 43 official items + 17 sub-questions, 4 `SNAQ` items, 12 `DASI` items, 12 modern annex items + all chips/placeholders, 6 last-dose labels, Step 8 / `#prep-ru` fasting & preparation sections, Canvas picture (`podgotovka-k-operacii.jpg`), and `buildPatientSheet()`.

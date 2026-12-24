@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.57)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.58)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.57` (`schemaVersion: 3`, 167/167 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.58` (`schemaVersion: 3`, 169/169 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -37,6 +37,7 @@
    - **Fasting pictures (`v0.55`):** size follows the screen (`.food-grid`, `.food-card`, `.food-pic`, `.food-txt`): beside the text on a phone, above it with large text, on a tablet (two by two) and on a desktop (four in a row). The picture files are cut to 3:2 (960×640) without empty margins and with a pure white edge; a new picture needs the same shape.
    - **Preparation rules and patient sheet (`v0.54`):** step 8 also holds the updated text of the clinic's old leaflet. `PREP_FASTING*` and `PREP_SECTIONS` are the only place of this text: `renderNpoStep()` shows it, `buildPatientSheet()` prints it (`buildPrintArea('sheet')`, button `#btnPrintSheet`). Fasting times are counted back from the arrival at the clinic (owner's decision); the old "no food from 21:00" rule was dropped, do not bring it back. The sheet must stay on one A4 page and must not print medical answers or `visitDate` (that is the visit to the anesthesiologist, not the day of surgery).
    - **No clinical scores or Red Flags shown to the patient.** After stroke-validated, hash-bound signing, the patient sees a calm completion screen.
+   - **Patient i18n (`v0.57`–`v0.58`, KA / RU / EN):** `SUPPORTED_LANGS = ['ka', 'ru', 'en']`, `LANG_META`, and `TRANSLATIONS` translate Patient Mode, Step 8 / `#prep(-ru|-en)`, `paintPrepPicture()`, and `buildPatientSheet()` without mutating `OFFICIAL_ITEMS`/`SNAQ_ITEMS`/`DASI_ITEMS`/`MODERN_ITEMS`. Deep links support `?lang=ka|ru|en` and `#prep-ka|ru|en` (updated on `hashchange`). `state.lang` is excluded from `computePayloadHash()` so switching language never invalidates a signature. Embedded FiraGO (`Preop Sans`) includes Cyrillic (`U+0400-04FF`). When `lang !== 'ka'`, `#p_personalId` accepts up to 20 alphanumeric characters (`inputmode="text"`). Clinician Dashboard, Calendar Queue, EMR plain-text report, Official Form №IV-300-7/ა (`official`), and Anesthesiology Annex (`full`) remain 100% Georgian, showing subtle language badges (`ენა: РУ` / `ენა: EN`, `შევსების ენა: რუსული` / `ინგლისური`).
 
 3. **Clinical Safety & Calculator Integrity Rules:**
    - **All clinician inputs default to `null`** (never pre-filled `postopOpioids: true`, `vteSurgeryBand: 'major45'`, `spo2Band: 'ge96'`, etc.).
