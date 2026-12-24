@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.51)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.52)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
-    html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sylfaen", "DejaVu Sans", Roboto, Helvetica, Arial, sans-serif; }
-    body { margin: 0; line-height: inherit; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sylfaen", "DejaVu Sans", Roboto, Helvetica, Arial, sans-serif; background-color: #F6F6F6; color: #111111; -webkit-tap-highlight-color: transparent; }
+    /* Part of FiraGO (licence SIL OFL 1.1), made by scripts/make_font.py; the build puts it inside the file */
+    @font-face { font-family: "Preop Sans"; font-weight: 400; src: url("assets/fonts/preop-sans-400.woff2") format("woff2"); }
+    @font-face { font-family: "Preop Sans"; font-weight: 500; src: url("assets/fonts/preop-sans-500.woff2") format("woff2"); }
+    @font-face { font-family: "Preop Sans"; font-weight: 600; src: url("assets/fonts/preop-sans-600.woff2") format("woff2"); }
+    @font-face { font-family: "Preop Sans"; font-weight: 700; src: url("assets/fonts/preop-sans-700.woff2") format("woff2"); }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: "Preop Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sylfaen", "DejaVu Sans", Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; line-height: inherit; font-family: "Preop Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Sylfaen", "DejaVu Sans", Roboto, Helvetica, Arial, sans-serif; background-color: #F6F6F6; color: #111111; -webkit-tap-highlight-color: transparent; }
     h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
     h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
     ul { list-style: none; }
@@ -699,7 +704,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.51</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.52</span></span>
     </div>
   </main>
 
@@ -790,7 +795,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.51';
+  const APP_VERSION = 'v0.52';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -6831,6 +6836,9 @@
     try { return Boolean(computeTriageSummary(rec.data)); } catch (e) { return false; }
   });
   saveQueue();
+
+  // All weights are ready before the first print, also those not yet used on the screen
+  if (document.fonts) [400, 500, 600, 700].forEach(w => document.fonts.load(`${w} 1rem "Preop Sans"`));
 
   // Initial Render
   render(false);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild app/todua_preop_questionnaire_standalone.html from source HTML + local assets.
 
-Includes automated v0.51 offline/accessibility/icon/CSS verification checks.
+Includes automated v0.52 offline/accessibility/icon/CSS verification checks.
 """
 import base64
 import io
@@ -120,7 +120,13 @@ def inline_asset(match):
     return f'{prefix}data:image/jpeg;base64,{b64}{suffix}'
 
 
+def inline_font(match):
+    b64 = base64.b64encode((ROOT / 'app' / match.group(1)).read_bytes()).decode('ascii')
+    return f'url("data:font/woff2;base64,{b64}")'
+
+
 run_offline_and_integrity_checks(html)
 built = re.sub(r'''(src=["'])(assets/[^"']+)(["'])''', inline_asset, html)
+built = re.sub(r'url\("(assets/fonts/[^"]+)"\)', inline_font, built)
 OUT.write_text(built, encoding='utf-8', newline='\n')
 print(f'Built {OUT.name} ({round(OUT.stat().st_size / 1024, 1)} KB)')

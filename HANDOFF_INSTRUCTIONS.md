@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.51)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.52)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.51` (`schemaVersion: 3`, 159/159 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.52` (`schemaVersion: 3`, 160/160 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -25,6 +25,7 @@
 2. **Patient UX Rules:**
    - **Neutral calm styling in Patient Mode:** Selected `დიახ`/`არა` buttons use calm DrX charcoal/slate (`#111111`/`#52525b`, never alarming red).
    - **Compact `32px` Yes/No buttons beside the question** (`min-height: 2rem`; owner's choice, do not enlarge), zero scroll-jump on tap (`render(false)`). Rows use `.q-row` / `.q-text` / `.yn-group`. Questions with a third answer (`"არ ვიცი"` / `"ვერ ვცდი"`) use `.q-row-below`: buttons below the text. With enlarged text the buttons may also drop below when there is no room.
+   - **Font (owner's choice, `v0.52`):** FiraGO, licence SIL OFL 1.1, cut down to the needed characters and named "Preop Sans" because "Fira" is a reserved name. Files: `app/assets/fonts/` (weights 400–700, 24 KB each); the build puts them inside the standalone file, never load a font from the internet. If a new symbol looks different from the text around it, add it to `UNICODES` in `scripts/make_font.py` and run the script. `☐ ☑ ✓ ✕` are not in FiraGO and use the device font.
    - **Text size buttons `ა−` / `ა+`** (`TEXT_SCALES`, `applyTextScale()`) change the root font size. Therefore: write sizes in `rem`, never in `px`; never use `@media (min-width: …)` for layout, use `sm:` classes, which follow the `.w-sm` class on `<html>` (screen width divided by the text size). Header and footer sizes are in `em` inside `.bar`.
    - **Zero `"ყველა არა"` (All-No) button** — replaced with `"დარჩა N"` jump-to-first-missing navigation.
    - **ASA/ESAIC 8–6–2 Fasting Card:** Informational only (no last-food/last-drink time inputs), using the 4 custom minimalist white-background 3D illustrations (`app/assets/fasting_*.jpg`) + acknowledgment checkbox. Since `v0.47` it is the last screen, opened after the signature is confirmed (owner's decision); the checkbox is therefore not bound to the signature.
@@ -65,7 +66,7 @@
 ## 2. Current State (v0.38 — Auto-Scoring + 100% Offline Pilot + GitHub Pages)
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
-- **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~262 KB):**
+- **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~608 KB):**
   - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal → Pre-Sign Review, incomplete-form modal & Signature → 8–6–2 Fasting rules) + Calm Completion Screen (no red flags shown to patient).
   - **Clinician Mode (PIN `1234`):** 4-Group Summary + `"კოპირება EMR-ში"` plain-text report:
     1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A10`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).
@@ -101,7 +102,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 159-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 160-case automated clinical, integrity, offline & print suite
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
@@ -110,7 +111,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 159-case clinical, integrity, offline & print simulation suite
+# 2. Run the 160-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

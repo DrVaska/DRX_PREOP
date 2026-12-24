@@ -1,5 +1,13 @@
 # Changelog
 
+## `v0.52` (2026-12-24) — One Font on Every Device
+
+- The app now has its own font, [FiraGO](https://github.com/bBoxType/FiraGO) (free, SIL OFL 1.1). Before, every phone and computer showed its own Georgian font.
+- The font is inside the file and works offline. Only the needed characters are kept: four weights, 98 KB instead of 1 MB; the whole file is now about 608 KB.
+- The screens are a little shorter. The printed official form keeps 2 pages.
+- The questions, scores and signatures are unchanged.
+- **QA:** simulation suite **160/160**; every step, the clinician panel and both prints compared with `v0.51`.
+
 ## `v0.51` (2026-12-24) — Gynecology Part Only for Women
 
 - The gynecology part opens only after "მდედრობითი" is chosen. Before, it was also shown while the sex was not chosen. For men it stays hidden, and the title of step 6 no longer mentions gynecology.

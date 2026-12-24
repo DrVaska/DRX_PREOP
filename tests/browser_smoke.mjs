@@ -80,6 +80,8 @@ for (const engine of engines) {
     check('visit from the link', linked.visitDate === '2030-05-06' && linked.visitTime === '10:30' && await page.locator('#p_visitDate').count() === 0, linked);
     await page.evaluate(() => sessionStorage.clear());
     await page.goto(url);
+    const weights = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'loaded').map(f => f.weight).join(); });
+    check('own font in four weights', weights === '400,500,600,700', weights);
     check('visit fields without a link', await page.locator('#p_visitDate').count() === 1);
     check('staff fields and BMI on the first page', await page.locator('#p_cardNumber, #p_wardNumber, #p_department, #liveBmiBox').count() === 0);
     // Step 1: demographics, weight typed with a comma
