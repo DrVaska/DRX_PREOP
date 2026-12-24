@@ -524,6 +524,51 @@ for (const engine of engines) {
     await pc.waitForFunction(() => !document.documentElement.classList.contains('w-lg'));
     check('narrow window: one column again', !await beside('#clinLeft', '#clinLeft + div') && await pc.evaluate(() => document.getElementById('patientProgressWrap').parentNode.id === 'headerInner'));
     await desk.close();
+
+    // Rules to take home: QR code on a tablet, the picture on a phone, the page behind the code
+    for (const [name, width, height] of [['phone', 390, 844], ['tablet', 820, 1180]]) {
+      const own = await browser.newContext({ viewport: { width, height }, screen: { width, height }, hasTouch: true, locale: 'ka-GE', acceptDownloads: true });
+      const p = await own.newPage();
+      p.setDefaultTimeout(15000);
+      p.on('pageerror', e => problems.push(`JS error (${name}): ` + e.message));
+      const outside = [];
+      p.on('request', q => { if (!/^(data|blob):/.test(q.url()) && !q.url().startsWith(url)) outside.push(q.url()); });
+      await p.goto(url);
+      const tap = (id, val) => p.click(`[data-yn-id="${id}"][data-yn-val="${val}"]`);
+      await p.fill('#p_fullName', 'თავიდან ტესტი');
+      await p.fill('#p_age', '50');
+      check(`${name}: nothing to clear yet`, await p.locator('#btnRestart').count() === 0);
+      await p.click('#stepPills [data-goto-step="1"]');
+      await tap('q3', 'no');
+      await tap('q3', 'no');
+      check(`${name}: a double tap keeps the answer`, (await getState(p)).officialAnswers.q3 === 'no');
+      await p.waitForTimeout(700);
+      await tap('q3', 'no');
+      check(`${name}: a second tap takes the answer back`, (await getState(p)).officialAnswers.q3 === undefined);
+      await tap('q3', 'yes');
+      await p.click('#btnRestart');
+      check(`${name}: "fill in again" says what stays`, (await p.textContent('#resetText')).includes('სახელი, ასაკი') && await p.isVisible('#resetModal'));
+      await p.click('#cancelReset');
+      check(`${name}: cancel changes nothing`, (await getState(p)).officialAnswers.q3 === 'yes' && !(await p.isVisible('#resetModal')));
+      await p.click('#btnRestart');
+      await p.click('#confirmReset');
+      const again = await getState(p);
+      check(`${name}: filled in again from the first page`, again.step === 0 && again.patient.fullName === 'თავიდან ტესტი' && String(again.patient.age) === '50' && Object.keys(again.officialAnswers).length === 0, again.step);
+      await p.evaluate(() => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); s.patientCompleted = true; a.setState(s); });
+      const code = await p.locator('.take-qr').boundingBox();
+      check(`${name}: QR code`, name === 'phone' ? !code : code && code.width >= 170 && Math.abs(code.width - code.height) < 1, code);
+      const [file] = await Promise.all([p.waitForEvent('download'), p.click('#btnSavePrep')]);
+      const jpg = fs.readFileSync(await file.path());
+      const size = await p.evaluate(async b64 => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b64; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, jpg.toString('base64'));
+      check(`${name}: the saved picture`, file.suggestedFilename().endsWith('.jpg') && jpg.length > 200000 && size[0] === 1080 && size[1] > 2500, [file.suggestedFilename(), jpg.length, size]);
+      await p.evaluate(() => { window.location.hash = '#prep'; });
+      await p.waitForFunction(() => document.documentElement.classList.contains('prep-page'));
+      const only = await p.evaluate(() => [document.querySelectorAll('.prep-list li').length, document.querySelectorAll('#chkNpo, #btnRestart, .take-home').length,
+        ['btnModeSwitch', 'btnNewPatient', 'patientFooter', 'patientProgressWrap'].filter(id => document.getElementById(id).offsetParent).length, document.documentElement.scrollWidth - document.documentElement.clientWidth]);
+      check(`${name}: the rules page`, only.join() === '15,0,0,0', only);
+      check(`${name}: no outside requests`, outside.length === 0, outside);
+      await own.close();
+    }
   } catch (e) {
     problems.push('stopped: ' + e.message.split('\n').slice(0, 4).join(' | '));
   }

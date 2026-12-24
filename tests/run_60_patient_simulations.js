@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 162-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.55
+ * 164-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.56
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.55') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.56') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1080,11 +1080,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.55') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.56') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.55') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.56') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.55')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.55"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.56')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.56"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.55')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.56')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2032,6 +2032,123 @@ addCase(162, 'v0.54 step 8 and the patient sheet give the same preparation rules
   api.buildPrintArea('official');
   if (!els.printArea.innerHTML.includes('№IV-300-7/ა') || els.printArea.innerHTML.includes('დანიშნულება:')) issues.push('The official form changed');
   if (!api.renderClinicianDashboard().includes('btnPrintSheet')) issues.push('No button for the sheet');
+});
+
+addCase(163, 'v0.56 a second tap takes an answer back, "fill in again" keeps the first page', () => baseHealthy(52, 'female', 70, 165, 'P163'), (s, t, r, sum, issues) => {
+  const st = () => api.getState();
+  let clock = 1000;
+  const tap = (type, id, val, wait) => { clock += wait === undefined ? 5000 : wait; return api.answerTap(type, id, val, clock); };
+  // Every kind of question: answer, quick double tap (stays), later tap (taken back)
+  const sub = api.OFFICIAL_ITEMS.find(i => i.subs && i.subs.length);
+  [['official', 'q3', 'officialAnswers'], ['official', sub.subs[0].id, 'officialAnswers'], ['snaq', api.SNAQ_ITEMS[0].id, 'snaqAnswers'],
+    ['dasi', api.DASI_ITEMS[0].id, 'dasiAnswers'], ['modern', api.MODERN_ITEMS[0].id, 'modernAnswers'], ['gyn', 'pregnant', 'gyn']].forEach(([type, id, map]) => {
+    if (st()[map][id] === 'yes') tap(type, id, 'no');
+    tap(type, id, 'yes');
+    if (tap(type, id, 'yes', 200) !== false || st()[map][id] !== 'yes') issues.push(type + ' ' + id + ': a double tap must keep the answer');
+    tap(type, id, 'yes');
+    if (st()[map][id]) issues.push(type + ' ' + id + ': the second tap must take the answer back');
+  });
+  if (st().gyn.pregnant !== '') issues.push('The pregnancy field must become empty, not disappear');
+  // A question without an answer is missing again, and the signature does not cover it
+  if (!api.getMissingItems().some(m => m.id === 'card_q3')) issues.push('A question taken back must be counted as open');
+  api.invalidateSignatureIfEdited();
+  if (st().signature.valid) issues.push('The signature must not stay valid after an answer is taken back');
+  // The text below an answer goes away with it and returns with the same answer only
+  tap('official', 'q34', 'yes'); st().texts.q34 = 'ელიქვისი 5 მგ';
+  tap('official', 'q34', 'yes');
+  if (st().texts.q34) issues.push('The text of an answer that was taken back must not stay in the form');
+  tap('official', 'q34', 'yes');
+  if (st().texts.q34 !== 'ელიქვისი 5 მგ') issues.push('The text must return with the same answer');
+  tap('official', 'q34', 'yes'); tap('official', 'q34', 'no');
+  if (st().texts.q34 || st().officialAnswers.q34 !== 'no') issues.push('Another answer must not bring the text back');
+
+  // Fill in again: no answers, no signature; the first page and the clinician's entries stay
+  api.setState(Object.assign(baseHealthy(52, 'female', 70, 165, 'P163'), { step: 5, patientCompleted: true, dasiStatus: 'skipped' }));
+  Object.assign(st().patient, { personalId: '01001000163', visitDate: '2027-01-15', visitTime: '09:30' });
+  st().texts.q3 = 'ტექსტი'; st().modernChips.a9 = ['x']; st().clinician.asaOverride = '2';
+  const before = JSON.parse(JSON.stringify(st()));
+  if (!els.stepContainer.innerHTML.includes('წარმატებით შეივსო')) issues.push('The final screen is expected here');
+  api.restartAnswers();
+  const now = JSON.parse(JSON.stringify(st())), blank = JSON.parse(JSON.stringify(api.defaultState()));
+  ['officialAnswers', 'snaqAnswers', 'dasiAnswers', 'dasiStatus', 'modernAnswers', 'modernChips', 'texts', 'gyn', 'signature', 'step', 'patientCompleted'].forEach(k => {
+    if (JSON.stringify(now[k]) !== JSON.stringify(blank[k])) issues.push('Not empty after "fill in again": ' + k);
+  });
+  before.patient.npoAcknowledged = false;
+  if (JSON.stringify(now.patient) !== JSON.stringify(before.patient)) issues.push('The first page must stay as it was');
+  if (JSON.stringify(now.clinician) !== JSON.stringify(before.clinician)) issues.push('The entries of the clinician must stay');
+  if (els.stepContainer.innerHTML.includes('btnRestart')) issues.push('Nothing to clear: no button');
+  tap('official', 'q3', 'yes');
+  if (st().texts.q3) issues.push('Old text must not return after "fill in again"');
+  api.setState(st());
+  if (!els.stepContainer.innerHTML.includes('btnRestart')) issues.push('No button "fill in again" after an answer');
+  // The same visit keeps one calendar record
+  const queue = api.getQueueRecords().slice();
+  api.setQueueRecords([]);
+  const full = baseHealthy(52, 'female', 70, 165, 'P163');
+  Object.assign(full.patient, { personalId: '01001000163', visitDate: '2027-01-15' });
+  api.setState(full); api.upsertCurrentPatientIntoQueue();
+  api.restartAnswers();
+  api.answerTap('official', 'q3', 'yes', clock + 9000); api.upsertCurrentPatientIntoQueue();
+  if (api.getQueueRecords().length !== 1 || api.getQueueRecords()[0].data.officialAnswers.q3 !== 'yes') issues.push('Filling in again must update the same calendar record: ' + api.getQueueRecords().length);
+  api.setQueueRecords(queue);
+});
+
+addCase(164, 'v0.56 rules to take home: QR code, own page and picture', () => baseHealthy(52, 'female', 70, 165, 'P164'), (s, t, r, sum, issues) => {
+  // The QR code is read back module by module: format bits, mask, zigzag, bytes (one block, up to version 6)
+  const n = api.PREP_QR_SIZE - 8, m = Array.from({ length: n }, () => Array(n).fill(0));
+  api.PREP_QR_PATH.replace(/M(\d+) (\d+)h(\d+)v1h-(\d+)z/g, (_, x, y, w) => { for (let i = 0; i < +w; i++) m[y - 4][x - 4 + i] = 1; return ''; });
+  let format = 0;
+  for (let i = 0; i <= 5; i++) format |= m[i][8] << i;
+  format |= m[7][8] << 6 | m[8][8] << 7 | m[8][7] << 8;
+  for (let i = 9; i < 15; i++) format |= m[8][14 - i] << i;
+  format ^= 0x5412;
+  const masked = [(y, x) => (y + x) % 2 === 0, y => y % 2 === 0, (y, x) => x % 3 === 0, (y, x) => (y + x) % 3 === 0, (y, x) => ((y >> 1) + Math.floor(x / 3)) % 2 === 0,
+    (y, x) => (y * x) % 2 + (y * x) % 3 === 0, (y, x) => ((y * x) % 2 + (y * x) % 3) % 2 === 0, (y, x) => ((y + x) % 2 + (y * x) % 3) % 2 === 0][(format >> 10) & 7];
+  const service = (y, x) => (y < 9 && x < 9) || (y < 9 && x >= n - 8) || (y >= n - 8 && x < 9) || y === 6 || x === 6 || (Math.abs(y - n + 7) <= 2 && Math.abs(x - n + 7) <= 2);
+  const bits = [];
+  let up = true;
+  for (let x = n - 1; x > 0; x -= 2) {
+    if (x === 6) x--;
+    for (let i = 0; i < n; i++) {
+      const y = up ? n - 1 - i : i;
+      [x, x - 1].forEach(k => { if (!service(y, k)) bits.push(m[y][k] ^ (masked(y, k) ? 1 : 0)); });
+    }
+    up = !up;
+  }
+  const num = (at, len) => parseInt(bits.slice(at, at + len).join(''), 2);
+  const read = Array.from({ length: num(4, 8) }, (_, i) => String.fromCharCode(num(12 + 8 * i, 8))).join('');
+  if (read !== 'https://preop.drx.ge/#prep' || api.PREP_PAGE_URL !== read) issues.push('The QR code says: ' + read);
+
+  // The final screen offers both ways; the code carries nothing about the patient
+  const done = api.renderPatientCompletedScreen();
+  if (!done.includes(api.PREP_QR_PATH) || !done.includes('btnSavePrep')) issues.push('The final screen has no QR code or no picture button');
+  if (!api.renderNpoStep().includes('btnSavePrep')) issues.push('Step 8 has no picture button');
+
+  // The page behind the code: the rules alone, whatever is stored on the device
+  const saved = sandbox.window.location;
+  sandbox.window.location = { hash: '#prep', search: '' };
+  try {
+    [{ step: 0 }, { step: 7 }, { patientCompleted: true }, { mode: 'clinician' }].forEach(x => {
+      api.setState(Object.assign(baseHealthy(52, 'female', 70, 165, 'P164'), x));
+      const page = els.stepContainer.innerHTML;
+      if ((page.match(/<li>/g) || []).length !== 15 || !page.includes('btnSavePrep')) issues.push('The rules page is not complete: ' + JSON.stringify(x));
+      if (/chkNpo|btnRestart|data-yn-type|data-p=|P164/.test(page)) issues.push('The rules page must hold the rules only: ' + JSON.stringify(x));
+    });
+  } finally {
+    sandbox.window.location = saved;
+  }
+
+  // The picture has every word of step 8, and both passes give the same height
+  const drawn = [];
+  let images = 0;
+  const pen = new Proxy({ measureText: w => ({ width: w.length * 20 }), fillText: w => drawn.push(w), drawImage: () => { images++; } }, { get: (o, k) => o[k] || (() => {}), set: () => true });
+  const height = api.paintPrepPicture(pen, [1, 2, 3, 4]);
+  const words = h => h.replace(/<button[\s\S]*?<\/button>|<label[\s\S]*?<\/label>|<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').split(/\s+/).filter(Boolean);
+  const picture = drawn.join(' ');
+  const lost = words(api.renderNpoStep()).filter(w => /[\wა-ჰ]/.test(w) && !picture.includes(w));
+  if (lost.length) issues.push('The picture lost these words: ' + lost.join(' '));
+  if (drawn.some(w => w.includes('*'))) issues.push('A bold mark is drawn as a star');
+  if (images !== 4 || height < 2500 || api.paintPrepPicture(pen, [1, 2, 3, 4]) !== height) issues.push('The picture: ' + images + ' images, height ' + height);
 });
 
 let passed = 0;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild app/todua_preop_questionnaire_standalone.html from source HTML + local assets.
 
-Includes automated v0.55 offline/accessibility/icon/CSS verification checks.
+Includes automated v0.56 offline/accessibility/icon/CSS verification checks.
 """
 import base64
 import io

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.55)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.56)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -616,6 +616,25 @@
     .w-sm.with-side .food-pic { max-width: none; }
     .with-side .food-txt > span, .w-sm.h-low .food-txt > span { max-width: 8.25rem; }
 
+    /* Save as a picture / fill in again */
+    .save-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.625rem 1.25rem; border: 1px solid #111111; border-radius: 0.75rem; background-color: #FFFFFF; color: #111111; font-size: 0.9375rem; font-weight: 600; }
+    .save-btn:hover { background-color: #F6F6F6; }
+    .save-btn svg { width: 1.125rem; height: 1.125rem; flex: none; }
+    .save-quiet { border-color: #CBD5E1; background-color: transparent; color: #475569; font-size: 0.875rem; }
+
+    /* Final screen: the rules go home with the patient. Tablet and computer: QR code; phone: only the picture */
+    .take-home { padding: 1rem; border: 1px solid #E0E0E0; border-radius: 1rem; background-color: #F6F6F6; }
+    .take-qr, .take-scan { display: none; }
+    .big-screen .take-home { display: flex; align-items: center; justify-content: center; gap: 1.25rem; text-align: left; }
+    .big-screen .take-qr { display: block; flex: none; width: 11rem; height: 11rem; border-radius: 0.75rem; }
+    .big-screen .take-scan { display: block; }
+    .big-screen .take-save { display: none; }
+    .big-screen .take-home .text-center { text-align: left; }
+    .prep-page #btnModeSwitch, .prep-page #btnNewPatient, .prep-page #btnFeedback { display: none; }
+    /* Two buttons less in the header: the clinic's name fits on a phone too */
+    .prep-page.no-title .hdr-text { position: static; width: auto; height: auto; clip: auto; }
+    .prep-page.no-title .hdr-tools { flex: 0 0 auto; }
+
     /* Step 8: lists of the preparation rules, side by side on a desktop */
     .prep-grid { display: grid; gap: 0.75rem; }
     .with-side .prep-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -771,7 +790,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.55</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.56</span></span>
     </div>
   </main>
   </div>
@@ -823,8 +842,8 @@
   <!-- New Patient / Wipe Confirmation Modal -->
   <div id="resetModal" class="modal no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
-      <h3 class="text-lg font-bold text-slate-900">ახალი პაციენტი — მონაცემების წაშლა?</h3>
-      <p class="text-base text-slate-600 mt-1.5">სესიაში შენახული ყველა პასუხი, ექიმის მონიშვნა და ხელმოწერა სრულად წაიშლება.</p>
+      <h3 id="resetTitle" class="text-lg font-bold text-slate-900">ახალი პაციენტი — მონაცემების წაშლა?</h3>
+      <p id="resetText" class="text-base text-slate-600 mt-1.5">სესიაში შენახული ყველა პასუხი, ექიმის მონიშვნა და ხელმოწერა სრულად წაიშლება.</p>
       <div class="flex justify-end gap-2 mt-5">
         <button id="cancelReset" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-base font-semibold text-slate-700 hover:bg-slate-50">გაუქმება</button>
         <button id="confirmReset" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 text-white text-base font-semibold hover:bg-red-700">სრულად წაშლა</button>
@@ -863,7 +882,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.55';
+  const APP_VERSION = 'v0.56';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -889,6 +908,7 @@
     'help-circle': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     'message-square-plus': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/>',
+    'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
     'printer': '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
     'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     'shield-alert': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
@@ -2088,6 +2108,45 @@
       state.gyn.pregnant = '';
       state.gyn.lactating = '';
     }
+  }
+
+  // Details (text, chips, sub-questions) below an answer that was taken back: they return with the same answer
+  let takenBack = {};
+  let lastAnswerTap = { key: '', at: 0 };
+  function detailsBelow(id) {
+    const subs = ((OFFICIAL_ITEMS.find(i => i.id === id) || {}).subs || []).map(x => x.id);
+    const pick = (map, test) => Object.keys(map || {}).filter(test).reduce((out, k) => { out[k] = map[k]; return out; }, {});
+    return cloneJson({
+      officialAnswers: pick(state.officialAnswers, k => subs.includes(k)),
+      texts: pick(state.texts, k => k === id),
+      modernChips: pick(state.modernChips, k => k === id),
+      modernLastDose: pick(state.modernLastDose, k => k === id),
+      modernChipLastDose: pick(state.modernChipLastDose, k => k.startsWith(id + ':'))
+    });
+  }
+
+  // One tap answers, a second tap on the same button takes the answer back. A quick double tap counts as one.
+  function answerTap(type, id, val, now) {
+    const map = { official: state.officialAnswers, snaq: state.snaqAnswers, dasi: state.dasiAnswers, modern: state.modernAnswers, gyn: state.gyn }[type];
+    const key = `${type}:${id}:${val}`;
+    const isDouble = lastAnswerTap.key === key && now - lastAnswerTap.at < 600;
+    lastAnswerTap = { key, at: now };
+    if (map[id] === val) {
+      if (isDouble) return false;
+      takenBack[id] = { val, patient: state.patient, details: detailsBelow(id) };
+      if (type === 'gyn') map[id] = '';
+      else delete map[id];
+      clearDependentData(type, id, type === 'official' ? 'no' : '');
+      return true;
+    }
+    map[id] = val;
+    clearDependentData(type, id, val);
+    const back = takenBack[id];
+    if (back && back.val === val && back.patient === state.patient) {
+      Object.keys(back.details).forEach(k => { state[k] = Object.assign(state[k] || {}, back.details[k]); });
+    }
+    delete takenBack[id];
+    return true;
   }
 
   function toggleChip(modernId, chipId) {
@@ -3858,9 +3917,8 @@
     `;
   }
 
-  function renderNpoStep() {
+  function renderPrepRules() {
     return `
-      <div class="space-y-3">
         <h2 class="px-1 text-lg font-bold text-[#111111] leading-snug">${esc(stepTitle(STEP_NPO))}</h2>
 
         <!-- ASA/ESAIC 8-6-2 Fasting Information Card with 4 Color-Coded Illustrations -->
@@ -3926,6 +3984,15 @@
           `).join('')}
         </div>
 
+        ${renderSavePicture()}
+    `;
+  }
+
+  function renderNpoStep() {
+    return `
+      <div class="space-y-3">
+        ${renderPrepRules()}
+
         <label id="card_npo_tick" class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
           <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="w-6 h-6 accent-[#111111] rounded shrink-0" />
           <span class="text-[15px] font-semibold text-slate-800">${prepText('გავეცანი კვების (8–6–2) და ოპერაციისთვის მომზადების წესებს და გავითვალისწინებ.')}</span>
@@ -3986,6 +4053,196 @@
     `;
   }
 
+  // ==================== PREPARATION RULES TO TAKE HOME ====================
+  // In the clinic the device goes back to the doctor: the QR code opens the rules on the patient's own phone.
+  // At home the phone is the patient's own: the rules are saved as a picture.
+  const PREP_PAGE_URL = 'https://preop.drx.ge/#prep';
+  // QR code of PREP_PAGE_URL with its white margin; a test reads it back
+  const PREP_QR_SIZE = 33;
+  const PREP_QR_PATH = 'M4 4h7v1h-7zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h2v1h-2zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM19 6h2v1h-2zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h3v1h-3zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM17 8h4v1h-4zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM16 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h5v1h-5zM18 11h1v1h-1zM20 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM15 12h2v1h-2zM20 12h6v1h-6zM28 12h1v1h-1zM5 13h1v1h-1zM7 13h2v1h-2zM13 13h3v1h-3zM17 13h5v1h-5zM24 13h2v1h-2zM27 13h1v1h-1zM6 14h2v1h-2zM9 14h3v1h-3zM14 14h1v1h-1zM18 14h4v1h-4zM25 14h2v1h-2zM6 15h1v1h-1zM8 15h2v1h-2zM12 15h4v1h-4zM18 15h2v1h-2zM21 15h2v1h-2zM26 15h2v1h-2zM10 16h1v1h-1zM14 16h3v1h-3zM18 16h1v1h-1zM21 16h2v1h-2zM25 16h4v1h-4zM4 17h1v1h-1zM6 17h2v1h-2zM9 17h1v1h-1zM11 17h3v1h-3zM16 17h1v1h-1zM18 17h3v1h-3zM24 17h1v1h-1zM27 17h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h4v1h-4zM23 18h4v1h-4zM6 19h1v1h-1zM8 19h2v1h-2zM12 19h1v1h-1zM14 19h2v1h-2zM18 19h1v1h-1zM23 19h2v1h-2zM26 19h2v1h-2zM4 20h2v1h-2zM7 20h2v1h-2zM10 20h1v1h-1zM12 20h2v1h-2zM18 20h9v1h-9zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM20 21h1v1h-1zM24 21h1v1h-1zM4 22h7v1h-7zM12 22h1v1h-1zM14 22h4v1h-4zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM13 23h4v1h-4zM18 23h3v1h-3zM24 23h5v1h-5zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h2v1h-2zM16 24h1v1h-1zM20 24h7v1h-7zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM21 25h3v1h-3zM26 25h3v1h-3zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM15 26h1v1h-1zM19 26h4v1h-4zM25 26h1v1h-1zM27 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM22 27h6v1h-6zM4 28h7v1h-7zM12 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM26 28h3v1h-3z';
+
+  function isPrepPage() {
+    return typeof window.location === 'object' && Boolean(window.location) && window.location.hash === '#prep';
+  }
+
+  function renderSavePicture() {
+    return `
+        <div class="text-center space-y-2">
+          <button id="btnSavePrep" type="button" class="save-btn">
+            <i data-lucide="download"></i>
+            შეინახეთ სურათად
+          </button>
+          <div id="prepPicture" class="space-y-2"></div>
+        </div>
+    `;
+  }
+
+  function renderTakeHome() {
+    return `
+        <div class="take-home">
+          <svg class="take-qr" viewBox="0 0 ${PREP_QR_SIZE} ${PREP_QR_SIZE}" shape-rendering="crispEdges" role="img" aria-label="QR კოდი: ${PREP_PAGE_URL}">
+            <rect width="${PREP_QR_SIZE}" height="${PREP_QR_SIZE}" fill="#FFFFFF"/>
+            <path d="${PREP_QR_PATH}" fill="#111111"/>
+          </svg>
+          <div class="space-y-2">
+            <h3 class="text-base font-bold text-[#111111]">მომზადების წესები თან წაიღეთ</h3>
+            <p class="take-scan text-sm text-slate-700">მიუშვირეთ კოდს თქვენი ტელეფონის კამერა: წესები ტელეფონში გაიხსნება.</p>
+            <p class="take-save text-sm text-slate-700">შეინახეთ ტელეფონში, რომ ოპერაციამდე ხელთ გქონდეთ.</p>
+            ${renderSavePicture()}
+          </div>
+        </div>
+    `;
+  }
+
+  // Draws the rules from the same PREP_* texts. Called twice: first to measure the height, then to paint.
+  function paintPrepPicture(ctx, pics) {
+    const W = 1080, PAD = 54, FULL = W - 2 * PAD;
+    let y = 58, ink = true;
+    const setFont = (size, bold) => { ctx.font = `${bold ? 700 : 400} ${size}px "Preop Sans", sans-serif`; };
+    // *word* = bold, as in prepText()
+    const text = (txt, x, width, size, opts) => {
+      const o = Object.assign({ color: '#334155', strong: '#111111', bold: false, lead: 1.42 }, opts);
+      let bold = o.bold, line = [], lineW = 0;
+      setFont(size, false);
+      const space = ctx.measureText(' ').width;
+      const flush = () => {
+        let cx = x;
+        if (ink) line.forEach(w => {
+          setFont(size, w.bold);
+          ctx.fillStyle = w.bold ? o.strong : o.color;
+          ctx.fillText(w.t, cx, y + size * (o.lead + 0.72) / 2);
+          cx += w.w + space;
+        });
+        y += size * o.lead;
+        line = []; lineW = 0;
+      };
+      txt.split(' ').forEach(raw => {
+        if (raw.startsWith('*')) bold = true;
+        const t = raw.replace(/\*/g, '');
+        setFont(size, bold);
+        const w = ctx.measureText(t).width;
+        if (line.length && lineW + space + w > width) flush();
+        lineW += (line.length ? space : 0) + w;
+        line.push({ t, w, bold });
+        if (raw.length > 1 && raw.endsWith('*')) bold = o.bold;
+      });
+      flush();
+    };
+    const box = (x, top, w, h, rad, fill, stroke) => {
+      if (!ink) return;
+      ctx.beginPath();
+      ctx.moveTo(x + rad, top);
+      ctx.arcTo(x + w, top, x + w, top + h, rad);
+      ctx.arcTo(x + w, top + h, x, top + h, rad);
+      ctx.arcTo(x, top + h, x, top, rad);
+      ctx.arcTo(x, top, x + w, top, rad);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.lineWidth = 3; ctx.strokeStyle = stroke; ctx.stroke(); }
+    };
+    const heightOf = fn => { const at = y, on = ink; ink = false; fn(); const h = y - at; y = at; ink = on; return h; };
+    const heading = t => { y += 26; box(PAD, y + 9, 9, 48, 4, '#C8102E'); text(t, PAD + 28, FULL - 28, 46, { bold: true }); y += 8; };
+
+    text(stepTitle(STEP_NPO), PAD, FULL, 58, { bold: true, lead: 1.25 });
+    text('თოდუას კლინიკა', PAD, FULL, 34, { color: '#5F5F5F' });
+    y += 14;
+    box(PAD, y, FULL, 6, 3, '#111111');
+
+    heading(PREP_FASTING_TITLE);
+    text(PREP_FASTING_INTRO, PAD, FULL, 38);
+    y += 16;
+    const colors = [['#fecaca', '#fee2e2', '#991b1b'], ['#fde68a', '#fef3c7', '#92400e'], ['#bae6fd', '#e0f2fe', '#075985'], ['#99f6e4', '#ccfbf1', '#115e59']];
+    PREP_FASTING.forEach((row, i) => {
+      const [border, back, dark] = colors[i];
+      const x = PAD + 390, width = FULL - 390 - 24, picH = 220;
+      const body = () => {
+        const label = (i < 3 ? '≥ ' : '') + row.when;
+        setFont(35, true);
+        box(x, y, ctx.measureText(label).width + 32, 56, 12, back);
+        const top = y;
+        y += 3;
+        text(label, x + 16, width, 35, { bold: true, strong: dark });
+        y = top + 64;
+        text(row.title, x, width, 40, { bold: true, lead: 1.3 });
+        text(row.text, x, width, 35, { lead: 1.35 });
+      };
+      const textH = heightOf(body), h = Math.max(picH, textH) + 40, top = y;
+      box(PAD, top, FULL, h, 24, '#FFFFFF', border);
+      if (ink) ctx.drawImage(pics[i], PAD + 30, top + (h - picH) / 2, picH * 1.5, picH);
+      y = top + (h - textH) / 2;
+      body();
+      y = top + h + 18;
+    });
+    text(PREP_FASTING_NOTE, PAD, FULL, 38);
+
+    PREP_SECTIONS.forEach(sec => {
+      heading(sec.title);
+      sec.items.forEach(it => {
+        if (ink) { ctx.beginPath(); ctx.arc(PAD + 12, y + 28, 8, 0, 7); ctx.fillStyle = '#C8102E'; ctx.fill(); }
+        text(it, PAD + 42, FULL - 42, 38);
+        y += 9;
+      });
+    });
+    return Math.ceil(y + 48);
+  }
+
+  async function makePrepPicture() {
+    await Promise.all([400, 700].map(w => document.fonts.load(`${w} 40px "Preop Sans"`, 'ა8')));
+    const srcs = Array.from(renderPrepRules().matchAll(/<img src="([^"]+)"/g), m => m[1]);
+    const pics = await Promise.all(srcs.map(src => new Promise((ok, fail) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = fail;
+      im.src = src;
+    })));
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1;
+    canvas.height = paintPrepPicture(canvas.getContext('2d'), pics);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    paintPrepPicture(ctx, pics);
+    const blob = await new Promise(ok => canvas.toBlob(ok, 'image/jpeg', 0.9));
+    const file = new File([blob], 'operaciis-momzadeba.jpg', { type: 'image/jpeg' });
+    return { file, url: URL.createObjectURL(file) };
+  }
+
+  // Made once, in the background: at the tap it must be ready, or iPhone refuses to open its save menu
+  let prepPicture = null;
+  function getPrepPicture() {
+    if (!prepPicture) prepPicture = makePrepPicture().catch(e => { prepPicture = null; throw e; });
+    return prepPicture;
+  }
+
+  async function savePrepPicture() {
+    let pic;
+    try {
+      pic = await getPrepPicture();
+    } catch (e) {
+      showToast('სურათი ვერ შეიქმნა');
+      return;
+    }
+    const touch = navigator.maxTouchPoints > 0;
+    // iPhone and iPad put a picture into Photos only from the share menu
+    const apple = touch && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+    if (apple && navigator.canShare && navigator.canShare({ files: [pic.file] })) {
+      try { await navigator.share({ files: [pic.file] }); } catch (e) { /* the patient closed the menu */ }
+    } else {
+      const a = document.createElement('a');
+      a.href = pic.url;
+      a.download = pic.file.name;
+      a.click();
+      showToast('სურათი ჩამოიტვირთა');
+    }
+    // A link opened inside Messenger or Viber may block downloads: the picture itself can always be held and saved
+    const place = document.getElementById('prepPicture');
+    if (touch && place) {
+      place.innerHTML = `<p class="text-sm text-slate-700">თუ გალერეაში ვერ იპოვეთ, თითი დააჭირეთ ამ სურათს, გააჩერეთ და აირჩიეთ შენახვა.</p>
+        <img src="${pic.url}" alt="მომზადების წესები სურათად" class="w-full rounded-xl border border-slate-300" />`;
+    }
+  }
+
   function renderPatientCompletedScreen() {
     const visitLbl = formatVisitLabel(state.patient);
     return `
@@ -4005,6 +4262,7 @@
             <span>ვიზიტი: ${esc(visitLbl)}</span>
           </div>
         ` : ''}
+        ${renderTakeHome()}
         <div class="inline-flex flex-wrap justify-center items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[13px] text-slate-600 font-mono">
           <span>ხელმოწერის კოდი: ${esc(state.signature.signedPayloadHash || '—')}</span>
           <span>•</span>
@@ -6076,7 +6334,11 @@
     root.classList.toggle('h-low', root.clientHeight / bar < 29);
     // Desktop: the clinician gets two columns, the patient gets the steps with their names on the left
     root.classList.toggle('w-lg', root.clientWidth / k >= 1180);
-    const withSide = state.mode !== 'clinician' && !state.patientCompleted && root.clientWidth / k >= 1000 && root.clientHeight / bar >= 34;
+    root.classList.toggle('prep-page', isPrepPage());
+    // A tablet or a computer, whatever the text size: here the QR code makes sense
+    const scr = window.screen || {};
+    root.classList.toggle('big-screen', Math.min(root.clientWidth, scr.width || 9999, scr.height || 9999) >= 600);
+    const withSide = !isPrepPage() && state.mode !== 'clinician' && !state.patientCompleted && root.clientWidth / k >= 1000 && root.clientHeight / bar >= 34;
     root.classList.toggle('with-side', withSide);
     const progress = document.getElementById('patientProgressWrap');
     const home = document.getElementById(withSide ? 'sideNav' : 'headerInner');
@@ -6128,14 +6390,15 @@
   }
 
   function render(scrollToTop = false) {
-    const isClinician = state.mode === 'clinician';
-    const isDone = !isClinician && state.patientCompleted;
+    const prepPage = isPrepPage(); // the rules alone, opened by the QR code
+    const isClinician = !prepPage && state.mode === 'clinician';
+    const isDone = !prepPage && !isClinician && state.patientCompleted;
     const focused = focusedButtonSelector();
     applyTextScale();
 
     // Demo banner
     const demoBanner = document.getElementById('demoBanner');
-    if (demoBanner) demoBanner.classList.toggle('hidden', !state.isDemo);
+    if (demoBanner) demoBanner.classList.toggle('hidden', prepPage || !state.isDemo);
 
     // Hosted review banner & pre-filled colleague feedback links
     const fbUrl = buildFeedbackUrl();
@@ -6167,11 +6430,11 @@
       patientFooter.classList.add('hidden');
     } else {
       if (modeBadge) modeBadge.title = 'DrX — წინასაოპერაციო კითხვარი';
-      headerTitle.textContent = 'წინასაოპერაციო კითხვარი';
-      headerSubtitle.textContent = 'ფორმა №IV-300-7/ა • თოდუას კლინიკა';
+      headerTitle.textContent = prepPage ? 'თოდუას კლინიკა' : 'წინასაოპერაციო კითხვარი';
+      headerSubtitle.textContent = prepPage ? 'ოპერაციისთვის მომზადება' : 'ფორმა №IV-300-7/ა • თოდუას კლინიკა';
       btnModeLabel.textContent = 'ექიმი';
-      patientProgressWrap.classList.toggle('hidden', isDone);
-      patientFooter.classList.toggle('hidden', isDone);
+      patientProgressWrap.classList.toggle('hidden', isDone || prepPage);
+      patientFooter.classList.toggle('hidden', isDone || prepPage);
     }
 
     // Widen container for Clinician Calendar/Detail views
@@ -6187,7 +6450,7 @@
     }
 
     // Progress & pills
-    if (!isClinician && !isDone) {
+    if (!isClinician && !isDone && !prepPage) {
       const comp = computeCompletion();
       if (state.step === STEP_DASI && !dasiVisible()) state.step = STEP_SIGN;
       const [curNum, curName] = PATIENT_STEPS[state.step].short.split('. ');
@@ -6231,24 +6494,33 @@
 
     // Main Container
     const container = document.getElementById('stepContainer');
-    if (isClinician) {
-      container.innerHTML = clinicianView === 'queue' ? renderClinicianQueue() : renderClinicianDashboard();
+    let page;
+    if (prepPage) {
+      page = `<div class="space-y-3">${renderPrepRules()}</div>`;
+    } else if (isClinician) {
+      page = clinicianView === 'queue' ? renderClinicianQueue() : renderClinicianDashboard();
     } else if (isDone) {
-      container.innerHTML = renderPatientCompletedScreen();
-    } else if (state.step === 0) {
-      container.innerHTML = renderStep0();
-    } else if (state.step >= 1 && state.step <= 5) {
-      container.innerHTML = renderQuestionStep(state.step);
-    } else if (state.step === STEP_DASI) {
-      container.innerHTML = renderDasiStep();
-    } else if (state.step === STEP_SIGN) {
-      container.innerHTML = renderSignStep();
+      page = renderPatientCompletedScreen();
     } else {
-      container.innerHTML = renderNpoStep();
+      if (state.step === 0) page = renderStep0();
+      else if (state.step >= 1 && state.step <= 5) page = renderQuestionStep(state.step);
+      else if (state.step === STEP_DASI) page = renderDasiStep();
+      else if (state.step === STEP_SIGN) page = renderSignStep();
+      else page = renderNpoStep();
+      if (hasAnswers()) {
+        page += `
+          <div class="mt-6 text-center">
+            <button id="btnRestart" type="button" class="save-btn save-quiet">
+              <i data-lucide="rotate-ccw"></i>
+              თავიდან შევსება
+            </button>
+          </div>`;
+      }
     }
+    container.innerHTML = page;
 
     bindDynamicEvents();
-    if (!isClinician && !isDone && state.step === STEP_SIGN) {
+    if (!isClinician && !isDone && !prepPage && state.step === STEP_SIGN) {
       setupSignatureCanvas();
     }
     renderIcons();
@@ -6282,6 +6554,14 @@
   }
 
   function bindDynamicEvents() {
+    const btnRestart = document.getElementById('btnRestart');
+    if (btnRestart) btnRestart.onclick = () => openResetModal('answers');
+    const btnSavePrep = document.getElementById('btnSavePrep');
+    if (btnSavePrep) {
+      btnSavePrep.onclick = savePrepPicture;
+      setTimeout(() => getPrepPicture().catch(() => {}), 300);
+    }
+
     // Step pills
     document.querySelectorAll('[data-goto-step]').forEach(btn => {
       btn.onclick = () => {
@@ -6337,15 +6617,7 @@
     // Yes / No / Unknown buttons (zero scroll jump, clean dependent reset)
     document.querySelectorAll('[data-yn-type]').forEach(btn => {
       btn.onclick = () => {
-        const type = btn.getAttribute('data-yn-type');
-        const id = btn.getAttribute('data-yn-id');
-        const val = btn.getAttribute('data-yn-val');
-        if (type === 'official') state.officialAnswers[id] = val;
-        else if (type === 'snaq') state.snaqAnswers[id] = val;
-        else if (type === 'dasi') state.dasiAnswers[id] = val;
-        else if (type === 'modern') state.modernAnswers[id] = val;
-        else if (type === 'gyn') state.gyn[id] = val;
-        clearDependentData(type, id, val);
+        if (!answerTap(btn.getAttribute('data-yn-type'), btn.getAttribute('data-yn-id'), btn.getAttribute('data-yn-val'), Date.now())) return;
         invalidateSignatureIfEdited();
         saveState();
         render(false);
@@ -6833,14 +7105,40 @@
     if (e.key === 'Enter') submitPin();
   };
 
-  function openResetModal() {
+  // One dialog for two actions: a new patient (everything) and filling in again (the answers only)
+  const RESET_TEXTS = {
+    all: ['ახალი პაციენტი — მონაცემების წაშლა?', 'სესიაში შენახული ყველა პასუხი, ექიმის მონიშვნა და ხელმოწერა სრულად წაიშლება.', 'სრულად წაშლა'],
+    answers: ['თავიდან შევსება?', 'თქვენი პასუხები და ხელმოწერა წაიშლება. სახელი, ასაკი და პირველი გვერდის სხვა მონაცემები დარჩება.', 'თავიდან შევსება']
+  };
+  let resetKind = 'all';
+  function openResetModal(kind) {
+    resetKind = kind;
+    ['resetTitle', 'resetText', 'confirmReset'].forEach((id, i) => { document.getElementById(id).textContent = RESET_TEXTS[kind][i]; });
     document.getElementById('resetModal').classList.remove('hidden');
   }
-  document.getElementById('btnNewPatient').onclick = openResetModal;
-  document.getElementById('btnExitDemo').onclick = openResetModal;
+  document.getElementById('btnNewPatient').onclick = () => openResetModal('all');
+  document.getElementById('btnExitDemo').onclick = () => openResetModal('all');
   document.getElementById('cancelReset').onclick = () => {
     document.getElementById('resetModal').classList.add('hidden');
   };
+
+  function hasAnswers() {
+    return ['officialAnswers', 'snaqAnswers', 'modernAnswers', 'dasiAnswers', 'texts'].some(k => Object.keys(state[k] || {}).length > 0) ||
+      Boolean(state.gyn.lastCycle || state.gyn.pregnant || state.gyn.lactating || state.signature.dataUrl || state.patient.npoAcknowledged);
+  }
+
+  // The patient starts again: the first page and the clinician's own entries stay, the calendar record is updated after the new signature
+  function restartAnswers() {
+    const { patient, clinician, clinicianDasi, isDemo } = state;
+    state = Object.assign(defaultState(), { patient: Object.assign({}, patient, { npoAcknowledged: false }), clinician, clinicianDasi, isDemo });
+    clearPrintArea();
+    lastPrintMode = 'official';
+    saveState();
+    document.getElementById('resetModal').classList.add('hidden');
+    showToast('პასუხები გასუფთავებულია');
+    render(true);
+  }
+
   function resetSession() {
     try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
     clearPrintArea();
@@ -6857,7 +7155,7 @@
     showToast('სესია გასუფთავებულია — მზადაა ახალი პაციენტისთვის');
     render(true);
   }
-  document.getElementById('confirmReset').onclick = resetSession;
+  document.getElementById('confirmReset').onclick = () => (resetKind === 'answers' ? restartAnswers() : resetSession());
 
   const cancelOverwrite = document.getElementById('cancelOverwrite');
   if (cancelOverwrite) {
@@ -6885,7 +7183,11 @@
       if (typeof window.onresize === 'function') window.onresize();
     });
     window.addEventListener('beforeprint', () => {
-      buildPrintArea(lastPrintMode);
+      buildPrintArea(isPrepPage() ? 'sheet' : lastPrintMode);
+    });
+    window.addEventListener('hashchange', () => {
+      lastPrintMode = 'official';
+      render(true);
     });
     ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, refreshBlankFormDate, true));
     // Mobile browsers fire afterprint while the preview is still being drawn, so clear on the next touch / key instead
@@ -6992,6 +7294,7 @@
     computeCompletion,
     getMissingItems,
     clearDependentData,
+    answerTap,
     toggleChip,
     pruneQ34MedChips,
     getScaleTriggers,
@@ -7013,6 +7316,7 @@
     buildPrintArea,
     clearPrintArea,
     resetSession,
+    restartAnswers,
     requestLoadDemo,
     applyImportedPayload,
     hasSessionData,
@@ -7028,6 +7332,11 @@
     renderDasiStep,
     renderSignStep,
     renderNpoStep,
+    renderPatientCompletedScreen,
+    paintPrepPicture,
+    PREP_PAGE_URL,
+    PREP_QR_SIZE,
+    PREP_QR_PATH,
     visibleSteps,
     renderClinicianDashboard,
     renderClinicianQueue,

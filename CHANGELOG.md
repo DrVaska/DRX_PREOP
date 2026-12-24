@@ -1,5 +1,14 @@
 # Changelog
 
+## `v0.56` (2026-12-24) — Fill In Again, Rules to Take Home
+
+- **Taking an answer back:** a second tap on the chosen answer clears it. A quick double tap still counts as one. Text written below the answer returns if the same answer is chosen again.
+- **"თავიდან შევსება":** a button at the end of every step clears the answers and the signature. The first page and the clinician's entries stay, and the calendar keeps one record for the visit. "ახალი პაციენტი" still clears everything.
+- **QR code:** on a tablet or a computer the final screen has a code that opens the preparation rules on the patient's own phone (`https://preop.drx.ge/#prep`). The code holds only this address.
+- **Picture:** "შეინახეთ სურათად" on step 8, on the final screen and on the rules page saves the rules as one picture with the food photos. On iPhone it opens the menu where "Save Image" is. It is made on the device and works offline.
+- The questions, scores, signatures and all three prints are unchanged.
+- **QA:** simulation suite **164/164**; the browser smoke test checks the new buttons, the QR code, the saved picture and the rules page on a phone and a tablet.
+
 ## `v0.55` (2026-12-24) — Larger Fasting Pictures
 
 - **Step 8:** the four food pictures are larger and follow the screen: 108 to 142 px on a phone (before: 64 px), 192 px on a tablet, about 158 px on a desktop, where all four now stand in one row.
