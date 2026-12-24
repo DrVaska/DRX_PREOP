@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.56)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.57)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -549,6 +549,17 @@
     .zoom-btn:focus-visible { outline-offset: -4px; }
     .zoom-a-sm { font-size: 0.875em; }
     .zoom-a-lg { font-size: 1.3em; line-height: 1; }
+    /* Language switcher (compact in header, clear pill bar on Step 0 & #prep) */
+    .lang-ctl { display: flex; border: 1.5px solid #111111; border-radius: 0.625em; overflow: hidden; background-color: #ffffff; }
+    .lang-btn { display: flex; align-items: center; justify-content: center; height: 2.4em; padding: 0 0.45em; font-size: 0.72em; font-weight: 700; color: #111111; white-space: nowrap; }
+    .lang-btn + .lang-btn { border-left: 1px solid #D4D4D8; }
+    .lang-btn[aria-pressed="true"] { background-color: #111111; color: #ffffff; }
+    .lang-btn:focus-visible { outline-offset: -3px; }
+    .lang-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.375rem; padding: 0.5rem; border: 1px solid #E0E0E0; border-radius: 1rem; background-color: #ffffff; }
+    .lang-pill { flex: 1 1 auto; min-width: 5.5rem; min-height: 2.4rem; padding: 0.375rem 0.75rem; border-radius: 0.625rem; border: 1px solid #CBD5E1; background-color: #F6F6F6; color: #111111; font-size: 0.875rem; font-weight: 700; text-align: center; }
+    .lang-pill:hover { border-color: #111111; }
+    .lang-pill[aria-pressed="true"] { background-color: #111111; border-color: #111111; color: #ffffff; }
+    .prep-page .lang-ctl { display: flex; }
     .hdr-meta { display: flex; justify-content: space-between; gap: 0.75em; font-size: 0.8125em; color: #5F5F5F; }
     .stepper { display: flex; gap: 0.25em; margin-top: 0.5em; }
     .step-btn { flex: 1 1 0; min-width: 0; min-height: 2.5em; padding: 0 0.25em; font-size: 0.8125em; font-weight: 600; white-space: nowrap; border-radius: 0.6em; border: 1px solid #D9D9D9; background-color: #ffffff; color: #5F5F5F; }
@@ -744,9 +755,10 @@
           <p id="headerSubtitle" class="hdr-sub truncate">ფორმა №IV-300-7/ა • თოდუას კლინიკა</p>
         </div>
         <div class="hdr-tools">
+          <div id="langSwitcher" class="lang-ctl" role="group" aria-label="Language"></div>
           <div class="zoom-ctl" role="group" aria-label="ტექსტის ზომა">
-            <button id="btnZoomOut" type="button" class="zoom-btn" title="ტექსტის დაპატარავება" aria-label="ტექსტის დაპატარავება"><span class="zoom-a-sm">ა</span>−</button>
-            <button id="btnZoomIn" type="button" class="zoom-btn" title="ტექსტის გადიდება" aria-label="ტექსტის გადიდება"><span class="zoom-a-lg">ა</span>+</button>
+            <button id="btnZoomOut" type="button" class="zoom-btn" title="ტექსტის დაპატარავება" aria-label="ტექსტის დაპატარავება"><span id="zoomLetterOut" class="zoom-a-sm">ა</span>−</button>
+            <button id="btnZoomIn" type="button" class="zoom-btn" title="ტექსტის გადიდება" aria-label="ტექსტის გადიდება"><span id="zoomLetterIn" class="zoom-a-lg">ა</span>+</button>
           </div>
           <a id="btnFeedback" href="#" target="_blank" rel="noopener noreferrer" class="hdr-btn hdr-btn-red" title="კოლეგის შენიშვნის ან წინადადების გაგზავნა" aria-label="შენიშვნა">
             <i data-lucide="message-square-plus"></i>
@@ -790,7 +802,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.56</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.57</span></span>
     </div>
   </main>
   </div>
@@ -800,7 +812,7 @@
     <div class="ft-row max-w-2xl mx-auto">
       <button id="btnPrev" type="button" class="ft-btn border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center gap-1">
         <i data-lucide="chevron-left"></i>
-        უკან
+        <span id="btnPrevText">უკან</span>
       </button>
       <button id="btnShowMissing" type="button" class="hidden ft-btn border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 flex items-center gap-1" title="გამოტოვებულ კითხვაზე გადასვლა">
         <i data-lucide="alert-circle"></i>
@@ -824,9 +836,9 @@
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl border border-[#E0E0E0]">
       <div class="flex items-center gap-2 text-[#C8102E] mb-2">
         <i data-lucide="shield-check" class="w-5 h-5"></i>
-        <h3 class="text-lg font-bold text-[#111111]">ანესთეზიოლოგის რეჟიმი</h3>
+        <h3 id="pinTitle" class="text-lg font-bold text-[#111111]">ანესთეზიოლოგის რეჟიმი</h3>
       </div>
-      <p class="text-sm text-[#5F5F5F]">შეიყვანეთ კლინიკის PIN კოდი კლინიკური შეფასების, შკალებისა და ბეჭდვის პანელის გასახსნელად.</p>
+      <p id="pinDesc" class="text-sm text-[#5F5F5F]">შეიყვანეთ კლინიკის PIN კოდი კლინიკური შეფასების, შკალებისა და ბეჭდვის პანელის გასახსნელად.</p>
       <div class="mt-3">
         <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN კოდი" class="w-full px-3 py-2.5 text-center text-lg tracking-widest font-bold rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
         <p id="pinError" class="hidden text-sm text-red-600 font-medium mt-1.5">არასწორი PIN კოდი</p>
@@ -856,9 +868,9 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-3">
       <div class="flex items-center gap-2 text-amber-800">
         <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
-        <h3 class="text-lg font-bold text-slate-900">შეუვსებელი კითხვები</h3>
+        <h3 id="incompleteTitle" class="text-lg font-bold text-slate-900">შეუვსებელი კითხვები</h3>
       </div>
-      <p class="text-base text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც გააგრძელოთ?</p>
+      <p id="incompleteBody" class="text-base text-slate-600">კითხვარში გამოტოვებულია <strong id="incompleteModalCount">0</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც გააგრძელოთ?</p>
       <div class="flex flex-wrap justify-end gap-2 pt-2">
         <button id="btnForceComplete" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">მაინც გაგრძელება</button>
         <button id="btnGoMissingFromModal" type="button" class="px-4 py-2.5 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-[#262626]">გამოტოვებულზე გადასვლა</button>
@@ -882,10 +894,15 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.56';
+  const APP_VERSION = 'v0.57';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
+  const SUPPORTED_LANGS = ['ka', 'ru'];
+  const LANG_META = {
+    ka: { short: 'ქარ', full: 'ქართული', clinicName: 'თოდუას კლინიკა', clinicianBadge: 'ქარ', annexName: 'ქართული', zoomLetter: 'ა' },
+    ru: { short: 'РУ', full: 'Русский', clinicName: 'Клиника Тодуа', clinicianBadge: 'РУ', annexName: 'რუსული', zoomLetter: 'А' }
+  };
   const CLINICIAN_PIN = '1234';
   const FEEDBACK_FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSeWbPEG6rq4QgUAijkKmWiuSSFuFZehvugEe9h49Vlwfw243A/viewform';
   const FEEDBACK_CTX_ENTRY = 'entry.2019511861';
@@ -955,8 +972,13 @@
     { id: 8, short: '8. მომზადება', title: 'როგორ მოვემზადოთ ოპერაციისთვის' }
   ];
   // Gynecology is asked, and named in the title, only when the chosen sex is female
-  function stepTitle(id) {
-    return id === 5 && state.patient.sex === 'female' ? 'კვება (SNAQ), ჩვევები და გინეკოლოგია' : PATIENT_STEPS[id].title;
+  function stepTitle(id, lang) {
+    const l = lang || curLang();
+    const st = tStep(id, l);
+    if (id === 5 && state.patient.sex === 'female') {
+      return st.titleFemale || 'კვება (SNAQ), ჩვევები და გინეკოლოგია';
+    }
+    return st.title;
   }
   // How to prepare: one text for step 8 and for the printed patient sheet. *word* is bold.
   // Fasting times are counted back from the arrival at the clinic (owner's decision, 2026-12-24)
@@ -1259,6 +1281,452 @@
     { id: 'unknown', label: 'არ მახსოვს' }
   ];
 
+  // ==================== PATIENT I18N (KA source + RU pack; Clinician/Official Form IV-300-7/a stay KA) ====================
+  const TRANSLATIONS = {
+    ru: {
+      ui: {
+        appTitle: 'Предоперационная анкета',
+        appSubtitle: 'Форма №IV-300-7/а • Клиника Тодуа',
+        prepSubtitle: 'Подготовка к операции',
+        modeDoctor: 'Врач',
+        newPatient: 'Новый пациент',
+        feedbackTitle: 'Отправить отзыв или замечание',
+        zoomOut: 'Уменьшить текст',
+        zoomIn: 'Увеличить текст',
+        reviewBanner: 'Тестовая версия для оценки коллегами — используйте только вымышленного или демо-пациента (PIN врача: <strong class="font-mono">1234</strong>).',
+        reviewLink: 'Оставить отзыв',
+        demoBanner: 'Демонстрационный режим (DEMO) — не используйте для реального пациента',
+        demoExit: 'Очистить',
+        stepWord: 'Шаг',
+        filledWord: 'Заполнено ',
+        answeredWord: 'Ответов: ',
+        remaining: 'Осталось',
+        prev: 'Назад',
+        next: 'Далее',
+        confirm: 'Подтвердить',
+        finish: 'Завершить',
+        autoSave: 'Автосохранение включено',
+        yes: 'Да',
+        no: 'Нет',
+        unknown: 'Не знаю',
+        officialSub: 'Форма №IV-300-7/а — основные вопросы',
+        modernTitle: 'Дополнительные анестезиологические вопросы',
+        modernSub: 'Для вашей безопасности',
+        chipsPrompt: 'Отметьте подходящее (можно несколько):',
+        chipsLimitPrompt: 'Что мешает? (можно несколько):',
+        q34ReusePrompt: 'Из вашего списка №34 (нажмите, если относится к этой группе):',
+        lastDose: 'Последний приём:',
+        lastDoseFor: 'Последний приём — ',
+        noticeTitle: 'Вниманию пациента',
+        noticeBody: 'Неточная информация, предоставленная врачу, может поставить под угрозу результат операции и ваше здоровье. Предоставленные сведения конфиденциальны.',
+        demoTitle: 'Личные данные пациента',
+        visitTitle: 'Время консультации (визита)',
+        visitDate: 'Дата визита',
+        visitTime: 'Время визита (шаг 15 мин.)',
+        visitTimePlaceholder: '— Выберите время —',
+        fullName: 'Фамилия, имя *',
+        fullNamePh: 'Напр.: Анна Петрова',
+        personalId: 'Личный номер (11 цифр) / номер паспорта',
+        personalIdPh: '01000000000 или номер паспорта',
+        fillDate: 'Дата заполнения',
+        age: 'Возраст (лет) *',
+        agePh: 'Напр.: 48',
+        sex: 'Пол *',
+        female: 'Женский',
+        male: 'Мужской',
+        weight: 'Вес (кг) *',
+        weightPh: 'Напр.: 72',
+        height: 'Рост (см) *',
+        heightPh: 'Напр.: 170',
+        errAge: 'Возраст должен быть в пределах 1–120 лет',
+        errWeight: 'Вес должен быть в пределах 20–300 кг',
+        errHeight: 'Укажите рост в см (100–230 см, напр. 170)',
+        snaqTitle: 'Краткая оценка питания SNAQ',
+        snaqSub: 'Скрининг питания Клиники Тодуа (для пациентов до 65 лет)',
+        gynTitle: 'Гинекологическая часть (для женщин)',
+        gynCycle: '1. Последняя менструация (когда ожидается)',
+        gynCyclePh: 'Напр.: 10.12.2026 / менопауза',
+        gynPregnant: '2. Вы беременны?',
+        gynLactBadge: 'Доп.',
+        gynLactating: '3. Вы кормите грудью (лактация)?',
+        dasiTitle: 'Как вы переносите физическую нагрузку?',
+        dasiIntro: 'Эти 12 коротких вопросов помогут врачу оценить, как вы переносите физическую нагрузку. Заполнение желательно.',
+        prepAlt8: 'Хинкали и шашлык',
+        prepAlt6: 'Тост, каша и молоко',
+        prepAlt2: 'Чистая вода и прозрачный чай',
+        prepAltMeds: 'Лекарства с небольшим глотком воды',
+        npoTick: 'Я ознакомился(лась) с правилами питания (8–6–2) и подготовки к операции и учту их.',
+        savePicture: 'Сохранить как картинку',
+        savePictureFail: 'Не удалось создать картинку',
+        savePictureDone: 'Картинка скачана',
+        savePictureHold: 'Если не нашли в галерее, нажмите и удерживайте эту картинку, затем выберите «Сохранить».',
+        savePictureAlt: 'Правила подготовки картинкой',
+        picFilename: 'podgotovka-k-operacii.jpg',
+        takeHomeTitle: 'Возьмите правила подготовки с собой',
+        takeHomeScan: 'Наведите камеру телефона на код: правила откроются на вашем телефоне.',
+        takeHomeSave: 'Сохраните на телефон, чтобы держать под рукой до операции.',
+        preSignTitle: 'Проверка перед подписью',
+        preSignMissing: 'Пропущено пунктов:',
+        preSignEtc: ' и др.',
+        preSignJump: 'Перейти к первому пропущенному вопросу',
+        preSignOk: 'Все обязательные вопросы заполнены. Можно поставить подпись.',
+        sigTitle: 'Подпись пациента',
+        sigSub: 'Подтверждаю, что указанная мною информация верна',
+        sigClear: 'Очистить',
+        sigPlaceholder: 'Распишитесь пальцем или курсором',
+        sigConfirmed: 'Подтверждено • Код: ',
+        sigToastNeed: 'Пожалуйста, поставьте подпись',
+        sigInvalidated: 'Данные пациента изменены после подписи — требуется повторная подпись.',
+        doneTitle: 'Анкета успешно заполнена',
+        doneBody: 'Спасибо, {name}. Ваши ответы и подпись сохранены. Пожалуйста, передайте устройство анестезиологу или медсестре.',
+        doneDefaultName: 'пациент',
+        doneVisit: 'Визит: ',
+        doneSigCode: 'Код подписи: ',
+        doneReview: 'Просмотреть ответы',
+        doneOpenDoctor: 'Панель анестезиолога (PIN)',
+        restartBtn: 'Заполнить заново',
+        restartToast: 'Ответы очищены',
+        resetAllTitle: 'Новый пациент — удалить данные?',
+        resetAllText: 'Все ответы, отметки врача и подпись в этой сессии будут полностью удалены.',
+        resetAllBtn: 'Удалить всё',
+        resetAllToast: 'Сессия очищена — готово для нового пациента',
+        resetAnsTitle: 'Заполнить заново?',
+        resetAnsText: 'Ваши ответы и подпись будут удалены. Имя, возраст и остальные данные первой страницы сохранятся.',
+        resetAnsBtn: 'Заполнить заново',
+        cancel: 'Отмена',
+        incompleteTitle: 'Незаполненные вопросы',
+        incompleteBody: 'В анкете пропущено <strong id="incompleteModalCount">{n}</strong> пунктов. Вернуться к первому пропущенному вопросу или всё равно продолжить?',
+        incompleteForce: 'Всё равно продолжить',
+        incompleteGo: 'К пропущенному вопросу',
+        npoToast: 'Пожалуйста, отметьте, что ознакомились с правилами подготовки',
+        sigNeedToast: 'Пожалуйста, подтвердите подпись',
+        pinTitle: 'Режим анестезиолога',
+        pinDesc: 'Введите PIN-код клиники для доступа к клинической оценке, шкалам и печати.',
+        pinPh: 'PIN-код',
+        pinError: 'Неверный PIN-код',
+        pinOpen: 'Открыть',
+        sheetPatient: 'Пациент:',
+        sheetPrescription: 'Назначение:',
+        sheetStockings: 'Антитромботические чулки',
+        sheetArrival: 'Прибытие в клинику:',
+        sheetDate: 'Дата',
+        sheetTime: 'Время',
+        sheetDoctor: 'Врач-анестезиолог',
+        sheetPhone: 'Тел.'
+      },
+      steps: {
+        0: { short: '1. Данные', title: 'Данные пациента' },
+        1: { short: '2. Сердце/невро', title: 'Сердечно-сосудистая, неврология и зрение' },
+        2: { short: '3. Дыхание', title: 'Полость рта, дыхательные пути и сон' },
+        3: { short: '4. Органы', title: 'Пищеварение, почки и другие системы' },
+        4: { short: '5. Лекарства', title: 'Аллергии, лекарства и прошлая анестезия' },
+        5: { short: '6. Питание/привычки', title: 'Питание (SNAQ) и привычки', titleFemale: 'Питание (SNAQ), привычки и гинекология' },
+        6: { short: '6+. Доп. вопросы', title: 'Дополнительные вопросы' },
+        7: { short: '7. Подпись', title: 'Проверка и подпись' },
+        8: { short: '8. Подготовка', title: 'Как подготовиться к операции' }
+      },
+      official: {
+        q1: { text: 'Бывают ли у вас боли в области сердца', subs: { q1_a: 'при нагрузке', q1_b: 'в покое', q1_c: 'ночью' } },
+        q2: { text: 'Бывает ли у вас одышка (нехватка воздуха)', subs: { q2_a: 'при подъёме по лестнице', q2_b: 'в покое', q2_c: 'ночью' } },
+        q3: { text: 'Бывает ли у вас аритмия' },
+        q4: { text: 'Беспокоит ли вас повышенное артериальное давление' },
+        q5: { text: 'Переносили ли вы заболевания сердечно-сосудистой системы (перечислите)', textPlaceholder: 'Напр.: инфаркт миокарда, стенокардия, сердечная недостаточность...' },
+        q6: { text: 'Бывают ли у вас головные боли', subs: {
+          q6_a: 'сопровождаются ли тошнотой',
+          q6_b: 'сопровождаются ли рвотой',
+          q6_c: 'сопровождаются ли шумом в ушах',
+          q6_d: 'сопровождаются ли головокружением'
+        }},
+        q7: { text: 'Бывали ли у вас эпизоды потери сознания (обмороки)' },
+        q8: { text: 'Есть ли у вас проблемы со зрением', subs: { q8_a: 'есть ли глаукома', q8_b: 'есть ли миопия (близорукость)' } },
+        q9: { text: 'Есть ли у вас проблемы с полостью рта', subs: { q9_a: 'есть ли шатающиеся зубы', q9_b: 'есть ли зубные протезы', q9_c: 'есть ли съёмные протезы' } },
+        q10: { text: 'Есть ли у вас затруднение глотания' },
+        q11: { text: 'Есть ли у вас боль в горле' },
+        q12: { text: 'Есть ли у вас кашель', subs: { q12_a: 'с кровянистой мокротой', q12_b: 'с желтоватой мокротой' } },
+        q13: { text: 'Бывают ли у вас проявления бронхиальной астмы' },
+        q14: { text: 'Переносили ли вы пневмонию или плеврит' },
+        q15: { text: 'Есть ли у вас боли в животе' },
+        q16: { text: 'Есть ли у вас язвенная болезнь желудка или двенадцатиперстной кишки' },
+        q17: { text: 'Бывал ли у вас стул чёрного цвета' },
+        q18: { text: 'Бывают ли у вас отрыжка, изжога, икота' },
+        q19: { text: 'Есть ли у вас заболевания почек' },
+        q20: { text: 'Есть ли у вас желчнокаменная болезнь' },
+        q21: { text: 'Есть ли у вас боль в пояснице' },
+        q22: { text: 'Есть ли у вас затруднённое мочеиспускание' },
+        q23: { text: 'Есть ли у вас частое мочеиспускание' },
+        q24: { text: 'Есть ли у вас геморрой' },
+        q25: { text: 'Есть ли у вас варикозное расширение вен' },
+        q26: { text: 'Есть ли у вас диабет', textPlaceholder: 'Тип диабета или последний уровень глюкозы (по желанию)' },
+        q27: { text: 'Есть ли у вас заболевания щитовидной железы' },
+        q28: { text: 'Есть ли у вас заболевания кожи' },
+        q29: { text: 'Есть ли у вас заболевания половых органов' },
+        q30: { text: 'Есть ли у вас венерические заболевания' },
+        q35: { text: 'Перечислите перенесённые вами заболевания', textPlaceholder: 'Напр.: ветрянка, операции, онкология и др.' },
+        q36: { text: 'Инфицированы ли вы ВИЧ' },
+        q37: { text: 'Переносили ли вы гепатит (A, B, C), туберкулёз' },
+        q38: { text: 'Получали ли вы черепно-мозговую травму' },
+        q43: { text: 'Есть ли у вас проблемы со свёртываемостью крови' },
+        q31: { text: 'Есть ли у вас аллергия на лекарства', textLabel: 'Название препарата и реакция', textPlaceholder: 'Напр.: пенициллин — сыпь / отёк' },
+        q32: { text: 'Есть ли у вас сезонная аллергия' },
+        q33: { text: 'Есть ли у вас аллергия на продукты питания', textPlaceholder: 'Укажите продукт (по желанию)' },
+        q34: { text: 'Принимаете ли вы лекарства', textLabel: 'Список лекарств и дозировка (через запятую)', textPlaceholder: 'Напр.: кардиомагнил 75мг, метформин 500мг, оземпик' },
+        q39: { text: 'Курите ли вы табак', textPlaceholder: 'Сколько сигарет в день / сколько лет?' },
+        q40: { text: 'Употребляете ли вы алкоголь' },
+        q41: { text: 'Употребляете ли вы наркотики' },
+        q42: { text: 'Беспокоит ли вас бессонница' }
+      },
+      snaq: {
+        snaq1: 'Не теряли ли вы непреднамеренно более 6 кг за последние 6 месяцев',
+        snaq2: 'Не теряли ли вы непреднамеренно более 3 кг за последний месяц',
+        snaq3: 'Беспокоило ли вас снижение аппетита за последний месяц',
+        snaq4: 'Принимаете ли вы питательные добавки или энергетические напитки'
+      },
+      dasi: {
+        dasi1: 'Можете ли вы ухаживать за собой (есть, одеваться, мыться, пользоваться туалетом)?',
+        dasi2: 'Можете ли вы ходить по дому из комнаты в комнату?',
+        dasi3: 'Можете ли вы пройти 100–200 метров по ровной поверхности?',
+        dasi4: 'Можете ли вы подняться на 1 этаж по лестнице или идти в гору?',
+        dasi5: 'Можете ли вы пробежать короткую дистанцию?',
+        dasi6: 'Можете ли вы выполнять лёгкую домашнюю работу (вытирать пыль, мыть посуду)?',
+        dasi7: 'Можете ли вы выполнять работу по дому средней тяжести (пылесосить, нести продукты)?',
+        dasi8: 'Можете ли вы выполнять тяжёлую работу по дому (мыть пол, передвигать мебель)?',
+        dasi9: 'Можете ли вы работать во дворе (собирать листья, полоть сорняки, косить траву ручной косилкой)?',
+        dasi10: 'Можете ли вы участвовать в семейной встрече (около 2–3 часов — сидеть/стоять, общаться, есть и играть в простые игры с детьми)?',
+        dasi11: 'Можете ли вы участвовать в умеренных видах отдыха (гольф, боулинг, танцы, парный теннис, игра с мячом)?',
+        dasi12: 'Можете ли вы заниматься интенсивным спортом (плавание, одиночный теннис, футбол, баскетбол, лыжи)?'
+      },
+      modern: {
+        m1_mets: {
+          text: 'Можете ли вы подняться по лестнице на два этажа без остановки?',
+          hint: 'Оценка переносимости физической нагрузки',
+          unknownLabel: 'Не могу проверить',
+          textPlaceholder: 'Уточните причину ограничения (по желанию)',
+          chips: { dyspnea: 'Одышка', chest_pain: 'Боль в груди', joint_leg: 'Боль в ноге или суставе', other_limit: 'Другая причина' }
+        },
+        m2_cied: {
+          text: 'Есть ли у вас сердечное устройство (кардиостимулятор, дефибриллятор), коронарный стент или искусственный клапан?',
+          textPlaceholder: 'Дата установки / модель (если знаете)',
+          chips: { pacemaker: 'Кардиостимулятор (PM)', icd: 'Дефибриллятор (ICD)', stent: 'Коронарный стент', valve: 'Искусственный клапан' }
+        },
+        m3_vte: {
+          text: 'Был ли у вас тромбоз глубоких вен (DVT) или тромбоэмболия лёгочной артерии (PE)?'
+        },
+        m4_neuro: {
+          text: 'Был ли у вас инсульт, транзиторная ишемическая атака (TIA), эпилепсия или заболевание с мышечной слабостью (напр. миастения)?',
+          textPlaceholder: 'Уточните дату (по желанию)',
+          chips: { stroke_tia: 'Инсульт / TIA', epilepsy: 'Эпилепсия / судороги', neuromuscular: 'Нервно-мышечное заболевание (миастения)' }
+        },
+        m5_osa: {
+          text: 'Беспокоят ли вас проблемы с дыханием во сне (громкий храп, дневная сонливость, остановки дыхания во сне или аппарат CPAP)?',
+          chips: { snore: 'Громкий храп', tired: 'Дневная усталость / сонливость', observed_apnea: 'Остановки дыхания во сне', cpap: 'Использую аппарат CPAP' }
+        },
+        m6_pulm_airway: {
+          text: 'Есть ли у вас хроническая болезнь лёгких (ХОБЛ/COPD), простуда/COVID за последний месяц или ограничение движений шеи/открывания рта?',
+          textPlaceholder: 'Уточните симптом или ингалятор (по желанию)',
+          chips: { copd: 'ХОБЛ (COPD)', inhaler: 'Ингалятор', recent_uri: 'Простуда / COVID за последние 4 недели', limited_neck_mouth: 'Ограничение движений шеи или открывания рта', home_o2: 'Домашний кислород' }
+        },
+        m7_organ_onco: {
+          text: 'Есть ли у вас хроническая болезнь печени, гемодиализ/фистула или онкологическое лечение (химио/лучевая терапия, мастэктомия, Port-a-Cath)?',
+          textPlaceholder: 'Сторона (прав/лев), препарат или последний диализ',
+          chips: { active_cancer: 'Активная онкология / химио-лучевая', mastectomy: 'Мастэктомия / лимфодиссекция', portacath: 'Port-a-Cath', liver: 'Заболевание печени / цирроз', dialysis: 'Гемодиализ / AV-фистула' }
+        },
+        m_allergy_extra: {
+          text: 'Есть ли у вас аллергия на латекс, йод или контрастное вещество?',
+          chips: { latex: 'Латекс', iodine: 'Йод', contrast: 'Контрастное вещество' }
+        },
+        m9_anticoag: {
+          text: 'Принимаете ли вы препараты для разжижения крови (аспирин, кардиомагнил, плавикс, ксарелто, эликвис, варфарин)?',
+          textPlaceholder: 'Другое название или точная доза (по желанию)',
+          chips: { aspirin: 'Аспирин / кардиомагнил', clopidogrel: 'Плавикс / брилинта', doac: 'Ксарелто / эликвис / прадакса', warfarin: 'Варфарин', lmwh: 'Клексан / фраксипарин' }
+        },
+        m10_diabetes_weight: {
+          text: 'Принимаете ли вы инсулин, препараты от диабета или для снижения веса (оземпик, мунджаро, вегови, рибелсус, форсига, джардинс) или стероиды?',
+          textPlaceholder: 'Название или дата последнего приёма (по желанию)',
+          chips: { insulin: 'Инсулин (инъекции / помпа)', glp1: 'GLP-1 (оземпик / мунджаро / вегови / рибелсус)', sglt2: 'SGLT-2 таблетки (форсига / джардинс)', steroids: 'Стероиды (за последние 3 мес.)', other_pills: 'Другие таблетки / не помню' }
+        },
+        m11_prev_anesth: {
+          text: 'Были ли при прошлой операции осложнения анестезии, сильная тошнота/рвота (PONV) или укачивание в транспорте?',
+          textPlaceholder: 'Опишите подробнее (по желанию)',
+          chips: { ponv: 'Тошнота/рвота после операции (PONV)', motion_sickness: 'Укачивание в транспорте', difficult_intubation: 'Трудная интубация / проблемы с дыхательными путями', prolonged_wake: 'Длительное пробуждение', mh_history: 'Злокачественная гипертермия (у вас или в семье)' }
+        },
+        m13_blood_refuse: {
+          text: 'Есть ли у вас личный или религиозный отказ от переливания крови или её компонентов?',
+          textPlaceholder: 'Дополнительное примечание (по желанию)'
+        }
+      },
+      lastDose: {
+        today: 'Сегодня',
+        yesterday: 'Вчера',
+        '2_3_days': '2–3 дня назад',
+        '4_7_days': '4–7 дней назад',
+        gt_7_days: '>7 дней назад',
+        unknown: 'Не помню'
+      },
+      prep: {
+        fastingTitle: 'Еда и напитки (8–6–2)',
+        fastingIntro: 'Время отсчитывается от *момента прибытия в клинику*. Например, если вы приходите в 08:00: тяжёлая пища до 00:00, лёгкая до 02:00, вода до 06:00.',
+        fastingNote: 'В день операции не используйте жевательную резинку. При несоблюдении правил операция может быть перенесена.',
+        fasting: [
+          { when: 'за 8 часов', title: 'Тяжёлая и жирная пища', text: 'Мясо, жареное, хинкали, шашлык, жирные блюда' },
+          { when: 'за 6 часов', title: 'Лёгкая пища и молоко', text: 'Тосты, каша, молоко, кофе с молоком, сок с мякотью' },
+          { when: 'за 2 часа', title: 'Прозрачная жидкость', text: 'Чистая вода, прозрачный чай или чёрный кофе (без молока)' },
+          { when: 'Ежедневные лекарства', title: 'С небольшим глотком воды', text: 'Только по согласованию с врачом' }
+        ],
+        sections: {
+          before: { title: 'До операции', items: [
+            '*Курение* прекратите как можно раньше, желательно за 4 недели.',
+            '*Алкоголь* прекратите минимум за 1 неделю.',
+            'Питайтесь полноценно и пейте достаточно *воды.*',
+            'Примите *душ* вечером накануне и утром в день операции. Тщательно вымойте пупок.',
+            '*Не брейте* область операции.',
+            'Если появились *температура, кашель, рвота или сыпь,* позвоните нам до прихода.'
+          ]},
+          day: { title: 'В день операции', items: [
+            '*Украшения* оставьте дома.',
+            'Снимите *пирсинг* (включая язык), *лак для ногтей* и *макияж.*',
+            'Перед операцией снимите *контактные линзы* и *съёмные зубные протезы.*',
+            'Если вас выпишут в тот же день, с вами должен быть взрослый *сопровождающий.*'
+          ]},
+          bring: { title: 'Возьмите с собой', items: [
+            '*Лекарства,* которые вы принимаете регулярно.',
+            'Медицинские *обследования и снимки.*',
+            'Удобную *одежду* и личные вещи (халат, ночная рубашка).',
+            '*Аппарат CPAP,* если вы пользуетесь им во сне.',
+            '*Антитромботические чулки,* если их назначил врач.'
+          ]}
+        }
+      }
+    }
+  };
+
+  function curLang() {
+    return (state && SUPPORTED_LANGS.includes(state.lang)) ? state.lang : 'ka';
+  }
+  function uiLang() {
+    return (state && state.mode === 'clinician' && !isPrepPage()) ? 'ka' : curLang();
+  }
+  function tr(key, fallback) {
+    const l = uiLang();
+    if (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].ui && TRANSLATIONS[l].ui[key] !== undefined) {
+      return TRANSLATIONS[l].ui[key];
+    }
+    return fallback !== undefined ? fallback : key;
+  }
+  function tStep(id, lang) {
+    const l = lang || curLang();
+    const base = PATIENT_STEPS[id];
+    if (!base) return { short: '', title: '' };
+    if (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].steps && TRANSLATIONS[l].steps[id]) {
+      return TRANSLATIONS[l].steps[id];
+    }
+    return base;
+  }
+  function tOfficial(item) {
+    const l = curLang();
+    if (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].official && TRANSLATIONS[l].official[item.id]) {
+      const t = TRANSLATIONS[l].official[item.id];
+      return { text: t.text || item.text, textLabel: t.textLabel || item.textLabel, textPlaceholder: t.textPlaceholder || item.textPlaceholder, subs: t.subs || {} };
+    }
+    return { text: item.text, textLabel: item.textLabel, textPlaceholder: item.textPlaceholder, subs: {} };
+  }
+  function tSnaq(item) {
+    const l = curLang();
+    return (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].snaq && TRANSLATIONS[l].snaq[item.id]) || item.text;
+  }
+  function tDasi(item) {
+    const l = curLang();
+    return (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].dasi && TRANSLATIONS[l].dasi[item.id]) || item.text;
+  }
+  function tModern(item) {
+    const l = curLang();
+    if (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].modern && TRANSLATIONS[l].modern[item.id]) {
+      const t = TRANSLATIONS[l].modern[item.id];
+      return { text: t.text || item.text, hint: t.hint || item.hint, unknownLabel: t.unknownLabel || item.unknownLabel, textPlaceholder: t.textPlaceholder || item.textPlaceholder, chips: t.chips || {} };
+    }
+    return { text: item.text, hint: item.hint, unknownLabel: item.unknownLabel, textPlaceholder: item.textPlaceholder, chips: {} };
+  }
+  function tLastDose(opt) {
+    const l = curLang();
+    return (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].lastDose && TRANSLATIONS[l].lastDose[opt.id]) || opt.label;
+  }
+  function tPrep(lang) {
+    const l = lang || curLang();
+    if (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].prep) return TRANSLATIONS[l].prep;
+    return {
+      fastingTitle: PREP_FASTING_TITLE,
+      fastingIntro: PREP_FASTING_INTRO,
+      fastingNote: PREP_FASTING_NOTE,
+      fasting: PREP_FASTING,
+      sections: Object.fromEntries(PREP_SECTIONS.map(s => [s.id, { title: s.title, items: s.items }]))
+    };
+  }
+  function setLang(nextLang) {
+    if (!SUPPORTED_LANGS.includes(nextLang)) return;
+    if (state.lang === nextLang) return;
+    state.lang = nextLang;
+    prepPicture = null; // regenerate picture in the new language
+    saveState();
+    render(false);
+  }
+  function renderLangBar() {
+    if (SUPPORTED_LANGS.length < 2) return '';
+    const active = curLang();
+    return `<div class="lang-bar" role="group" aria-label="Language">
+      ${SUPPORTED_LANGS.map(code => `<button type="button" data-set-lang="${code}" aria-pressed="${active === code ? 'true' : 'false'}" class="lang-pill">${LANG_META[code].full}</button>`).join('')}
+    </div>`;
+  }
+  function applyStaticUiLang() {
+    const l = uiLang();
+    const root = document.documentElement;
+    if (root) root.lang = l;
+    const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    const setAttr = (id, attr, val) => { const el = document.getElementById(id); if (el && el.setAttribute) el.setAttribute(attr, val); else if (el) el[attr] = val; };
+    const meta = LANG_META[l] || LANG_META.ka;
+    setTxt('zoomLetterOut', meta.zoomLetter);
+    setTxt('zoomLetterIn', meta.zoomLetter);
+    setAttr('btnZoomOut', 'title', tr('zoomOut', 'ტექსტის დაპატარავება'));
+    setAttr('btnZoomOut', 'aria-label', tr('zoomOut', 'ტექსტის დაპატარავება'));
+    setAttr('btnZoomIn', 'title', tr('zoomIn', 'ტექსტის გადიდება'));
+    setAttr('btnZoomIn', 'aria-label', tr('zoomIn', 'ტექსტის გადიდება'));
+    setAttr('btnFeedback', 'title', tr('feedbackTitle', 'კოლეგის შენიშვნის ან წინადადების გაგზავნა'));
+    setAttr('btnNewPatient', 'title', tr('newPatient', 'ახალი პაციენტი'));
+    setTxt('btnPrevText', tr('prev', 'უკან'));
+    setTxt('quickStatus', tr('autoSave', 'ავტომატური შენახვა ჩართულია'));
+    setTxt('pinTitle', tr('pinTitle', 'ანესთეზიოლოგის რეჟიმი'));
+    setTxt('pinDesc', tr('pinDesc', 'შეიყვანეთ კლინიკის PIN კოდი კლინიკური შეფასების, შკალებისა და ბეჭდვის პანელის გასახსნელად.'));
+    setTxt('pinError', tr('pinError', 'არასწორი PIN კოდი'));
+    setTxt('cancelPin', tr('cancel', 'გაუქმება'));
+    setTxt('confirmPin', tr('pinOpen', 'გახსნა'));
+    setTxt('cancelReset', tr('cancel', 'გაუქმება'));
+    setTxt('incompleteTitle', tr('incompleteTitle', 'შეუვსებელი კითხვები'));
+    setTxt('btnForceComplete', tr('incompleteForce', 'მაინც გაგრძელება'));
+    setTxt('btnGoMissingFromModal', tr('incompleteGo', 'გამოტოვებულზე გადასვლა'));
+    const pinInp = document.getElementById('pinInput');
+    if (pinInp) pinInp.placeholder = tr('pinPh', 'PIN კოდი');
+    const newPtLbl = typeof document.querySelector === 'function' ? document.querySelector('#btnNewPatient .hdr-label-wide') : null;
+    if (newPtLbl) newPtLbl.textContent = tr('newPatient', 'ახალი პაციენტი');
+    const demoExit = document.getElementById('btnExitDemo');
+    if (demoExit) demoExit.textContent = tr('demoExit', 'გასუფთავება');
+    const db = document.getElementById('demoBanner');
+    if (db) {
+      const span = db.querySelector ? db.querySelector('span') : null;
+      if (span) span.textContent = tr('demoBanner', 'სადემონსტრაციო რეჟიმი (DEMO) — არ გამოიყენოთ რეალურ პაციენტზე');
+    }
+    const rb = document.getElementById('reviewBanner');
+    if (rb) {
+      const span = rb.querySelector ? rb.querySelector('span') : null;
+      if (span) span.innerHTML = tr('reviewBanner', 'სატესტო ვერსია კოლეგების შეფასებისთვის — გამოიყენეთ მხოლოდ გამოგონილი ან დემო პაციენტი (ექიმის PIN: <strong class="font-mono">1234</strong>).');
+      const link = document.getElementById('reviewBannerFeedback');
+      if (link) link.textContent = tr('reviewLink', 'შენიშვნის დატოვება');
+    }
+    const sw = document.getElementById('langSwitcher');
+    if (sw) {
+      sw.innerHTML = SUPPORTED_LANGS.map(code => `<button type="button" data-set-lang="${code}" aria-pressed="${curLang() === code ? 'true' : 'false'}" class="lang-btn">${LANG_META[code].short}</button>`).join('');
+      if (sw.classList) sw.classList.toggle('hidden', state.mode === 'clinician' && !isPrepPage());
+    }
+  }
+
   // Pictures and texts are our own short wording, not the official chart. Pictures come from scripts/cfs_figures.mjs
   const CFS_LEVELS = [
     { val: 1, tone: 'green',  name: 'ძალიან აქტიური', text: 'აქტიური, ენერგიული, რეგულარულად ვარჯიშობს' },
@@ -1296,6 +1764,7 @@
     return {
       schemaVersion: SCHEMA_VERSION,
       mode: 'patient', // 'patient' | 'clinician'
+      lang: 'ka',      // 'ka' | 'ru' | 'en' (excluded from signature hash!)
       patientCompleted: false,
       isDemo: false,
       step: 0,
@@ -1450,7 +1919,7 @@
       if (currentHash !== state.signature.signedPayloadHash) {
         clearSignatureDrawing(
           state.signature,
-          'პაციენტის მონაცემები შეიცვალა ხელმოწერის შემდეგ — საჭიროა ხელახალი ხელმოწერა.'
+          tr('sigInvalidated', 'პაციენტის მონაცემები შეიცვალა ხელმოწერის შემდეგ — საჭიროა ხელახალი ხელმოწერა.')
         );
         state.patientCompleted = false;
         const canvas = document.getElementById('sigCanvas');
@@ -1553,6 +2022,7 @@
     s.legacyUnverified = (Array.isArray(s.legacyUnverified) ? s.legacyUnverified : []).filter(isPlainObject)
       .map(x => mergeSection({ key: '', label: '', text: '' }, x));
     s.schemaVersion = SCHEMA_VERSION;
+    s.lang = SUPPORTED_LANGS.includes(s.lang) ? s.lang : 'ka';
     s.mode = s.mode === 'clinician' ? 'clinician' : 'patient';
     s.step = Number.isInteger(s.step) && s.step >= 0 && s.step < PATIENT_STEPS.length ? s.step : 0;
     s.patientCompleted = Boolean(s.patientCompleted);
@@ -1787,6 +2257,18 @@
     ['visitDate', 'visitTime'].forEach(k => {
       if (visit[k] && !state.patient[k]) { state.patient[k] = visit[k]; changed = true; }
     });
+    try {
+      if (typeof window.location === 'object' && window.location) {
+        if (window.location.search) {
+          const urlLang = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
+          if (SUPPORTED_LANGS.includes(urlLang) && state.lang !== urlLang) { state.lang = urlLang; changed = true; }
+        }
+        const hm = /^#prep-(ka|ru|en)$/i.exec(window.location.hash || '');
+        if (hm && SUPPORTED_LANGS.includes(hm[1].toLowerCase()) && state.lang !== hm[1].toLowerCase()) {
+          state.lang = hm[1].toLowerCase(); changed = true;
+        }
+      }
+    } catch (e) {}
     if (changed) saveState();
   }
 
@@ -1824,34 +2306,35 @@
     return raw.split(/[,;\n]+/).map(s => s.trim()).filter(s => s.length >= 2).slice(0, 8);
   }
 
-  // Stems grouped by the A9 chip they belong to ('other' has no chip)
+  // Stems grouped by the A9 chip they belong to ('other' has no chip). Georgian, Latin & Russian Cyrillic.
   const ANTICOAG_GROUPS = {
-    warfarin: ['ვარფარინ', 'warfarin', 'აცენოკუმაროლ', 'acenocoumarol', 'სინკუმ', 'sincoum', 'sintrom', 'სინტრომ'],
+    warfarin: ['ვარფარინ', 'warfarin', 'варфарин', 'აცენოკუმაროლ', 'acenocoumarol', 'аценокумарол', 'სინკუმ', 'sincoum', 'синкум', 'sintrom', 'სინტრომ', 'синтром'],
     doac: [
-      'რივაროქსაბან', 'rivaroxaban', 'ქსარელტ', 'xarelto',
-      'აპიქსაბან', 'apixaban', 'ელიქვის', 'ელიკვის', 'eliquis',
-      'დაბიგატრან', 'dabigatran', 'პრადაქს', 'pradaxa',
-      'ედოქსაბან', 'edoxaban', 'ლიქსიან', 'lixiana'
+      'რივაროქსაბან', 'rivaroxaban', 'ривароксабан', 'ქსარელტ', 'xarelto', 'ксарелт',
+      'აპიქსაბან', 'apixaban', 'апиксабан', 'ელიქვის', 'ელიკვის', 'eliquis', 'эликвис',
+      'დაბიგატრან', 'dabigatran', 'дабигатран', 'პრადაქს', 'pradaxa', 'прадакс',
+      'ედოქსაბან', 'edoxaban', 'эдоксабан', 'ლიქსიან', 'lixiana', 'ликсиан'
     ],
     lmwh: [
-      'ენოქსაპარინ', 'enoxaparin', 'კლექსან', 'clexane',
-      'ნადროპარინ', 'nadroparin', 'ფრაქსიპარინ', 'fraxiparine',
-      'დალტეპარინ', 'dalteparin', 'ფრაგმინ', 'fragmin',
-      'ჰეპარინ', 'heparin', 'ფონდაპარინუქს', 'fondaparinux', 'არიქსტრ', 'arixtra'
+      'ენოქსაპარინ', 'enoxaparin', 'эноксапарин', 'კლექსან', 'clexane', 'клексан',
+      'ნადროპარინ', 'nadroparin', 'надропарин', 'ფრაქსიპარინ', 'fraxiparine', 'фраксипарин',
+      'დალტეპარინ', 'dalteparin', 'далтепарин', 'ფრაგმინ', 'fragmin', 'фрагмин',
+      'ჰეპარინ', 'heparin', 'гепарин', 'ფონდაპარინუქს', 'fondaparinux', 'фондапаринукс', 'არიქსტრ', 'arixtra', 'арикстр'
     ],
     clopidogrel: [
-      'კლოპიდოგრელ', 'clopidogrel', 'პლავიქს', 'plavix', 'ზილტ', 'zylt', 'zyllt',
-      'ტიკაგრელორ', 'ticagrelor', 'ბრილინტ', 'brilinta',
-      'პრასუგრელ', 'prasugrel', 'ეფიენტ', 'efient'
+      'კლოპიდოგრელ', 'clopidogrel', 'клопидогрел', 'პლავიქს', 'plavix', 'плавикс', 'ზილტ', 'zylt', 'zyllt', 'зилт',
+      'ტიკაგრელორ', 'ticagrelor', 'тикагрелор', 'ბრილინტ', 'brilinta', 'брилинт',
+      'პრასუგრელ', 'prasugrel', 'прасугрел', 'ეფიენტ', 'efient', 'эффиент'
     ],
     aspirin: [
-      'ასპირინ', 'aspirin', 'აცეტილსალიცილ', 'acetylsalicyl', 'კარდიომაგნილ', 'cardiomagnyl', 'ასპიკარდ', 'aspicard',
-      'თრომბო ას', 'თრომბოას', 'thrombo ass', 'მაგნიკორ', 'magnicor', 'პოლოკარდ', 'polocard'
+      'ასპირინ', 'aspirin', 'аспирин', 'აცეტილსალიცილ', 'acetylsalicyl', 'ацетилсалицил',
+      'კარდიომაგნილ', 'cardiomagnyl', 'кардиомагнил', 'ასპიკარდ', 'aspicard', 'аспикард',
+      'თრომბო ას', 'თრომბოას', 'thrombo ass', 'тромбо асс', 'тромбоасс', 'მაგნიკორ', 'magnicor', 'магникор', 'პოლოკარდ', 'polocard', 'полокард'
     ],
-    other: ['ცილოსტაზოლ', 'cilostazol', 'დიპირიდამოლ', 'dipyridamole', 'კურანტილ', 'curantyl']
+    other: ['ცილოსტაზოლ', 'cilostazol', 'цилостазол', 'დიპირიდამოლ', 'dipyridamole', 'дипиридамол', 'კურანტილ', 'curantyl', 'курантил']
   };
 
-  // High-risk drug dictionary for cross-checking №34 free text against A9/A10 (Georgian & Latin generic/brand stems).
+  // High-risk drug dictionary for cross-checking №34 free text against A9/A10 (Georgian, Latin & Cyrillic generic/brand stems).
   // Clinician review recommended (Dr. Khachiashvili) to expand with clinic-specific local brands.
   const HIGH_RISK_Q34_DRUGS = {
     anticoag: {
@@ -1861,48 +2344,49 @@
     glp1: {
       label: 'GLP-1 აგონისტი (A10)',
       patterns: [
-        'ოზემპიკ', 'ოზემპიც', 'ozempic', 'ვეგოვ', 'wegovy', 'რიბელსუს', 'rybelsus',
-        'სემაგლუტიდ', 'semaglutide', 'მაუნჯარო', 'მუნჯარო', 'mounjaro', 'ზეპბაუნდ', 'zepbound',
-        'ტირზეპატიდ', 'tirzepatide', 'საქსენდ', 'საკსენდ', 'saxenda', 'ვიქტოზ', 'victoza',
-        'ლირაგლუტიდ', 'liraglutide', 'ტრულისიტ', 'trulicity', 'დულაგლუტიდ', 'dulaglutide',
-        'ბიეტ', 'byetta', 'ბაიდურეონ', 'bydureon', 'ექსენატიდ', 'exenatide'
+        'ოზემპიკ', 'ოზემპიც', 'ozempic', 'оземпик', 'ვეგოვ', 'wegovy', 'вегов', 'რიბელსუს', 'rybelsus', 'рибелсус',
+        'სემაგლუტიდ', 'semaglutide', 'семаглутид', 'მაუნჯარო', 'მუნჯარო', 'mounjaro', 'мунджаро', 'маунджаро',
+        'ზეპბაუნდ', 'zepbound', 'зепбаунд', 'ტირზეპატიდ', 'tirzepatide', 'тирзепатид',
+        'საქსენდ', 'საკსენდ', 'saxenda', 'саксенд', 'ვიქტოზ', 'victoza', 'виктоз',
+        'ლირაგლუტიდ', 'liraglutide', 'лираглутид', 'ტრულისიტ', 'trulicity', 'трулисит', 'დულაგლუტიდ', 'dulaglutide', 'дулаглутид',
+        'ბიეტ', 'byetta', 'байет', 'ბაიდურეონ', 'bydureon', 'байдуреон', 'ექსენატიდ', 'exenatide', 'эксенатид'
       ]
     },
     sglt2: {
       label: 'SGLT-2 ინჰიბიტორი (A10)',
       patterns: [
-        'ჯარდიანს', 'იარდიანს', 'jardiance', 'ემპაგლიფლოზინ', 'empagliflozin',
-        'ფორქსიგ', 'ფორსიგ', 'forxiga', 'farxiga', 'დაპაგლიფლოზინ', 'dapagliflozin',
-        'ინვოკან', 'invokana', 'კანაგლიფლოზინ', 'canagliflozin',
-        'სტეგლატრო', 'steglatro', 'ერტუგლიფლოზინ', 'ertugliflozin',
-        'სინჯარდ', 'synjardy', 'ქსიგდუო', 'xigduo', 'გლიქსამბ', 'glyxambi'
+        'ჯარდიანს', 'იარდიანს', 'jardiance', 'джардинс', 'джардианс', 'ემპაგლიფლოზინ', 'empagliflozin', 'эмпаглифлозин',
+        'ფორქსიგ', 'ფორსიგ', 'forxiga', 'farxiga', 'форсиг', 'форксиг', 'დაპაგლიფლოზინ', 'dapagliflozin', 'дапаглифлозин',
+        'ინვოკან', 'invokana', 'инвокан', 'კანაგლიფლოზინ', 'canagliflozin', 'канаглифлозин',
+        'სტეგლატრო', 'steglatro', 'стеглатро', 'ერტუგლიფლოზინ', 'ertugliflozin', 'эртуглифлозин',
+        'სინჯარდ', 'synjardy', 'синджард', 'ქსიგდუო', 'xigduo', 'ксигдуо', 'გლიქსამბ', 'glyxambi', 'гликсамб'
       ]
     },
     insulin: {
       label: 'ინსულინი (A10)',
       patterns: [
-        'ინსულინ', 'insulin', 'ლანტუს', 'lantus', 'ტუჯეო', 'toujeo', 'ტრესიბ', 'tresiba',
-        'ლევერმირ', 'ლევემირ', 'levemir', 'ნოვორაპიდ', 'novorapid', 'აპიდრ', 'apidra',
-        'ჰუმალოგ', 'humalog', 'ფიასპ', 'fiasp', 'აქტრაპიდ', 'actrapid', 'პროტოფან', 'protophane',
-        'მიქსტარდ', 'mixtard', 'ნოვომიქს', 'novomix', 'ჰუმულინ', 'humulin', 'აბასაგლარ', 'abasaglar',
-        'რიზოდეგ', 'ryzodeg', 'გლარგინ', 'glargine', 'დეტემირ', 'detemir', 'დეგლუდეკ', 'degludec',
-        'ასპარტ', 'aspart', 'ლისპრო', 'lispro', 'გლულიზინ', 'glulisine'
+        'ინსულინ', 'insulin', 'инсулин', 'ლანტუს', 'lantus', 'лантус', 'ტუჯეო', 'toujeo', 'туджео', 'ტრესიბ', 'tresiba', 'тресиб',
+        'ლევერმირ', 'ლევემირ', 'levemir', 'левемир', 'ნოვორაპიდ', 'novorapid', 'новорапид', 'აპიდრ', 'apidra', 'апидр',
+        'ჰუმალოგ', 'humalog', 'хумалог', 'ფიასპ', 'fiasp', 'фиасп', 'აქტრაპიდ', 'actrapid', 'актрапид', 'პროტოფან', 'protophane', 'протофан',
+        'მიქსტარდ', 'mixtard', 'микстард', 'ნოვომიქს', 'novomix', 'новомикс', 'ჰუმულინ', 'humulin', 'хумулин', 'აბასაგლარ', 'abasaglar', 'абасаглар',
+        'რიზოდეგ', 'ryzodeg', 'райзодег', 'გლარგინ', 'glargine', 'гларгин', 'დეტემირ', 'detemir', 'детемир', 'დეგლუდეკ', 'degludec', 'деглудек',
+        'ასპარტ', 'aspart', 'аспарт', 'ლისპრო', 'lispro', 'лиспро', 'გლულიზინ', 'glulisine', 'глулизин'
       ]
     },
     steroids: {
       label: 'სტეროიდი (A10)',
       patterns: [
-        'პრედნიზოლონ', 'prednisolone', 'პრედნიზონ', 'prednisone',
-        'მეთილპრედნიზოლონ', 'methylprednisolone', 'მედროლ', 'medrol', 'მეტიპრედ', 'metipred',
-        'დექსამეტაზონ', 'dexamethasone', 'ჰიდროკორტიზონ', 'hydrocortisone', 'კორტეფ', 'cortef',
-        'ბეტამეტაზონ', 'betamethasone', 'დიპროსპან', 'diprospan',
-        'ტრიამცინოლონ', 'triamcinolone', 'კენალოგ', 'kenalog', 'ფლუდროკორტიზონ', 'fludrocortisone'
+        'პრედნიზოლონ', 'prednisolone', 'преднизолон', 'პრედნიზონ', 'prednisone', 'преднизон',
+        'მეთილპრედნიზოლონ', 'methylprednisolone', 'метилпреднизолон', 'მედროლ', 'medrol', 'медрол', 'მეტიპრედ', 'metipred', 'метипред',
+        'დექსამეტაზონ', 'dexamethasone', 'дексаметазон', 'ჰიდროკორტიზონ', 'hydrocortisone', 'гидрокортизон', 'კორტეფ', 'cortef', 'кортеф',
+        'ბეტამეტაზონ', 'betamethasone', 'бетаметазон', 'დიპროსპან', 'diprospan', 'дипроспан',
+        'ტრიამცინოლონ', 'triamcinolone', 'триамцинолон', 'კენალოგ', 'kenalog', 'кеналог', 'ფლუდროკორტიზონ', 'fludrocortisone', 'флудрокортизон'
       ]
     }
   };
 
   // Potassium aspartate and aspartame are not insulin aspart
-  const NOT_HIGH_RISK_STEMS = ['ასპარტატ', 'aspartat', 'ასპარტამ', 'aspartam'];
+  const NOT_HIGH_RISK_STEMS = ['ასპარტატ', 'aspartat', 'аспартат', 'ასპარტამ', 'aspartam', 'аспартам'];
 
   function matchesDrugStem(text, stems) {
     const low = String(text || '').toLowerCase();
@@ -1936,25 +2420,27 @@
     return hits;
   }
 
-  function validateDemographics(p) {
+  function validateDemographics(p, lang) {
     const src = p || {};
+    const l = lang || 'ka';
+    const msg = (key, ka) => (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].ui && TRANSLATIONS[l].ui[key]) || ka;
     const ageRaw = String(src.age == null ? '' : src.age).trim();
     const ageNum = parseFloat(ageRaw);
     const agePresent = ageRaw !== '' && Number.isFinite(ageNum);
     const ageValid = agePresent && ageNum >= 1 && ageNum <= 120;
-    const ageError = !agePresent ? '' : (!ageValid ? 'ასაკი უნდა იყოს 1–120 წლის ფარგლებში' : '');
+    const ageError = !agePresent ? '' : (!ageValid ? msg('errAge', 'ასაკი უნდა იყოს 1–120 წლის ფარგლებში') : '');
 
     const wRaw = String(src.weight == null ? '' : src.weight).trim();
     const wNum = parseFloat(wRaw);
     const wPresent = wRaw !== '' && Number.isFinite(wNum);
     const weightValid = wPresent && wNum >= 20 && wNum <= 300;
-    const weightError = !wPresent ? '' : (!weightValid ? 'წონა უნდა იყოს 20–300 კგ-ის ფარგლებში' : '');
+    const weightError = !wPresent ? '' : (!weightValid ? msg('errWeight', 'წონა უნდა იყოს 20–300 კგ-ის ფარგლებში') : '');
 
     const hRaw = String(src.height == null ? '' : src.height).trim();
     const hNum = parseFloat(hRaw);
     const hPresent = hRaw !== '' && Number.isFinite(hNum);
     const heightValid = hPresent && hNum >= 100 && hNum <= 230;
-    const heightError = !hPresent ? '' : (!heightValid ? 'სიმაღლე შეიყვანეთ სმ-ში (100–230 სმ, მაგ. 170)' : '');
+    const heightError = !hPresent ? '' : (!heightValid ? msg('errHeight', 'სიმაღლე შეიყვანეთ სმ-ში (100–230 სმ, მაგ. 170)') : '');
 
     return {
       age: ageValid ? ageNum : null,
@@ -3570,10 +4056,10 @@
   // ==================== PATIENT MODE RENDERERS ====================
   function renderYNControl(type, id, currentVal, allowUnknown, unknownLabel) {
     const btns = [
-      { val: 'yes', label: 'დიახ' },
-      { val: 'no', label: 'არა' }
+      { val: 'yes', label: tr('yes', 'დიახ') },
+      { val: 'no', label: tr('no', 'არა') }
     ];
-    if (allowUnknown) btns.push({ val: 'unknown', label: unknownLabel || 'არ ვიცი' });
+    if (allowUnknown) btns.push({ val: 'unknown', label: unknownLabel || tr('unknown', 'არ ვიცი') });
 
     return `<div class="yn-group">
       ${btns.map(b => `
@@ -3581,7 +4067,7 @@
           data-yn-type="${type}" data-yn-id="${id}" data-yn-val="${b.val}"
           data-active="${currentVal === b.val ? b.val : ''}"
           class="yn-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">
-          ${b.label}
+          ${esc(b.label)}
         </button>
       `).join('')}
     </div>`;
@@ -3591,19 +4077,20 @@
     const val = state.officialAnswers[item.id] || '';
     const txt = state.texts[item.id] || '';
     const showSubs = item.subs && (item.alwaysShowSubs || val === 'yes');
+    const tOff = tOfficial(item);
 
     return `
       <div id="card_${item.id}" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <div class="q-row">
           <div class="q-text text-base font-medium text-slate-900 leading-snug">
-            <span class="font-bold text-[#111111] mr-1">№${item.num}.</span>${esc(item.text)}
+            <span class="font-bold text-[#111111] mr-1">№${item.num}.</span>${esc(tOff.text)}
           </div>
           ${item.textOnly ? '' : renderYNControl('official', item.id, val, false)}
         </div>
         ${(item.textOnly || (item.hasText && val === 'yes')) ? `
           <div class="mt-2.5">
-            ${item.textLabel ? `<label class="block text-[13px] font-semibold text-slate-700 mb-1">${esc(item.textLabel)}</label>` : ''}
-            <input type="text" data-text-id="${item.id}" value="${esc(txt)}" placeholder="${esc(item.textPlaceholder || '')}"
+            ${tOff.textLabel ? `<label class="block text-[13px] font-semibold text-slate-700 mb-1">${esc(tOff.textLabel)}</label>` : ''}
+            <input type="text" data-text-id="${item.id}" value="${esc(txt)}" placeholder="${esc(tOff.textPlaceholder || '')}"
               class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none bg-slate-50/50" />
           </div>
         ` : ''}
@@ -3611,7 +4098,7 @@
           <div class="sub-block space-y-2">
             ${item.subs.map(sub => `
               <div id="card_${sub.id}" class="q-row py-1">
-                <span class="q-text text-[15px] text-slate-800 leading-snug">${esc(sub.text)}</span>
+                <span class="q-text text-[15px] text-slate-800 leading-snug">${esc(tOff.subs[sub.id] || sub.text)}</span>
                 ${renderYNControl('official', sub.id, state.officialAnswers[sub.id] || '', false)}
               </div>
             `).join('')}
@@ -3624,6 +4111,7 @@
   function renderModernCard(item) {
     const val = state.modernAnswers[item.id] || '';
     const txt = state.texts[item.id] || '';
+    const tMod = tModern(item);
     const q34Meds = item.reuseQ34 ? parseQ34Meds() : [];
     const expanded = item.chipsOnNoOrUnknown ? (val === 'no' || val === 'unknown') : (val === 'yes');
     const selectedDoseChips = Array.isArray(item.perChipLastDose)
@@ -3636,24 +4124,24 @@
         <div class="${item.allowUnknown ? 'q-row-below' : 'q-row'}">
           <div class="q-text">
             <div class="text-base font-medium text-slate-900 leading-snug">
-              <span class="inline-block text-[13px] font-bold text-teal-800 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded mr-1.5">${item.num}</span>${esc(item.text)}
+              <span class="inline-block text-[13px] font-bold text-teal-800 bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded mr-1.5">${item.num}</span>${esc(tMod.text)}
             </div>
-            ${item.hint ? `<p class="text-[13px] text-slate-600 mt-1">${esc(item.hint)}</p>` : ''}
+            ${tMod.hint ? `<p class="text-[13px] text-slate-600 mt-1">${esc(tMod.hint)}</p>` : ''}
           </div>
-          ${renderYNControl('modern', item.id, val, Boolean(item.allowUnknown), item.unknownLabel)}
+          ${renderYNControl('modern', item.id, val, Boolean(item.allowUnknown), tMod.unknownLabel)}
         </div>
 
         ${expanded ? `
           <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2.5">
             ${item.chips ? `
               <div>
-                <p class="text-[13px] font-semibold text-slate-700 mb-1.5">${item.chipsOnNoOrUnknown ? 'რა გიშლით ხელს? (შესაძლებელია რამდენიმე):' : 'მონიშნეთ შესაბამისი (შესაძლებელია რამდენიმე):'}</p>
+                <p class="text-[13px] font-semibold text-slate-700 mb-1.5">${esc(item.chipsOnNoOrUnknown ? tr('chipsLimitPrompt', 'რა გიშლით ხელს? (შესაძლებელია რამდენიმე):') : tr('chipsPrompt', 'მონიშნეთ შესაბამისი (შესაძლებელია რამდენიმე):'))}</p>
                 <div class="flex flex-wrap gap-1.5">
                   ${item.chips.map(ch => `
                     <button type="button" data-chip-item="${item.id}" data-chip-id="${ch.id}"
                       data-selected="${hasChip(item.id, ch.id) ? 'true' : 'false'}"
                       class="chip-btn px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-sm font-medium hover:bg-slate-100">
-                      ${esc(ch.label)}
+                      ${esc(tMod.chips[ch.id] || ch.label)}
                     </button>
                   `).join('')}
                 </div>
@@ -3662,7 +4150,7 @@
 
             ${q34Meds.length > 0 ? `
               <div>
-                <p class="text-[13px] font-semibold text-teal-800 mb-1">თქვენს №34 სიიდან (დააჭირეთ თუ ამ ჯგუფშია):</p>
+                <p class="text-[13px] font-semibold text-teal-800 mb-1">${esc(tr('q34ReusePrompt', 'თქვენს №34 სიიდან (დააჭირეთ თუ ამ ჯგუფშია):'))}</p>
                 <div class="flex flex-wrap gap-1.5">
                   ${q34Meds.map(med => `
                     <button type="button" data-chip-item="${item.id}" data-chip-id="med:${esc(med)}"
@@ -3678,18 +4166,19 @@
             ${item.hasLastDose ? (selectedDoseChips.length > 0 ? `
               <div class="space-y-2">
                 ${selectedDoseChips.map(cid => {
-                  const shortLbl = formatChipLabel(item, cid).split('(')[0].trim();
+                  const rawLbl = (tMod.chips && tMod.chips[cid]) || formatChipLabel(item, cid);
+                  const shortLbl = rawLbl.split('(')[0].trim();
                   const key = `${item.id}:${cid}`;
                   const curDose = doseMap[key] || '';
                   return `
                     <div>
-                      <p class="text-[13px] font-semibold text-slate-700 mb-1">ბოლო მიღება — ${esc(shortLbl)}:</p>
+                      <p class="text-[13px] font-semibold text-slate-700 mb-1">${esc(tr('lastDoseFor', 'ბოლო მიღება — '))}${esc(shortLbl)}:</p>
                       <div class="flex flex-wrap gap-1.5">
                         ${LAST_DOSE_OPTIONS.map(opt => `
                           <button type="button" data-chip-dose-key="${esc(key)}" data-dose-val="${opt.id}"
                             data-selected="${curDose === opt.id ? 'true' : 'false'}"
                             class="chip-btn px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium">
-                            ${opt.label}
+                            ${esc(tLastDose(opt))}
                           </button>
                         `).join('')}
                       </div>
@@ -3699,13 +4188,13 @@
               </div>
             ` : `
               <div>
-                <p class="text-[13px] font-semibold text-slate-700 mb-1">ბოლო მიღება:</p>
+                <p class="text-[13px] font-semibold text-slate-700 mb-1">${esc(tr('lastDose', 'ბოლო მიღება:'))}</p>
                 <div class="flex flex-wrap gap-1.5">
                   ${LAST_DOSE_OPTIONS.map(opt => `
                     <button type="button" data-dose-item="${item.id}" data-dose-val="${opt.id}"
                       data-selected="${state.modernLastDose[item.id] === opt.id ? 'true' : 'false'}"
                       class="chip-btn px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium">
-                      ${opt.label}
+                      ${esc(tLastDose(opt))}
                     </button>
                   `).join('')}
                 </div>
@@ -3713,7 +4202,7 @@
             `) : ''}
 
             ${item.hasText ? `
-              <input type="text" data-text-id="${item.id}" value="${esc(txt)}" placeholder="${esc(item.textPlaceholder || '')}"
+              <input type="text" data-text-id="${item.id}" value="${esc(txt)}" placeholder="${esc(tMod.textPlaceholder || '')}"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none bg-slate-50/50" />
             ` : ''}
           </div>
@@ -3724,39 +4213,42 @@
 
   function renderStep0() {
     const p = state.patient;
-    const dv = validateDemographics(p);
+    const l = curLang();
+    const isForeign = l !== 'ka';
+    const dv = validateDemographics(p, l);
     return `
       <div class="space-y-3.5">
+        ${renderLangBar()}
         <div class="bg-white border border-[#E0E0E0] rounded-2xl p-4 shadow-sm">
           <div class="flex items-start gap-2.5">
             <i data-lucide="shield-alert" class="w-5 h-5 text-[#C8102E] shrink-0 mt-0.5"></i>
             <div class="text-[15px] text-slate-800 leading-relaxed">
-              <p class="font-bold text-[#111111] mb-1">პაციენტის საყურადღებოდ</p>
-              <p>თქვენს მიერ ექიმისთვის მიწოდებულმა არასწორმა ინფორმაციამ შესაძლებელია საფრთხე შეუქმნას ოპერაციის შედეგს და თქვენს ჯანმრთელობას. მოწოდებული ინფორმაცია არის კონფიდენციალური.</p>
+              <p class="font-bold text-[#111111] mb-1">${esc(tr('noticeTitle', 'პაციენტის საყურადღებოდ'))}</p>
+              <p>${esc(tr('noticeBody', 'თქვენს მიერ ექიმისთვის მიწოდებულმა არასწორმა ინფორმაციამ შესაძლებელია საფრთხე შეუქმნას ოპერაციის შედეგს და თქვენს ჯანმრთელობას. მოწოდებული ინფორმაცია არის კონფიდენციალური.'))}</p>
             </div>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3.5">
-          <h2 class="text-base font-bold text-[#111111]">პაციენტის საიდენტიფიკაციო მონაცემები</h2>
+          <h2 class="text-base font-bold text-[#111111]">${esc(tr('demoTitle', 'პაციენტის საიდენტიფიკაციო მონაცემები'))}</h2>
 
           ${isVisitSetByLink() ? '' : `
           <div class="p-3 rounded-xl bg-[#F6F6F6] border border-[#E0E0E0] space-y-2">
             <div class="flex items-center gap-1.5 text-sm font-bold text-[#111111]">
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
-              <span>კონსულტაციის (ვიზიტის) დრო</span>
+              <span>${esc(tr('visitTitle', 'კონსულტაციის (ვიზიტის) დრო'))}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[13px] font-semibold text-[#5F5F5F] mb-1">ვიზიტის თარიღი</label>
+                <label class="block text-[13px] font-semibold text-[#5F5F5F] mb-1">${esc(tr('visitDate', 'ვიზიტის თარიღი'))}</label>
                 <input id="p_visitDate" type="date" data-p="visitDate" value="${esc(p.visitDate || '')}"
                   class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 bg-white focus:border-[#111111] focus:outline-none" />
               </div>
               <div>
-                <label class="block text-[13px] font-semibold text-[#5F5F5F] mb-1">ვიზიტის დრო (15-წთ. ინტერვალი)</label>
+                <label class="block text-[13px] font-semibold text-[#5F5F5F] mb-1">${esc(tr('visitTime', 'ვიზიტის დრო (15-წთ. ინტერვალი)'))}</label>
                 <select id="p_visitTime" data-p="visitTime"
                   class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 bg-white focus:border-[#111111] focus:outline-none">
-                  <option value="">— აირჩიეთ დრო —</option>
+                  <option value="">${esc(tr('visitTimePlaceholder', '— აირჩიეთ დრო —'))}</option>
                   ${(p.visitTime && !VISIT_TIME_SLOTS.includes(p.visitTime)) ? `<option value="${esc(p.visitTime)}" selected>${esc(p.visitTime)}</option>` : ''}
                   ${VISIT_TIME_SLOTS.map(slot => `<option value="${slot}" ${p.visitTime === slot ? 'selected' : ''}>${slot}</option>`).join('')}
                 </select>
@@ -3767,50 +4259,50 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
-              <label class="block text-sm font-semibold text-slate-700 mb-1">გვარი, სახელი *</label>
-              <input id="p_fullName" type="text" data-p="fullName" value="${esc(p.fullName)}" placeholder="მაგ.: ნინო ბერიძე"
+              <label class="block text-sm font-semibold text-slate-700 mb-1">${esc(tr('fullName', 'გვარი, სახელი *'))}</label>
+              <input id="p_fullName" type="text" data-p="fullName" value="${esc(p.fullName)}" placeholder="${esc(tr('fullNamePh', 'მაგ.: ნინო ბერიძე'))}"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">პირადი ნომერი (11 ციფრი)</label>
-              <input id="p_personalId" type="text" inputmode="numeric" maxlength="11" data-p="personalId" value="${esc(p.personalId)}" placeholder="01000000000"
+              <label class="block text-sm font-semibold text-slate-700 mb-1">${esc(tr('personalId', 'პირადი ნომერი (11 ციფრი)'))}</label>
+              <input id="p_personalId" type="text" inputmode="${isForeign ? 'text' : 'numeric'}" maxlength="${isForeign ? '20' : '11'}" data-p="personalId" value="${esc(p.personalId)}" placeholder="${esc(tr('personalIdPh', '01000000000'))}"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">შევსების თარიღი</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">${esc(tr('fillDate', 'შევსების თარიღი'))}</label>
               <input id="p_date" type="datetime-local" data-p="date" value="${esc(p.date)}"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">ასაკი (წელი) *</label>
-              <input id="p_age" type="text" maxlength="5" inputmode="numeric" data-p="age" value="${esc(p.age)}" placeholder="მაგ.: 48"
+              <label class="block text-sm font-semibold text-slate-700 mb-1">${esc(tr('age', 'ასაკი (წელი) *'))}</label>
+              <input id="p_age" type="text" maxlength="5" inputmode="numeric" data-p="age" value="${esc(p.age)}" placeholder="${esc(tr('agePh', 'მაგ.: 48'))}"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_age" class="${dv.ageError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.ageError)}</p>
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">სქესი *</label>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">${esc(tr('sex', 'სქესი *'))}</label>
               <div id="p_sex" class="sex-row">
                 <button type="button" data-sex="female" data-active="${p.sex === 'female' ? 'yes' : ''}"
-                  class="yn-btn py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-[15px] font-semibold">მდედრობითი</button>
+                  class="yn-btn py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-[15px] font-semibold">${esc(tr('female', 'მდედრობითი'))}</button>
                 <button type="button" data-sex="male" data-active="${p.sex === 'male' ? 'yes' : ''}"
-                  class="yn-btn py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-[15px] font-semibold">მამრობითი</button>
+                  class="yn-btn py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-[15px] font-semibold">${esc(tr('male', 'მამრობითი'))}</button>
               </div>
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">წონა (კგ) *</label>
-              <input id="p_weight" type="text" maxlength="6" inputmode="decimal" data-p="weight" value="${esc(p.weight)}" placeholder="მაგ.: 72"
+              <label class="block text-sm font-semibold text-slate-700 mb-1">${esc(tr('weight', 'წონა (კგ) *'))}</label>
+              <input id="p_weight" type="text" maxlength="6" inputmode="decimal" data-p="weight" value="${esc(p.weight)}" placeholder="${esc(tr('weightPh', 'მაგ.: 72'))}"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_weight" class="${dv.weightError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.weightError)}</p>
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">სიმაღლე (სმ) *</label>
-              <input id="p_height" type="text" maxlength="5" inputmode="numeric" data-p="height" value="${esc(p.height)}" placeholder="მაგ.: 170"
+              <label class="block text-sm font-semibold text-slate-700 mb-1">${esc(tr('height', 'სიმაღლე (სმ) *'))}</label>
+              <input id="p_height" type="text" maxlength="5" inputmode="numeric" data-p="height" value="${esc(p.height)}" placeholder="${esc(tr('heightPh', 'მაგ.: 170'))}"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_height" class="${dv.heightError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.heightError)}</p>
             </div>
@@ -3828,8 +4320,8 @@
     if (official.length) {
       html += `
         <div class="px-1">
-          <h2 class="text-lg font-bold text-[#111111] leading-snug">${esc(stepTitle(stepId))}</h2>
-          <p class="text-[13px] text-[#5F5F5F] mt-0.5">ფორმა №IV-300-7/ა — ძირითადი კითხვები</p>
+          <h2 class="text-lg font-bold text-[#111111] leading-snug">${esc(stepTitle(stepId, curLang()))}</h2>
+          <p class="text-[13px] text-[#5F5F5F] mt-0.5">${esc(tr('officialSub', 'ფორმა №IV-300-7/ა — ძირითადი კითხვები'))}</p>
         </div>
         ${official.map(renderOfficialCard).join('')}
       `;
@@ -3840,9 +4332,9 @@
         <div class="pt-3 px-1">
           <div class="flex items-center gap-2">
             <i data-lucide="stethoscope" class="w-5 h-5 text-teal-700 shrink-0"></i>
-            <h2 class="text-base font-bold text-teal-900 leading-snug">დამატებითი ანესთეზიოლოგიური კითხვები</h2>
+            <h2 class="text-base font-bold text-teal-900 leading-snug">${esc(tr('modernTitle', 'დამატებითი ანესთეზიოლოგიური კითხვები'))}</h2>
           </div>
-          <p class="text-[13px] text-teal-800 mt-0.5">თქვენი უსაფრთხოებისთვის</p>
+          <p class="text-[13px] text-teal-800 mt-0.5">${esc(tr('modernSub', 'თქვენი უსაფრთხოებისთვის'))}</p>
         </div>
         ${modern.map(renderModernCard).join('')}
       `;
@@ -3854,12 +4346,12 @@
         <div class="pt-2">
           <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-4 shadow-sm space-y-2.5">
             <div>
-              <h3 class="text-base font-bold text-slate-900">მოკლე ნუტრიციული შეფასება SNAQ</h3>
-              <p class="text-[13px] text-slate-600">თოდუას კლინიკის კვებითი სკრინინგი (65 წლამდე პაციენტებში)</p>
+              <h3 class="text-base font-bold text-slate-900">${esc(tr('snaqTitle', 'მოკლე ნუტრიციული შეფასება SNAQ'))}</h3>
+              <p class="text-[13px] text-slate-600">${esc(tr('snaqSub', 'თოდუას კლინიკის კვებითი სკრინინგი (65 წლამდე პაციენტებში)'))}</p>
             </div>
             ${SNAQ_ITEMS.map(item => `
               <div id="card_${item.id}" class="q-row pt-3 border-t border-slate-200">
-                <div class="q-text text-base font-medium text-slate-900 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(item.text)}</div>
+                <div class="q-text text-base font-medium text-slate-900 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(tSnaq(item))}</div>
                 ${renderYNControl('snaq', item.id, state.snaqAnswers[item.id] || '', false)}
               </div>
             `).join('')}
@@ -3871,21 +4363,21 @@
         const showLactating = lactationAsked();
         html += `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <h3 class="text-base font-bold text-slate-900">გინეკოლოგიური ნაწილი (მდედრობითი სქესის პაციენტებისთვის)</h3>
+            <h3 class="text-base font-bold text-slate-900">${esc(tr('gynTitle', 'გინეკოლოგიური ნაწილი (მდედრობითი სქესის პაციენტებისთვის)'))}</h3>
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">1. ბოლო მენსტრუაციული ციკლი (როდის ელოდებით)</label>
-              <input type="text" data-gyn="lastCycle" value="${esc(state.gyn.lastCycle)}" placeholder="მაგ.: 10.12.2026 / მენოპაუზა"
+              <label class="block text-sm font-semibold text-slate-700 mb-1">${esc(tr('gynCycle', '1. ბოლო მენსტრუაციული ციკლი (როდის ელოდებით)'))}</label>
+              <input type="text" data-gyn="lastCycle" value="${esc(state.gyn.lastCycle)}" placeholder="${esc(tr('gynCyclePh', 'მაგ.: 10.12.2026 / მენოპაუზა'))}"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
             </div>
             <div id="card_gyn_pregnant" class="q-row pt-1">
-              <span class="q-text text-base font-medium text-slate-900">2. ხართ თუ არა ფეხმძიმედ?</span>
+              <span class="q-text text-base font-medium text-slate-900">${esc(tr('gynPregnant', '2. ხართ თუ არა ფეხმძიმედ?'))}</span>
               ${renderYNControl('gyn', 'pregnant', state.gyn.pregnant || '', false)}
             </div>
             ${showLactating ? `
               <div id="card_gyn_lactating" class="q-row pt-3 border-t border-slate-200">
                 <div class="q-text text-base font-medium text-slate-900">
-                  <span class="inline-block text-xs font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 mr-1">დამატება</span>
-                  3. ხართ თუ არა ლაქტაციაზე (ძუძუთი კვება)?
+                  <span class="inline-block text-xs font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 mr-1">${esc(tr('gynLactBadge', 'დამატება'))}</span>
+                  ${esc(tr('gynLactating', '3. ხართ თუ არა ლაქტაციაზე (ძუძუთი კვება)?'))}
                 </div>
                 ${renderYNControl('gyn', 'lactating', state.gyn.lactating || '', false)}
               </div>
@@ -3904,12 +4396,12 @@
     return `
       <div id="card_dasi" class="bg-white rounded-2xl border border-teal-200 p-4 shadow-sm space-y-3">
         <div>
-          <h2 class="text-lg font-bold text-teal-900 leading-snug">როგორ იტანთ ფიზიკურ დატვირთვას?</h2>
-          <p class="text-base text-slate-600 mt-0.5">ეს 12 მოკლე კითხვა ექიმს დაეხმარება, შეაფასოს, როგორ იტანთ ფიზიკურ დატვირთვას. შევსება სასურველია.</p>
+          <h2 class="text-lg font-bold text-teal-900 leading-snug">${esc(tr('dasiTitle', 'როგორ იტანთ ფიზიკურ დატვირთვას?'))}</h2>
+          <p class="text-base text-slate-600 mt-0.5">${esc(tr('dasiIntro', 'ეს 12 მოკლე კითხვა ექიმს დაეხმარება, შეაფასოს, როგორ იტანთ ფიზიკურ დატვირთვას. შევსება სასურველია.'))}</p>
         </div>
         ${DASI_ITEMS.map(item => `
           <div id="card_${item.id}" class="q-row pt-3 border-t border-slate-200">
-            <div class="q-text text-base font-medium text-slate-900 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(item.text)}</div>
+            <div class="q-text text-base font-medium text-slate-900 leading-snug"><span class="font-bold text-[#111111] mr-1">${item.num}.</span>${esc(tDasi(item))}</div>
             ${renderYNControl('dasi', item.id, state.dasiAnswers[item.id] || '', false)}
           </div>
         `).join('')}
@@ -3918,70 +4410,74 @@
   }
 
   function renderPrepRules() {
+    const l = curLang();
+    const tp = tPrep(l);
     return `
-        <h2 class="px-1 text-lg font-bold text-[#111111] leading-snug">${esc(stepTitle(STEP_NPO))}</h2>
+        <h2 class="px-1 text-lg font-bold text-[#111111] leading-snug">${esc(stepTitle(STEP_NPO, l))}</h2>
 
         <!-- ASA/ESAIC 8-6-2 Fasting Information Card with 4 Color-Coded Illustrations -->
         <div id="card_npo" class="bg-[#F6F6F6] rounded-2xl border border-[#E0E0E0] p-3 shadow-sm space-y-2">
           <div class="head-row">
             <div class="head-text flex items-start gap-2">
               <i data-lucide="clock" class="w-5 h-5 text-[#C8102E] shrink-0"></i>
-              <h3 class="text-base font-bold text-[#111111] leading-snug">${prepText(PREP_FASTING_TITLE)}</h3>
+              <h3 class="text-base font-bold text-[#111111] leading-snug">${prepText(tp.fastingTitle)}</h3>
             </div>
           </div>
-          <p class="text-sm text-slate-700">${prepText(PREP_FASTING_INTRO)}</p>
+          <p class="text-sm text-slate-700">${prepText(tp.fastingIntro)}</p>
 
           <div class="food-grid">
             <div class="food-card rounded-xl border border-red-200 bg-white shadow-sm">
-              <img src="assets/fasting_8h_heavy.jpg" alt="ხინკალი და მწვადი" class="food-pic" />
+              <img src="assets/fasting_8h_heavy.jpg" alt="${esc(tr('prepAlt8', 'ხინკალი და მწვადი'))}" class="food-pic" />
               <div class="food-txt">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ ${PREP_FASTING[0].when}</span>
-                <p class="text-sm font-bold text-slate-900">${PREP_FASTING[0].title}</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${PREP_FASTING[0].text}</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ ${esc(tp.fasting[0].when)}</span>
+                <p class="text-sm font-bold text-slate-900">${esc(tp.fasting[0].title)}</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${esc(tp.fasting[0].text)}</p>
               </div>
             </div>
 
             <div class="food-card rounded-xl border border-amber-200 bg-white shadow-sm">
-              <img src="assets/fasting_6h_light.jpg" alt="ტოსტის პური, ფაფა და რძე" class="food-pic" />
+              <img src="assets/fasting_6h_light.jpg" alt="${esc(tr('prepAlt6', 'ტოსტის პური, ფაფა და რძე'))}" class="food-pic" />
               <div class="food-txt">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ ${PREP_FASTING[1].when}</span>
-                <p class="text-sm font-bold text-slate-900">${PREP_FASTING[1].title}</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${PREP_FASTING[1].text}</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ ${esc(tp.fasting[1].when)}</span>
+                <p class="text-sm font-bold text-slate-900">${esc(tp.fasting[1].title)}</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${esc(tp.fasting[1].text)}</p>
               </div>
             </div>
 
             <div class="food-card rounded-xl border border-sky-200 bg-white shadow-sm">
-              <img src="assets/fasting_2h_clear.jpg" alt="სუფთა წყალი და გამჭვირვალე ჩაი" class="food-pic" />
+              <img src="assets/fasting_2h_clear.jpg" alt="${esc(tr('prepAlt2', 'სუფთა წყალი და გამჭვირვალე ჩაი'))}" class="food-pic" />
               <div class="food-txt">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ ${PREP_FASTING[2].when}</span>
-                <p class="text-sm font-bold text-slate-900">${PREP_FASTING[2].title}</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${PREP_FASTING[2].text}</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ ${esc(tp.fasting[2].when)}</span>
+                <p class="text-sm font-bold text-slate-900">${esc(tp.fasting[2].title)}</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${esc(tp.fasting[2].text)}</p>
               </div>
             </div>
 
             <div class="food-card rounded-xl border border-teal-200 bg-white shadow-sm">
-              <img src="assets/fasting_meds.jpg" alt="მედიკამენტები მცირე ყლუპ წყალთან" class="food-pic" />
+              <img src="assets/fasting_meds.jpg" alt="${esc(tr('prepAltMeds', 'მედიკამენტები მცირე ყლუპ წყალთან'))}" class="food-pic" />
               <div class="food-txt">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 mb-0.5">${PREP_FASTING[3].when}</span>
-                <p class="text-sm font-bold text-slate-900">${PREP_FASTING[3].title}</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${PREP_FASTING[3].text}</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 mb-0.5">${esc(tp.fasting[3].when)}</span>
+                <p class="text-sm font-bold text-slate-900">${esc(tp.fasting[3].title)}</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${esc(tp.fasting[3].text)}</p>
               </div>
             </div>
           </div>
 
-          <p class="text-sm text-slate-700">${prepText(PREP_FASTING_NOTE)}</p>
+          <p class="text-sm text-slate-700">${prepText(tp.fastingNote)}</p>
         </div>
 
         <div class="prep-grid">
-          ${PREP_SECTIONS.map(sec => `
+          ${PREP_SECTIONS.map(sec => {
+            const tSec = (tp.sections && tp.sections[sec.id]) || sec;
+            return `
             <section class="bg-white rounded-2xl border border-[#E0E0E0] p-3 shadow-sm">
               <h3 class="flex items-center gap-2 text-base font-bold text-[#111111] leading-snug">
                 ${sec.icon}
-                ${esc(sec.title)}
+                ${esc(tSec.title)}
               </h3>
-              <ul class="prep-list">${sec.items.map(it => `<li>${prepText(it)}</li>`).join('')}</ul>
-            </section>
-          `).join('')}
+              <ul class="prep-list">${tSec.items.map(it => `<li>${prepText(it)}</li>`).join('')}</ul>
+            </section>`;
+          }).join('')}
         </div>
 
         ${renderSavePicture()}
@@ -3995,7 +4491,7 @@
 
         <label id="card_npo_tick" class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
           <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="w-6 h-6 accent-[#111111] rounded shrink-0" />
-          <span class="text-[15px] font-semibold text-slate-800">${prepText('გავეცანი კვების (8–6–2) და ოპერაციისთვის მომზადების წესებს და გავითვალისწინებ.')}</span>
+          <span class="text-[15px] font-semibold text-slate-800">${prepText(tr('npoTick', 'გავეცანი კვების (8–6–2) და ოპერაციისთვის მომზადების წესებს და გავითვალისწინებ.'))}</span>
         </label>
       </div>
     `;
@@ -4007,19 +4503,19 @@
       <div class="space-y-4">
         <!-- Pre-Sign Review Status -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-          <h3 class="text-base font-bold text-slate-900">ხელმოწერამდე გადამოწმება</h3>
+          <h3 class="text-base font-bold text-slate-900">${esc(tr('preSignTitle', 'ხელმოწერამდე გადამოწმება'))}</h3>
           ${missingBeforeSign.length > 0 ? `
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 space-y-2">
-              <div class="font-bold">გამოტოვებულია ${missingBeforeSign.length} პუნქტი:</div>
-              <div class="text-amber-800">${missingBeforeSign.slice(0, 6).map(m => esc(m.label)).join(', ')}${missingBeforeSign.length > 6 ? ' და სხვ.' : ''}</div>
+              <div class="font-bold">${esc(tr('preSignMissing', 'გამოტოვებულია'))} ${missingBeforeSign.length}${curLang() === 'ka' ? ' პუნქტი:' : ''}</div>
+              <div class="text-amber-800">${missingBeforeSign.slice(0, 6).map(m => esc(m.label)).join(', ')}${missingBeforeSign.length > 6 ? esc(tr('preSignEtc', ' და სხვ.')) : ''}</div>
               <button id="btnJumpFirstMissing" type="button" class="px-4 py-2.5 rounded-xl bg-amber-700 text-white font-semibold text-sm hover:bg-amber-800">
-                გადასვლა პირველ გამოტოვებულ კითხვაზე
+                ${esc(tr('preSignJump', 'გადასვლა პირველ გამოტოვებულ კითხვაზე'))}
               </button>
             </div>
           ` : `
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 font-semibold flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-              ყველა სავალდებულო კითხვა შევსებულია. შეგიძლიათ მოაწეროთ ხელი.
+              ${esc(tr('preSignOk', 'ყველა სავალდებულო კითხვა შევსებულია. შეგიძლიათ მოაწეროთ ხელი.'))}
             </div>
           `}
         </div>
@@ -4028,10 +4524,10 @@
         <div id="card_sig" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <div class="head-row">
             <div class="head-text head-text-sm">
-              <h3 class="text-base font-bold text-slate-900">პაციენტის ხელმოწერა</h3>
-              <p class="text-[13px] text-slate-600">ვადასტურებ, რომ ჩემ მიერ მითითებული ინფორმაცია სწორია</p>
+              <h3 class="text-base font-bold text-slate-900">${esc(tr('sigTitle', 'პაციენტის ხელმოწერა'))}</h3>
+              <p class="text-[13px] text-slate-600">${esc(tr('sigSub', 'ვადასტურებ, რომ ჩემ მიერ მითითებული ინფორმაცია სწორია'))}</p>
             </div>
-            <button id="btnClearSig" type="button" class="shrink-0 text-sm font-semibold text-slate-700 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-300">გასუფთავება</button>
+            <button id="btnClearSig" type="button" class="shrink-0 text-sm font-semibold text-slate-700 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-300">${esc(tr('sigClear', 'გასუფთავება'))}</button>
           </div>
 
           ${state.signature.invalidatedReason ? `
@@ -4043,11 +4539,11 @@
           <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden relative">
             <canvas id="sigCanvas" class="w-full h-36 block bg-white"></canvas>
             <div id="sigPlaceholder" class="${state.signature.dataUrl ? 'hidden' : ''} pointer-events-none absolute inset-0 flex items-center justify-center text-center px-4 text-sm text-slate-600">
-              მოაწერეთ ხელი თითით ან კურსორით
+              ${esc(tr('sigPlaceholder', 'მოაწერეთ ხელი თითით ან კურსორით'))}
             </div>
           </div>
 
-          <p id="sigStatusText" class="text-[13px] text-slate-600">${state.signature.valid ? `დადასტურებულია • კოდი: ${state.signature.signedPayloadHash}` : ''}</p>
+          <p id="sigStatusText" class="text-[13px] text-slate-600">${state.signature.valid ? `${esc(tr('sigConfirmed', 'დადასტურებულია • კოდი: '))}${state.signature.signedPayloadHash}` : ''}</p>
         </div>
       </div>
     `;
@@ -4062,7 +4558,7 @@
   const PREP_QR_PATH = 'M4 4h7v1h-7zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h2v1h-2zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM19 6h2v1h-2zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h3v1h-3zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM17 8h4v1h-4zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM16 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h5v1h-5zM18 11h1v1h-1zM20 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM15 12h2v1h-2zM20 12h6v1h-6zM28 12h1v1h-1zM5 13h1v1h-1zM7 13h2v1h-2zM13 13h3v1h-3zM17 13h5v1h-5zM24 13h2v1h-2zM27 13h1v1h-1zM6 14h2v1h-2zM9 14h3v1h-3zM14 14h1v1h-1zM18 14h4v1h-4zM25 14h2v1h-2zM6 15h1v1h-1zM8 15h2v1h-2zM12 15h4v1h-4zM18 15h2v1h-2zM21 15h2v1h-2zM26 15h2v1h-2zM10 16h1v1h-1zM14 16h3v1h-3zM18 16h1v1h-1zM21 16h2v1h-2zM25 16h4v1h-4zM4 17h1v1h-1zM6 17h2v1h-2zM9 17h1v1h-1zM11 17h3v1h-3zM16 17h1v1h-1zM18 17h3v1h-3zM24 17h1v1h-1zM27 17h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h4v1h-4zM23 18h4v1h-4zM6 19h1v1h-1zM8 19h2v1h-2zM12 19h1v1h-1zM14 19h2v1h-2zM18 19h1v1h-1zM23 19h2v1h-2zM26 19h2v1h-2zM4 20h2v1h-2zM7 20h2v1h-2zM10 20h1v1h-1zM12 20h2v1h-2zM18 20h9v1h-9zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM20 21h1v1h-1zM24 21h1v1h-1zM4 22h7v1h-7zM12 22h1v1h-1zM14 22h4v1h-4zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM13 23h4v1h-4zM18 23h3v1h-3zM24 23h5v1h-5zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h2v1h-2zM16 24h1v1h-1zM20 24h7v1h-7zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM21 25h3v1h-3zM26 25h3v1h-3zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM15 26h1v1h-1zM19 26h4v1h-4zM25 26h1v1h-1zM27 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM22 27h6v1h-6zM4 28h7v1h-7zM12 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM26 28h3v1h-3z';
 
   function isPrepPage() {
-    return typeof window.location === 'object' && Boolean(window.location) && window.location.hash === '#prep';
+    return typeof window.location === 'object' && Boolean(window.location) && /^#prep(?:-(ka|ru|en))?$/i.test(window.location.hash || '');
   }
 
   function renderSavePicture() {
@@ -4070,7 +4566,7 @@
         <div class="text-center space-y-2">
           <button id="btnSavePrep" type="button" class="save-btn">
             <i data-lucide="download"></i>
-            შეინახეთ სურათად
+            ${esc(tr('savePicture', 'შეინახეთ სურათად'))}
           </button>
           <div id="prepPicture" class="space-y-2"></div>
         </div>
@@ -4080,14 +4576,14 @@
   function renderTakeHome() {
     return `
         <div class="take-home">
-          <svg class="take-qr" viewBox="0 0 ${PREP_QR_SIZE} ${PREP_QR_SIZE}" shape-rendering="crispEdges" role="img" aria-label="QR კოდი: ${PREP_PAGE_URL}">
+          <svg class="take-qr" viewBox="0 0 ${PREP_QR_SIZE} ${PREP_QR_SIZE}" shape-rendering="crispEdges" role="img" aria-label="QR: ${PREP_PAGE_URL}">
             <rect width="${PREP_QR_SIZE}" height="${PREP_QR_SIZE}" fill="#FFFFFF"/>
             <path d="${PREP_QR_PATH}" fill="#111111"/>
           </svg>
           <div class="space-y-2">
-            <h3 class="text-base font-bold text-[#111111]">მომზადების წესები თან წაიღეთ</h3>
-            <p class="take-scan text-sm text-slate-700">მიუშვირეთ კოდს თქვენი ტელეფონის კამერა: წესები ტელეფონში გაიხსნება.</p>
-            <p class="take-save text-sm text-slate-700">შეინახეთ ტელეფონში, რომ ოპერაციამდე ხელთ გქონდეთ.</p>
+            <h3 class="text-base font-bold text-[#111111]">${esc(tr('takeHomeTitle', 'მომზადების წესები თან წაიღეთ'))}</h3>
+            <p class="take-scan text-sm text-slate-700">${esc(tr('takeHomeScan', 'მიუშვირეთ კოდს თქვენი ტელეფონის კამერა: წესები ტელეფონში გაიხსნება.'))}</p>
+            <p class="take-save text-sm text-slate-700">${esc(tr('takeHomeSave', 'შეინახეთ ტელეფონში, რომ ოპერაციამდე ხელთ გქონდეთ.'))}</p>
             ${renderSavePicture()}
           </div>
         </div>
@@ -4096,6 +4592,9 @@
 
   // Draws the rules from the same PREP_* texts. Called twice: first to measure the height, then to paint.
   function paintPrepPicture(ctx, pics) {
+    const l = curLang();
+    const tp = tPrep(l);
+    const meta = LANG_META[l] || LANG_META.ka;
     const W = 1080, PAD = 54, FULL = W - 2 * PAD;
     let y = 58, ink = true;
     const setFont = (size, bold) => { ctx.font = `${bold ? 700 : 400} ${size}px "Preop Sans", sans-serif`; };
@@ -4143,16 +4642,16 @@
     const heightOf = fn => { const at = y, on = ink; ink = false; fn(); const h = y - at; y = at; ink = on; return h; };
     const heading = t => { y += 26; box(PAD, y + 9, 9, 48, 4, '#C8102E'); text(t, PAD + 28, FULL - 28, 46, { bold: true }); y += 8; };
 
-    text(stepTitle(STEP_NPO), PAD, FULL, 58, { bold: true, lead: 1.25 });
-    text('თოდუას კლინიკა', PAD, FULL, 34, { color: '#5F5F5F' });
+    text(stepTitle(STEP_NPO, l), PAD, FULL, 58, { bold: true, lead: 1.25 });
+    text(meta.clinicName, PAD, FULL, 34, { color: '#5F5F5F' });
     y += 14;
     box(PAD, y, FULL, 6, 3, '#111111');
 
-    heading(PREP_FASTING_TITLE);
-    text(PREP_FASTING_INTRO, PAD, FULL, 38);
+    heading(tp.fastingTitle);
+    text(tp.fastingIntro, PAD, FULL, 38);
     y += 16;
     const colors = [['#fecaca', '#fee2e2', '#991b1b'], ['#fde68a', '#fef3c7', '#92400e'], ['#bae6fd', '#e0f2fe', '#075985'], ['#99f6e4', '#ccfbf1', '#115e59']];
-    PREP_FASTING.forEach((row, i) => {
+    tp.fasting.forEach((row, i) => {
       const [border, back, dark] = colors[i];
       const x = PAD + 390, width = FULL - 390 - 24, picH = 220;
       const body = () => {
@@ -4173,11 +4672,12 @@
       body();
       y = top + h + 18;
     });
-    text(PREP_FASTING_NOTE, PAD, FULL, 38);
+    text(tp.fastingNote, PAD, FULL, 38);
 
     PREP_SECTIONS.forEach(sec => {
-      heading(sec.title);
-      sec.items.forEach(it => {
+      const tSec = (tp.sections && tp.sections[sec.id]) || sec;
+      heading(tSec.title);
+      tSec.items.forEach(it => {
         if (ink) { ctx.beginPath(); ctx.arc(PAD + 12, y + 28, 8, 0, 7); ctx.fillStyle = '#C8102E'; ctx.fill(); }
         text(it, PAD + 42, FULL - 42, 38);
         y += 9;
@@ -4187,7 +4687,7 @@
   }
 
   async function makePrepPicture() {
-    await Promise.all([400, 700].map(w => document.fonts.load(`${w} 40px "Preop Sans"`, 'ა8')));
+    await Promise.all([400, 700].map(w => document.fonts.load(`${w} 40px "Preop Sans"`, 'აАA8')));
     const srcs = Array.from(renderPrepRules().matchAll(/<img src="([^"]+)"/g), m => m[1]);
     const pics = await Promise.all(srcs.map(src => new Promise((ok, fail) => {
       const im = new Image();
@@ -4204,7 +4704,7 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     paintPrepPicture(ctx, pics);
     const blob = await new Promise(ok => canvas.toBlob(ok, 'image/jpeg', 0.9));
-    const file = new File([blob], 'operaciis-momzadeba.jpg', { type: 'image/jpeg' });
+    const file = new File([blob], tr('picFilename', 'operaciis-momzadeba.jpg'), { type: 'image/jpeg' });
     return { file, url: URL.createObjectURL(file) };
   }
 
@@ -4220,7 +4720,7 @@
     try {
       pic = await getPrepPicture();
     } catch (e) {
-      showToast('სურათი ვერ შეიქმნა');
+      showToast(tr('savePictureFail', 'სურათი ვერ შეიქმნა'));
       return;
     }
     const touch = navigator.maxTouchPoints > 0;
@@ -4233,48 +4733,50 @@
       a.href = pic.url;
       a.download = pic.file.name;
       a.click();
-      showToast('სურათი ჩამოიტვირთა');
+      showToast(tr('savePictureDone', 'სურათი ჩამოიტვირთა'));
     }
     // A link opened inside Messenger or Viber may block downloads: the picture itself can always be held and saved
     const place = document.getElementById('prepPicture');
     if (touch && place) {
-      place.innerHTML = `<p class="text-sm text-slate-700">თუ გალერეაში ვერ იპოვეთ, თითი დააჭირეთ ამ სურათს, გააჩერეთ და აირჩიეთ შენახვა.</p>
-        <img src="${pic.url}" alt="მომზადების წესები სურათად" class="w-full rounded-xl border border-slate-300" />`;
+      place.innerHTML = `<p class="text-sm text-slate-700">${esc(tr('savePictureHold', 'თუ გალერეაში ვერ იპოვეთ, თითი დააჭირეთ ამ სურათს, გააჩერეთ და აირჩიეთ შენახვა.'))}</p>
+        <img src="${pic.url}" alt="${esc(tr('savePictureAlt', 'მომზადების წესები სურათად'))}" class="w-full rounded-xl border border-slate-300" />`;
     }
   }
 
   function renderPatientCompletedScreen() {
     const visitLbl = formatVisitLabel(state.patient);
+    const doneName = state.patient.fullName || tr('doneDefaultName', 'პაციენტო');
+    const doneBody = tr('doneBody', 'გმადლობთ, {name}. თქვენი პასუხები და ხელმოწერა დაფიქსირებულია. გთხოვთ გადასცეთ მოწყობილობა ანესთეზიოლოგს ან მედდას.').replace('{name}', doneName);
     return `
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center space-y-4 mt-4">
         <div class="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 mx-auto flex items-center justify-center">
           <i data-lucide="check-circle-2" class="w-8 h-8"></i>
         </div>
         <div class="space-y-1.5">
-          <h2 class="text-lg font-bold text-slate-900">კითხვარი წარმატებით შეივსო</h2>
+          <h2 class="text-lg font-bold text-slate-900">${esc(tr('doneTitle', 'კითხვარი წარმატებით შეივსო'))}</h2>
           <p class="text-base text-slate-600 max-w-md mx-auto">
-            გმადლობთ, ${esc(state.patient.fullName || 'პაციენტო')}. თქვენი პასუხები და ხელმოწერა დაფიქსირებულია. გთხოვთ გადასცეთ მოწყობილობა ანესთეზიოლოგს ან მედდას.
+            ${esc(doneBody)}
           </p>
         </div>
         ${visitLbl ? `
           <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F6F6F6] border border-[#E0E0E0] text-sm font-semibold text-[#111111]">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#C8102E] shrink-0"></i>
-            <span>ვიზიტი: ${esc(visitLbl)}</span>
+            <span>${esc(tr('doneVisit', 'ვიზიტი: '))}${esc(visitLbl)}</span>
           </div>
         ` : ''}
         ${renderTakeHome()}
         <div class="inline-flex flex-wrap justify-center items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[13px] text-slate-600 font-mono">
-          <span>ხელმოწერის კოდი: ${esc(state.signature.signedPayloadHash || '—')}</span>
+          <span>${esc(tr('doneSigCode', 'ხელმოწერის კოდი: '))}${esc(state.signature.signedPayloadHash || '—')}</span>
           <span>•</span>
           <span>${esc(state.signature.signedAt || '')}</span>
         </div>
         <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
           <button id="btnBackToEdit" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            პასუხების გადახედვა
+            ${esc(tr('doneReview', 'პასუხების გადახედვა'))}
           </button>
           <button id="btnOpenClinicianFromDone" type="button" class="px-5 py-2.5 rounded-xl bg-[#111111] text-white text-sm font-semibold hover:bg-[#262626] flex items-center gap-1.5">
             <i data-lucide="stethoscope" class="w-4 h-4"></i>
-            ანესთეზიოლოგის პანელი (PIN)
+            ${esc(tr('doneOpenDoctor', 'ანესთეზიოლოგის პანელი (PIN)'))}
           </button>
         </div>
       </div>
@@ -5430,6 +5932,7 @@
                 <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
               </svg>
               <span class="text-xs text-slate-300 font-semibold">ანესთეზიოლოგის პანელი • ${APP_VERSION} (Schema v3)</span>
+              ${(state.lang && state.lang !== 'ka' && LANG_META[state.lang]) ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-white border border-slate-600">ენა: ${esc(LANG_META[state.lang].clinicianBadge)}</span>` : ''}
             </div>
             <div class="text-lg font-bold leading-snug">${esc(state.patient.fullName || 'პაციენტი არ არის შეყვანილი')}</div>
             <div class="text-[13px] text-slate-300">
@@ -5725,34 +6228,41 @@
   // One A4 page for the patient to take home: the rules of step 8 and lines filled in by hand. No medical answers on it.
   // The arrival date stays empty: visitDate is the visit to the anesthesiologist, not the day of surgery
   function buildPatientSheet() {
+    const l = curLang();
+    const tp = tPrep(l);
+    const meta = LANG_META[l] || LANG_META.ka;
+    const t = (key, ka) => (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].ui && TRANSLATIONS[l].ui[key]) || ka;
     const line = 'border-bottom:1px solid #111;';
-    const h = t => `<div style="font-size:16px;font-weight:bold;margin:8px 0 3px;">${esc(t)}</div>`;
+    const h = txt => `<div style="font-size:16px;font-weight:bold;margin:8px 0 3px;">${esc(txt)}</div>`;
     const cell = 'border:1px solid #111;padding:2px 8px;';
     return `
       <div style="font-size:15px;line-height:1.3;color:#111;">
-        ${state.isDemo ? `<div style="border:2px solid #dc2626;color:#dc2626;font-weight:bold;text-align:center;padding:3px;margin-bottom:6px;font-size:11px;">სადემონსტრაციო ნიმუში (DEMO)</div>` : ''}
+        ${state.isDemo ? `<div style="border:2px solid #dc2626;color:#dc2626;font-weight:bold;text-align:center;padding:3px;margin-bottom:6px;font-size:11px;">${esc(t('demoBanner', 'სადემონსტრაციო ნიმუში (DEMO)'))}</div>` : ''}
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:3px solid #111;padding-bottom:6px;">
-          <div style="font-size:21px;font-weight:bold;">${esc(PATIENT_STEPS[STEP_NPO].title)}</div>
-          <div style="font-size:14px;font-weight:bold;white-space:nowrap;">თოდუას კლინიკა</div>
+          <div style="font-size:21px;font-weight:bold;">${esc(stepTitle(STEP_NPO, l))}</div>
+          <div style="font-size:14px;font-weight:bold;white-space:nowrap;">${esc(meta.clinicName)}</div>
         </div>
-        <div style="display:flex;gap:6px;margin-top:7px;"><span>პაციენტი:</span><strong style="flex:1;${state.patient.fullName ? '' : line}">${esc(state.patient.fullName || '')}</strong></div>
+        <div style="display:flex;gap:6px;margin-top:7px;"><span>${esc(t('sheetPatient', 'პაციენტი:'))}</span><strong style="flex:1;${state.patient.fullName ? '' : line}">${esc(state.patient.fullName || '')}</strong></div>
 
-        ${h(PREP_FASTING_TITLE)}
-        <div style="margin-bottom:5px;">${prepText(PREP_FASTING_INTRO)}</div>
+        ${h(tp.fastingTitle)}
+        <div style="margin-bottom:5px;">${prepText(tp.fastingIntro)}</div>
         <table style="font-size:15px;">
-          ${PREP_FASTING.map(r => `<tr><td style="${cell}width:176px;font-weight:bold;">${esc(r.when)}</td><td style="${cell}"><strong>${esc(r.title)}:</strong> ${esc(r.text)}</td></tr>`).join('')}
+          ${tp.fasting.map(r => `<tr><td style="${cell}width:176px;font-weight:bold;">${esc(r.when)}</td><td style="${cell}"><strong>${esc(r.title)}:</strong> ${esc(r.text)}</td></tr>`).join('')}
         </table>
-        <div style="margin-top:5px;">${prepText(PREP_FASTING_NOTE)}</div>
+        <div style="margin-top:5px;">${prepText(tp.fastingNote)}</div>
 
-        ${PREP_SECTIONS.map(sec => `${h(sec.title)}<ul style="margin:0;padding:0;list-style:none;">${sec.items.map(it => `<li style="padding-left:14px;text-indent:-14px;margin-bottom:1px;">•&nbsp; ${prepText(it)}</li>`).join('')}</ul>`).join('')}
+        ${PREP_SECTIONS.map(sec => {
+          const tSec = (tp.sections && tp.sections[sec.id]) || sec;
+          return `${h(tSec.title)}<ul style="margin:0;padding:0;list-style:none;">${tSec.items.map(it => `<li style="padding-left:14px;text-indent:-14px;margin-bottom:1px;">•&nbsp; ${prepText(it)}</li>`).join('')}</ul>`;
+        }).join('')}
 
         <div class="print-keep" style="margin-top:9px;border:1.5px solid #111;padding:5px 12px 9px;">
-          <div style="display:flex;justify-content:space-between;gap:12px;"><strong style="font-size:16px;">დანიშნულება:</strong><span>☐ ანტითრომბული წინდები</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><strong style="font-size:16px;">${esc(t('sheetPrescription', 'დანიშნულება:'))}</strong><span>☐ ${esc(t('sheetStockings', 'ანტითრომბული წინდები'))}</span></div>
           <div style="${line}height:24px;"></div><div style="${line}height:24px;"></div><div style="${line}height:24px;"></div>
         </div>
         <div class="print-keep" style="margin-top:11px;">
-          <div style="display:flex;align-items:flex-end;gap:6px;"><strong>კლინიკაში მობრძანდებით:</strong><span>თარიღი</span><span style="flex:2;${line}"></span><span>დრო</span><span style="flex:1;${line}"></span></div>
-          <div style="display:flex;align-items:flex-end;gap:6px;margin-top:11px;"><span>ექიმი ანესთეზიოლოგი</span><span style="flex:2;${line}"></span><span>ტელ.</span><span style="flex:1.4;${line}"></span></div>
+          <div style="display:flex;align-items:flex-end;gap:6px;"><strong>${esc(t('sheetArrival', 'კლინიკაში მობრძანდებით:'))}</strong><span>${esc(t('sheetDate', 'თარიღი'))}</span><span style="flex:2;${line}"></span><span>${esc(t('sheetTime', 'დრო'))}</span><span style="flex:1;${line}"></span></div>
+          <div style="display:flex;align-items:flex-end;gap:6px;margin-top:11px;"><span>${esc(t('sheetDoctor', 'ექიმი ანესთეზიოლოგი'))}</span><span style="flex:2;${line}"></span><span>${esc(t('sheetPhone', 'ტელ.'))}</span><span style="flex:1.4;${line}"></span></div>
         </div>
       </div>
     `;
@@ -5930,7 +6440,7 @@
         ${demoStamp}
         <div style="text-align:center;margin-bottom:8px;">
           <div style="font-size:12px;font-weight:bold;">ანესთეზიოლოგიური დანართი (არ წარმოადგენს ფორმა №IV-300-7/ა-ს ოფიციალურ ტექსტს)</div>
-          <div style="font-size:10px;color:#334155;">პაციენტი: ${esc(p.fullName || '—')} • ბარათი №: ${esc(p.cardNumber || '—')} • პალატა №: ${esc(p.wardNumber || '—')}${formatVisitLabel(p) ? ` • ვიზიტი: ${esc(formatVisitLabel(p))}` : ''}</div>
+          <div style="font-size:10px;color:#334155;">პაციენტი: ${esc(p.fullName || '—')} • ბარათი №: ${esc(p.cardNumber || '—')} • პალატა №: ${esc(p.wardNumber || '—')}${formatVisitLabel(p) ? ` • ვიზიტი: ${esc(formatVisitLabel(p))}` : ''}${(state.lang && state.lang !== 'ka' && LANG_META[state.lang]) ? ` • შევსების ენა: ${esc(LANG_META[state.lang].annexName)}` : ''}</div>
         </div>
 
         <table style="font-size:9.5px;margin-bottom:8px;">
@@ -6067,7 +6577,7 @@
 
   function confirmSignature() {
     if (!hasFullStroke()) {
-      showToast('გთხოვთ, მოაწეროთ ხელი');
+      showToast(tr('sigToastNeed', 'გთხოვთ, მოაწეროთ ხელი'));
       return false;
     }
     const now = new Date();
@@ -6395,6 +6905,7 @@
     const isDone = !prepPage && !isClinician && state.patientCompleted;
     const focused = focusedButtonSelector();
     applyTextScale();
+    applyStaticUiLang();
 
     // Demo banner
     const demoBanner = document.getElementById('demoBanner');
@@ -6429,10 +6940,12 @@
       patientProgressWrap.classList.add('hidden');
       patientFooter.classList.add('hidden');
     } else {
-      if (modeBadge) modeBadge.title = 'DrX — წინასაოპერაციო კითხვარი';
-      headerTitle.textContent = prepPage ? 'თოდუას კლინიკა' : 'წინასაოპერაციო კითხვარი';
-      headerSubtitle.textContent = prepPage ? 'ოპერაციისთვის მომზადება' : 'ფორმა №IV-300-7/ა • თოდუას კლინიკა';
-      btnModeLabel.textContent = 'ექიმი';
+      const l = curLang();
+      const meta = LANG_META[l] || LANG_META.ka;
+      if (modeBadge) modeBadge.title = 'DrX — ' + tr('appTitle', 'წინასაოპერაციო კითხვარი');
+      headerTitle.textContent = prepPage ? meta.clinicName : tr('appTitle', 'წინასაოპერაციო კითხვარი');
+      headerSubtitle.textContent = prepPage ? tr('prepSubtitle', 'ოპერაციისთვის მომზადება') : tr('appSubtitle', 'ფორმა №IV-300-7/ა • თოდუას კლინიკა');
+      btnModeLabel.textContent = tr('modeDoctor', 'ექიმი');
       patientProgressWrap.classList.toggle('hidden', isDone || prepPage);
       patientFooter.classList.toggle('hidden', isDone || prepPage);
     }
@@ -6452,20 +6965,22 @@
     // Progress & pills
     if (!isClinician && !isDone && !prepPage) {
       const comp = computeCompletion();
+      const l = curLang();
       if (state.step === STEP_DASI && !dasiVisible()) state.step = STEP_SIGN;
-      const [curNum, curName] = PATIENT_STEPS[state.step].short.split('. ');
+      const [curNum, curName] = tStep(state.step, l).short.split('. ');
       const dasiCount = DASI_ITEMS.filter(i => state.dasiAnswers[i.id]).length;
       const onDasi = state.step === STEP_DASI;
-      document.getElementById('stepLabel').innerHTML = onDasi ? PATIENT_STEPS[STEP_DASI].title : `ნაბიჯი ${curNum} / 8<span class="cur-name"> · ${curName}</span>`;
-      document.getElementById('progressWord').textContent = onDasi ? 'პასუხი: ' : 'შევსებულია ';
+      document.getElementById('stepLabel').innerHTML = onDasi ? esc(tStep(STEP_DASI, l).title) : `${esc(tr('stepWord', 'ნაბიჯი'))} ${curNum} / 8<span class="cur-name"> · ${esc(curName)}</span>`;
+      document.getElementById('progressWord').textContent = onDasi ? tr('answeredWord', 'პასუხი: ') : tr('filledWord', 'შევსებულია ');
       document.getElementById('progressText').textContent = onDasi ? `${dasiCount}/${DASI_ITEMS.length}` : `${comp.pct}%`;
       document.getElementById('progressBar').style.width = `${Math.max(8, comp.pct)}%`;
 
       const openSteps = new Set(getMissingItems().map(m => m.step));
       if (dasiCount < DASI_ITEMS.length && state.dasiStatus !== 'skipped') openSteps.add(STEP_DASI);
       document.getElementById('stepPills').innerHTML = visibleSteps().map(st => {
-        const [num, name] = st.short.split('. ');
-        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${stepTitle(st.id)}" aria-label="ნაბიჯი ${num}: ${stepTitle(st.id)}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}><span class="step-num">${num}</span><span class="step-name">${name}</span></button>`;
+        const [num, name] = tStep(st.id, l).short.split('. ');
+        const stTitle = stepTitle(st.id, l);
+        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${esc(stTitle)}" aria-label="${esc(tr('stepWord', 'ნაბიჯი'))} ${num}: ${esc(stTitle)}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}><span class="step-num">${num}</span><span class="step-name">${esc(name)}</span></button>`;
       }).join('');
 
       // Missing button in footer (replaces old dangerous "All No" button)
@@ -6475,7 +6990,7 @@
       const quickStatusWrap = document.getElementById('quickStatusWrap');
       if (stepMissing.length > 0 && state.step > 0 && state.step <= STEP_DASI) {
         btnMissing.classList.remove('hidden');
-        btnMissingText.textContent = `დარჩა ${stepMissing.length}`;
+        btnMissingText.textContent = `${tr('remaining', 'დარჩა')} ${stepMissing.length}`;
         if (quickStatusWrap) {
           quickStatusWrap.classList.remove('sm:block');
           quickStatusWrap.classList.add('hidden');
@@ -6489,14 +7004,14 @@
 
       const btnPrev = document.getElementById('btnPrev');
       btnPrev.disabled = state.step === 0;
-      document.getElementById('btnNextText').textContent = state.step === STEP_NPO ? 'დასრულება' : (state.step === STEP_SIGN && !state.signature.valid ? 'დადასტურება' : 'შემდეგი');
+      document.getElementById('btnNextText').textContent = state.step === STEP_NPO ? tr('finish', 'დასრულება') : (state.step === STEP_SIGN && !state.signature.valid ? tr('confirm', 'დადასტურება') : tr('next', 'შემდეგი'));
     }
 
     // Main Container
     const container = document.getElementById('stepContainer');
     let page;
     if (prepPage) {
-      page = `<div class="space-y-3">${renderPrepRules()}</div>`;
+      page = `<div class="space-y-3">${renderLangBar()}${renderPrepRules()}</div>`;
     } else if (isClinician) {
       page = clinicianView === 'queue' ? renderClinicianQueue() : renderClinicianDashboard();
     } else if (isDone) {
@@ -6512,7 +7027,7 @@
           <div class="mt-6 text-center">
             <button id="btnRestart" type="button" class="save-btn save-quiet">
               <i data-lucide="rotate-ccw"></i>
-              თავიდან შევსება
+              ${esc(tr('restartBtn', 'თავიდან შევსება'))}
             </button>
           </div>`;
       }
@@ -6562,6 +7077,11 @@
       setTimeout(() => getPrepPicture().catch(() => {}), 300);
     }
 
+    // Language switcher buttons (header compact + inline full pills)
+    document.querySelectorAll('[data-set-lang]').forEach(btn => {
+      btn.onclick = () => setLang(btn.getAttribute('data-set-lang'));
+    });
+
     // Step pills
     document.querySelectorAll('[data-goto-step]').forEach(btn => {
       btn.onclick = () => {
@@ -6589,7 +7109,7 @@
         if (pt) pt.textContent = `${comp.pct}%`;
         if (pb) pb.style.width = `${Math.max(8, comp.pct)}%`;
         if (key === 'age' || key === 'weight' || key === 'height') {
-          const dv = validateDemographics(state.patient);
+          const dv = validateDemographics(state.patient, curLang());
           const errMap = { age: dv.ageError, weight: dv.weightError, height: dv.heightError };
           const errEl = document.getElementById('err_' + key);
           if (errEl) {
@@ -7113,7 +7633,18 @@
   let resetKind = 'all';
   function openResetModal(kind) {
     resetKind = kind;
-    ['resetTitle', 'resetText', 'confirmReset'].forEach((id, i) => { document.getElementById(id).textContent = RESET_TEXTS[kind][i]; });
+    const vals = kind === 'answers'
+      ? [
+          tr('resetAnsTitle', RESET_TEXTS.answers[0]),
+          tr('resetAnsText', RESET_TEXTS.answers[1]),
+          tr('resetAnsBtn', RESET_TEXTS.answers[2])
+        ]
+      : [
+          tr('resetAllTitle', RESET_TEXTS.all[0]),
+          tr('resetAllText', RESET_TEXTS.all[1]),
+          tr('resetAllBtn', RESET_TEXTS.all[2])
+        ];
+    ['resetTitle', 'resetText', 'confirmReset'].forEach((id, i) => { document.getElementById(id).textContent = vals[i]; });
     document.getElementById('resetModal').classList.remove('hidden');
   }
   document.getElementById('btnNewPatient').onclick = () => openResetModal('all');
@@ -7129,13 +7660,13 @@
 
   // The patient starts again: the first page and the clinician's own entries stay, the calendar record is updated after the new signature
   function restartAnswers() {
-    const { patient, clinician, clinicianDasi, isDemo } = state;
-    state = Object.assign(defaultState(), { patient: Object.assign({}, patient, { npoAcknowledged: false }), clinician, clinicianDasi, isDemo });
+    const { patient, clinician, clinicianDasi, isDemo, lang } = state;
+    state = Object.assign(defaultState(), { patient: Object.assign({}, patient, { npoAcknowledged: false }), clinician, clinicianDasi, isDemo, lang });
     clearPrintArea();
     lastPrintMode = 'official';
     saveState();
     document.getElementById('resetModal').classList.add('hidden');
-    showToast('პასუხები გასუფთავებულია');
+    showToast(tr('restartToast', 'პასუხები გასუფთავებულია'));
     render(true);
   }
 
@@ -7148,11 +7679,12 @@
     state = defaultState();
     autoFormDate = state.patient.date;
     textScale.patient = 0;
+    prepPicture = null;
     saveTextScale();
     saveState();
     const rm = document.getElementById('resetModal');
     if (rm) rm.classList.add('hidden');
-    showToast('სესია გასუფთავებულია — მზადაა ახალი პაციენტისთვის');
+    showToast(tr('resetAllToast', 'სესია გასუფთავებულია — მზადაა ახალი პაციენტისთვის'));
     render(true);
   }
   document.getElementById('confirmReset').onclick = () => (resetKind === 'answers' ? restartAnswers() : resetSession());
@@ -7187,6 +7719,8 @@
     });
     window.addEventListener('hashchange', () => {
       lastPrintMode = 'official';
+      applyUrlParams();
+      prepPicture = null;
       render(true);
     });
     ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, refreshBlankFormDate, true));
@@ -7253,7 +7787,12 @@
     if (state.step === STEP_SIGN && !state.signature.valid) {
       const missingBeforeSign = getMissingItems().filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
       if (hasFullStroke() && missingBeforeSign.length > 0) {
-        document.getElementById('incompleteModalCount').textContent = String(missingBeforeSign.length);
+        const ib = document.getElementById('incompleteBody');
+        if (ib) {
+          ib.innerHTML = tr('incompleteBody', 'კითხვარში გამოტოვებულია <strong id="incompleteModalCount">{n}</strong> პუნქტი. გსურთ დაბრუნდეთ პირველ გამოტოვებულ კითხვაზე თუ მაინც გააგრძელოთ?').replace('{n}', String(missingBeforeSign.length));
+        } else {
+          document.getElementById('incompleteModalCount').textContent = String(missingBeforeSign.length);
+        }
         document.getElementById('incompleteModal').classList.remove('hidden');
         renderIcons();
         return;
@@ -7266,12 +7805,12 @@
       return;
     }
     if (!state.patient.npoAcknowledged) {
-      showToast('გთხოვთ, მონიშნოთ, რომ მომზადების წესებს გაეცანით');
+      showToast(tr('npoToast', 'გთხოვთ, მონიშნოთ, რომ მომზადების წესებს გაეცანით'));
       jumpToItem({ step: STEP_NPO, id: 'card_npo_tick' });
       return;
     }
     if (!state.signature.valid) {
-      showToast('გთხოვთ, დაადასტუროთ ხელმოწერა');
+      showToast(tr('sigNeedToast', 'გთხოვთ, დაადასტუროთ ხელმოწერა'));
       jumpToItem({ step: STEP_SIGN, id: 'card_sig' });
       return;
     }
@@ -7332,8 +7871,15 @@
     renderDasiStep,
     renderSignStep,
     renderNpoStep,
+    renderPrepRules,
+    buildPatientSheet,
     renderPatientCompletedScreen,
     paintPrepPicture,
+    SUPPORTED_LANGS,
+    TRANSLATIONS,
+    setLang,
+    curLang,
+    uiLang,
     PREP_PAGE_URL,
     PREP_QR_SIZE,
     PREP_QR_PATH,

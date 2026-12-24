@@ -1,5 +1,15 @@
 # Changelog
 
+## `v0.57` (2026-12-24) — i18n Architecture & Russian Language (RU)
+
+- **Patient Mode & Preparation Rules in Russian (`RU`):** added `SUPPORTED_LANGS`, `LANG_META`, `TRANSLATIONS.ru`, and i18n helpers covering all 9 steps, 43 official items + 17 sub-questions, 4 `SNAQ` items, 12 `DASI` items, 12 modern annex items + all chips/placeholders, 6 last-dose labels, Step 8 / `#prep-ru` fasting & preparation sections, Canvas picture (`podgotovka-k-operacii.jpg`), and `buildPatientSheet()`.
+- **Language switchers & URLs:** compact header switcher (`ქარ / РУ`), full-name pill bar on Step 0 and `#prep`, plus `?lang=ru` and `#prep-ru` deep links. `state.lang` is excluded from `computePayloadHash()` so switching language never invalidates a signature.
+- **Foreign ID / passport support:** when `lang !== 'ka'`, `#p_personalId` accepts up to 20 alphanumeric characters (`inputmode="text"`).
+- **Embedded Cyrillic font:** regenerated `Preop Sans` (FiraGO 1.001) across weights 400–700 with Cyrillic (`U+0400-04FF`).
+- **Cyrillic `№34` drug detection:** added Russian stems across `anticoag`, `glp1`, `sglt2`, `insulin`, `steroids`, and `NOT_HIGH_RISK_STEMS` (`аспартат`, `аспартам`).
+- **Legal & clinician preservation:** Clinician Dashboard, Calendar Queue, EMR text report, Official Form №IV-300-7/ა (`official`), and Anesthesiology Annex (`full`) remain 100% Georgian, displaying subtle badges (`ენა: РУ`, `შევსების ენა: რუსული`).
+- **QA:** simulation suite **167/167** (Cases 165–167).
+
 ## `v0.56` (2026-12-24) — Fill In Again, Rules to Take Home
 
 - **Taking an answer back:** a second tap on the chosen answer clears it. A quick double tap still counts as one. Text written below the answer returns if the same answer is chosen again.

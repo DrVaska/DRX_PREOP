@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 164-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.56
+ * 167-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.57
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.56') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.57') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1080,11 +1080,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.56') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.57') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.56') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.57') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.56')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.56"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.57')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.57"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.56')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.57')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2149,6 +2149,116 @@ addCase(164, 'v0.56 rules to take home: QR code, own page and picture', () => ba
   if (lost.length) issues.push('The picture lost these words: ' + lost.join(' '));
   if (drawn.some(w => w.includes('*'))) issues.push('A bold mark is drawn as a star');
   if (images !== 4 || height < 2500 || api.paintPrepPicture(pen, [1, 2, 3, 4]) !== height) issues.push('The picture: ' + images + ' images, height ' + height);
+});
+
+addCase(165, 'v0.57 Russian (RU) complete coverage, passport ID & hash invariance', () => baseHealthy(45, 'female', 65, 165, 'P165'), (s, t, r, sum, issues) => {
+  const ru = api.TRANSLATIONS && api.TRANSLATIONS.ru;
+  if (!ru) { issues.push('Missing TRANSLATIONS.ru'); return; }
+  for (let i = 0; i <= 8; i++) {
+    if (!ru.steps || !ru.steps[i] || !ru.steps[i].short || !ru.steps[i].title) issues.push(`RU missing step ${i}`);
+  }
+  api.OFFICIAL_ITEMS.forEach(item => {
+    const off = ru.official && ru.official[item.id];
+    if (!off || !off.text) issues.push(`RU missing official ${item.id}`);
+    (item.subs || []).forEach(sub => {
+      if (!off || !off.subs || !off.subs[sub.id]) issues.push(`RU missing official sub ${sub.id}`);
+    });
+  });
+  api.SNAQ_ITEMS.forEach(item => {
+    if (!ru.snaq || !ru.snaq[item.id]) issues.push(`RU missing snaq ${item.id}`);
+  });
+  api.DASI_ITEMS.forEach(item => {
+    if (!ru.dasi || !ru.dasi[item.id]) issues.push(`RU missing dasi ${item.id}`);
+  });
+  api.MODERN_ITEMS.forEach(item => {
+    const m = ru.modern && ru.modern[item.id];
+    if (!m || !m.text) issues.push(`RU missing modern ${item.id}`);
+    (item.chips || []).forEach(ch => {
+      if (!m || !m.chips || !m.chips[ch.id]) issues.push(`RU missing modern chip ${item.id}.${ch.id}`);
+    });
+  });
+  api.LAST_DOSE_OPTIONS.forEach(opt => {
+    if (!ru.lastDose || !ru.lastDose[opt.id]) issues.push(`RU missing lastDose ${opt.id}`);
+  });
+  if (!ru.prep || !Array.isArray(ru.prep.fasting) || ru.prep.fasting.length !== 4) issues.push('RU missing 4 prep fasting items');
+  ['before', 'day', 'bring'].forEach(k => {
+    if (!ru.prep || !ru.prep.sections || !ru.prep.sections[k] || !ru.prep.sections[k].items.length) issues.push(`RU missing prep section ${k}`);
+  });
+
+  const hashKa = api.computePayloadHash(api.getState());
+  api.setLang('ru');
+  if (api.curLang() !== 'ru') issues.push('setLang("ru") failed');
+  if (api.computePayloadHash(api.getState()) !== hashKa) issues.push('setLang("ru") MUST NOT change signature payload hash');
+
+  const s0 = api.renderStep0();
+  if (!s0.includes('Личный номер (11 цифр) / номер паспорта')) issues.push('RU Step 0 missing passport label');
+  if (!s0.includes('inputmode="text"') || !s0.includes('maxlength="20"')) issues.push('RU Step 0 personalId must allow up to 20 alphanumeric chars');
+  const s8 = api.renderPrepRules();
+  if (!s8.includes('Еда и напитки') || !s8.includes('(8–6–2)') || !s8.includes('Сохранить как картинку')) issues.push('RU Step 8 missing Russian prep text');
+  const sheet = api.buildPatientSheet();
+  if (!sheet.includes('Как подготовиться к операции') || !sheet.includes('Клиника Тодуа')) issues.push('RU buildPatientSheet() not translated');
+  api.setLang('ka');
+});
+
+addCase(166, 'v0.57 Russian patient keeps official print, EMR & clinician panel Georgian with badges', () => {
+  const s = baseHealthy(52, 'male', 80, 175, 'P166');
+  s.lang = 'ru';
+  s.mode = 'clinician';
+  s.officialAnswers.q4 = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  api.buildPrintArea('official');
+  const off = els.printArea.innerHTML;
+  if (!off.includes('ფორმა №IV-300-7/ა') || !off.includes('☑ დიახ')) issues.push('Official Form IV-300-7/a MUST remain 100% Georgian when state.lang=ru');
+  if (off.includes('Предоперационная анкета') || off.includes('☑ Да')) issues.push('Official Form leaked Russian strings');
+
+  const rep = api.buildPlainTextReport();
+  if (!rep.includes('თოდუას კლინიკა') && !rep.includes('პაციენტი')) issues.push('EMR plain text report must stay Georgian');
+  if (rep.includes('Предоперационная')) issues.push('EMR plain text report leaked Russian');
+
+  const dash = api.renderClinicianDashboard();
+  if (!dash.includes('ენა: РУ')) issues.push('Clinician dashboard missing "ენა: РУ" badge for Russian patient');
+  if (!dash.includes('ბეჭდვა: პაციენტის ფურცელი')) issues.push('Clinician dashboard must stay Georgian');
+
+  api.buildPrintArea('full');
+  const full = els.printArea.innerHTML;
+  if (!full.includes('შევსების ენა: რუსული')) issues.push('Full Annex print missing "შევსების ენა: რუსული" note');
+
+  api.buildPrintArea('sheet');
+  const sheet = els.printArea.innerHTML;
+  if (!sheet.includes('Как подготовиться к операции') || !sheet.includes('Прибытие в клинику:')) issues.push('Patient sheet print should use patient language (RU)');
+});
+
+addCase(167, 'v0.57 Cyrillic drug detection in №34 (with aspartate/aspartame false-positive guard)', () => {
+  const s = baseHealthy(60, 'female', 70, 165, 'P167');
+  s.lang = 'ru';
+  s.officialAnswers.q34 = 'yes';
+  s.texts.q34 = 'варфарин 5мг, оземпик 1мг, джардинс 10мг, лантус, медрол 4мг';
+  return s;
+}, (s, t, r, sum, issues) => {
+  const hits = api.detectHighRiskMedsInQ34(s.texts.q34);
+  ['anticoag', 'glp1', 'sglt2', 'insulin', 'steroids'].forEach(k => {
+    if (!Array.isArray(hits[k]) || hits[k].length === 0) issues.push(`Cyrillic №34 detection missed ${k}`);
+  });
+  if (!hits.anticoag.some(m => /варфарин/i.test(m))) issues.push('Cyrillic anticoag match did not capture варфарин');
+
+  // Warfarin must remain flagged when only aspirin chip is checked in A9, and clear when warfarin is checked
+  s.modernAnswers.m9_anticoag = 'yes';
+  s.modernChips.m9_anticoag = ['aspirin'];
+  api.setState(s);
+  const sumAsp = api.buildClinicianSummary();
+  const immAsp = (sumAsp.immediate || []).map(x => (typeof x === 'string' ? x : (x.title + ' ' + (x.detail || '')))).join(' ');
+  if (!/варфарин/i.test(immAsp)) issues.push('Cyrillic warfarin not flagged when only aspirin chip checked in A9');
+
+  s.modernChips.m9_anticoag = ['warfarin'];
+  api.setState(s);
+  const sumWar = api.buildClinicianSummary();
+  const immWar = (sumWar.immediate || []).map(x => (typeof x === 'string' ? x : (x.title + ' ' + (x.detail || '')))).join(' ');
+  if (/№34.*варфарин/i.test(immWar)) issues.push('Cyrillic warfarin still flagged as uncovered after warfarin chip checked in A9');
+
+  const falseHits = api.detectHighRiskMedsInQ34('аспартат калия, аспартам');
+  const anyFalse = Object.keys(falseHits).some(k => falseHits[k].length > 0);
+  if (anyFalse) issues.push(`Cyrillic false-positive detected: ${JSON.stringify(falseHits)}`);
 });
 
 let passed = 0;

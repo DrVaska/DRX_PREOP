@@ -16,8 +16,8 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'app' / 'assets' / 'fonts'
 WEIGHTS = {'Regular': 400, 'Medium': 500, 'SemiBold': 600, 'Bold': 700}
-# Latin, Georgian (Mkhedruli, Mtavruli), punctuation, super/subscripts, euro, lari, number sign, arrows, math signs
-UNICODES = ('U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DC,U+10D0-10FF,U+1C90-1CBF,U+2010-2015,U+2018-201E,'
+# Latin, Cyrillic, Georgian (Mkhedruli, Mtavruli), punctuation, super/subscripts, euro, lari, number sign, arrows, math signs
+UNICODES = ('U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DC,U+0400-04FF,U+10D0-10FF,U+1C90-1CBF,U+2010-2015,U+2018-201E,'
             'U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+2044,U+2070-2079,U+2080-2089,U+20AC,U+20BE,U+2116,'
             'U+2122,U+2190-2193,U+2212,U+2215,U+2248,U+2260,U+2264-2265')
 
