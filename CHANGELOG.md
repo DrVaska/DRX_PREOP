@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.54` (2026-12-24) — How to Prepare for Surgery, Patient Sheet
+
+- **Step 8** is now "როგორ მოვემზადოთ ოპერაციისთვის". Below the four fasting cards it lists what to do before surgery, on the day of surgery and what to bring. It is the clinic's old leaflet, updated with the owner.
+- **Fasting:** the 8–6–2 times are counted from the arrival at the clinic, with an example for 08:00. The old rule "no food from 21:00" is gone.
+- **New in the text:** smoking, fever or cough before surgery, no shaving of the surgical area, nail polish, make-up, contact lenses, an adult companion, a CPAP device.
+- **Changed:** shower in the evening and in the morning with any soap (before: twice a day for two days, antibacterial soap); a short line about food instead of a long list; compression stockings only if prescribed.
+- **Patient sheet:** a third print button in the clinician panel. One A4 page with the same text and empty lines for prescriptions, arrival date and time, doctor and phone. It holds no medical answers.
+- "Finish" without the tick brings the tick at the bottom of the page into view.
+- The questions, scores, signatures and the two other prints are unchanged.
+- **QA:** simulation suite **162/162**; the browser smoke test checks step 8 and that the sheet is one page.
+
 ## `v0.53` (2026-12-24) — Desktop Layout, Mouse Wheel Fixes
 
 - **Mouse wheel:** with the pointer over the age or height field the wheel did not move the page and changed the number instead (48 became 52). These fields are now plain text fields that accept digits and a decimal point.

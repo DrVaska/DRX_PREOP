@@ -230,6 +230,14 @@ for (const engine of engines) {
     await page.waitForTimeout(400);
     await page.click('#btnNext');
     check('no tick: not finished', !(await getState(page)).patientCompleted && (await getState(page)).step === 8);
+    // Step 8 is longer than a phone screen: "finish" without the tick must bring the tick into view
+    await page.waitForTimeout(300);
+    const prep = await page.evaluate(() => {
+      const box = document.getElementById('card_npo_tick').getBoundingClientRect();
+      return { lists: document.querySelectorAll('.prep-list').length, rules: document.querySelectorAll('.prep-list li').length, cards: document.querySelectorAll('#card_npo img').length, seen: box.top > 0 && box.bottom < window.innerHeight };
+    });
+    check('preparation rules and the tick in view', prep.lists === 3 && prep.rules === 15 && prep.cards === 4 && prep.seen, prep);
+    await noSideScroll('preparation rules');
     await page.check('#chkNpo');
     check('the tick keeps the signature', (await getState(page)).signature.valid);
     await page.waitForTimeout(400);
@@ -347,6 +355,19 @@ for (const engine of engines) {
       check(`${id}: printed form`, print.text > 3000 && print.staff && print.over === 0 && print.cog === (id === '#btnPrintFull') && print.dasi === print.cog, print);
       await page.emulateMedia({ media: 'screen' });
       await page.setViewportSize({ width: 375, height: 667 });
+    }
+    // Patient sheet: one A4 page to take home, without medical answers
+    await page.click('#btnPrintSheet');
+    const sheet = await page.evaluate(name => {
+      const area = document.getElementById('printArea');
+      return { name: area.textContent.includes(name), rules: area.querySelectorAll('li').length, rows: area.querySelectorAll('tr').length, answers: area.textContent.includes('აააა') };
+    }, NAME);
+    check('patient sheet', sheet.name && sheet.rules === 15 && sheet.rows === 4 && !sheet.answers, sheet);
+    if (engine === 'chromium') {
+      await page.emulateMedia({ media: 'print' });
+      const pagesOf = async () => ((await page.pdf({ format: 'A4', margin: { top: '15mm', bottom: '15mm', left: '15mm', right: '15mm' } })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+      check('patient sheet is one page', await pagesOf() === 1, await pagesOf());
+      await page.emulateMedia({ media: 'screen' });
     }
     // Phones report "printed" while the preview is still open, so the form is cleared on the next touch only
     const afterPrint = await page.evaluate(() => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 161-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.53
+ * 162-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.54
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.53') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.54') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1080,11 +1080,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.53') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.54') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.53') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.54') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.53')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.53"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.54')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.54"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.53')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.54')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2005,6 +2005,33 @@ addCase(161, 'v0.53 nothing on the page can hold the mouse wheel', () => baseHea
   if (/behavior:\s*'smooth'/.test(html)) issues.push('The browser ignores the wheel during a slow scroll');
   const panel = api.renderClinicianDashboard ? api.renderClinicianDashboard() : '';
   if (/overflow-y-auto/.test(panel + api.renderStep0())) issues.push('A list with its own scroll inside the page');
+});
+
+addCase(162, 'v0.54 step 8 and the patient sheet give the same preparation rules', () => baseHealthy(52, 'female', 70, 165, 'P162'), (s, t, r, sum, issues) => {
+  const plain = h => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const step = api.renderNpoStep();
+  s.patient.visitDate = '2027-01-15'; s.patient.visitTime = '09:30';
+  s.officialAnswers.q3 = 'yes'; s.texts.q3 = 'საიდუმლო დიაგნოზი';
+  api.setState(s);
+  api.buildPrintArea('sheet');
+  const sheet = els.printArea.innerHTML;
+  // Every rule of the old clinic leaflet that is kept, and the four additions chosen by the owner
+  ['ვადები კლინიკაში მოსვლის დროიდან ითვლება', '8 საათით ადრე', '6 საათით ადრე', '2 საათით ადრე', 'მძიმე საკვები 00:00-მდე, მსუბუქი 02:00-მდე, წყალი 06:00-მდე',
+    'საღეჭი რეზინი', 'ოპერაცია შეიძლება გადაიდოს', 'მოწევა', '4 კვირით ადრე', 'ალკოჰოლი', '1 კვირით ადრე', 'შხაპი', 'ჭიპი', 'ნუ გაიპარსავთ', 'სიცხე, ხველა, ღებინება ან გამონაყარი',
+    'სამკაულები სახლში', 'პირსინგი (ენაზეც)', 'ფრჩხილის ლაქი', 'კონტაქტური ლინზები', 'მოსახსნელი პროთეზი', 'თანმხლები',
+    'რეგულარულად იღებთ', 'კვლევები და ფირები', 'ხალათი, ღამის პერანგი', 'CPAP', 'ანტითრომბული წინდები, თუ ექიმმა დაგინიშნათ'].forEach(x => {
+    if (!plain(step).includes(x)) issues.push('Step 8 has no: ' + x);
+    if (!plain(sheet).includes(x)) issues.push('The sheet has no: ' + x);
+  });
+  if (/21:00/.test(step + sheet)) issues.push('The old 21:00 rule must not come back next to 8–6–2');
+  if (/\*/.test(plain(step) + plain(sheet))) issues.push('A bold mark is printed as a star');
+  ['დანიშნულება:', 'თარიღი', 'დრო', 'ექიმი ანესთეზიოლოგი', 'ტელ.', s.patient.fullName].forEach(x => { if (!sheet.includes(x)) issues.push('The sheet has no field: ' + x); });
+  // Taken home by the patient: no medical answers, and the visit to the anesthesiologist is not printed as the day of surgery
+  if (sheet.includes('საიდუმლო') || sheet.includes('№IV-300-7') || sheet.includes('2027') || sheet.includes('15 იან')) issues.push('The sheet must not print answers or the visit date');
+  // The other two prints stay as they were
+  api.buildPrintArea('official');
+  if (!els.printArea.innerHTML.includes('№IV-300-7/ა') || els.printArea.innerHTML.includes('დანიშნულება:')) issues.push('The official form changed');
+  if (!api.renderClinicianDashboard().includes('btnPrintSheet')) issues.push('No button for the sheet');
 });
 
 let passed = 0;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.53)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.54)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -598,6 +598,15 @@
     .with-side .step-btn[data-done="yes"]::after { content: ""; flex: none; width: 0.35em; height: 0.7em; margin: -0.2em 0.25em 0 0; border: solid currentColor; border-width: 0 0.15em 0.15em 0; transform: rotate(45deg); }
     .with-side .ft-row { max-width: 64rem; padding-left: 17rem; }
 
+    /* Step 8: lists of the preparation rules, side by side on a desktop */
+    .prep-grid { display: grid; gap: 0.75rem; }
+    .with-side .prep-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .prep-list { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.45; color: #334155; }
+    .prep-list li { position: relative; padding-left: 1rem; }
+    .prep-list li + li { margin-top: 0.4rem; }
+    .prep-list li::before { content: ""; position: absolute; left: 0.125rem; top: 0.55em; width: 0.375rem; height: 0.375rem; border-radius: 50%; background-color: #C8102E; }
+    .prep-list strong { color: #111111; }
+
     /* Desktop, clinician (.w-lg) */
     .clin-cols > * + * { margin-top: 1rem; }
     .clin-stack > * + * { margin-top: 1rem; }
@@ -612,6 +621,8 @@
     .w-lg .tb-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
     .tb-main > * + * { margin-top: 0.75rem; }
     .w-lg .tb-main > * + * { margin-top: 0; }
+    .w-lg .tb-main > :first-child { flex: 1 1 19rem; }
+    .w-lg .tb-main > .tb-row { justify-content: flex-end; }
 
     /* Clinician toolbar */
     .tb-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -742,7 +753,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.53</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.54</span></span>
     </div>
   </main>
   </div>
@@ -834,7 +845,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.53';
+  const APP_VERSION = 'v0.54';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -864,7 +875,9 @@
     'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     'shield-alert': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
     'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    'shopping-bag': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
     'stethoscope': '<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>',
+    'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
     'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
     'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -901,12 +914,51 @@
     { id: 5, short: '6. კვება/ჩვევები', title: 'კვება (SNAQ) და ჩვევები' },
     { id: 6, short: '6+. დამატებითი', title: 'დამატებითი კითხვები' },
     { id: 7, short: '7. ხელმოწერა', title: 'გადამოწმება და ხელმოწერა' },
-    { id: 8, short: '8. კვების წესი', title: 'კვებისა და სითხის წესები ოპერაციის წინ' }
+    { id: 8, short: '8. მომზადება', title: 'როგორ მოვემზადოთ ოპერაციისთვის' }
   ];
   // Gynecology is asked, and named in the title, only when the chosen sex is female
   function stepTitle(id) {
     return id === 5 && state.patient.sex === 'female' ? 'კვება (SNAQ), ჩვევები და გინეკოლოგია' : PATIENT_STEPS[id].title;
   }
+  // How to prepare: one text for step 8 and for the printed patient sheet. *word* is bold.
+  // Fasting times are counted back from the arrival at the clinic (owner's decision, 2026-12-24)
+  const PREP_FASTING = [
+    { when: '8 საათით ადრე', title: 'მძიმე და ცხიმიანი საკვები', text: 'ხორცი, შემწვარი, ხინკალი, მწვადი, ცხიმიანი კერძები' },
+    { when: '6 საათით ადრე', title: 'მსუბუქი საკვები და რძე', text: 'ტოსტის პური, ფაფა, რძე, რძიანი ყავა, წვენი რბილობით' },
+    { when: '2 საათით ადრე', title: 'გამჭვირვალე სითხე', text: 'სუფთა წყალი, გამჭვირვალე ჩაი ან შავი ყავა (ურძეოდ)' },
+    { when: 'ყოველდღიური წამლები', title: 'მცირე ყლუპ წყალთან ერთად', text: 'მხოლოდ ექიმთან შეთანხმებით' }
+  ];
+  const PREP_FASTING_TITLE = 'კვება და სითხე (8–6–2)';
+  const PREP_FASTING_INTRO = 'ვადები *კლინიკაში მოსვლის დროიდან* ითვლება. მაგალითად, თუ 08:00-ზე მოდიხართ: მძიმე საკვები 00:00-მდე, მსუბუქი 02:00-მდე, წყალი 06:00-მდე.';
+  const PREP_FASTING_NOTE = 'ოპერაციის დღეს საღეჭი რეზინი არ გამოიყენოთ. თუ ამ წესებს არ დაიცავთ, ოპერაცია შეიძლება გადაიდოს.';
+  const PREP_SECTIONS = [
+    { id: 'before', icon: '<i data-lucide="calendar" class="w-5 h-5 text-[#C8102E] shrink-0"></i>', title: 'ოპერაციამდე', items: [
+      '*მოწევა* შეწყვიტეთ რაც შეიძლება მალე, სასურველია 4 კვირით ადრე.',
+      '*ალკოჰოლი* შეწყვიტეთ სულ მცირე 1 კვირით ადრე.',
+      'იკვებეთ სრულფასოვნად და დალიეთ საკმარისი *წყალი.*',
+      'მიიღეთ *შხაპი* წინა საღამოს და ოპერაციის დილით. კარგად გაისუფთავეთ ჭიპი.',
+      '*ნუ გაიპარსავთ* საოპერაციო არეს.',
+      'თუ გაგიჩნდათ *სიცხე, ხველა, ღებინება ან გამონაყარი,* დაგვირეკეთ მოსვლამდე.'
+    ] },
+    { id: 'day', icon: '<i data-lucide="sun" class="w-5 h-5 text-[#C8102E] shrink-0"></i>', title: 'ოპერაციის დღეს', items: [
+      '*სამკაულები* სახლში დატოვეთ.',
+      'მოიხსენით *პირსინგი* (ენაზეც), *ფრჩხილის ლაქი* და *მაკიაჟი.*',
+      'ოპერაციის წინ მოიხსენით *კონტაქტური ლინზები* და კბილის *მოსახსნელი პროთეზი.*',
+      'თუ იმავე დღეს გაგწერენ, თან იყოლიეთ ზრდასრული *თანმხლები.*'
+    ] },
+    { id: 'bring', icon: '<i data-lucide="shopping-bag" class="w-5 h-5 text-[#C8102E] shrink-0"></i>', title: 'თან წამოიღეთ', items: [
+      '*წამლები,* რომლებსაც რეგულარულად იღებთ.',
+      'სამედიცინო *კვლევები და ფირები.*',
+      'კომფორტული *ტანსაცმელი* და პირადი ნივთები (ხალათი, ღამის პერანგი).',
+      '*CPAP აპარატი,* თუ ძილის დროს იყენებთ.',
+      '*ანტითრომბული წინდები,* თუ ექიმმა დაგინიშნათ.'
+    ] }
+  ];
+  function prepText(txt) {
+    return esc(txt).replace(/\*([^*]+)\*/g, '<strong>$1</strong>')
+      .replace(/\(8–6–2\)|\d\d:\d\d-[ა-ჰ]+/g, '<span class="whitespace-nowrap">$&</span>');
+  }
+
   const STEP_DASI = 6;
   const STEP_SIGN = 7;
   const STEP_NPO = 8;
@@ -2099,7 +2151,7 @@
 
     if (checkStep(6)) {
       if (!state.patient.npoAcknowledged) {
-        missing.push({ step: STEP_NPO, id: 'card_npo', label: 'უზმოობის წესის გაცნობა' });
+        missing.push({ step: STEP_NPO, id: 'card_npo', label: 'მომზადების წესების გაცნობა' });
       }
       if (!state.signature.valid) {
         missing.push({ step: STEP_SIGN, id: 'card_sig', label: 'პაციენტის ხელმოწერა' });
@@ -3790,60 +3842,76 @@
 
   function renderNpoStep() {
     return `
-      <div>
+      <div class="space-y-3">
+        <h2 class="px-1 text-lg font-bold text-[#111111] leading-snug">${esc(stepTitle(STEP_NPO))}</h2>
+
         <!-- ASA/ESAIC 8-6-2 Fasting Information Card with 4 Color-Coded Illustrations -->
         <div id="card_npo" class="bg-[#F6F6F6] rounded-2xl border border-[#E0E0E0] p-3 shadow-sm space-y-2">
           <div class="head-row">
             <div class="head-text flex items-start gap-2">
               <i data-lucide="clock" class="w-5 h-5 text-[#C8102E] shrink-0"></i>
-              <h2 class="text-base font-bold text-[#111111] leading-snug">ოპერაციის წინ კვებისა და სითხის წესები (ASA / ESAIC 8–6–2)</h2>
+              <h3 class="text-base font-bold text-[#111111] leading-snug">${prepText(PREP_FASTING_TITLE)}</h3>
             </div>
           </div>
-          <p class="text-sm text-slate-600">გთხოვთ, დაიცვათ ეს ვადები:</p>
+          <p class="text-sm text-slate-700">${prepText(PREP_FASTING_INTRO)}</p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="flex items-start gap-3 p-2 rounded-xl border border-red-200 bg-white shadow-sm">
               <img src="assets/fasting_8h_heavy.jpg" alt="ხინკალი და მწვადი" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ 8 საათით ადრე</span>
-                <p class="text-sm font-bold text-slate-900">მძიმე და ცხიმიანი საკვები</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">ხორცი, შემწვარი, ხინკალი, მწვადი, ცხიმიანი კერძები</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ ${PREP_FASTING[0].when}</span>
+                <p class="text-sm font-bold text-slate-900">${PREP_FASTING[0].title}</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${PREP_FASTING[0].text}</p>
               </div>
             </div>
 
             <div class="flex items-start gap-3 p-2 rounded-xl border border-amber-200 bg-white shadow-sm">
               <img src="assets/fasting_6h_light.jpg" alt="ტოსტის პური, ფაფა და რძე" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ 6 საათით ადრე</span>
-                <p class="text-sm font-bold text-slate-900">მსუბუქი საკვები და რძე</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">ტოსტის პური, ფაფა, რძე, რძიანი ყავა, წვენი რბილობით</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ ${PREP_FASTING[1].when}</span>
+                <p class="text-sm font-bold text-slate-900">${PREP_FASTING[1].title}</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${PREP_FASTING[1].text}</p>
               </div>
             </div>
 
             <div class="flex items-start gap-3 p-2 rounded-xl border border-sky-200 bg-white shadow-sm">
               <img src="assets/fasting_2h_clear.jpg" alt="სუფთა წყალი და გამჭვირვალე ჩაი" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ 2 საათით ადრე</span>
-                <p class="text-sm font-bold text-slate-900">გამჭვირვალე სითხე</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">სუფთა წყალი, გამჭვირვალე ჩაი ან შავი ყავა (ურძეოდ)</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ ${PREP_FASTING[2].when}</span>
+                <p class="text-sm font-bold text-slate-900">${PREP_FASTING[2].title}</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${PREP_FASTING[2].text}</p>
               </div>
             </div>
 
             <div class="flex items-start gap-3 p-2 rounded-xl border border-teal-200 bg-white shadow-sm">
               <img src="assets/fasting_meds.jpg" alt="მედიკამენტები მცირე ყლუპ წყალთან" class="w-16 h-16 rounded-lg object-contain bg-white shrink-0" />
               <div class="min-w-0">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 mb-0.5">ყოველდღიური წამლები</span>
-                <p class="text-sm font-bold text-slate-900">მცირე ყლუპ წყალთან ერთად</p>
-                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">მხოლოდ ექიმთან შეთანხმებით</p>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 mb-0.5">${PREP_FASTING[3].when}</span>
+                <p class="text-sm font-bold text-slate-900">${PREP_FASTING[3].title}</p>
+                <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${PREP_FASTING[3].text}</p>
               </div>
             </div>
           </div>
 
-          <label id="card_npo_tick" class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
-            <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="w-6 h-6 accent-[#111111] rounded shrink-0" />
-            <span class="text-[15px] font-semibold text-slate-800">გავეცანი ოპერაციის წინ კვებისა და სითხის მიღების (8–6–2) წესებს და გავითვალისწინებ.</span>
-          </label>
+          <p class="text-sm text-slate-700">${prepText(PREP_FASTING_NOTE)}</p>
         </div>
+
+        <div class="prep-grid">
+          ${PREP_SECTIONS.map(sec => `
+            <section class="bg-white rounded-2xl border border-[#E0E0E0] p-3 shadow-sm">
+              <h3 class="flex items-center gap-2 text-base font-bold text-[#111111] leading-snug">
+                ${sec.icon}
+                ${esc(sec.title)}
+              </h3>
+              <ul class="prep-list">${sec.items.map(it => `<li>${prepText(it)}</li>`).join('')}</ul>
+            </section>
+          `).join('')}
+        </div>
+
+        <label id="card_npo_tick" class="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-[#111111] cursor-pointer">
+          <input id="chkNpo" type="checkbox" ${state.patient.npoAcknowledged ? 'checked' : ''} class="w-6 h-6 accent-[#111111] rounded shrink-0" />
+          <span class="text-[15px] font-semibold text-slate-800">${prepText('გავეცანი კვების (8–6–2) და ოპერაციისთვის მომზადების წესებს და გავითვალისწინებ.')}</span>
+        </label>
       </div>
     `;
   }
@@ -5102,6 +5170,10 @@
               <i data-lucide="file-text"></i>
               ბეჭდვა: ფორმა + ანესთეზ. დანართი
             </button>
+            <button id="btnPrintSheet" type="button" class="tb-btn tb-white">
+              <i data-lucide="printer"></i>
+              ბეჭდვა: პაციენტის ფურცელი
+            </button>
           </div>
           </div>
 
@@ -5374,8 +5446,48 @@
     if (pa) pa.innerHTML = '';
   }
 
+  // One A4 page for the patient to take home: the rules of step 8 and lines filled in by hand. No medical answers on it.
+  // The arrival date stays empty: visitDate is the visit to the anesthesiologist, not the day of surgery
+  function buildPatientSheet() {
+    const line = 'border-bottom:1px solid #111;';
+    const h = t => `<div style="font-size:16px;font-weight:bold;margin:8px 0 3px;">${esc(t)}</div>`;
+    const cell = 'border:1px solid #111;padding:2px 8px;';
+    return `
+      <div style="font-size:15px;line-height:1.3;color:#111;">
+        ${state.isDemo ? `<div style="border:2px solid #dc2626;color:#dc2626;font-weight:bold;text-align:center;padding:3px;margin-bottom:6px;font-size:11px;">სადემონსტრაციო ნიმუში (DEMO)</div>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:3px solid #111;padding-bottom:6px;">
+          <div style="font-size:21px;font-weight:bold;">${esc(PATIENT_STEPS[STEP_NPO].title)}</div>
+          <div style="font-size:14px;font-weight:bold;white-space:nowrap;">თოდუას კლინიკა</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:7px;"><span>პაციენტი:</span><strong style="flex:1;${state.patient.fullName ? '' : line}">${esc(state.patient.fullName || '')}</strong></div>
+
+        ${h(PREP_FASTING_TITLE)}
+        <div style="margin-bottom:5px;">${prepText(PREP_FASTING_INTRO)}</div>
+        <table style="font-size:15px;">
+          ${PREP_FASTING.map(r => `<tr><td style="${cell}width:176px;font-weight:bold;">${esc(r.when)}</td><td style="${cell}"><strong>${esc(r.title)}:</strong> ${esc(r.text)}</td></tr>`).join('')}
+        </table>
+        <div style="margin-top:5px;">${prepText(PREP_FASTING_NOTE)}</div>
+
+        ${PREP_SECTIONS.map(sec => `${h(sec.title)}<ul style="margin:0;padding:0;list-style:none;">${sec.items.map(it => `<li style="padding-left:14px;text-indent:-14px;margin-bottom:1px;">•&nbsp; ${prepText(it)}</li>`).join('')}</ul>`).join('')}
+
+        <div class="print-keep" style="margin-top:9px;border:1.5px solid #111;padding:5px 12px 9px;">
+          <div style="display:flex;justify-content:space-between;gap:12px;"><strong style="font-size:16px;">დანიშნულება:</strong><span>☐ ანტითრომბული წინდები</span></div>
+          <div style="${line}height:24px;"></div><div style="${line}height:24px;"></div><div style="${line}height:24px;"></div>
+        </div>
+        <div class="print-keep" style="margin-top:11px;">
+          <div style="display:flex;align-items:flex-end;gap:6px;"><strong>კლინიკაში მობრძანდებით:</strong><span>თარიღი</span><span style="flex:2;${line}"></span><span>დრო</span><span style="flex:1;${line}"></span></div>
+          <div style="display:flex;align-items:flex-end;gap:6px;margin-top:11px;"><span>ექიმი ანესთეზიოლოგი</span><span style="flex:2;${line}"></span><span>ტელ.</span><span style="flex:1.4;${line}"></span></div>
+        </div>
+      </div>
+    `;
+  }
+
   function buildPrintArea(mode) {
-    lastPrintMode = mode === 'full' ? 'full' : 'official';
+    lastPrintMode = mode === 'full' || mode === 'sheet' ? mode : 'official';
+    if (mode === 'sheet') {
+      document.getElementById('printArea').innerHTML = buildPatientSheet();
+      return;
+    }
     const p = state.patient;
     const snaq = calcSNAQ();
     const demoStamp = state.isDemo ? `<div style="border:2px solid #dc2626;color:#dc2626;font-weight:bold;text-align:center;padding:4px;margin-bottom:8px;">სადემონსტრაციო ნიმუში (DEMO) — არ გამოიყენოთ სამედიცინო ისტორიაში</div>` : '';
@@ -6140,7 +6252,7 @@
       render(false);
     }
     setTimeout(() => {
-      const target = document.getElementById(missingItem.id);
+      const target = document.getElementById(missingItem.id === 'card_npo' ? 'card_npo_tick' : missingItem.id);
       if (target) {
         target.scrollIntoView({ block: 'center' });
         const btn = target.querySelector('button');
@@ -6557,6 +6669,13 @@
         window.print();
       };
     }
+    const btnPrintSheet = document.getElementById('btnPrintSheet');
+    if (btnPrintSheet) {
+      btnPrintSheet.onclick = () => {
+        buildPrintArea('sheet');
+        window.print();
+      };
+    }
     const btnCopyEmr = document.getElementById('btnCopyEmr');
     if (btnCopyEmr) {
       btnCopyEmr.onclick = () => {
@@ -6827,7 +6946,7 @@
       return;
     }
     if (!state.patient.npoAcknowledged) {
-      showToast('გთხოვთ მონიშნოთ უზმოობის წესების გაცნობა');
+      showToast('გთხოვთ, მონიშნოთ, რომ მომზადების წესებს გაეცანით');
       jumpToItem({ step: STEP_NPO, id: 'card_npo_tick' });
       return;
     }
