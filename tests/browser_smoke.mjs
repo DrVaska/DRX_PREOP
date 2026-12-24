@@ -302,10 +302,26 @@ for (const engine of engines) {
     await page.waitForTimeout(300);
     check('CFS on a computer: three columns', await columns() === 3, await columns());
     await page.setViewportSize({ width: 375, height: 667 });
+    // A calculator opened by hand can be closed again, also after data was entered, and "+" brings the data back
+    const scaleKey = await page.evaluate(() => Object.values(window.__TODUA_PREOP_V3__.getScaleTriggers()).filter(x => !x.active).map(x => x.key));
+    check('closed calculators for this patient', scaleKey.includes('stopBang'), scaleKey);
+    const toggle = key => page.evaluate(k => document.querySelector(`[data-toggle-scale="${k}"]`).click(), key);
+    const stop = () => page.evaluate(() => { const a = window.__TODUA_PREOP_V3__; return [a.getScaleTriggers().stopBang.active, a.getState().clinician.neckOver40]; });
+    await toggle('stopBang');
+    await page.click('[data-clin-bool="neckOver40"][data-val="true"]');
+    check('calculator opened by hand', JSON.stringify(await stop()) === '[true,true]', await stop());
+    await page.click('[data-toggle-scale="stopBang"][title="დამალვა"]');
+    check('✕ closes a calculator with data', JSON.stringify(await stop()) === '[false,true]' && await page.locator('[data-clin-bool="neckOver40"]').count() === 0, await stop());
+    await toggle('stopBang');
+    check('"+" opens it with the same data', JSON.stringify(await stop()) === '[true,true]' && await page.locator('[data-clin-bool="neckOver40"]').count() === 2, await stop());
     await page.click('#btnOpenQueue');
     await noSideScroll('calendar');
     const row = page.locator('[data-open-queue-id]', { hasText: NAME });
     check('one calendar row', await row.count() === 1, await row.count());
+    // A new demo list keeps the real patients
+    await page.click('#btnResetDemoQueue');
+    const mix = await page.evaluate(() => { const q = window.__TODUA_PREOP_V3__.getQueueRecords(); return [q.filter(x => !x.isDemoRecord).length, q.filter(x => x.isDemoRecord).length]; });
+    check('demo refresh keeps real patients', mix[0] === 1 && mix[1] === 9 && await row.count() === 1, mix);
     await row.first().click();
 
     // Print: a very long word must not push the answer column off the page
@@ -361,6 +377,26 @@ for (const engine of engines) {
     const fresh = await getState(page);
     check('new patient starts empty', fresh.mode === 'patient' && !fresh.patient.fullName && !fresh.signature.dataUrl);
     check('new patient starts at the normal text size', await fontOf(page, 'html') === 16, await fontOf(page, 'html'));
+
+    // A tablet left on overnight: the form gets the day it is filled in, and the calendar opens on that day
+    const night = await browser.newContext();
+    const tablet = await night.newPage();
+    await tablet.clock.install({ time: new Date('2026-12-23T19:00:00') });
+    await tablet.goto(url);
+    const formDate = async () => (await getState(tablet)).patient.date.slice(0, 10);
+    const evening = await formDate();
+    await tablet.clock.setSystemTime(new Date('2026-12-24T08:30:00'));
+    await tablet.click('#p_fullName');
+    await tablet.keyboard.type('ღამის ტესტი');
+    check('blank form left overnight', evening === '2026-12-23' && await formDate() === '2026-12-24' && (await tablet.inputValue('#p_date')).startsWith('2026-12-24'), [evening, await formDate()]);
+    await tablet.clock.setSystemTime(new Date('2026-12-25T08:30:00'));
+    await tablet.click('#p_personalId');
+    check('a started form keeps its date', await formDate() === '2026-12-24', await formDate());
+    await tablet.click('#btnModeSwitch');
+    await tablet.fill('#pinInput', '1234');
+    await tablet.click('#confirmPin');
+    check('calendar opens on the current day', await tablet.inputValue('#queueDateInput') === '2026-12-25', await tablet.inputValue('#queueDateInput'));
+    await night.close();
   } catch (e) {
     problems.push('stopped: ' + e.message.split('\n').slice(0, 4).join(' | '));
   }

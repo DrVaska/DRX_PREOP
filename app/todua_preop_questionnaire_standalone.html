@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.48)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.49)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -699,7 +699,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.48</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.49</span></span>
     </div>
   </main>
 
@@ -790,7 +790,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.48';
+  const APP_VERSION = 'v0.49';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -1038,7 +1038,8 @@
       id: 'm6_pulm_airway', num: 'A6', step: 2, allowUnknown: false,
       text: 'გაქვთ თუ არა ფილტვის ქრონიკული დაავადება (ფქოდ/COPD), ბოლო 1 თვეში გადატანილი გაციება/COVID, ან კისრის/პირის გაღების შეზღუდვა?',
       chips: [
-        { id: 'copd', label: 'ფქოდ (COPD) / ინჰალატორი' },
+        { id: 'copd', label: 'ფქოდ (COPD)' },
+        { id: 'inhaler', label: 'ინჰალატორი' },
         { id: 'recent_uri', label: 'გაციება / COVID ბოლო 4 კვირაში' },
         { id: 'limited_neck_mouth', label: 'კისრის ან პირის გაღების შეზღუდვა' },
         { id: 'home_o2', label: 'სახლის ჟანგბადი' }
@@ -1147,10 +1148,13 @@
 
   const MINI_COG_WORDS = ['ბანანი', 'განთიადი', 'სკამი'];
 
-  function defaultState() {
+  function nowStamp() {
     const now = new Date();
     const pad = n => String(n).padStart(2, '0');
-    const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+
+  function defaultState() {
     return {
       schemaVersion: SCHEMA_VERSION,
       mode: 'patient', // 'patient' | 'clinician'
@@ -1162,7 +1166,7 @@
         personalId: '',
         age: '',
         sex: '', // 'female' | 'male' | ''
-        date: dateStr,
+        date: nowStamp(),
         visitDate: '', // 'YYYY-MM-DD'
         visitTime: '', // 'HH:MM'
         cardNumber: '',
@@ -1539,6 +1543,20 @@
   }
 
   let state = loadState();
+
+  // A blank form may wait on the tablet for hours: its date is set when the patient first touches it, not when it was opened
+  let autoFormDate = state.patient.date;
+  function isBlankForm() {
+    return !hasSessionData(Object.assign({}, state, { patient: Object.assign({}, state.patient, { visitDate: '', visitTime: '' }) }));
+  }
+  function refreshBlankFormDate() {
+    if (state.mode !== 'patient' || state.patient.date !== autoFormDate || !isBlankForm()) return;
+    autoFormDate = nowStamp();
+    if (state.patient.date === autoFormDate) return;
+    state.patient.date = autoFormDate;
+    const el = document.getElementById('p_date');
+    if (el) el.value = autoFormDate;
+  }
   let lastStorageWarningAt = 0;
 
   function saveState() {
@@ -1668,28 +1686,39 @@
     return raw.split(/[,;\n]+/).map(s => s.trim()).filter(s => s.length >= 2).slice(0, 8);
   }
 
+  // Stems grouped by the A9 chip they belong to ('other' has no chip)
+  const ANTICOAG_GROUPS = {
+    warfarin: ['ვარფარინ', 'warfarin', 'აცენოკუმაროლ', 'acenocoumarol', 'სინკუმ', 'sincoum', 'sintrom', 'სინტრომ'],
+    doac: [
+      'რივაროქსაბან', 'rivaroxaban', 'ქსარელტ', 'xarelto',
+      'აპიქსაბან', 'apixaban', 'ელიქვის', 'ელიკვის', 'eliquis',
+      'დაბიგატრან', 'dabigatran', 'პრადაქს', 'pradaxa',
+      'ედოქსაბან', 'edoxaban', 'ლიქსიან', 'lixiana'
+    ],
+    lmwh: [
+      'ენოქსაპარინ', 'enoxaparin', 'კლექსან', 'clexane',
+      'ნადროპარინ', 'nadroparin', 'ფრაქსიპარინ', 'fraxiparine',
+      'დალტეპარინ', 'dalteparin', 'ფრაგმინ', 'fragmin',
+      'ჰეპარინ', 'heparin', 'ფონდაპარინუქს', 'fondaparinux', 'არიქსტრ', 'arixtra'
+    ],
+    clopidogrel: [
+      'კლოპიდოგრელ', 'clopidogrel', 'პლავიქს', 'plavix', 'ზილტ', 'zylt', 'zyllt',
+      'ტიკაგრელორ', 'ticagrelor', 'ბრილინტ', 'brilinta',
+      'პრასუგრელ', 'prasugrel', 'ეფიენტ', 'efient'
+    ],
+    aspirin: [
+      'ასპირინ', 'aspirin', 'აცეტილსალიცილ', 'acetylsalicyl', 'კარდიომაგნილ', 'cardiomagnyl', 'ასპიკარდ', 'aspicard',
+      'თრომბო ას', 'თრომბოას', 'thrombo ass', 'მაგნიკორ', 'magnicor', 'პოლოკარდ', 'polocard'
+    ],
+    other: ['ცილოსტაზოლ', 'cilostazol', 'დიპირიდამოლ', 'dipyridamole', 'კურანტილ', 'curantyl']
+  };
+
   // High-risk drug dictionary for cross-checking №34 free text against A9/A10 (Georgian & Latin generic/brand stems).
   // Clinician review recommended (Dr. Khachiashvili) to expand with clinic-specific local brands.
   const HIGH_RISK_Q34_DRUGS = {
     anticoag: {
       label: 'ანტიკოაგულანტი / ანტიაგრეგანტი (A9)',
-      patterns: [
-        'ვარფარინ', 'warfarin', 'აცენოკუმაროლ', 'acenocoumarol', 'სინკუმ', 'sincoum', 'sintrom', 'სინტრომ',
-        'რივაროქსაბან', 'rivaroxaban', 'ქსარელტ', 'xarelto',
-        'აპიქსაბან', 'apixaban', 'ელიქვის', 'ელიკვის', 'eliquis',
-        'დაბიგატრან', 'dabigatran', 'პრადაქს', 'pradaxa',
-        'ედოქსაბან', 'edoxaban', 'ლიქსიან', 'lixiana',
-        'ენოქსაპარინ', 'enoxaparin', 'კლექსან', 'clexane',
-        'ნადროპარინ', 'nadroparin', 'ფრაქსიპარინ', 'fraxiparine',
-        'დალტეპარინ', 'dalteparin', 'ფრაგმინ', 'fragmin',
-        'ჰეპარინ', 'heparin', 'ფონდაპარინუქს', 'fondaparinux', 'არიქსტრ', 'arixtra',
-        'კლოპიდოგრელ', 'clopidogrel', 'პლავიქს', 'plavix', 'ზილტ', 'zylt',
-        'ტიკაგრელორ', 'ticagrelor', 'ბრილინტ', 'brilinta',
-        'პრასუგრელ', 'prasugrel', 'ეფიენტ', 'efient',
-        'ასპირინ', 'aspirin', 'კარდიომაგნილ', 'cardiomagnyl', 'ასპიკარდ', 'aspicard',
-        'თრომბო ას', 'თრომბოას', 'thrombo ass', 'მაგნიკორ', 'magnicor', 'პოლოკარდ', 'polocard',
-        'ცილოსტაზოლ', 'cilostazol', 'დიპირიდამოლ', 'dipyridamole'
-      ]
+      patterns: Object.values(ANTICOAG_GROUPS).flat()
     },
     glp1: {
       label: 'GLP-1 აგონისტი (A10)',
@@ -1734,22 +1763,34 @@
     }
   };
 
+  // Potassium aspartate and aspartame are not insulin aspart
+  const NOT_HIGH_RISK_STEMS = ['ასპარტატ', 'aspartat', 'ასპარტამ', 'aspartam'];
+
+  function matchesDrugStem(text, stems) {
+    const low = String(text || '').toLowerCase();
+    return stems.some(stem => {
+      const idx = low.indexOf(stem);
+      if (idx === -1 || NOT_HIGH_RISK_STEMS.some(x => low.startsWith(x, idx))) return false;
+      return idx === 0 || /[\s(\-/"'.,;]/.test(low[idx - 1]);
+    });
+  }
+
+  // The group is ticked in A9, or the drug itself is ticked or written there
+  function anticoagCoveredInA9(drug) {
+    const chips = state.modernChips.m9_anticoag || [];
+    const own = [...chips.filter(c => String(c).startsWith('med:')).map(c => c.slice(4)), state.texts.m9_anticoag || ''];
+    return Object.keys(ANTICOAG_GROUPS).filter(g => matchesDrugStem(drug, ANTICOAG_GROUPS[g]))
+      .every(g => chips.includes(g) || own.some(x => matchesDrugStem(x, ANTICOAG_GROUPS[g])));
+  }
+
   function detectHighRiskMedsInQ34(rawText) {
     const raw = String(rawText || '').trim();
     const hits = { anticoag: [], glp1: [], sglt2: [], insulin: [], steroids: [] };
     if (!raw) return hits;
     const tokens = raw.split(/[,;\n+]+/).map(s => s.trim()).filter(s => s.length >= 2);
     tokens.forEach(tok => {
-      const low = tok.toLowerCase();
       Object.keys(HIGH_RISK_Q34_DRUGS).forEach(cls => {
-        const matched = HIGH_RISK_Q34_DRUGS[cls].patterns.some(stem => {
-          const idx = low.indexOf(stem);
-          if (idx === -1) return false;
-          if (idx === 0) return true;
-          const prev = low[idx - 1];
-          return /[\s(\-/"'.,;]/.test(prev);
-        });
-        if (matched && !hits[cls].includes(tok)) {
+        if (matchesDrugStem(tok, HIGH_RISK_Q34_DRUGS[cls].patterns) && !hits[cls].includes(tok)) {
           hits[cls].push(tok);
         }
       });
@@ -1800,6 +1841,16 @@
     const ans = state.modernAnswers[item.id];
     if (item.chipsOnNoOrUnknown) return ans === 'no' || ans === 'unknown';
     return ans === 'yes';
+  }
+
+  // The lactation question is asked up to age 52 (or while the age is unknown)
+  function lactationAsked() {
+    const age = parseInt(state.patient.age, 10);
+    return state.patient.sex !== 'male' && (!age || age <= 52);
+  }
+
+  function lactationAnswer() {
+    return state.patient.sex === 'female' && lactationAsked() ? state.gyn.lactating : '';
   }
 
   function activeChip(modernId, chipId) {
@@ -2004,6 +2055,29 @@
     return missing;
   }
 
+  function unansweredQuestions() {
+    return getMissingItems().filter(x => x.id !== 'card_npo' && x.id !== 'card_sig');
+  }
+
+  function listLabels(items, max = 15) {
+    const short = x => {
+      const sub = /^card_q\d+_([a-e])$/.exec(x.id);
+      return x.label.replace(/ \(.*\)$/, '') + (sub ? 'აბგდე'['abcde'.indexOf(sub[1])] : '');
+    };
+    const names = items.slice(0, max).map(short).join(', ');
+    return items.length > max ? `${names} და კიდევ ${items.length - max}` : names;
+  }
+
+  // №35 and №37 name past illnesses: they do not set an ASA class, the clinician reads them
+  function pastIllnessNotes() {
+    const notes = [];
+    const past = String(state.texts.q35 || '').trim();
+    const saysNone = /^(არა(ფერი)?|არ\s+(მაქვს|მქონია|გადამიტანია|ყოფილა)|no|none|[-—–.]+)[\s.!]*$/i.test(past);
+    if (past && !saysNone) notes.push(`№35: ${cut(past, 60)}`);
+    if (state.officialAnswers.q37 === 'yes') notes.push('№37: ჰეპატიტი / ტუბერკულოზი');
+    return notes;
+  }
+
   function computeCompletion() {
     const dv = validateDemographics(state.patient);
     let total = 5; // core demographics
@@ -2076,7 +2150,7 @@
     const lbw = sex === 'male'
       ? (9270 * w) / (6680 + 216 * bmi)
       : (9270 * w) / (8780 + 244 * bmi);
-    const adjbw = bmi >= 30 ? ibw + 0.4 * (w - ibw) : null;
+    const adjbw = Number(bmi.toFixed(6)) >= 30 ? ibw + 0.4 * (w - ibw) : null;
     const vtMin = Math.round(ibw * 6);
     const vtMax = Math.round(ibw * 8);
     const ibwNotes = [];
@@ -2195,17 +2269,21 @@
     if (Number(c.cfsConfirmed) >= 5) miniCogReasons.push(`CFS ${c.cfsConfirmed} (≥5)`);
     if (c.confirmedCVA === true || (c.confirmedCVA === null && activeChip('m4_neuro', 'stroke_tia'))) miniCogReasons.push('ინსულტი / TIA');
 
+    // A card stays open while it holds entered data, even if the answer that opened it changes; ✕ (manual = false) closes it
+    const filled = (...fields) => fields.some(f => c[f] !== null && c[f] !== undefined);
+    const isActive = (key, reasons, hasData) => reasons.length > 0 || Boolean(manual[key]) || (hasData && manual[key] !== false);
+
     return {
       asa:      { key: 'asa',      name: 'ASA-PS',            alwaysOn: true,  triggered: true,                       manual: false,                active: true,                                              reasons: ['სავალდებულოა ყველა პაციენტისთვის'] },
       apfel:    { key: 'apfel',    name: 'Apfel PONV',        alwaysOn: true,  triggered: true,                       manual: false,                active: true,                                              reasons: ['ზოგადი ანესთეზიის სტანდარტი (3/4 პაციენტიდან)'] },
-      rcri:     { key: 'rcri',     name: 'RCRI (გული)',       alwaysOn: false, triggered: rcriReasons.length > 0,     manual: Boolean(manual.rcri), active: rcriReasons.length > 0 || Boolean(manual.rcri),    reasons: rcriReasons },
-      dasi:     { key: 'dasi',     name: 'DASI (ამტანობა)',   alwaysOn: false, triggered: dasiReasons.length > 0,     manual: Boolean(manual.dasi), active: dasiReasons.length > 0 || Boolean(manual.dasi) || dasiAnswered, reasons: dasiReasons, reasonLabel: 'რეკომენდებულია' },
-      ariscat:  { key: 'ariscat',  name: 'ARISCAT (ფილტვი)',  alwaysOn: false, triggered: ariscatReasons.length > 0,  manual: Boolean(manual.ariscat), active: ariscatReasons.length > 0 || Boolean(manual.ariscat), reasons: ariscatReasons },
-      vte:      { key: 'vte',      name: 'Caprini / VTE',     alwaysOn: false, triggered: vteReasons.length > 0,      manual: Boolean(manual.vte),  active: vteReasons.length > 0 || Boolean(manual.vte) || c.vteSurgeryBand !== null || c.thrombophiliaConfirmed === true, reasons: vteReasons },
-      stopBang: { key: 'stopBang', name: 'STOP-Bang (OSA)',   alwaysOn: false, triggered: stopBangReasons.length > 0, manual: Boolean(manual.stopBang), active: stopBangReasons.length > 0 || Boolean(manual.stopBang), reasons: stopBangReasons },
-      obese:    { key: 'obese',    name: 'OBESE (ნიღაბი)',    alwaysOn: false, triggered: obeseReasons.length > 0,    manual: Boolean(manual.obese), active: obeseReasons.length > 0 || Boolean(manual.obese),  reasons: obeseReasons },
-      cfs:      { key: 'cfs',      name: 'CFS (ფრაილტი)',     alwaysOn: false, triggered: cfsReasons.length > 0,      manual: Boolean(manual.cfs),  active: cfsReasons.length > 0 || Boolean(manual.cfs) || c.cfsConfirmed !== null, reasons: cfsReasons },
-      miniCog:  { key: 'miniCog',  name: 'Mini-Cog',          alwaysOn: false, triggered: miniCogReasons.length > 0,  manual: Boolean(manual.miniCog), active: miniCogReasons.length > 0 || Boolean(manual.miniCog) || c.miniCogWords !== null || c.miniCogClock !== null, reasons: miniCogReasons, reasonLabel: 'რეკომენდებულია' }
+      rcri:     { key: 'rcri',     name: 'RCRI (გული)',       alwaysOn: false, triggered: rcriReasons.length > 0,     manual: Boolean(manual.rcri), active: isActive('rcri', rcriReasons, filled('confirmedIHD', 'confirmedHF', 'confirmedCVA', 'confirmedInsulin', 'creatinineOver2', 'highRiskSurgery')),    reasons: rcriReasons },
+      dasi:     { key: 'dasi',     name: 'DASI (ამტანობა)',   alwaysOn: false, triggered: dasiReasons.length > 0,     manual: Boolean(manual.dasi), active: isActive('dasi', dasiReasons, dasiAnswered), reasons: dasiReasons, reasonLabel: 'რეკომენდებულია' },
+      ariscat:  { key: 'ariscat',  name: 'ARISCAT (ფილტვი)',  alwaysOn: false, triggered: ariscatReasons.length > 0,  manual: Boolean(manual.ariscat), active: isActive('ariscat', ariscatReasons, filled('spo2Band', 'respInfection30d', 'preopHbUnder10', 'incisionSite', 'surgeryDuration', 'emergency')), reasons: ariscatReasons },
+      vte:      { key: 'vte',      name: 'Caprini / VTE',     alwaysOn: false, triggered: vteReasons.length > 0,      manual: Boolean(manual.vte),  active: isActive('vte', vteReasons, filled('vteSurgeryBand', 'confirmedVaricose', 'confirmedCopd', 'confirmedPregnant', 'confirmedDvtPe', 'activeCancerConfirmed', 'thrombophiliaConfirmed')), reasons: vteReasons },
+      stopBang: { key: 'stopBang', name: 'STOP-Bang (OSA)',   alwaysOn: false, triggered: stopBangReasons.length > 0, manual: Boolean(manual.stopBang), active: isActive('stopBang', stopBangReasons, filled('confirmedTired', 'confirmedApnea', 'neckOver40')), reasons: stopBangReasons },
+      obese:    { key: 'obese',    name: 'OBESE (ნიღაბი)',    alwaysOn: false, triggered: obeseReasons.length > 0,    manual: Boolean(manual.obese), active: isActive('obese', obeseReasons, filled('beard', 'edentulous')),  reasons: obeseReasons },
+      cfs:      { key: 'cfs',      name: 'CFS (ფრაილტი)',     alwaysOn: false, triggered: cfsReasons.length > 0,      manual: Boolean(manual.cfs),  active: isActive('cfs', cfsReasons, filled('cfsConfirmed')), reasons: cfsReasons },
+      miniCog:  { key: 'miniCog',  name: 'Mini-Cog',          alwaysOn: false, triggered: miniCogReasons.length > 0,  manual: Boolean(manual.miniCog), active: isActive('miniCog', miniCogReasons, filled('miniCogWords', 'miniCogClock')), reasons: miniCogReasons, reasonLabel: 'რეკომენდებულია' }
     };
   }
 
@@ -2295,6 +2373,7 @@
 
     if (patientMissing.length > 0) {
       const missing = c.postopOpioids === null ? [...patientMissing, 'დაგეგმილი პოსტოპ. ოპიოიდები (ექიმი)'] : patientMissing;
+      if (c.postopOpioids === true) used.push('პოსტოპერაციული ოპიოიდები');
       return {
         model: 'Apfel PONV',
         version: 'Apfel 1999',
@@ -2398,6 +2477,7 @@
 
     if (patientMissing.length > 0) {
       const missing = c.neckOver40 === null ? [...patientMissing, 'N: კისრის გარშემოწერილობა > 40 სმ (ექიმი)'] : patientMissing;
+      if (c.neckOver40 === true) used.push('N: კისერი > 40 სმ');
       return {
         model: 'STOP-Bang',
         version: 'Chung 8-item',
@@ -2723,7 +2803,7 @@
     const level = pts >= 5 ? 'critical' : (pts >= 3 ? 'moderate' : 'low');
     const rec = pts >= 5
       ? 'განიხილეთ მექანიკური და ფარმაკოლოგიური თრომბოპროფილაქტიკა კლინიკის პროტოკოლით'
-      : (pts >= 3 ? 'განიხილეთ კომბინირებული VTE პროფილაქტიკის შეფასება სისხლდენის რისკის გათვალისწინებით' : 'განიხილეთ ადრეული მობილიზაცია და საბაზისო პროფილაქტიკა');
+      : (pts >= 3 ? 'განიხილეთ ფარმაკოლოგიური ან მექანიკური თრომბოპროფილაქტიკა სისხლდენის რისკის გათვალისწინებით' : 'განიხილეთ ადრეული მობილიზაცია და საბაზისო პროფილაქტიკა');
     return {
       model: 'VTE / Caprini სკრინი',
       version: 'Caprini 2013 (შემოკლ.)',
@@ -2883,40 +2963,75 @@
     const hints2 = [];
     const o = state.officialAnswers;
     const m = state.modernAnswers;
+    const c = state.clinician;
+    // The clinician's yes / no replaces the patient's answer
+    const checked = (field, patientSays) => typeof c[field] === 'boolean' ? c[field] : patientSays;
+    const yes = id => o[id] === 'yes';
     const anthro = calcAnthropometrics();
     if (anthro.status === 'complete' && anthro.bmiExact >= 40) hints3.push('BMI ≥ 40 (≥ ASA III)');
     else if (anthro.status === 'complete' && anthro.bmiExact >= 30) hints2.push('BMI 30–39.9 (≥ ASA II)');
     if (anthro.status === 'complete' && anthro.bmiExact < 16) hints3.push('BMI < 16 / კახექსია (≥ ASA III)');
+    if (c.confirmedIHD === true) hints3.push('იშემიური დაავადება (≥ ASA III)');
+    if (c.confirmedHF === true) hints3.push('გულის უკმარისობა (≥ ASA III)');
+    if (yes('q5')) hints3.push('გულ-სისხლძარღვთა დაავადება №5 (≥ ASA III)');
     if (activeChip('m7_organ_onco', 'dialysis')) hints3.push('ჰემოდიალიზი / ESRD (≥ ASA III)');
     if (activeChip('m6_pulm_airway', 'home_o2')) hints3.push('სახლის ჟანგბადოთერაპია (≥ ASA III)');
-    if (activeChip('m6_pulm_airway', 'copd')) hints3.push('ფქოდ / COPD (≥ ASA III)');
+    if (checked('confirmedCopd', activeChip('m6_pulm_airway', 'copd'))) hints3.push('ფქოდ / COPD (≥ ASA III)');
     if (activeChip('m7_organ_onco', 'liver')) hints3.push('ღვიძლის ქრონიკული დაავადება / ციროზი (≥ ASA III)');
     if (m.m1_mets === 'no') hints3.push('< 4 METs (≥ ASA III)');
-    if ((o.q1 === 'yes' && (o.q1_b === 'yes' || o.q1_c === 'yes')) || (o.q2 === 'yes' && (o.q2_b === 'yes' || o.q2_c === 'yes'))) {
+    if ((yes('q1') && (yes('q1_b') || yes('q1_c'))) || (yes('q2') && (yes('q2_b') || yes('q2_c')))) {
       hints3.push('არასტაბილური სიმპტომი მოსვენებისას / ღამით (≥ ASA III)');
     }
-    if (o.q7 === 'yes') hints3.push('სინკოპე / გონების დაკარგვა (≥ ASA III)');
+    if (yes('q7')) hints3.push('სინკოპე / გონების დაკარგვა (≥ ASA III)');
     if (m.m2_cied === 'yes') hints3.push('CIED / სტენტი / სარქველი (≥ ASA III)');
-    if (activeChip('m4_neuro', 'stroke_tia')) hints3.push('ინსულტი / TIA (≥ ASA III)');
+    if (checked('confirmedCVA', activeChip('m4_neuro', 'stroke_tia'))) hints3.push('ინსულტი / TIA (≥ ASA III)');
     if (activeChip('m4_neuro', 'neuromuscular')) hints3.push('ნეიროკუნთოვანი დაავადება (≥ ASA III)');
-    if (patientReportsInsulin()) hints3.push('ინსულინოთერაპია (≥ ASA III)');
-    if (m.m3_vte === 'yes') hints3.push('DVT / PE ანამნეზი (≥ ASA III)');
-    if (Number(state.clinician.cfsConfirmed) >= 6) hints3.push(`CFS ${state.clinician.cfsConfirmed} (≥ ASA III)`);
+    if (checked('confirmedInsulin', patientReportsInsulin())) hints3.push('ინსულინოთერაპია (≥ ASA III)');
+    if (checked('confirmedDvtPe', m.m3_vte === 'yes')) hints3.push('DVT / PE ანამნეზი (≥ ASA III)');
+    if (Number(c.cfsConfirmed) >= 6) hints3.push(`CFS ${c.cfsConfirmed} (≥ ASA III)`);
 
-    if (o.q39 === 'yes') hints2.push('მწეველი (≥ ASA II)');
-    if (o.q4 === 'yes') hints2.push('არტერიული ჰიპერტენზია (≥ ASA II)');
-    if (o.q26 === 'yes') hints2.push('დიაბეტი (≥ ASA II)');
-    if (o.q13 === 'yes') hints2.push('ბრონქული ასთმა (≥ ASA II)');
-    if (o.q27 === 'yes') hints2.push('ფარისებური ჯირკვლის დაავადება (≥ ASA II)');
-    if (o.q3 === 'yes') hints2.push('არითმია (≥ ASA II)');
-    if (o.q19 === 'yes') hints2.push('თირკმლის დაავადება (≥ ASA II)');
-    if (state.patient.sex === 'female' && state.gyn.pregnant === 'yes') hints2.push('ორსულობა (≥ ASA II)');
+    if (yes('q39')) hints2.push('მწეველი (≥ ASA II)');
+    if (yes('q4')) hints2.push('არტერიული ჰიპერტენზია (≥ ASA II)');
+    if (yes('q1')) hints2.push('ტკივილი გულის არეში №1 (≥ ASA II)');
+    if (yes('q2')) hints2.push('ქოშინი №2 (≥ ASA II)');
+    if (yes('q26')) hints2.push('დიაბეტი (≥ ASA II)');
+    if (yes('q13')) hints2.push('ბრონქული ასთმა (≥ ASA II)');
+    if (yes('q27')) hints2.push('ფარისებური ჯირკვლის დაავადება (≥ ASA II)');
+    if (yes('q3')) hints2.push('არითმია (≥ ASA II)');
+    if (yes('q19') || c.creatinineOver2 === true) hints2.push('თირკმლის დაავადება (≥ ASA II)');
+    if (activeChip('m4_neuro', 'epilepsy')) hints2.push('ეპილეფსია (≥ ASA II)');
+    if (yes('q36')) hints2.push('აივ-ინფექცია (≥ ASA II)');
+    if (state.patient.sex === 'female' && checked('confirmedPregnant', state.gyn.pregnant === 'yes')) hints2.push('ორსულობა (≥ ASA II)');
     if (m.m9_anticoag === 'yes') hints2.push('ანტიკოაგულანტი / ანტიაგრეგანტი (≥ ASA II)');
-    if (activeChip('m7_organ_onco', 'active_cancer')) hints2.push('აქტიური ონკოლოგია (≥ ASA II)');
-    if (m.m5_osa === 'yes') hints2.push('OSA / ძილის აპნოე (≥ ASA II)');
+    if (checked('activeCancerConfirmed', activeChip('m7_organ_onco', 'active_cancer'))) hints2.push('აქტიური ონკოლოგია (≥ ASA II)');
+    const sleepFields = ['confirmedSnore', 'confirmedTired', 'confirmedApnea'];
+    const sleepSymptom = checked('confirmedSnore', activeChip('m5_osa', 'snore')) ||
+      checked('confirmedTired', activeChip('m5_osa', 'tired')) ||
+      checked('confirmedApnea', activeChip('m5_osa', 'observed_apnea') || activeChip('m5_osa', 'cpap'));
+    const sleepUnspecified = m.m5_osa === 'yes' && !(state.modernChips.m5_osa || []).length && !sleepFields.every(f => c[f] === false);
+    if (sleepSymptom || sleepUnspecified) hints2.push('OSA / ძილის აპნოე (≥ ASA II)');
 
     const hints = [...hints3, ...hints2];
     const autoCls = hints3.length ? 'III' : (hints2.length ? 'II' : 'I');
+    // ASA I needs every question that could raise the class to be answered
+    if (autoCls === 'I') {
+      const open = unansweredQuestions().filter(x => !['p_fullName', 'p_age'].includes(x.id) && !x.id.startsWith('card_snaq'));
+      if (open.length) {
+        return {
+          model: 'ASA-PS',
+          version: 'ASA 2020',
+          status: 'incomplete',
+          isAuto: false,
+          score: null,
+          level: null,
+          rec: '',
+          usedFactors: [],
+          missingFields: [listLabels(open)],
+          label: 'არასრულია — კითხვები უპასუხოა'
+        };
+      }
+    }
+    const past = pastIllnessNotes();
     return {
       model: 'ASA-PS',
       version: 'ASA 2020',
@@ -2925,7 +3040,7 @@
       score: autoCls,
       level: levelOf(autoCls),
       rec: recMap[autoCls],
-      usedFactors: hints.length ? hints : ['სისტემური დაავადება არ ფიქსირდება'],
+      usedFactors: hints.length ? hints : (past.length ? past : ['სისტემური დაავადება არ ფიქსირდება']),
       missingFields: [],
       label: `ASA ${autoCls} (ავტო)`
     };
@@ -3026,8 +3141,9 @@
         if (!ans) return `${missingLabel} არ არის შევსებული`;
         return `${missingLabel}-ში შესაბამისი ჯგუფი არ არის მონიშნული`;
       };
-      if (detected.anticoag.length && anticoagAns !== 'yes') {
-        immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${detected.anticoag.join(', ')} (${describeMismatch(anticoagAns, 'A9')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
+      const openAnticoag = anticoagAns === 'yes' ? detected.anticoag.filter(d => !anticoagCoveredInA9(d)) : detected.anticoag;
+      if (openAnticoag.length) {
+        immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${openAnticoag.join(', ')} (${describeMismatch(anticoagAns, 'A9')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
       }
       ['glp1', 'sglt2', 'insulin', 'steroids'].forEach(cls => {
         if (detected[cls].length && !activeChip('m10_diabetes_weight', cls)) {
@@ -3055,7 +3171,11 @@
     }
     if (activeChip('m11_prev_anesth', 'mh_history') || activeChip('m11_prev_anesth', 'difficult_intubation')) {
       const paNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
-      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A11 — რთული ინტუბაცია ან MH)${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
+      const paKinds = [
+        activeChip('m11_prev_anesth', 'difficult_intubation') ? 'რთული ინტუბაცია' : '',
+        activeChip('m11_prev_anesth', 'mh_history') ? 'ავთვისებიანი ჰიპერთერმია (MH)' : ''
+      ].filter(Boolean).join(', ');
+      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A11 — ${paKinds})${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
     }
     if (activeChip('m7_organ_onco', 'dialysis')) {
       const dNote = state.texts.m7_organ_onco ? ` (${state.texts.m7_organ_onco})` : '';
@@ -3116,7 +3236,7 @@
     }
     const anthroSum = calcAnthropometrics();
     if (anthroSum.status === 'complete' && anthroSum.bmiExact >= 40) {
-      immediate.push(`სუპერ-სიმსუქნე / BMI ≥ 40 (${anthroSum.bmi}): დაგეგმეთ ბარიატრიული მაგიდა, პოზიციონირება (რამპი), რთული სასუნთქი გზები და LBW/AdjBW დოზირება.`);
+      immediate.push(`მძიმე სიმსუქნე / BMI ≥ 40 (${anthroSum.bmi}): დაგეგმეთ ბარიატრიული მაგიდა, პოზიციონირება (რამპი), რთული სასუნთქი გზები და LBW/AdjBW დოზირება.`);
     }
     if (anthroSum.status === 'complete' && anthroSum.bmiExact < 16) {
       immediate.push(`მძიმე კახექსია / BMI < 16 (${anthroSum.bmi}): მაღალია ჰიპოთერმიის, ელექტროლიტური დარღვევებისა და დოზირების გადაჭარბების რისკი.`);
@@ -3197,7 +3317,7 @@
     if (activeChip('m7_organ_onco', 'liver')) {
       verify.push('ღვიძლის ქრონიკული დაავადება / ციროზი (A7): გადაამოწმეთ INR, თრომბოციტები და მედიკამენტების მეტაბოლიზმი.');
     }
-    if (state.patient.sex === 'female' && state.gyn.lactating === 'yes') {
+    if (lactationAnswer() === 'yes') {
       verify.push('ლაქტაცია / ძუძუთი კვება (დამატება): შეარჩიეთ ლაქტაციასთან თავსებადი ანესთეტიკები და ანალგეტიკები.');
     }
     MODERN_ITEMS.forEach(item => {
@@ -3208,6 +3328,9 @@
 
     // 3. Positive Official & Modern Findings
     OFFICIAL_ITEMS.forEach(item => {
+      if (item.textOnly && String(state.texts[item.id] || '').trim()) {
+        positives.push(`№${item.num}: გადატანილი დაავადებები — ${state.texts[item.id].trim()}`);
+      }
       if (state.officialAnswers[item.id] === 'yes') {
         positives.push(`№${item.num}: ${item.text}${state.texts[item.id] ? ' — ' + state.texts[item.id] : ''}`);
       }
@@ -3234,11 +3357,11 @@
         positives.push(`${item.num}: ${lbl}${extra ? ' — ' + extra : ''}`);
       }
     });
-    if (state.patient.sex === 'female' && state.gyn.lactating === 'yes') {
+    if (lactationAnswer() === 'yes') {
       positives.push('გინეკოლოგია (დამატება): ლაქტაცია / ძუძუთი კვება — დიახ');
     }
 
-    return { immediate, verify, positives };
+    return { immediate, verify, positives, unanswered: unansweredQuestions() };
   }
 
   // ==================== PATIENT MODE RENDERERS ====================
@@ -3543,7 +3666,7 @@
 
       // Gynecology Block (shown for female or when sex not selected yet)
       if (state.patient.sex !== 'male') {
-        const showLactating = !parseInt(state.patient.age, 10) || parseInt(state.patient.age, 10) <= 52;
+        const showLactating = lactationAsked();
         html += `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
             <h3 class="text-base font-bold text-slate-900">გინეკოლოგიური ნაწილი (მდედრობითი სქესის პაციენტებისთვის)</h3>
@@ -3855,7 +3978,7 @@
       const statusLabel = isComplete ? 'დასრულებული' : (isAuto ? 'ავტო' : 'არასრულია');
       const reasonText = trig.reasons.length
         ? trig.reasons.join(' • ')
-        : (trig.manual ? 'გახსნილია ხელით ანესთეზიოლოგის მიერ' : '');
+        : (trig.manual ? 'გახსნილია ხელით ანესთეზიოლოგის მიერ' : (trig.alwaysOn ? '' : 'შეიცავს ექიმის მიერ შევსებულ მონაცემებს'));
 
       return `
         <div class="rounded-xl border ${cardCls} p-3.5 shadow-sm space-y-2.5">
@@ -3866,7 +3989,7 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${statusLabel}</span>
-              ${(!trig.alwaysOn && trig.manual && !trig.triggered) ? `
+              ${(!trig.alwaysOn && !trig.triggered) ? `
                 <button type="button" data-toggle-scale="${trig.key}" class="text-xs text-slate-600 hover:text-slate-700 px-1" title="დამალვა">✕</button>
               ` : ''}
             </div>
@@ -4111,12 +4234,22 @@
     }
   }
 
+  function cut(txt, max = 24) {
+    return txt.length > max ? txt.slice(0, max - 1) + '…' : txt;
+  }
+
   function extractShortTriageReason(msg) {
     const raw = String(msg || '');
-    if (raw.includes('ალერგია')) {
-      const m = /\(([^)]+)\)/.exec(raw);
-      return m ? `ალერგია: ${m[1].slice(0, 24)}` : 'ალერგია';
+    if (raw.startsWith('მედიკამენტური ალერგია')) {
+      const drug = String(state.texts.q31 || '').trim();
+      return drug ? `ალერგია: ${cut(drug)}` : 'მედიკამენტური ალერგია';
     }
+    if (raw.startsWith('ლატექსი/იოდი/კონტრასტი')) {
+      const item = MODERN_ITEMS.find(x => x.id === 'm_allergy_extra');
+      const names = (state.modernChips.m_allergy_extra || []).map(cid => formatChipLabel(item, cid)).join(', ');
+      return `ალერგია: ${cut(names || 'ლატექსი/იოდი/კონტრასტი')}`;
+    }
+    if (raw.includes('კლასი დასაზუსტებელია')) return 'დიაბეტის პრეპარატი';
     if (raw.includes('ანტიკოაგულანტი') || raw.includes('ანტიაგრეგანტი')) return 'ანტიკოაგულანტი';
     if (raw.includes('GLP-1')) return 'GLP-1';
     if (raw.includes('SGLT-2')) return 'SGLT-2';
@@ -4125,7 +4258,10 @@
     if (raw.includes('CIED') || raw.includes('PM/ICD')) return 'CIED (PM/ICD)';
     if (raw.includes('კორონარული სტენტი')) return 'სტენტი / DAPT';
     if (raw.includes('ხელოვნური გულის სარქველი')) return 'ხელოვნური სარქველი';
-    if (raw.includes('რთული ინტუბაცია') || raw.includes('MH')) return 'რთული ინტუბაცია / MH';
+    if (raw.startsWith('წინა ანესთეზიის კრიტიკული გართულება')) {
+      return [activeChip('m11_prev_anesth', 'difficult_intubation') ? 'რთული ინტუბაცია' : '',
+        activeChip('m11_prev_anesth', 'mh_history') ? 'MH' : ''].filter(Boolean).join(' / ');
+    }
     if (raw.includes('ჰემოდიალიზი') || raw.includes('AV ფისტულა')) return 'დიალიზი / AV ფისტულა';
     if (raw.includes('მასტექტომია')) return 'მასტექტომია';
     if (raw.includes('სისხლის გადასხმაზე უარი')) return 'სისხლზე უარი';
@@ -4205,16 +4341,20 @@
       if (snaq.status === 'complete' && snaq.score >= 3) addReason(`SNAQ ${snaq.score}/7`);
       if (level !== 'high') {
         if (sbScored && stopBang.score >= 3) addReason(`STOP-Bang ${stopBang.score}/${stopBang.status === 'complete' ? 8 : 7}`);
-        if (obScored && obese.score >= 2) addReason(`OBESE ${obese.score}+/5`);
+        if (obScored && obese.score >= 2) addReason(`OBESE ${obese.score}${obese.status === 'complete' ? '' : '+'}/5`);
         if (anthro.status === 'complete' && anthro.bmiExact >= 30) addReason(`BMI ${anthro.bmi}`);
         if (dv.ageValid && dv.age >= 65) addReason(`ასაკი ${dv.age}+ (CFS)`);
         if (snaq.status === 'complete' && snaq.score === 2) addReason(`SNAQ ${snaq.score}/7`);
-        if (summary.verify.length > 0) addReason(`${summary.verify.length} „არ ვიცი“/კონფლიქტი`);
-        if (!s.signature.valid) addReason('ხელმოწერა აკლია');
-        else if (comp.pct < 100) addReason(`არასრული ${comp.pct}%`);
-      } else if (summary.verify.length > 0) {
-        addReason(`${summary.verify.length} დასაზუსტებელი`);
       }
+      // The class itself is shown next to it; here is what it comes from
+      if (!reasons.length && asa.status === 'auto' && asa.score !== 'I') {
+        asa.usedFactors.slice(0, 3).forEach(f => addReason(f.replace(/ \(≥ ASA I+\)$/, '')));
+      }
+      if (level !== 'high') pastIllnessNotes().forEach(x => addReason(cut(x)));
+      if (summary.verify.length > 0) addReason(`${summary.verify.length} დასაზუსტებელი`);
+      // The row shows three reasons only, so this one goes among them
+      const formState = !s.signature.valid ? 'ხელმოწერა აკლია' : (comp.pct < 100 ? `არასრული ${comp.pct}%` : '');
+      if (formState) reasons.splice(2, 0, formState);
 
       const asaLabel = asa.status === 'complete'
         ? `ASA ${asa.score}`
@@ -4322,7 +4462,7 @@
           d.officialAnswers.q3 = 'yes'; d.officialAnswers.q5 = 'yes';
           d.officialAnswers.q34 = 'yes'; d.texts.q34 = 'ელიქვისი 5მგ, ბისოპროლოლი 5მგ';
           d.modernAnswers.m2_cied = 'yes'; d.modernChips.m2_cied = ['pacemaker'];
-          d.modernAnswers.m9_anticoag = 'yes'; d.modernChips.m9_anticoag = ['apixaban']; d.modernLastDose.m9_anticoag = 'yesterday';
+          d.modernAnswers.m9_anticoag = 'yes'; d.modernChips.m9_anticoag = ['doac']; d.modernLastDose.m9_anticoag = 'yesterday';
         }
       }),
       makeDemoRecord({
@@ -4384,6 +4524,7 @@
   let activeQueueId = null;
   let selectedDate = formatLocalDate(0);
   let calendarMonth = selectedDate.slice(0, 7);
+  let calendarToday = selectedDate;
   let queueRiskFilter = 'all'; // 'all' | 'high' | 'moderate' | 'low'
   let queueSearch = '';
   let openClinicianTarget = 'queue'; // 'queue' | 'detail'
@@ -4435,8 +4576,14 @@
     const name = norm(p.fullName);
     const date = p.visitDate || formatLocalDate(0);
     const patientOf = r => (!r.isDemoRecord && r.data && r.data.patient) || null;
+    // Same ID is the same visit only with the same day and name: another visit, or a mistyped ID, gets its own record
     if (pid) {
-      const byId = queueRecords.findIndex(r => patientOf(r) && norm(patientOf(r).personalId) === pid);
+      const plain = v => norm(v).replace(/\s+/g, ' ').toLowerCase();
+      const byId = queueRecords.findIndex(r => {
+        const q = patientOf(r);
+        return Boolean(q) && norm(q.personalId) === pid && recordVisit(r).visitDate === date &&
+          (!name || !norm(q.fullName) || plain(q.fullName) === plain(name));
+      });
       if (byId >= 0) return byId;
     }
     if (!name) return -1;
@@ -4454,6 +4601,8 @@
       ? queueRecords.findIndex(r => r.id === activeQueueId)
       : findQueueIndexForPatient(snap.patient);
     if (existingIdx >= 0) {
+      // Reviewed means these answers were reviewed
+      if (computePayloadHash(queueRecords[existingIdx].data) !== computePayloadHash(snap)) queueRecords[existingIdx].reviewStatus = 'new';
       queueRecords[existingIdx].data = snap;
       activeQueueId = queueRecords[existingIdx].id;
       saveQueue();
@@ -4498,6 +4647,14 @@
 
   function renderClinicianQueue() {
     const todayStr = formatLocalDate(0);
+    // The page may stay open overnight: "today" moves on with the date
+    if (todayStr !== calendarToday) {
+      if (selectedDate === calendarToday) {
+        selectedDate = todayStr;
+        calendarMonth = todayStr.slice(0, 7);
+      }
+      calendarToday = todayStr;
+    }
     const tomorrowStr = formatLocalDate(1);
 
     // Annotate queue with deterministic triage summary
@@ -4777,10 +4934,11 @@
     const c = state.clinician;
 
     const totalAlerts = summary.immediate.length + summary.verify.length;
+    const openCount = summary.unanswered.length;
     const alertBadgeCls = summary.immediate.length
       ? 'bg-red-100 text-red-800'
-      : (summary.verify.length ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
-    const alertBadgeTxt = totalAlerts ? `${totalAlerts} ყურადღების პუნქტი` : 'წითელი დროშა არ არის';
+      : (summary.verify.length || openCount ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+    const alertBadgeTxt = totalAlerts ? `${totalAlerts} ყურადღების პუნქტი` : (openCount ? `უპასუხოა ${openCount} კითხვა` : 'წითელი დროშა არ არის');
 
     const snaqValCls = snaq.status === 'complete'
       ? (snaq.score >= 3 ? 'text-red-600' : (snaq.score === 2 ? 'text-amber-700' : 'text-emerald-700'))
@@ -4981,6 +5139,7 @@
             <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i>
             2. წინასაოპერაციოდ დასაზუსტებელი („არ ვიცი“ და წინააღმდეგობები)
           </h3>
+          ${openCount ? renderAlertCard(`უპასუხო კითხვები (${openCount}): ${listLabels(summary.unanswered)}`, 'warning') : ''}
           ${summary.verify.length ? `
             <div class="space-y-2">
               ${summary.verify.map(x => renderAlertCard(x, 'warning')).join('')}
@@ -5080,14 +5239,16 @@
     else if (comp.pct >= 20) lines.push('  - მყისიერი კრიტიკული სიგნალი არ არის მონიშნული.');
     lines.push('');
     lines.push('2. წინასაოპერაციოდ დასაზუსტებელი / წინააღმდეგობები:');
+    if (summary.unanswered.length) lines.push(`  - უპასუხო კითხვები (${summary.unanswered.length}): ${listLabels(summary.unanswered)}`);
     if (summary.verify.length) summary.verify.forEach(x => lines.push(`  - ${x}`));
-    else lines.push('  - არ გამოვლინდა.');
+    else if (!summary.unanswered.length) lines.push('  - არ გამოვლინდა.');
     lines.push('');
-    lines.push('3. მედიკამენტები და SNAQ:');
+    lines.push('3. დადებითი პასუხები, მედიკამენტები და SNAQ:');
+    summary.positives.filter(x => !x.startsWith('№34:') && !x.startsWith('გინეკოლოგია')).forEach(x => lines.push(`  - ${x}`)); // these two have their own lines
     lines.push(`  - მედიკამენტები (№34): ${state.texts.q34 || (state.officialAnswers.q34 === 'no' ? 'არ იღებს' : 'არ არის მითითებული')}`);
     lines.push(`  - SNAQ: ${snaq.label}${snaq.ageNote ? ' [' + snaq.ageNote + ']' : ''}`);
-    if (p.sex === 'female' && state.gyn.lactating) {
-      lines.push(`  - ლაქტაცია / ძუძუთი კვება (დამატება): ${state.gyn.lactating === 'yes' ? 'დიახ' : 'არა'}`);
+    if (lactationAnswer()) {
+      lines.push(`  - ლაქტაცია / ძუძუთი კვება (დამატება): ${lactationAnswer() === 'yes' ? 'დიახ' : 'არა'}`);
     }
     lines.push('');
     lines.push('4. აქტიური კალკულატორები:');
@@ -5313,11 +5474,11 @@
                 </tr>
               `;
             }).join('')}
-            ${(p.sex === 'female' && state.gyn.lactating) ? `
+            ${lactationAnswer() ? `
               <tr>
                 <td style="text-align:center;font-weight:bold;">G3</td>
                 <td>ლაქტაცია / ძუძუთი კვება (დამატება)</td>
-                <td><strong>${state.gyn.lactating === 'yes' ? 'დიახ' : 'არა'}</strong></td>
+                <td><strong>${lactationAnswer() === 'yes' ? 'დიახ' : 'არა'}</strong></td>
               </tr>
             ` : ''}
           </tbody>
@@ -5389,6 +5550,12 @@
           <div style="border:1px solid #991b1b;padding:5px;margin-bottom:6px;font-size:9px;">
             <strong>1. დაუყოვნებლივ შესამოწმებელი:</strong>
             <ul style="margin:3px 0 0 14px;padding:0;">${summary.immediate.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          </div>
+        ` : ''}
+
+        ${summary.unanswered.length ? `
+          <div style="border:1px solid #b45309;background:#fffbeb;padding:5px;margin-bottom:6px;font-size:9px;">
+            <strong>უპასუხო კითხვები (${summary.unanswered.length}):</strong> ${esc(listLabels(summary.unanswered))}
           </div>
         ` : ''}
 
@@ -6098,7 +6265,7 @@
     const btnResetDemoQueue = document.getElementById('btnResetDemoQueue');
     if (btnResetDemoQueue) {
       btnResetDemoQueue.onclick = () => {
-        queueRecords = buildDemoQueue();
+        queueRecords = [...queueRecords.filter(rec => !rec.isDemoRecord), ...buildDemoQueue()];
         activeQueueId = null;
         selectedDate = formatLocalDate(0);
         calendarMonth = selectedDate.slice(0, 7);
@@ -6229,7 +6396,7 @@
       btn.onclick = () => {
         const key = btn.getAttribute('data-toggle-scale');
         if (!state.clinician.manualScales) state.clinician.manualScales = {};
-        state.clinician.manualScales[key] = !state.clinician.manualScales[key];
+        state.clinician.manualScales[key] = !getScaleTriggers()[key].active;
         saveState();
         syncActiveQueueRecord();
         render(false);
@@ -6413,6 +6580,7 @@
     activeQueueId = null;
     clinicianView = 'queue';
     state = defaultState();
+    autoFormDate = state.patient.date;
     textScale.patient = 0;
     saveTextScale();
     saveState();
@@ -6450,6 +6618,7 @@
     window.addEventListener('beforeprint', () => {
       buildPrintArea(lastPrintMode);
     });
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, refreshBlankFormDate, true));
     // Mobile browsers fire afterprint while the preview is still being drawn, so clear on the next touch / key instead
     window.addEventListener('afterprint', () => {
       ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, clearPrintArea, { once: true, capture: true }));

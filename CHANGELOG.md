@@ -1,5 +1,19 @@
 # Changelog
 
+## `v0.49` (2026-12-24) — Audit Fixes: ASA, Clinician Panel & Calendar
+
+The official form, its print, all signatures and the scores of the other calculators are unchanged.
+
+- **ASA-PS suggestion:** №5 (infarction, heart failure) now gives at least III; №1, №2, №36 and epilepsy at least II. The clinician's yes / no replaces the patient's answer. №35 and №37 are named on the card. ASA I is given only when all health questions are answered; otherwise the open ones are listed.
+- **`A6`:** "ინჰალატორი" is a separate choice and no longer counts as COPD in Caprini and ASA.
+- **Clinician panel, text report, annex print:** unanswered questions are named in one line, and "წითელი დროშა არ არის" is not shown while there are any. The text report now contains the positive answers; №35 is shown in the panel and the report.
+- **№34 against `A9`:** compared by drug group, so warfarin in №34 is reported when only aspirin is ticked. Acetylsalicylic acid, Zyllt and Curantyl are recognised; potassium aspartate is no longer taken for insulin.
+- **Calculator cards** stay open while they hold the clinician's data, even if the answer that opened them changes; ✕ closes them.
+- **Calendar:** a second visit, or another name with the same personal ID, gets its own record; "დემო სიის განახლება" keeps real patients; changed answers lose the "გადახედილი" mark; the labels name the real reason, and an unsigned or incomplete form is visible on high-risk rows too.
+- **Date:** a blank form left open overnight gets the date on which it is filled in, and the calendar moves on to the new day.
+- **Smaller fixes:** Caprini 3–4 suggests one method of prophylaxis (combined from 5); AdjBW is given at BMI exactly 30; a lactation answer that is no longer asked for is not shown; "სუპერ-სიმსუქნე" at BMI ≥ 40 is now "მძიმე სიმსუქნე"; interim STOP-Bang and Apfel counts include the clinician's data.
+- **QA:** simulation suite **153/153**; ASA compared with a separately written rule and everything else with `v0.48` on 8,000 random patients; the browser test covers closing and reopening a calculator, the demo refresh and a tablet left on overnight.
+
 ## `v0.48` (2026-12-23) — Clearer A1 Wording & DASI for Complaints on Exertion
 
 The official form and all scores are unchanged.
