@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.50)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.51)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.50` (`schemaVersion: 3`, 158/158 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.51` (`schemaVersion: 3`, 159/159 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -37,7 +37,7 @@
    - **Exact clinical formula guardrails:**
      - **ASA-PS (automatic suggestion, rule approved by the owner in `v0.49`):** №5 = at least III; №1, №2, №36 and epilepsy = at least II; №35 and №37 set no class but are named on the card instead of "no systemic illness". The clinician's yes / no (stroke, insulin, COPD, DVT/PE, cancer, pregnancy, sleep symptoms) replaces the patient's answer; confirmed IHD / HF = III, creatinine > 2 = II. ASA I is given only when all health questions (official, `A1`–`A12`, pregnancy) are answered. `asaConfirmed` always wins. Since `v0.50` (owner's decision) also at least II: №10, №12a, №17, №40, №41, steroids, GLP-1, SGLT-2 (`A10`), CFS 5, DASI ≤ 34.
      - **Clinician's correction:** every patient answer that is scored and has a `confirmed…` field shows its yes / no buttons in the card when the patient said yes or left it unclear.
-     - **Pregnancy:** use `pregnancyReported()` / `lactationAnswer()`; both also count while the sex is not chosen, because the block is shown then.
+     - **Pregnancy:** the gynecology part is shown only when the chosen sex is female (owner's decision, `v0.51`). Use `pregnancyReported()` / `lactationAnswer()`; older records can hold these answers without a sex, so only "male" excludes them.
      - **Calendar row:** RCRI ≥ 2, ARISCAT ≥ 45, Caprini ≥ 5, CFS ≥ 5, Mini-Cog ≤ 2 and DASI ≤ 34 are named in the row and make it at least yellow. By themselves they do not make it red (owner's decision: Caprini ≥ 5 is too common).
      - **`A6` chips:** `copd` is COPD only; `inhaler` is separate, opens ARISCAT and gives no points.
      - **Open cards:** a trigger-driven card is shown if it has a reason, was opened by hand, or holds data entered by the clinician. `manualScales[key]`: `true` = opened with "+", `false` = closed with ✕, absent = automatic.
@@ -101,7 +101,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 158-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 159-case automated clinical, integrity, offline & print suite
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
@@ -110,7 +110,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 158-case clinical, integrity, offline & print simulation suite
+# 2. Run the 159-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

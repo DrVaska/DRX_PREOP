@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.50)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.51)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -699,7 +699,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.50</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.51</span></span>
     </div>
   </main>
 
@@ -790,7 +790,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.50';
+  const APP_VERSION = 'v0.51';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -854,11 +854,15 @@
     { id: 2, short: '3. სუნთქვა', title: 'პირის ღრუ, სასუნთქი გზები და ძილი' },
     { id: 3, short: '4. ორგანოები', title: 'საჭმლის მომნელებელი, თირკმელი და სხვა სისტემები' },
     { id: 4, short: '5. მედიკამენტები', title: 'ალერგიები, მედიკამენტები და წინა ანესთეზია' },
-    { id: 5, short: '6. კვება/ჩვევები', title: 'კვება (SNAQ), ჩვევები და გინეკოლოგია' },
+    { id: 5, short: '6. კვება/ჩვევები', title: 'კვება (SNAQ) და ჩვევები' },
     { id: 6, short: '6+. დამატებითი', title: 'დამატებითი კითხვები' },
     { id: 7, short: '7. ხელმოწერა', title: 'გადამოწმება და ხელმოწერა' },
     { id: 8, short: '8. კვების წესი', title: 'კვებისა და სითხის წესები ოპერაციის წინ' }
   ];
+  // Gynecology is asked, and named in the title, only when the chosen sex is female
+  function stepTitle(id) {
+    return id === 5 && state.patient.sex === 'female' ? 'კვება (SNAQ), ჩვევები და გინეკოლოგია' : PATIENT_STEPS[id].title;
+  }
   const STEP_DASI = 6;
   const STEP_SIGN = 7;
   const STEP_NPO = 8;
@@ -1853,7 +1857,7 @@
     return lactationAsked() ? state.gyn.lactating : '';
   }
 
-  // The gynecology block is also shown while the sex is not chosen
+  // A record made before v0.51 can hold these answers without a chosen sex, so only "male" excludes them
   function pregnancyReported() {
     return state.patient.sex !== 'male' && state.gyn.pregnant === 'yes';
   }
@@ -3651,7 +3655,7 @@
     if (official.length) {
       html += `
         <div class="px-1">
-          <h2 class="text-lg font-bold text-[#111111] leading-snug">${esc(PATIENT_STEPS[stepId].title)}</h2>
+          <h2 class="text-lg font-bold text-[#111111] leading-snug">${esc(stepTitle(stepId))}</h2>
           <p class="text-[13px] text-[#5F5F5F] mt-0.5">ფორმა №IV-300-7/ა — ძირითადი კითხვები</p>
         </div>
         ${official.map(renderOfficialCard).join('')}
@@ -3690,8 +3694,7 @@
         </div>
       `;
 
-      // Gynecology Block (shown for female or when sex not selected yet)
-      if (state.patient.sex !== 'male') {
+      if (state.patient.sex === 'female') {
         const showLactating = lactationAsked();
         html += `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
@@ -5989,7 +5992,7 @@
       if (dasiCount < DASI_ITEMS.length && state.dasiStatus !== 'skipped') openSteps.add(STEP_DASI);
       document.getElementById('stepPills').innerHTML = visibleSteps().map(st => {
         const [num] = st.short.split('. ');
-        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${st.title}" aria-label="ნაბიჯი ${num}: ${st.title}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}>${num}</button>`;
+        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${stepTitle(st.id)}" aria-label="ნაბიჯი ${num}: ${stepTitle(st.id)}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}>${num}</button>`;
       }).join('');
 
       // Missing button in footer (replaces old dangerous "All No" button)

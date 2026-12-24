@@ -1,5 +1,11 @@
 # Changelog
 
+## `v0.51` (2026-12-24) — Gynecology Part Only for Women
+
+- The gynecology part opens only after "მდედრობითი" is chosen. Before, it was also shown while the sex was not chosen. For men it stays hidden, and the title of step 6 no longer mentions gynecology.
+- The questions, the official form, its print and all scores are unchanged.
+- **QA:** simulation suite **159/159**; the browser test switches the sex with real clicks.
+
 ## `v0.50` (2026-12-24) — Second Review: Clinician Corrections, STOP-Bang, ASA & Calendar
 
 The questions, the official form, its print, all signatures and the points of all calculators are unchanged.

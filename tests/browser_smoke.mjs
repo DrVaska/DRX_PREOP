@@ -398,13 +398,23 @@ for (const engine of engines) {
     check('calendar opens on the current day', await tablet.inputValue('#queueDateInput') === '2026-12-25', await tablet.inputValue('#queueDateInput'));
     await night.close();
 
-    // The clinician corrects the patient's "yes"; a pregnancy is reported also while the sex is not chosen
+    // The gynecology part appears only after "female" is chosen
     const ward = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
     const panel = await ward.newPage();
     panel.setDefaultTimeout(15000);
     panel.on('pageerror', e => problems.push('JS error in the panel: ' + e.message));
     await panel.goto(url);
-    const today = await panel.evaluate(() => document.getElementById('p_date').value.slice(0, 10));
+    const gyn = async sex => {
+      await panel.click('[data-goto-step="0"]');
+      if (sex) await panel.click(`[data-sex="${sex}"]`);
+      await panel.click('[data-goto-step="5"]');
+      return [await panel.locator('[data-gyn], [data-yn-type="gyn"]').count() > 0, (await panel.innerText('#stepContainer')).includes('გინეკოლოგი')].join();
+    };
+    const parts = [await gyn(''), await gyn('female'), await gyn('male'), await gyn('female')];
+    check('gynecology only for women', parts.join(' ') === 'false,false true,true false,false true,true', parts);
+
+    // The clinician corrects the patient's "yes"; an older record with a pregnancy but no sex is still reported
+    const today = await panel.evaluate(() => window.__TODUA_PREOP_V3__.getState().patient.date.slice(0, 10));
     await panel.evaluate(([json, day]) => {
       const record = (id, sex) => {
         const s = JSON.parse(json);

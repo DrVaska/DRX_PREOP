@@ -1,13 +1,13 @@
-# თოდუას კლინიკა — წინასაოპერაციო კითხვარი (ფორმა №IV-300-7/ა) • `v0.50`
+# თოდუას კლინიკა — წინასაოპერაციო კითხვარი (ფორმა №IV-300-7/ა) • `v0.51`
 
-**Todua Clinic Preoperative Questionnaire (Form №IV-300-7/a)** — ორრეჟიმიანი (პაციენტი + ანესთეზიოლოგი), **100% ოფლაინ** ერთფაილიანი ვებ-აპლიკაციის საპილოტე პროტოტიპი (`schemaVersion: 3`, **158/158** ავტომატური ტესტი).
+**Todua Clinic Preoperative Questionnaire (Form №IV-300-7/a)** — ორრეჟიმიანი (პაციენტი + ანესთეზიოლოგი), **100% ოფლაინ** ერთფაილიანი ვებ-აპლიკაციის საპილოტე პროტოტიპი (`schemaVersion: 3`, **159/159** ავტომატური ტესტი).
 
 - **სატესტო ბმული (GitHub Pages):** http://preop.drx.ge (`?visit=YYYY-MM-DDTHH:MM` ავტო-შევსების მხარდაჭერით)
 - **პირველი გვერდი (`v0.45`):** პაციენტი ბარათის ნომერს, პალატასა და განყოფილებას აღარ ავსებს — ისინი ექიმის პანელშია (ხელმოწერის შემდეგაც) და ორივე ბეჭდვაში ჩანს. ვიზიტის დრო იმალება, თუ ბმულმა თარიღიც და საათიც მოიტანა.
 - **ტექსტის ზომა:** ზედა ზოლის ღილაკები **ა−** / **ა+** (100–175%), პაციენტისა და ექიმისთვის ცალ-ცალკე; ბეჭდვაზე არ მოქმედებს.
 - **კოლეგების უკუკავშირი:** ზედა ზოლის წითელი ღილაკი (ტელეფონზე — ბმული **„შენიშვნის დატოვება“**) ხსნის Google Form-ს მიმდინარე ვერსიისა და ეკრანის ავტომატური მითითებით.
 
-> **საპილოტე პროტოტიპის შენიშვნა:** `v0.50` (ეტაპი 1/2) მუშაობს ლოკალურად ბრაუზერში (`sessionStorage`, სტატიკური პროტოტიპის PIN: `1234`) დემო კალენდრით (9 პაციენტი 3 დღეზე). ეტაპი 2-ში მიერთდება დაცულ სერვერულ ბაზას რეალური ავტორიზაციით (იხ. [HANDOFF_INSTRUCTIONS.md](HANDOFF_INSTRUCTIONS.md)).
+> **საპილოტე პროტოტიპის შენიშვნა:** `v0.51` (ეტაპი 1/2) მუშაობს ლოკალურად ბრაუზერში (`sessionStorage`, სტატიკური პროტოტიპის PIN: `1234`) დემო კალენდრით (9 პაციენტი 3 დღეზე). ეტაპი 2-ში მიერთდება დაცულ სერვერულ ბაზას რეალური ავტორიზაციით (იხ. [HANDOFF_INSTRUCTIONS.md](HANDOFF_INSTRUCTIONS.md)).
 
 ---
 
@@ -52,7 +52,7 @@ DRX_PREOP/
 │   ├── build_standalone.py                        # Offline/icon/CSS checks + base64 bundler
 │   └── cfs_figures.mjs                            # Source of the nine CFS pictures
 ├── tests/
-│   ├── run_60_patient_simulations.js              # 158-case clinical & integrity test suite
+│   ├── run_60_patient_simulations.js              # 159-case clinical & integrity test suite
 │   └── browser_smoke.mjs                          # Real-browser test (Chromium, Firefox, WebKit)
 ├── .github/workflows/
 │   ├── ci.yml                                     # GitHub Actions CI
@@ -77,7 +77,7 @@ pip install -r requirements.txt
 # 2. Standalone HTML-ის აწყობა (ამოწმებს 0 CDN ბმულს, 0 გამოტოვებულ CSS კლასს/SVG იკონს)
 python scripts/build_standalone.py
 
-# 3. 158-შემთხვევიანი ავტომატური ტესტ-სუიტის გაშვება
+# 3. 159-შემთხვევიანი ავტომატური ტესტ-სუიტის გაშვება
 npm test
 # ან პირდაპირ:
 node tests/run_60_patient_simulations.js
