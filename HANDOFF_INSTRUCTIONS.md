@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.54)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.55)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.54` (`schemaVersion: 3`, 162/162 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.55` (`schemaVersion: 3`, 162/162 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -32,6 +32,7 @@
    - **Keyboard:** `render()` gives the focus back to the same button after an answer; keep `data-*` attributes unique per button.
    - **Zero `"ყველა არა"` (All-No) button** — replaced with `"დარჩა N"` jump-to-first-missing navigation.
    - **ASA/ESAIC 8–6–2 Fasting Card:** Informational only (no last-food/last-drink time inputs), using the 4 custom minimalist white-background 3D illustrations (`app/assets/fasting_*.jpg`) + acknowledgment checkbox. Since `v0.47` it is the last screen, opened after the signature is confirmed (owner's decision); the checkbox is therefore not bound to the signature.
+   - **Fasting pictures (`v0.55`):** size follows the screen (`.food-grid`, `.food-card`, `.food-pic`, `.food-txt`): beside the text on a phone, above it with large text, on a tablet (two by two) and on a desktop (four in a row). The picture files are cut to 3:2 (960×640) without empty margins and with a pure white edge; a new picture needs the same shape.
    - **Preparation rules and patient sheet (`v0.54`):** step 8 also holds the updated text of the clinic's old leaflet. `PREP_FASTING*` and `PREP_SECTIONS` are the only place of this text: `renderNpoStep()` shows it, `buildPatientSheet()` prints it (`buildPrintArea('sheet')`, button `#btnPrintSheet`). Fasting times are counted back from the arrival at the clinic (owner's decision); the old "no food from 21:00" rule was dropped, do not bring it back. The sheet must stay on one A4 page and must not print medical answers or `visitDate` (that is the visit to the anesthesiologist, not the day of surgery).
    - **No clinical scores or Red Flags shown to the patient.** After stroke-validated, hash-bound signing, the patient sees a calm completion screen.
 
@@ -70,7 +71,7 @@
 ## 2. Current State (v0.38 — Auto-Scoring + 100% Offline Pilot + GitHub Pages)
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
-- **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~623 KB):**
+- **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~704 KB):**
   - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal → Pre-Sign Review, incomplete-form modal & Signature → Preparation rules with the 8–6–2 fasting card) + Calm Completion Screen (no red flags shown to patient).
   - **Clinician Mode (PIN `1234`):** 4-Group Summary + `"კოპირება EMR-ში"` plain-text report:
     1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A10`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).

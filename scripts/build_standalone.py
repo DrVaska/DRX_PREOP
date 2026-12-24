@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild app/todua_preop_questionnaire_standalone.html from source HTML + local assets.
 
-Includes automated v0.54 offline/accessibility/icon/CSS verification checks.
+Includes automated v0.55 offline/accessibility/icon/CSS verification checks.
 """
 import base64
 import io
@@ -113,7 +113,7 @@ def inline_asset(match):
     if not asset_path.exists():
         raise FileNotFoundError(f'Asset not found: {asset_path}')
     im = Image.open(asset_path).convert('RGB')
-    im.thumbnail((320, 320))
+    im.thumbnail((600, 600))
     buf = io.BytesIO()
     im.save(buf, format='JPEG', quality=86, optimize=True)
     b64 = base64.b64encode(buf.getvalue()).decode('ascii')

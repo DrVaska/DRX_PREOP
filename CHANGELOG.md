@@ -1,5 +1,14 @@
 # Changelog
 
+## `v0.55` (2026-12-24) — Larger Fasting Pictures
+
+- **Step 8:** the four food pictures are larger and follow the screen: 108 to 142 px on a phone (before: 64 px), 192 px on a tablet, about 158 px on a desktop, where all four now stand in one row.
+- With large text or on a very narrow phone the picture stands above the text. Before, it shrank to 48 px there.
+- The empty white margins of the pictures are cut off, so the food itself fills the frame. The file grew from 623 to 704 KB because the pictures are sharper.
+- Titles no longer leave a single word alone on a line.
+- The text, questions, scores, signatures and all prints are unchanged.
+- **QA:** simulation suite **162/162**; the browser smoke test measures the pictures on four screen sizes.
+
 ## `v0.54` (2026-12-24) — How to Prepare for Surgery, Patient Sheet
 
 - **Step 8** is now "როგორ მოვემზადოთ ოპერაციისთვის". Below the four fasting cards it lists what to do before surgery, on the day of surgery and what to bring. It is the clinic's old leaflet, updated with the owner.

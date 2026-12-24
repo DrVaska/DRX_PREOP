@@ -238,6 +238,17 @@ for (const engine of engines) {
     });
     check('preparation rules and the tick in view', prep.lists === 3 && prep.rules === 15 && prep.cards === 4 && prep.seen, prep);
     await noSideScroll('preparation rules');
+    // The fasting pictures follow the screen: large everywhere, all four alike
+    const phoneSize = page.viewportSize();
+    for (const [width, height, least] of [[320, 640, 100], [375, 667, 100], [768, 1024, 180], [1366, 700, 140]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(200);
+      const pics = await page.evaluate(() => [...document.querySelectorAll('.food-pic')].map(p => { const r = p.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+      check(`fasting pictures at ${width} px`, pics.length === 4 && pics.every(p => p[0] >= least && Math.abs(p[0] / p[1] - 1.5) < 0.05 && p[0] === pics[0][0]), pics);
+      await noSideScroll(`fasting pictures at ${width} px`);
+    }
+    await page.setViewportSize(phoneSize);
+    await page.waitForTimeout(200);
     await page.check('#chkNpo');
     check('the tick keeps the signature', (await getState(page)).signature.valid);
     await page.waitForTimeout(400);
