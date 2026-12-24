@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 160-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.52
+ * 161-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.53
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.52') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.53') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1027,8 +1027,11 @@ addCase(114, 'F6: Implausible demographics rejected across completion/Caprini/UI
   if (r.vte.provisionalCount !== 0) issues.push(`Age 450 must NOT score Caprini +3, got ${r.vte.provisionalCount}`);
   const s0 = api.renderStep0();
   const weightOk = w => api.validateDemographics({ weight: w }).weightValid;
-  if (weightOk('19.9') || !weightOk('20') || !weightOk('300') || weightOk('300.1') || !s0.includes('id="p_weight"') || !s0.includes('min="100" max="230"')) {
-    issues.push('Step 0 input min/max bounds disagree with calcAnthropometrics()');
+  const heightOk = h => api.validateDemographics({ height: h }).heightValid;
+  const ageOk = a => api.validateDemographics({ age: a }).ageValid;
+  if (weightOk('19.9') || !weightOk('20') || !weightOk('300') || weightOk('300.1') || heightOk('99') || !heightOk('100') || !heightOk('230') || heightOk('231') ||
+      ageOk('0') || !ageOk('1') || !ageOk('120') || ageOk('121') || !['p_age', 'p_weight', 'p_height'].every(id => s0.includes(`id="${id}" type="text"`))) {
+    issues.push('Step 0 age / weight / height limits are wrong');
   }
   if (!s0.includes('1–120') || !s0.includes('20–300') || !s0.includes('100–230')) {
     issues.push('Step 0 missing inline validation hints for implausible age/weight/height');
@@ -1077,11 +1080,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.52') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.53') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.52') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.53') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1143,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.52')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.52"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.53')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.53"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1155,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.52')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.53')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1995,6 +1998,13 @@ addCase(160, 'v0.52 the font is inside the standalone file in all four weights',
   faces.forEach(f => { if (Buffer.from(f[2], 'base64').toString('latin1', 0, 4) !== 'wOF2') issues.push(f[1] + ' is not a font'); });
   if (new Set(faces.map(f => f[2])).size !== faces.length) issues.push('The same font in two weights');
   if (/url\((?!["']?data:)/.test(html.match(/<style>[\s\S]*?<\/style>/)[0])) issues.push('A style still needs an outside file');
+});
+
+addCase(161, 'v0.53 nothing on the page can hold the mouse wheel', () => baseHealthy(67, 'male', 98, 174, 'P161'), (s, t, r, sum, issues) => {
+  if (/type="number"/.test(html)) issues.push('A number field changes its value when the wheel turns over it');
+  if (/behavior:\s*'smooth'/.test(html)) issues.push('The browser ignores the wheel during a slow scroll');
+  const panel = api.renderClinicianDashboard ? api.renderClinicianDashboard() : '';
+  if (/overflow-y-auto/.test(panel + api.renderStep0())) issues.push('A list with its own scroll inside the page');
 });
 
 let passed = 0;

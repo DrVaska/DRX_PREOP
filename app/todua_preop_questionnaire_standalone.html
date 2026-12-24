@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.52)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.53)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -577,6 +577,42 @@
     .w-xs #stepContainer .sub-block { padding-left: 10px; }
     .w-xs #card_npo img { width: 48px; height: 48px; }
 
+    /* Desktop, patient (.with-side): the steps with their names stay on the left, the questions on the right */
+    #stepContainer:focus { outline: none; }
+    #sideNav, .step-name { display: none; }
+    .with-side #pageWrap { display: flex; align-items: flex-start; max-width: 66rem; margin: 0 auto; }
+    .with-side #sideNav { display: block; position: sticky; top: 4.75em; flex: none; width: 16rem; margin: 1rem 0 0 1rem; padding: 1em; background-color: #ffffff; border: 1px solid #E0E0E0; border-radius: 1rem; }
+    .with-side #mainWrap { max-width: none; min-width: 0; margin: 0; }
+    .with-side #headerInner { max-width: 66rem; }
+    .with-side .hdr-label-wide { display: inline !important; }
+    .with-side #patientProgressWrap { margin-top: 0; }
+    .with-side .cur-name { display: none; }
+    .with-side .hdr-meta { flex-wrap: wrap; }
+    .with-side .stepper { flex-direction: column; gap: 0.2em; margin-top: 0.75em; }
+    .with-side .step-btn { flex: none; display: flex; align-items: center; gap: 0.6em; min-height: 2.3em; padding: 0 0.6em; font-size: 0.875em; border-color: transparent; text-align: left; }
+    .with-side .step-btn:hover { border-color: #111111; }
+    .with-side .step-btn[data-done="yes"] { background-color: transparent; }
+    .with-side .step-btn[aria-current="step"] { background-color: #111111; }
+    .with-side .step-num { flex: none; width: 1.4em; text-align: center; font-weight: 700; }
+    .with-side .step-name { display: block; flex: 1 1 auto; min-width: 0; }
+    .with-side .step-btn[data-done="yes"]::after { content: ""; flex: none; width: 0.35em; height: 0.7em; margin: -0.2em 0.25em 0 0; border: solid currentColor; border-width: 0 0.15em 0.15em 0; transform: rotate(45deg); }
+    .with-side .ft-row { max-width: 64rem; padding-left: 17rem; }
+
+    /* Desktop, clinician (.w-lg) */
+    .clin-cols > * + * { margin-top: 1rem; }
+    .clin-stack > * + * { margin-top: 1rem; }
+    .w-lg .max-w-4xl { max-width: 80rem; }
+    .w-lg .clin-cols { display: grid; gap: 1rem; align-items: start; }
+    .w-lg .clin-cols > * + * { margin-top: 0; }
+    .w-lg .cols-queue { grid-template-columns: 23rem minmax(0, 1fr); }
+    .w-lg .cols-detail { grid-template-columns: 27rem minmax(0, 1fr); }
+    .w-lg #clinCalendarCard { position: sticky; top: 5rem; }
+    .w-lg #clinLeft { position: sticky; }
+    .w-lg #clinLeft .sm\:grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .w-lg .tb-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+    .tb-main > * + * { margin-top: 0.75rem; }
+    .w-lg .tb-main > * + * { margin-top: 0; }
+
     /* Clinician toolbar */
     .tb-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.375rem 0.875rem; border-radius: 0.625rem; border: 1px solid #4B4B52; background-color: #262626; color: #ffffff; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
@@ -693,8 +729,10 @@
   </header>
 
   <!-- Main Content -->
+  <div id="pageWrap" class="no-print flex-1 w-full">
+  <aside id="sideNav" class="bar"></aside>
   <main id="mainWrap" class="no-print flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-4 pb-28">
-    <div id="stepContainer"></div>
+    <div id="stepContainer" tabindex="-1"></div>
     <div id="brandAttribution" class="no-print mt-6 pt-3 border-t border-[#E0E0E0] flex flex-wrap items-center justify-center gap-2 text-xs text-[#5F5F5F]">
       <svg class="h-4 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
         <g fill="none" stroke="#111111" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
@@ -704,9 +742,10 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.52</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.53</span></span>
     </div>
   </main>
+  </div>
 
   <!-- Bottom Sticky Navigation (Patient Mode) -->
   <footer id="patientFooter" class="bar no-print fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E0E0E0] px-3 sm:px-4 py-2">
@@ -795,7 +834,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.52';
+  const APP_VERSION = 'v0.53';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3618,7 +3657,7 @@
 
             <div>
               <label class="block text-sm font-semibold text-slate-700 mb-1">ასაკი (წელი) *</label>
-              <input id="p_age" type="number" min="1" max="120" inputmode="numeric" data-p="age" value="${esc(p.age)}" placeholder="მაგ.: 48"
+              <input id="p_age" type="text" maxlength="5" inputmode="numeric" data-p="age" value="${esc(p.age)}" placeholder="მაგ.: 48"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_age" class="${dv.ageError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.ageError)}</p>
             </div>
@@ -3642,7 +3681,7 @@
 
             <div>
               <label class="block text-sm font-semibold text-slate-700 mb-1">სიმაღლე (სმ) *</label>
-              <input id="p_height" type="number" min="100" max="230" inputmode="numeric" data-p="height" value="${esc(p.height)}" placeholder="მაგ.: 170"
+              <input id="p_height" type="text" maxlength="5" inputmode="numeric" data-p="height" value="${esc(p.height)}" placeholder="მაგ.: 170"
                 class="w-full px-3 py-2.5 text-base rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none" />
               <p id="err_height" class="${dv.heightError ? '' : 'hidden'} text-[13px] text-amber-700 font-medium mt-1">${esc(dv.heightError)}</p>
             </div>
@@ -4845,6 +4884,7 @@
           </div>
         </div>
 
+        <div class="clin-cols cols-queue">
         <!-- Calendar Card -->
         <div id="clinCalendarCard" class="bg-white rounded-2xl border border-[#E0E0E0] p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4961,6 +5001,7 @@
             }).join('')}
           </div>
         </div>
+        </div>
       </div>
     `;
   }
@@ -5033,6 +5074,7 @@
             ` : ''}
           </div>
 
+          <div class="tb-main">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <svg class="h-5 w-auto shrink-0" viewBox="-12 16 192 88" fill="none" aria-hidden="true">
@@ -5061,6 +5103,7 @@
               ბეჭდვა: ფორმა + ანესთეზ. დანართი
             </button>
           </div>
+          </div>
 
           <div class="tb-row pt-2 border-t border-[#3F3F46]">
             <button id="btnCopyEmr" type="button" class="tb-btn tb-quiet">
@@ -5086,6 +5129,8 @@
           </div>
         </div>
 
+        <div class="clin-cols cols-detail">
+        <div id="clinLeft" class="clin-stack">
         <!-- Official form fields filled in by staff -->
         <div id="clinCardFields" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -5211,12 +5256,13 @@
             </div>
           </div>
           ${summary.positives.length ? `
-            <ul class="space-y-1 text-[13px] text-slate-700 list-disc pl-4 max-h-48 overflow-y-auto">
+            <ul class="space-y-1 text-[13px] text-slate-700 list-disc pl-4">
               ${summary.positives.map(x => `<li>${esc(x)}</li>`).join('')}
             </ul>
           ` : `<p class="text-[13px] text-slate-600">დადებითი პასუხები ჯერ არ არის დაფიქსირებული.</p>`}
         </div>
 
+        </div>
         <!-- Group 4: Smart Trigger-Driven Inline Calculators (v3.1) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div>
@@ -5241,6 +5287,7 @@
             <textarea id="clinNotes" rows="3" placeholder="პერიოპერაციული გეგმა, სასუნთქი გზების შეფასება, ლაბორატორიული გადამოწმება..."
               class="w-full px-3 py-2 text-[13px] rounded-xl border border-slate-300 focus:border-[#111111] focus:outline-none">${esc(c.notes || '')}</textarea>
           </div>
+        </div>
         </div>
       </div>
     `;
@@ -5897,8 +5944,23 @@
     const bar = Math.min(16 * k, 20);
     root.classList.toggle('no-title', root.clientWidth / bar < 25.5);
     root.classList.toggle('h-low', root.clientHeight / bar < 29);
+    // Desktop: the clinician gets two columns, the patient gets the steps with their names on the left
+    root.classList.toggle('w-lg', root.clientWidth / k >= 1180);
+    const withSide = state.mode !== 'clinician' && !state.patientCompleted && root.clientWidth / k >= 1000 && root.clientHeight / bar >= 34;
+    root.classList.toggle('with-side', withSide);
+    const progress = document.getElementById('patientProgressWrap');
+    const home = document.getElementById(withSide ? 'sideNav' : 'headerInner');
+    if (progress.parentNode !== home) home.appendChild(progress);
     document.getElementById('btnZoomOut').disabled = idx === 0;
     document.getElementById('btnZoomIn').disabled = idx === TEXT_SCALES.length - 1;
+  }
+
+  // Clinician, desktop: the left column scrolls until its end is visible and then stays beside the calculators
+  function placeSideColumn() {
+    const col = document.getElementById('clinLeft');
+    if (!col || !document.documentElement) return;
+    const header = document.getElementById('appHeader').offsetHeight;
+    col.style.top = `${Math.min(header + 16, document.documentElement.clientHeight - col.offsetHeight - 16)}px`;
   }
 
   function changeTextScale(delta) {
@@ -5918,14 +5980,27 @@
     rootStyle.overflowAnchor = 'none';
     requestAnimationFrame(() => requestAnimationFrame(() => { rootStyle.overflowAnchor = ''; }));
     applyTextScale();
+    placeSideColumn();
     if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - edge() - before);
     if (typeof window.onresize === 'function') window.onresize();
   }
 
   // ==================== MAIN RENDER & EVENT BINDING ====================
+  // Every answer draws the step again: this finds the same button after that, so the Tab key goes on from there.
+  // Buttons only: a text field would open the keyboard of a phone again.
+  function focusedButtonSelector() {
+    const el = document.activeElement;
+    if (!el || el.tagName !== 'BUTTON' || !el.closest('#stepContainer, #stepPills')) return '';
+    if (el.id) return '#' + el.id;
+    return Array.from(el.attributes)
+      .filter(a => a.name.startsWith('data-') && !['data-active', 'data-selected', 'data-done'].includes(a.name))
+      .map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  }
+
   function render(scrollToTop = false) {
     const isClinician = state.mode === 'clinician';
     const isDone = !isClinician && state.patientCompleted;
+    const focused = focusedButtonSelector();
     applyTextScale();
 
     // Demo banner
@@ -5988,7 +6063,7 @@
       const [curNum, curName] = PATIENT_STEPS[state.step].short.split('. ');
       const dasiCount = DASI_ITEMS.filter(i => state.dasiAnswers[i.id]).length;
       const onDasi = state.step === STEP_DASI;
-      document.getElementById('stepLabel').textContent = onDasi ? PATIENT_STEPS[STEP_DASI].title : `ნაბიჯი ${curNum} / 8 · ${curName}`;
+      document.getElementById('stepLabel').innerHTML = onDasi ? PATIENT_STEPS[STEP_DASI].title : `ნაბიჯი ${curNum} / 8<span class="cur-name"> · ${curName}</span>`;
       document.getElementById('progressWord').textContent = onDasi ? 'პასუხი: ' : 'შევსებულია ';
       document.getElementById('progressText').textContent = onDasi ? `${dasiCount}/${DASI_ITEMS.length}` : `${comp.pct}%`;
       document.getElementById('progressBar').style.width = `${Math.max(8, comp.pct)}%`;
@@ -5996,8 +6071,8 @@
       const openSteps = new Set(getMissingItems().map(m => m.step));
       if (dasiCount < DASI_ITEMS.length && state.dasiStatus !== 'skipped') openSteps.add(STEP_DASI);
       document.getElementById('stepPills').innerHTML = visibleSteps().map(st => {
-        const [num] = st.short.split('. ');
-        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${stepTitle(st.id)}" aria-label="ნაბიჯი ${num}: ${stepTitle(st.id)}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}>${num}</button>`;
+        const [num, name] = st.short.split('. ');
+        return `<button type="button" data-goto-step="${st.id}" class="step-btn" title="${stepTitle(st.id)}" aria-label="ნაბიჯი ${num}: ${stepTitle(st.id)}" data-done="${openSteps.has(st.id) ? '' : 'yes'}" ${st.id === state.step ? 'aria-current="step"' : ''}><span class="step-num">${num}</span><span class="step-name">${name}</span></button>`;
       }).join('');
 
       // Missing button in footer (replaces old dangerous "All No" button)
@@ -6047,8 +6122,13 @@
       setupSignatureCanvas();
     }
     renderIcons();
+    placeSideColumn();
     if (scrollToTop) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
+      container.focus({ preventScroll: true });
+    } else if (focused) {
+      const same = document.querySelector(focused);
+      if (same) same.focus({ preventScroll: true });
     }
   }
 
@@ -6062,7 +6142,9 @@
     setTimeout(() => {
       const target = document.getElementById(missingItem.id);
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.scrollIntoView({ block: 'center' });
+        const btn = target.querySelector('button');
+        if (btn) btn.focus({ preventScroll: true });
         target.classList.add('missing-highlight');
         setTimeout(() => target.classList.remove('missing-highlight'), 2400);
       }
@@ -6083,7 +6165,7 @@
     document.querySelectorAll('[data-p]').forEach(inp => {
       const handlePatientField = () => {
         const key = inp.getAttribute('data-p');
-        if (key === 'weight') {
+        if (key === 'age' || key === 'weight' || key === 'height') {
           const clean = inp.value.replace(/,/g, '.').replace(/[^\d.]/g, '');
           if (clean !== inp.value) inp.value = clean;
         }
@@ -6662,6 +6744,7 @@
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('resize', () => {
       applyTextScale();
+      placeSideColumn();
       if (typeof window.onresize === 'function') window.onresize();
     });
     window.addEventListener('beforeprint', () => {

@@ -445,6 +445,53 @@ for (const engine of engines) {
     const wide = await panel.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check('corrected panel fits the phone', wide <= 0, wide);
     await ward.close();
+
+    // Desktop: real mouse wheel, keyboard, two-column layouts
+    const desk = await browser.newContext({ viewport: { width: 1366, height: 650 }, locale: 'ka-GE' });
+    const pc = await desk.newPage();
+    pc.setDefaultTimeout(15000);
+    pc.on('pageerror', e => problems.push('JS error (desktop): ' + e.message));
+    await pc.goto(url);
+    const scrollY = () => pc.evaluate(() => Math.round(window.scrollY));
+    const settledY = async wanted => { for (let i = 0; i < 40 && await scrollY() !== wanted; i++) await pc.waitForTimeout(50); return scrollY(); };
+    for (const [id, value] of [['#p_age', '48'], ['#p_height', '170']]) {
+      await pc.fill(id, value);
+      await pc.evaluate(() => window.scrollTo(0, 0));
+      await pc.locator(id).scrollIntoViewIfNeeded();
+      const from = await scrollY();
+      const box = await pc.locator(id).boundingBox();
+      await pc.mouse.move(box.x + 40, box.y + box.height / 2);
+      const turn = from < 60 ? 60 : -60;
+      await pc.mouse.wheel(0, turn);
+      const to = await settledY(from + turn);
+      check(`desktop: the wheel over ${id} moves the page only`, to === from + turn && await pc.inputValue(id) === value, [from, to, await pc.inputValue(id)]);
+    }
+    await pc.click('#stepPills [data-goto-step="1"]');
+    check('desktop: a new step starts at the top at once', await scrollY() === 0, await scrollY());
+    const side = await pc.evaluate(() => {
+      const nav = document.getElementById('sideNav').getBoundingClientRect(), card = document.getElementById('card_q1').getBoundingClientRect();
+      return [nav.right <= card.left, nav.bottom <= document.getElementById('patientFooter').getBoundingClientRect().top, document.querySelectorAll('#sideNav .step-name').length];
+    });
+    check('desktop: the steps stand on the left', side.join() === 'true,true,8', side);
+    await pc.focus('[data-yn-id="q3"][data-yn-val="no"]');
+    await pc.keyboard.press('Enter');
+    const kept = await pc.evaluate(() => document.activeElement.dataset.ynId + ':' + document.activeElement.dataset.ynVal);
+    check('desktop: the keyboard stays on the answered question', kept === 'q3:no' && (await getState(pc)).officialAnswers.q3 === 'no', kept);
+    await pc.click('#btnModeSwitch');
+    await pc.fill('#pinInput', '1234');
+    await pc.click('#confirmPin');
+    await pc.click('#btnResetDemoQueue');
+    const beside = (a, b) => pc.evaluate(([a, b]) => { const x = document.querySelector(a).getBoundingClientRect(), y = document.querySelector(b).getBoundingClientRect(); return x.right <= y.left && Math.abs(x.top - y.top) < 2; }, [a, b]);
+    check('desktop: calendar beside the list', await beside('#clinCalendarCard', '#clinQueueList'));
+    await pc.locator('[data-open-queue-id]').nth(1).click();
+    check('desktop: summary beside the calculators', await beside('#clinLeft', '#clinLeft + div'));
+    await pc.evaluate(() => window.scrollTo(0, 2500));
+    const left = await pc.evaluate(() => { const r = document.getElementById('clinLeft').getBoundingClientRect(); return Math.round(window.innerHeight - r.bottom); });
+    check('desktop: the summary stays on the screen', left >= 0 && left < 60, left);
+    await pc.setViewportSize({ width: 800, height: 900 });
+    await pc.waitForFunction(() => !document.documentElement.classList.contains('w-lg'));
+    check('narrow window: one column again', !await beside('#clinLeft', '#clinLeft + div') && await pc.evaluate(() => document.getElementById('patientProgressWrap').parentNode.id === 'headerInner'));
+    await desk.close();
   } catch (e) {
     problems.push('stopped: ' + e.message.split('\n').slice(0, 4).join(' | '));
   }

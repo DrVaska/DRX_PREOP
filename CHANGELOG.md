@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.53` (2026-12-24) — Desktop Layout, Mouse Wheel Fixes
+
+- **Mouse wheel:** with the pointer over the age or height field the wheel did not move the page and changed the number instead (48 became 52). These fields are now plain text fields that accept digits and a decimal point.
+- **"Next" and "Remaining":** the page now moves at once. The slow scroll lasted about half a second, and the browser ignored the wheel during that time.
+- **Clinician panel:** the list of positive answers is shown in full, without its own scroll.
+- **Desktop, patient:** the steps with their names stay on the left, the header is lower, more questions fit on the screen.
+- **Desktop, clinician:** the calendar stands beside the patient list; the patient summary stays visible beside the calculators.
+- **Keyboard:** after an answer the Tab key goes on to the next question, not back to the first one.
+- Phones and tablets keep their layout. The questions, scores, print and signatures are unchanged.
+- **QA:** simulation suite **161/161**; real wheel and keyboard checks in the browser smoke test.
+
 ## `v0.52` (2026-12-24) — One Font on Every Device
 
 - The app now has its own font, [FiraGO](https://github.com/bBoxType/FiraGO) (free, SIL OFL 1.1). Before, every phone and computer showed its own Georgian font.
