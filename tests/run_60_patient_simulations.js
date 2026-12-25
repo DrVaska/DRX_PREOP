@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 175-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.63
+ * 179-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.65
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.63') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.65') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -549,7 +549,8 @@ addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealth
 });
 
 addCase(80, 'Source vs Standalone HTML sync verification', () => baseHealthy(30, 'female', 60, 165, 'P80'), (s, t, r, sum, issues) => {
-  const srcNorm = srcHtml.replace(/\r\n/g, '\n').replace(/assets\/[^"' ]+/g, 'ASSET_IMG');
+  const meds = fs.readFileSync(path.join(__dirname, '../app/assets/meds_ge.tsv'), 'utf8').replace(/\r\n/g, '\n').trim();
+  const srcNorm = srcHtml.replace(/\r\n/g, '\n').replace("'__MEDS_GE__'", () => JSON.stringify(meds)).replace(/assets\/[^"' ]+/g, 'ASSET_IMG');
   const stdNorm = html.replace(/\r\n/g, '\n').replace(/data:(?:image\/jpeg|font\/woff2);base64,[A-Za-z0-9+/=]+/g, 'ASSET_IMG');
   if (srcNorm !== stdNorm) issues.push('source HTML and standalone HTML are out of sync');
 });
@@ -1079,11 +1080,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.63') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.65') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.63') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.65') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1147,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.63')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.63"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.65')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.65"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1159,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.63')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.65')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2444,7 +2445,7 @@ addCase(171, 'v0.60 look of the brochure: colours, capitals, signs, no question 
   if (/clinicMark/.test(html)) issues.push('The clinic has not agreed to the use of its sign yet');
 });
 
-// ==================== v0.62 MEDICINES, TESTS, A4 / A11 / A13 (172–175) ====================
+// ==================== v0.62 MEDICINES, TESTS, A4 / A11 / A13 (172–176) ====================
 addCase(172, 'v0.62 medicines of №34: every name finds its own group only', () => baseHealthy(50, 'male', 80, 178, 'P172'), (s, t, r, sum, issues) => {
   const groupsOf = txt => [...new Set(api.recognizeMeds(txt).found.map(f => f.group))].join();
   const actions = ['blood', 'before', 'morning', 'decide', 'keep'];
@@ -2598,6 +2599,93 @@ addCase(175, 'v0.62 recent stroke scores as any stroke; A11 asks about relatives
   if (api.getMissingItems().length) issues.push('Unanswered: ' + JSON.stringify(api.getMissingItems()));
   delete s.modernAnswers.m14_anemia;
   if (!JSON.stringify(api.getMissingItems()).includes('A13')) issues.push('An unanswered A13 is not named');
+});
+
+addCase(176, 'v0.64 stent or defibrillator (A2) is IHD in RCRI; the clinician can change it', () => {
+  const s = baseHealthy(77, 'male', 90, 172, 'P176');
+  s.modernAnswers.m2_cied = 'yes';
+  return s;
+}, (s, t, r, sum, issues) => {
+  const yesLit = f => new RegExp(`data-clin-bool="${f}" data-val="true" data-active="true"`).test(api.renderClinicianDashboard());
+  const has = () => api.calcRCRI().usedFactors.some(x => x.includes('IHD'));
+  [['stent', true], ['icd', true], ['pacemaker', false], ['valve', false]].forEach(([chip, want]) => {
+    s.modernChips.m2_cied = [chip]; s.clinician.confirmedIHD = null;
+    if (has() !== want || yesLit('confirmedIHD') !== want) issues.push(`${chip}: ${has()} ${yesLit('confirmedIHD')}`);
+    if (api.calcRCRI().missingFields.some(x => x.includes('IHD')) === want) issues.push(`${chip}: missing field`);
+  });
+  s.modernChips.m2_cied = ['stent']; s.clinician.confirmedIHD = false;
+  if (has() || yesLit('confirmedIHD')) issues.push('No of the clinician is ignored');
+  s.clinician.confirmedIHD = null; s.modernAnswers.m2_cied = 'no';
+  if (has()) issues.push('Counted after the answer became no');
+  s.modernAnswers.m4_neuro = 'yes'; s.modernChips.m4_neuro = ['stroke_tia'];
+  s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['insulin'];
+  if (!yesLit('confirmedCVA') || !yesLit('confirmedInsulin')) issues.push('Stroke or insulin of the patient is not shown as chosen');
+});
+
+addCase(177, 'v0.65 registered medicines: Georgian names find their groups, unknown names stay unknown', () => baseHealthy(60, 'male', 80, 175, 'P177'), (s, t, r, sum, issues) => {
+  const groups = name => [...new Set(api.recognizeMeds(name).found.map(x => x.group))].sort().join('+');
+  const want = {
+    'კარდიოასპირინი': 'aspirin', 'ასპირინი კარდიო 100 მგ': 'aspirin', 'თრომბო ASS': 'aspirin', 'ასეკლორი': 'aspirin+clopidogrel', 'ასმადა': 'aspirin', 'თრომბოგარდი': 'aspirin', 'კლოპიდ-ასი': 'aspirin+clopidogrel',
+    'კლოპიგამა': 'clopidogrel', 'კორბისი 5 მგ': 'beta', 'ბისოგამა': 'beta', 'ემკორი H': 'beta+diuretic', 'ლერდაპრილი': 'acei+ccb', 'ელიქუისი 2,5 მგ': 'xa',
+    kardiomagnili: 'aspirin', konkori: 'beta', eliqvisi: 'xa', 'Конкор': 'beta', 'მეტფორმინი': 'antidiab', 'ციტრამონი': 'aspirin'
+  };
+  Object.keys(want).forEach(n => { if (groups(n) !== want[n]) issues.push(`${n}: ${groups(n)}, expected ${want[n]}`); });
+  const other = api.recognizeMeds('ამოქსიცილინი 500 მგ, რაღაცუცი, 5 მგ');
+  if (other.found.length || other.other.map(x => x.drug).join() !== 'ამოქსიცილინი 500 მგ' || other.unknown.join() !== 'რაღაცუცი') issues.push('Other / unknown: ' + JSON.stringify(other));
+  // The register never takes a group away from the clinic's own list, and every group exists
+  const idx = api.getMedsIndex();
+  if (idx.names.length < 2000) issues.push('The list is short: ' + idx.names.length);
+  idx.names.forEach(n => {
+    n.sub.groups.forEach(g => { if (!api.MED_GUIDE[g]) issues.push(`${n.ka}: no such group ${g}`); });
+    const got = api.recognizeMeds(n.ka);
+    if (got.unknown.length) issues.push('A registered name is not recognised: ' + n.ka);
+    const missed = n.sub.groups.filter(g => !got.found.some(x => x.group === g));
+    if (missed.length) issues.push(`${n.ka} (${n.sub.ka}): no ${missed.join()}, but ${got.found.map(x => x.group).join() || '-'}`);
+    if (/[,;+]/.test(n.ka + n.lat)) issues.push('A name that would be divided: ' + n.ka);
+  });
+});
+
+addCase(178, 'v0.65 suggestions while typing: Georgian, Latin, Russian, a wrong letter', () => baseHealthy(60, 'male', 80, 175, 'P178'), (s, t, r, sum, issues) => {
+  const names = q => api.suggestMeds(q).map(x => x.ka);
+  if (names('კ').length) issues.push('One letter already gives offers');
+  [['კონკ', 'კონკორი'], ['konk', 'კონკორი'], ['conc', 'კონკორი'], ['конк', 'კონკორი'], ['კარდიოას', 'ასპირინი კარდიო'], ['კორპისი', 'კორბისი'], ['ელიქვ', 'ელიქვისი'], ['ელიქუ', 'ელიქვისი'], ['ბისოპრ', 'ბისოპროლოლი']].forEach(([q, want]) => {
+    if (!names(q).includes(want)) issues.push(`${q}: ${names(q).join(', ')}`);
+  });
+  ['კა', 'as', 'მე', 'პარაცეტ', 'ვიტამინი'].forEach(q => {
+    const got = names(q);
+    if (!got.length || got.length > 6 || new Set(got).size !== got.length) issues.push(`${q}: ${got.join(', ')}`);
+  });
+  if (names('ჟჟჟჟჟჟ').length) issues.push('Offers for nonsense');
+});
+
+addCase(179, 'v0.65 rows of №34: the text stays the record, old records open as rows', () => baseHealthy(60, 'male', 80, 175, 'P179'), (s, t, r, sum, issues) => {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  s.officialAnswers.q34 = 'yes';
+  s.texts.q34 = 'კარდიომაგნილი 75მგ, მეტფორმინი 500 მგ დილით; ოზემპიკი, კონკორი 2,5 მგ, მაგნე B6';
+  if (!same(api.medRows(), [{ name: 'კარდიომაგნილი', dose: '75მგ' }, { name: 'მეტფორმინი', dose: '500 მგ დილით' }, { name: 'ოზემპიკი', dose: '' }, { name: 'კონკორი', dose: '2,5 მგ' }, { name: 'მაგნე B6', dose: '' }])) issues.push('Old text: ' + JSON.stringify(api.medRows()));
+  if (!same(api.parseQ34Meds(), ['კარდიომაგნილი 75მგ', 'მეტფორმინი 500 მგ დილით', 'ოზემპიკი', 'კონკორი 2,5 მგ', 'მაგნე B6'])) issues.push('Buttons: ' + api.parseQ34Meds().join(' | '));
+  const hash = api.computePayloadHash(s);
+  api.medRows();
+  if (api.computePayloadHash(s) !== hash || s.medRows.length) issues.push('Reading the rows changed the record');
+  api.setMedRows([{ name: 'კონკორი', dose: '2,5 მგ' }, { name: '', dose: '' }, { name: 'ახალი, წამალი', dose: '' }]);
+  if (s.texts.q34 !== 'კონკორი 2,5 მგ, ახალი წამალი' || !same(api.medRows(), [{ name: 'კონკორი', dose: '2,5 მგ' }, { name: 'ახალი წამალი', dose: '' }])) issues.push('Rows to text: ' + s.texts.q34);
+  // A row whose name ends with a number keeps its division after a reload
+  api.setMedRows([{ name: 'რაღაც 5 მგ', dose: 'დილით' }]);
+  const back = api.sanitizeV3State(JSON.parse(JSON.stringify(s)));
+  if (!same(back.medRows, [{ name: 'რაღაც 5 მგ', dose: 'დილით' }])) issues.push('Reload: ' + JSON.stringify(back.medRows));
+  if (api.sanitizeV3State({ ...JSON.parse(JSON.stringify(s)), medRows: 'x' }).medRows.length || api.sanitizeV3State({ ...JSON.parse(JSON.stringify(s)), medRows: [null, { name: 5, dose: {} }] }).medRows.length > 1) issues.push('Damaged rows are kept');
+  // Panel: another medicine is named with its substance; A9 knows a registered blood thinner
+  api.setMedRows([{ name: 'ასმადა', dose: '75 მგ' }, { name: 'ამოქსიცილინი', dose: '500 მგ' }, { name: 'რაღაცუცი', dose: '' }]);
+  const panel = api.renderClinicianDashboard();
+  if (!panel.includes('სხვა წამლები:') || !/ჯგუფი ვერ ამოიცნო:<\/span> რაღაცუცი</.test(panel)) issues.push('Panel: other or unknown medicines');
+  if (!api.buildPlainTextReport().includes('სხვა წამლები: ამოქსიცილინი 500 მგ') || (api.buildPrintArea('full'), !els.printArea.innerHTML.includes('სხვა წამლები:'))) issues.push('Report or annex: other medicines');
+  s.modernAnswers.m9_anticoag = 'no';
+  if (!api.buildClinicianSummary().immediate.some(x => x.includes('№34') && x.includes('ასმადა'))) issues.push('A9 "no" against ასმადა is not noticed');
+  s.modernAnswers.m9_anticoag = 'yes'; s.modernChips.m9_anticoag = ['aspirin'];
+  if (api.buildClinicianSummary().immediate.some(x => x.includes('№34') && x.includes('ასმადა'))) issues.push('ასმადა is asked about although aspirin is ticked');
+  s.officialAnswers.q34 = 'no';
+  api.clearDependentData('official', 'q34', 'no');
+  if (s.texts.q34 || s.medRows.length) issues.push('Rows stay after "no"');
 });
 
 let passed = 0;

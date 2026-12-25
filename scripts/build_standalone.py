@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Rebuild app/todua_preop_questionnaire_standalone.html from source HTML + local assets.
 
-Includes automated v0.63 offline/accessibility/icon/CSS verification checks.
+Includes automated v0.65 offline/accessibility/icon/CSS verification checks.
 """
 import base64
+import json
 import io
 import re
 import sys
@@ -120,6 +121,14 @@ def inline_asset(match):
     return f'{prefix}data:image/jpeg;base64,{b64}{suffix}'
 
 
+def inline_meds(text):
+    # The list of registered medicines (scripts/make_meds.py) becomes a text constant of the script
+    meds = (ROOT / 'app' / 'assets' / 'meds_ge.tsv').read_text(encoding='utf-8').strip()
+    if '</' in meds or "'__MEDS_GE__'" not in text:
+        raise SystemExit('BUILD VERIFICATION FAILED: the list of medicines cannot be embedded')
+    return text.replace("'__MEDS_GE__'", json.dumps(meds, ensure_ascii=False))
+
+
 def inline_font(match):
     b64 = base64.b64encode((ROOT / 'app' / match.group(1)).read_bytes()).decode('ascii')
     return f'url("data:font/woff2;base64,{b64}")'
@@ -128,5 +137,6 @@ def inline_font(match):
 run_offline_and_integrity_checks(html)
 built = re.sub(r'''(src=["'])(assets/[^"']+)(["'])''', inline_asset, html)
 built = re.sub(r'url\("(assets/fonts/[^"]+)"\)', inline_font, built)
+built = inline_meds(built)
 OUT.write_text(built, encoding='utf-8', newline='\n')
 print(f'Built {OUT.name} ({round(OUT.stat().st_size / 1024, 1)} KB)')

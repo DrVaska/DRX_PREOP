@@ -701,6 +701,87 @@ for (const engine of engines) {
       await own.close();
     }
 
+    // №34: a row for each medicine, offers from the second letter (v0.65)
+    {
+      const own = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, locale: 'ka-GE' });
+      const p = await own.newPage();
+      p.setDefaultTimeout(15000);
+      p.on('pageerror', e => problems.push('JS error (medicines): ' + e.message));
+      await p.goto(url);
+      const show = text => p.evaluate(x => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); Object.assign(s, { step: 4, medRows: [] }); s.officialAnswers.q34 = 'yes'; s.texts.q34 = x; a.setState(s); }, text);
+      const text = () => p.evaluate(() => window.__TODUA_PREOP_V3__.getState().texts.q34);
+      const name = n => p.locator('.med-name').nth(n);
+      const focused = loc => loc.evaluate(e => e === document.activeElement);
+      const offers = () => p.locator('.med-opt-name').allInnerTexts();
+      await show('');
+      await name(0).click();
+      await p.keyboard.type('კ');
+      check('one letter: no offers yet', (await offers()).length === 0);
+      await p.keyboard.type('ონკ');
+      check('offers for the first letters', (await offers()).includes('კონკორი') && (await offers()).length <= 6, await offers());
+      await p.locator('.med-option', { hasText: 'კონკორი' }).first().click();
+      check('a chosen medicine: the cursor goes to the dose', await focused(p.locator('.med-dose').first()) && (await offers()).length === 0);
+      await p.keyboard.type('2,5 მგ');
+      await p.keyboard.press('Enter');
+      check('next row', await focused(name(1)));
+      await p.keyboard.type('კარდიოასპ');
+      await p.keyboard.press('ArrowDown');
+      check('the offer under the arrow is announced', await p.locator('#medOption0').getAttribute('aria-selected') === 'true' && await name(1).getAttribute('aria-activedescendant') === 'medOption0');
+      await p.keyboard.press('Enter');
+      check('chosen by the keyboard', await text() === 'კონკორი 2,5 მგ, ასპირინი კარდიო', await text());
+      await name(2).click();
+      await p.keyboard.type('უცნობი, მეტფორმინი 500 მგ,');
+      check('commas divide the list', await text() === 'კონკორი 2,5 მგ, ასპირინი კარდიო, უცნობი, მეტფორმინი 500 მგ' && await p.locator('.med-row').count() === 5 && await p.locator('.med-dose').nth(3).inputValue() === '500 მგ', await text());
+      await p.locator('.med-x').nth(2).click();
+      check('a row is removed', await text() === 'კონკორი 2,5 მგ, ასპირინი კარდიო, მეტფორმინი 500 მგ', await text());
+      // Leaving the name: the dose goes to its own field, the offers close, and the press that closed them still counts
+      await name(3).click();
+      await p.keyboard.type('კარვედი 6,25 მგ');
+      await name(4).click();
+      check('the dose moves to its field', await name(3).inputValue() === 'კარვედი' && await p.locator('.med-dose').nth(3).inputValue() === '6,25 მგ');
+      await p.keyboard.type('კარ');
+      await p.locator('.med-x').nth(3).click();
+      check('the offers close when the cursor leaves', (await offers()).length === 0 && await p.locator('.med-row').count() === 5);
+      await p.setViewportSize({ width: 375, height: 1000 }); // the offers and the next question are both in view
+      await name(3).click();
+      await p.keyboard.press('End');
+      await p.keyboard.type('დ');
+      check('offers for the next letter', (await offers()).length > 0);
+      const below = p.locator('#card_m_allergy_extra button').first();
+      const spot = await below.boundingBox();
+      await p.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+      check('a press below the offers is not lost', (await offers()).length === 0 && await p.evaluate(() => Boolean(window.__TODUA_PREOP_V3__.getState().modernAnswers.m_allergy_extra)));
+      await p.setViewportSize({ width: 375, height: 667 });
+      // Another record drawn while the cursor is in a name does not get these rows
+      await name(0).click();
+      await show('');
+      check('rows do not pass to another record', await text() === '' && await p.locator('.med-row').count() === 1, await text());
+      await show('კონკორი 2,5 მგ, ასპირინი კარდიო, მეტფორმინი 500 მგ');
+      await p.reload();
+      check('rows after a reload', await p.locator('.med-row').count() === 4 && await name(1).inputValue() === 'ასპირინი კარდიო');
+      // The offers are not hidden behind the bottom bar, with any text size
+      for (const [width, height] of [[320, 568], [375, 667], [1366, 700]]) {
+        await p.setViewportSize({ width, height });
+        for (let i = 0; i < 4; i++) if (await p.isEnabled('#btnZoomOut')) await p.click('#btnZoomOut');
+        for (let size = 1; size <= 5; size++) {
+          if (size > 1) await p.click('#btnZoomIn');
+          await show('კონკორი 5 მგ, ასპირინი კარდიო');
+          await name(2).click();
+          await p.keyboard.type('კარ');
+          const seen = await p.evaluate(() => {
+            const box = document.getElementById('medOptions').getBoundingClientRect();
+            const input = document.activeElement.getBoundingClientRect();
+            const top = document.getElementById('appHeader').getBoundingClientRect().bottom;
+            const floor = document.getElementById('patientFooter').getBoundingClientRect().top;
+            const first = document.querySelector('.med-option').getBoundingClientRect();
+            return { name: input.top >= top - 1, first: first.bottom <= floor + 1, all: box.bottom <= floor + 1 || input.top - top < 12, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+          });
+          check(`offers in view: ${width} px, text size ${size}`, seen.name && seen.first && seen.all && seen.wide <= 0, seen);
+        }
+      }
+      await own.close();
+    }
+
     // Russian and English: nothing in Georgian for the patient, the header fits, the code and the reload keep the language
     for (const lang of ['ru', 'en']) {
       const own = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, locale: 'ka-GE' });

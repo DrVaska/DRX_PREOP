@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.63)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.65)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.63` (`schemaVersion: 3`, 175/175 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.65` (`schemaVersion: 3`, 179/179 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -54,6 +54,9 @@
      - **One format for times (owner's decision):** "შეწყდეს 24 სთ-ით ადრე". Hours up to 96, days from 5 on, never weeks or "last dose on day 2". `text` is a list of lines: the usual case first, then "condition: შეწყდეს 72 სთ-ით ადრე". Drugs with different times are separate groups, so each shows only its own. Test 172 checks this.
      - **GLP-1 (owner's wording):** weekly forms "განიხილეთ შეჩერება 7 დღით ადრე"; daily forms are left out on the morning; every form: 24 h of liquids only and a gastric ultrasound. Source: multisociety guidance 2024 (ASA, AGA, ASMBS, ISPCOP, SAGES), doi 10.1007/s00464-024-11263-2.
      - `recognizeMeds()` reads the whole №34 text; close Georgian consonants (ქ/კ/ყ, თ/ტ, ფ/პ, წ/ც, ჭ/ჩ) count as one letter. Nothing the patient wrote is dropped: unknown names are listed in one line. A new name must match only its own group; test 172 compares the whole dictionary with itself.
+     - **Registered medicines (`v0.65`):** `app/assets/meds_ge.tsv`, one line for each substance: groups, substance in Latin and Georgian, then the names. Never edit it by hand: `scripts/make_meds.py` makes it from the national register's Excel files (how to download them is written at the top of the script; the files themselves stay out of the repository). The group comes from the active substance and the form, not from the sound of the name. To correct a group change `GROUPS`, an everyday name goes to `ALIASES`, a medicine the register lacks to `EXTRA`. The build puts the list into `MEDS_RAW`.
+     - `recognizeMeds()`: a whole registered name decides its groups. `MED_GUIDE` / `MED_COMBOS` answer for everything else, and also when the register knows no group or fewer groups than they do. `soundKey()` gives one spelling for Georgian, Latin and Cyrillic; if two medicines of different groups sound the same, nothing is guessed.
+     - **№34 rows:** `state.texts.q34` is still the only record (hash, prints, reports). `state.medRows` only remembers how it is divided into name and dose and is ignored when it does not match the text (`medRows()`); write with `setMedRows()`. `bindMedList()` works on the rows in place, without `render()`, so that the phone's keyboard stays open. Leaving a name field must never write old rows into the state: drawing another record also takes the cursor away (the browser smoke test checks this).
      - `suggestedTests()` lists tests only with a reason from the answers. It adds no input fields and changes no score.
    - **Recent stroke (`v0.62`):** the A4 chip `stroke_recent` counts as a stroke in every score; use `strokeReported()`, not the chip.
    - **Exact clinical formula guardrails:**
@@ -63,7 +66,7 @@
      - **Calendar row:** RCRI ≥ 2, ARISCAT ≥ 45, Caprini ≥ 5, CFS ≥ 5, Mini-Cog ≤ 2 and DASI ≤ 34 are named in the row and make it at least yellow. By themselves they do not make it red (owner's decision: Caprini ≥ 5 is too common).
      - **`A6` chips:** `copd` is COPD only; `inhaler` is separate, opens ARISCAT and gives no points.
      - **Open cards:** a trigger-driven card is shown if it has a reason, was opened by hand, or holds data entered by the clinician. `manualScales[key]`: `true` = opened with "+", `false` = closed with ✕, absent = automatic.
-     - **RCRI:** Epilepsy ≠ CVA/TIA; GLP-1/SGLT-2 ≠ insulin; patient symptoms (e.g. chest pain) trigger RCRI but require clinician confirmation of IHD/HF/Cr>2.
+     - **RCRI:** Epilepsy ≠ CVA/TIA; GLP-1/SGLT-2 ≠ insulin; patient symptoms (e.g. chest pain) trigger RCRI but require clinician confirmation of IHD/HF/Cr>2. A stent or ICD in A2 counts as IHD (`ihdReported()`, owner's rule, `v0.64`); the clinician's no replaces it. Pacemaker and valve do not count.
      - **Apfel PONV:** Difficult intubation does NOT add a point; PONV + motion sickness combined = max `+1`.
      - **Caprini / VTE:** `q43` bleeding ≠ thrombophilia (`+3`); `Port-a-Cath` alone ≠ active cancer (`+2`).
      - **STOP-Bang:** Requires all 8 items including clinician neck circumference (`>40 cm`) to mark `complete`. `stopBangRisk()`: 5–8 = high; 3–4 = high with ≥ 2 STOP items plus male sex, BMI > 35 or neck > 40 cm (Chung 2014, 2016), otherwise moderate. CPAP ticked by the patient = "OSA უკვე დადგენილია", never "low", unless the clinician answers "no" to apnea / CPAP.
@@ -115,11 +118,13 @@ todua_preop_handoff/
 │       ├── fasting_8h_heavy.jpg                # ≥8h khinkali & mtsvadi
 │       ├── fasting_6h_light.jpg                # ≥6h toast, oatmeal, milk
 │       ├── fasting_2h_clear.jpg                # ≥2h clear water & clear tea
-│       └── fasting_meds.jpg                    # Daily meds + small sip of water
+│       ├── fasting_meds.jpg                    # Daily meds + small sip of water
+│       └── meds_ge.tsv                         # Medicines registered in Georgia (made by make_meds.py)
 ├── docs/
 │   ├── Todua_Preop_Gemini_Brief_KA.md          # Clinical & technical audit brief
 │   └── official_form_iv_300_7a_reference.pdf   # Depersonalized Form IV-300-7/a reference PDF
 ├── scripts/
+│   ├── make_meds.py                            # National register (Excel) → app/assets/meds_ge.tsv
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/

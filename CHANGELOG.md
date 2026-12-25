@@ -1,5 +1,22 @@
 # Changelog
 
+## `v0.65` (2026-12-25) — Medicines Registered in Georgia, Suggestions While Typing
+
+- **№34 for the patient:** a row for each medicine: name, dose, remove. From the second letter up to 6 names are offered, each with its active substance. Close letters (თ/ტ, ქ/კ), Georgian typed in Latin letters, Russian, and one wrong letter are understood. In Russian and English the names are in Latin letters. A name that is not in the list stays as it was written. A list written with commas is divided into rows by itself.
+- **The list:** 3345 names of medicines: those registered in Georgia (national register, pharmacy.moh.gov.ge, December 2026) and about 80 known names that the register no longer holds or never had (Ozempic, Mounjaro, Lozap). Built by `scripts/make_meds.py`. Medicines used only in hospital are left out. The list is inside the one file (+220 KB) and works offline.
+- **For the clinician:** local names now fall into their groups ("კარდიოასპირინი", "ასმადა", "კლოპიდ-ასი", "კორბისი"). Registered medicines without advice in the standard are in a new line, "სხვა წამლები", with the active substance; "ჯგუფი ვერ ამოიცნო" is left for names that are really unknown. The comparison of №34 with A9 and A10 knows the registered names too.
+- "მედროლგინი" (ketorolac) was taken for a steroid because of its name; now the whole registered name decides.
+- "2,5 მგ" is no longer divided at the comma.
+- The record itself did not change: the text of №34 is the same as before, so the official form, its print, the EMR text and earlier signatures are unchanged.
+- **QA:** simulation suite **179/179**; the browser smoke test types, chooses and removes medicines and checks that the offers are not hidden at any text size, that a press below them is not lost, and that the rows never pass to another patient's record.
+
+## `v0.64` (2026-12-25) — Stent or Defibrillator Counts as Ischemic Heart Disease
+
+- **RCRI:** a coronary stent or a defibrillator ticked in A2 now counts as ischemic heart disease, and "დიახ" is already chosen on the card. The clinician can change it to "არა". A pacemaker or a valve alone does not count.
+- A stroke or insulin reported by the patient was already counted; now "დიახ" is shown as chosen there too.
+- **A6:** the button "სახლის ჟანგბადი" was easy to misread; it is now "სახლში ვიყენებ ჟანგბადს" (Russian likewise).
+- **QA:** simulation suite **176/176**.
+
 ## `v0.63` (2026-12-25) — DrX Sign Without a Background, the Author's Line in One Place
 
 - The DrX sign stands directly on the navy header, without the black square; its red is a little lighter there so that it is seen. The same in the clinician's bars and in the saved picture. On the printed patient sheet the sign is navy and red on white.
