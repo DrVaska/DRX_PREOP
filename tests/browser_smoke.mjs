@@ -629,8 +629,19 @@ for (const engine of engines) {
         check(`${lang}: header buttons are alike at ${width} px`, looks.heights.length === 1 && looks.heights[0] <= 30 && looks.frames.length === 1 && looks.text.length === 1, looks);
       }
       await p.setViewportSize({ width: 390, height: 844 });
-      for (let step = 1; step <= 5; step++) {
+      for (let step = 0; step <= 5; step++) {
         await show({ step, officialAnswers: {}, modernAnswers: {} });
+        // The author's line ends the page: whole, just above the buttons, in the same place on every step
+        const gap = await p.evaluate(async () => {
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          window.scrollTo(0, document.documentElement.scrollHeight);
+          await new Promise(r => requestAnimationFrame(r));
+          const y = document.getElementById('patientFooter').getBoundingClientRect().top - document.getElementById('brandAttribution').getBoundingClientRect().bottom;
+          window.scrollTo(0, 0);
+          return Math.round(y);
+        });
+        check(`${lang} step ${step + 1}: the author's line stands above the buttons`, Math.abs(gap - 14) <= 1, gap);
+        if (!step) continue;
         const sizes = await p.evaluate(() => [...new Set([...document.querySelectorAll('[data-yn-val="yes"], [data-yn-val="no"]')].filter(e => e.offsetWidth && !e.closest('.q-row-below')).map(e => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; }))]);
         check(`${lang} step ${step + 1}: yes/no buttons are 54×32`, sizes.join() === '54x32', sizes);
       }

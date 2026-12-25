@@ -1,5 +1,12 @@
 # Changelog
 
+## `v0.63` (2026-12-25) — DrX Sign Without a Background, the Author's Line in One Place
+
+- The DrX sign stands directly on the navy header, without the black square; its red is a little lighter there so that it is seen. The same in the clinician's bars and in the saved picture. On the printed patient sheet the sign is navy and red on white.
+- The author's line is smaller, without the rule above it, and always ends just above the bottom buttons. Before, when the buttons took two rows, they covered it.
+- On phones the bottom buttons have slightly smaller side margins, so they fit in one row more often.
+- Questions, texts, scores and the official form are unchanged.
+
 ## `v0.62` (2026-12-25) — Medicines Before Surgery and the Tests a Patient Needs
 
 - **Clinician panel, medicines:** under №34 each medicine now stands in its group with what the standard advises: stop earlier, skip on the morning of surgery, continue, or the clinician decides. Georgian, Russian and Latin names, combined pills under each of their groups, unknown names in one line. Groups ticked in A9 and A10 are added. No doses. Every time has one format, "შეწყდეს 24 სთ-ით ადრე" (hours up to 96, days from 5 on); an exception stands on its own line. GLP-1: consider holding the weekly forms 7 days before, 24 h of liquids only, gastric ultrasound.
