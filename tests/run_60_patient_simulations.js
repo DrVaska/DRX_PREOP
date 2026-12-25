@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 170-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.59
+ * 171-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.60
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -19,7 +19,7 @@ const els = {};
 const makeEl = (id) => ({
   id, value: '', textContent: '', innerHTML: '', checked: false, disabled: false,
   style: {}, classList: { add(){}, remove(){}, toggle(){} },
-  getAttribute(){ return ''; },
+  getAttribute(){ return ''; }, setAttribute(){},
   getBoundingClientRect(){ return { width: 320, height: 144, left: 0, top: 0 }; },
   getContext(){ return { scale(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){}, clearRect(){}, drawImage(){} }; },
   toDataURL(){ return 'data:image/png;base64,AAA'; },
@@ -42,6 +42,7 @@ const sandbox = {
   URL: { createObjectURL: () => 'blob:1', revokeObjectURL(){} },
   Blob: class {},
   Image: class {},
+  Path2D: class { constructor(d) { this.d = d; } },
   URLSearchParams,
   setTimeout: () => 0,
   clearTimeout: () => {},
@@ -534,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.59') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.60') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -826,7 +827,7 @@ addCase(102, 'v0.35 completed scales emit level + non-prescriptive rec; incomple
   });
 });
 
-addCase(103, 'v0.35/v0.39 clinician dashboard renders metrics strip, DrX #F6F6F6 vent strip, risk grid & icon alerts', () => {
+addCase(103, 'v0.35/v0.39 clinician dashboard renders metrics strip, vent strip, risk grid & icon alerts', () => {
   const s = baseHealthy(66, 'female', 82, 162, 'P103');
   s.officialAnswers.q31 = 'yes'; s.texts.q31 = 'პენიცილინი';
   s.modernAnswers.m3_vte = 'unknown';
@@ -834,7 +835,7 @@ addCase(103, 'v0.35/v0.39 clinician dashboard renders metrics strip, DrX #F6F6F6
 }, (s, t, r, sum, issues) => {
   const dHtml = api.renderClinicianDashboard();
   if (!dHtml.includes('id="clinCoreMetrics"') || !dHtml.includes('ფუნქციური METs')) issues.push('Core metrics strip missing');
-  if (!dHtml.includes('id="clinVentStrip"') || !dHtml.includes('bg-[#F6F6F6]') || !dHtml.includes('border-[#E0E0E0]') || !dHtml.includes('data-lucide="wind"')) issues.push('DrX #F6F6F6 ventilation strip missing');
+  if (!dHtml.includes('id="clinVentStrip"') || !dHtml.includes('class="strip grid') || !dHtml.includes('data-lucide="wind"')) issues.push('Ventilation strip missing');
   if (!dHtml.includes('id="clinRiskGrid"')) issues.push('3-column risk summary grid missing');
   if (!dHtml.includes('data-lucide="alert-octagon"') || !dHtml.includes('data-lucide="alert-triangle"')) issues.push('Icon-badged Group 1/2 alert cards missing');
 });
@@ -847,17 +848,15 @@ addCase(104, 'v0.35 patient Step 0, Step 5 & Step 6 visual upgrades stay calm & 
   if (!s0.includes('პაციენტის საყურადღებოდ') || !s0.includes('data-lucide="shield-alert"')) issues.push('Step 0 official legal notice missing');
   if (s0.includes('BMI') || s0.includes('სიმსუქნე') || s0.includes('bg-red-50')) issues.push('Step 0 shows BMI to the patient or uses alarming red');
   const s5young = api.renderQuestionStep(5);
-  if (!s5young.includes('border-dashed') || !s5young.includes('card_gyn_lactating') || !s5young.includes('border-teal-200')) {
-    issues.push('Step 5 missing dashed SNAQ, teal modern styling, or lactation for 32F');
+  if (!s5young.includes('border-dashed') || !s5young.includes('card_gyn_lactating') || /teal|emerald/.test(s5young)) {
+    issues.push('Step 5 missing dashed SNAQ or lactation for 32F, or the old green is back');
   }
   s.patient.age = '60';
   api.setState(s);
   const s5older = api.renderQuestionStep(5);
   if (s5older.includes('card_gyn_lactating')) issues.push('Lactation should be hidden for age > 52');
   const s6 = api.renderNpoStep();
-  ['border-red-200', 'border-amber-200', 'border-sky-200', 'border-teal-200', 'bg-[#F6F6F6]', 'data-lucide="clock"'].forEach(tok => {
-    if (!s6.includes(tok)) issues.push(`Fasting card missing ${tok}`);
-  });
+  if ((s6.match(/class="food-card"/g) || []).length !== 4 || (s6.match(/class="when">≥ /g) || []).length !== 3) issues.push('Step 8 needs 4 fasting rows, 3 of them with "≥"');
 });
 
 addCase(105, 'v0.35 full Annex print renders 3-column summary table with IBW/VT & recommendations', () => {
@@ -1080,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.59') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.60') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.59') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.60') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1125,7 +1124,7 @@ addCase(117, 'v0.38 auto-computes ASA (I/II/III), Apfel, STOP-Bang & OBESE (>=2)
 });
 
 // ==================== v0.39 DRX BRAND IDENTITY & ATTRIBUTION TESTS (118) ====================
-addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient buttons & footer attribution', () => {
+addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient buttons & footer attribution', () => {
   return baseHealthy(42, 'female', 64, 165, 'P118_brand');
 }, (s, t, r, sum, issues) => {
   const favMatch = html.match(/<link[^>]+rel="icon"[^>]+href="(data:image\/svg\+xml,[^"]+)"/i);
@@ -1135,8 +1134,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     if (!favDec.includes('#C8102E') || !favDec.includes('#111111')) issues.push('Favicon missing DrX #111111 / #C8102E colors');
   }
   const badgeMatch = html.match(/id="modeBadge"[\s\S]*?<\/span>/);
-  if (!badgeMatch || !badgeMatch[0].includes('M30 30 L60 60 L90 30') || !badgeMatch[0].includes('#C8102E')) {
-    issues.push('Header #modeBadge missing exact DrX SVG tile icon');
+  if (!badgeMatch || !badgeMatch[0].includes('id="drxMark"') || !badgeMatch[0].includes('M30 30 L60 60 L90 30') || !badgeMatch[0].includes('#C8102E')) {
+    issues.push('Header #modeBadge needs the exact DrX tile');
   }
   if (/modeBadge\.textContent\s*=/.test(html)) {
     issues.push('render() must NOT overwrite modeBadge.textContent and wipe DrX SVG');
@@ -1146,19 +1145,19 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.59')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.59"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.60')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.60"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
-  if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
-    issues.push('Patient .yn-btn[data-active="yes"] must use calm #111111 (not red)');
+  if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
+    issues.push('Patient .yn-btn[data-active="yes"] must use calm navy (not red)');
   }
   api.buildPrintArea('official');
   if (els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili')) {
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.59')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.60')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2067,7 +2066,7 @@ addCase(163, 'v0.56 a second tap takes an answer back, "fill in again" keeps the
   Object.assign(st().patient, { personalId: '01001000163', visitDate: '2027-01-15', visitTime: '09:30' });
   st().texts.q3 = 'ტექსტი'; st().modernChips.a9 = ['x']; st().clinician.asaOverride = '2';
   const before = JSON.parse(JSON.stringify(st()));
-  if (!els.stepContainer.innerHTML.includes('წარმატებით შეივსო')) issues.push('The final screen is expected here');
+  if (!els.stepContainer.innerHTML.includes('btnBackToEdit')) issues.push('The final screen is expected here');
   api.restartAnswers();
   const now = JSON.parse(JSON.stringify(st())), blank = JSON.parse(JSON.stringify(api.defaultState()));
   ['officialAnswers', 'snaqAnswers', 'dasiAnswers', 'dasiStatus', 'modernAnswers', 'modernChips', 'texts', 'gyn', 'signature', 'step', 'patientCompleted'].forEach(k => {
@@ -2391,7 +2390,7 @@ addCase(170, 'v0.59 patient texts in the chosen language: open items, bold words
   return s;
 }, (s, t, r, sum, issues) => {
   const georgian = /[ა-ჰ]/;
-  const listOf = html => (html.match(/<div class="text-amber-800">([^<]*)</) || [])[1] || '';
+  const listOf = html => (html.match(/<div class="open-list">([^<]*)</) || [])[1] || '';
   const shown = {};
   ['ka', 'ru', 'en'].forEach(lang => {
     api.setLang(lang);
@@ -2405,7 +2404,7 @@ addCase(170, 'v0.59 patient texts in the chosen language: open items, bold words
     let font = '';
     const pen = new Proxy({ measureText: w => ({ width: w.length * 20 }), fillText: w => drawn.push([w, font.startsWith('700')]) }, { get: (o, k) => o[k] || (() => {}), set: (o, k, v) => { if (k === 'font') font = v; return true; } });
     api.paintPrepPicture(pen, [1, 2, 3, 4]);
-    const intro = api.renderPrepRules().match(/<p class="text-sm text-slate-700">([\s\S]*?)<\/p>/)[1];
+    const intro = api.renderPrepRules().match(/<p class="prep-p">([\s\S]*?)<\/p>/)[1];
     const plain = intro.replace(/<strong>[\s\S]*?<\/strong>[.,]?/g, ' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean);
     const at = drawn.findIndex(([w]) => w === plain[0]);
     const bold = drawn.slice(at, at + intro.replace(/<[^>]+>/g, '').split(/\s+/).length).filter(([, b]) => b).map(([w]) => w);
@@ -2419,6 +2418,28 @@ addCase(170, 'v0.59 patient texts in the chosen language: open items, bold words
   api.OFFICIAL_ITEMS.filter(i => !i.textOnly).forEach(i => [ru, en].forEach(p => { if (!p.official[i.id].text.includes('?')) issues.push('No question mark: ' + p.official[i.id].text); }));
   Object.values(ru.snaq).concat(Object.values(en.snaq)).forEach(x => { if (!x.endsWith('?')) issues.push('No question mark: ' + x); });
   if (/plenty/.test(JSON.stringify(en.prep)) || /^Не /.test(ru.snaq.snaq1 + ru.snaq.snaq2)) issues.push('Old wording is back');
+});
+
+addCase(171, 'v0.60 look of the brochure: colours, capitals, signs, no question lost', () => baseHealthy(45, 'female', 65, 165, 'P171'), (s, t, r, sum, issues) => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  if (/[\u1C90-\u1CBF]/.test(html)) issues.push('Capitals must come from the font feature, not from other characters');
+  if (!css.includes('"case"')) issues.push('The font feature for capitals is missing');
+
+  // Every question of every step is there, and each answer group has a name and says what is chosen
+  const shown = [1, 2, 3, 4, 5].map(i => api.renderQuestionStep(i)).join('');
+  api.OFFICIAL_ITEMS.forEach(i => { if (!shown.includes(`id="card_${i.id}"`)) issues.push('Question lost: ' + i.id); });
+  api.MODERN_ITEMS.forEach(i => { if (!shown.includes(`id="card_${i.id}"`) && !api.renderDasiStep().includes(i.id)) issues.push('Question lost: ' + i.id); });
+  const groups = shown.match(/<div[^>]*class="yn-group[^>]*>/g) || [];
+  if (!groups.length || groups.some(g => !g.includes('role="group"') || !/aria-labelledby="[^"]+"/.test(g))) issues.push('An answer group without a name');
+  if ((shown.match(/data-yn-val="/g) || []).length !== (shown.match(/data-yn-val="[^>]*aria-pressed="(true|false)"|aria-pressed="(true|false)"[^>]*data-yn-val="/g) || []).length) issues.push('An answer does not say whether it is chosen');
+
+  // Yellow stands for the brochure on navy; for the doctor it would look like a risk
+  api.setState(Object.assign(api.getState(), { mode: 'clinician' }));
+  if (/--yellow|#FFC234/i.test(api.renderClinicianDashboard() + api.renderClinicianQueue())) issues.push('Brochure yellow in the clinician panel');
+  if (!api.renderClinicianDashboard().includes('#C8102E')) issues.push('DrX logo lost');
+  api.buildPrintArea('sheet');
+  if (!els.printArea.innerHTML.includes('#drxMark')) issues.push('The sheet has no DrX sign');
+  if (/clinicMark/.test(html)) issues.push('The clinic has not agreed to the use of its sign yet');
 });
 
 let passed = 0;

@@ -570,6 +570,89 @@ for (const engine of engines) {
       await own.close();
     }
 
+    // The look: one header, small buttons, colours that differ, short headings, no side scrolling (three languages)
+    for (const lang of ['ka', 'ru', 'en']) {
+      const own = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ka-GE' });
+      const p = await own.newPage();
+      p.setDefaultTimeout(15000);
+      p.on('pageerror', e => problems.push(`JS error (${lang}): ` + e.message));
+      await p.goto(`${url}?lang=${lang}`);
+      await p.evaluate(() => document.fonts.ready);
+      const show = change => p.evaluate(x => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); Object.assign(s, x); a.setState(s); }, change);
+      const name = await p.evaluate(() => [document.getElementById('p_fullName').getBoundingClientRect().bottom, document.getElementById('patientFooter').getBoundingClientRect().top]);
+      check(`${lang}: the name field is on the first screen of a phone`, name[0] <= name[1], name);
+      for (const width of [390, 768, 1366]) {
+        await p.setViewportSize({ width, height: 844 });
+        const looks = await p.evaluate(() => {
+          const seen = [...document.querySelectorAll('#appHeader .hdr-btn, #appHeader .zoom-ctl, #appHeader .lang-ctl, #appHeader .step-btn')].filter(e => e.offsetWidth);
+          const words = [...document.querySelectorAll('#appHeader .hdr-btn, #appHeader .zoom-btn, #appHeader .lang-btn, #appHeader .step-btn')].filter(e => e.offsetWidth);
+          const set = (list, f) => [...new Set(list.map(f))];
+          return { heights: set(seen, e => Math.round(e.getBoundingClientRect().height * 2) / 2), frames: set(seen.filter(e => !e.matches('.step-btn')), e => getComputedStyle(e).borderTopColor + getComputedStyle(e).borderTopWidth + Math.round(parseFloat(getComputedStyle(e).borderTopLeftRadius))), text: set(words, e => getComputedStyle(e).fontSize + getComputedStyle(e).fontWeight) };
+        });
+        check(`${lang}: header buttons are alike at ${width} px`, looks.heights.length === 1 && looks.heights[0] <= 30 && looks.frames.length === 1 && looks.text.length === 1, looks);
+      }
+      await p.setViewportSize({ width: 390, height: 844 });
+      for (let step = 1; step <= 5; step++) {
+        await show({ step, officialAnswers: {}, modernAnswers: {} });
+        const sizes = await p.evaluate(() => [...new Set([...document.querySelectorAll('[data-yn-val="yes"], [data-yn-val="no"]')].filter(e => e.offsetWidth && !e.closest('.q-row-below')).map(e => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; }))]);
+        check(`${lang} step ${step + 1}: yes/no buttons are 54×32`, sizes.join() === '54x32', sizes);
+      }
+      await show({ step: 1, officialAnswers: { q1: 'yes', q2: 'no' }, modernAnswers: { m1_mets: 'unknown' } });
+      const [yesNo, yesWhite, noWhite] = await p.evaluate(() => {
+        const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number).map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+        const fill = v => getComputedStyle(document.querySelector(`.yn-btn[data-active="${v}"]`)).backgroundColor;
+        return [ratio(fill('yes'), fill('no')), ratio(fill('yes'), 'rgb(255,255,255)'), ratio(fill('no'), 'rgb(255,255,255)')];
+      });
+      check(`${lang}: yes, no and an empty button differ by 3:1`, Math.min(yesNo, yesWhite, noWhite) >= 3, [yesNo, yesWhite, noWhite]);
+
+      // "Remaining" finds and marks an unanswered question of every kind
+      for (const [step, id] of [[1, 'card_q2'], [1, 'card_m1_mets'], [5, 'card_snaq1']]) {
+        const marked = await p.evaluate(async ([step, id]) => {
+          const a = window.__TODUA_PREOP_V3__, s = a.getState();
+          Object.assign(s, { step, officialAnswers: {}, modernAnswers: {} }); a.setState(s);
+          const e = document.getElementById(id);
+          if (!e) return 'no such question';
+          e.classList.add('missing-highlight');
+          const c = getComputedStyle(e);
+          return c.outlineStyle === 'solid' && parseFloat(c.outlineWidth) >= 2 && c.backgroundColor !== 'rgba(0, 0, 0, 0)' ? '' : c.outline;
+        }, [step, id]);
+        check(`${lang}: mark on ${id}`, marked === '', marked);
+      }
+
+      // Capitals: from the font, at most two lines on a small phone; no page is wider than the screen
+      const steps = [0, 1, 2, 3, 4, 5, 6, 7, 8, 'done'];
+      for (let size = 1; size <= 5; size++) {
+        if (size > 1) await p.click('#btnZoomIn');
+        for (const width of [320, 360, 390, 768, 1024, 1366, 1920]) {
+          await p.setViewportSize({ width, height: 844 });
+          await p.waitForTimeout(40);
+          const bad = await p.evaluate(([steps, caps]) => {
+            const a = window.__TODUA_PREOP_V3__, found = [];
+            steps.forEach(step => {
+              const s = a.getState();
+              Object.assign(s, { step: step === 'done' ? 8 : step, patientCompleted: step === 'done', officialAnswers: { q1: 'yes', q6: 'yes', q34: 'yes' } });
+              a.setState(s);
+              const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+              if (wide > 0) found.push(`step ${step}: ${wide} px too wide`);
+              if (caps) document.querySelectorAll('#stepContainer .caps').forEach(e => { if (e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight) > 2.6) found.push('long heading: ' + e.textContent.trim()); });
+            });
+            Object.assign(a.getState(), { patientCompleted: false });
+            return found;
+          }, [steps, size === 1 && width >= 360]);
+          check(`${lang}: ${width} px, text size ${size}`, bad.length === 0, bad.slice(0, 3));
+        }
+      }
+      if (lang === 'ka') {
+        await p.setViewportSize({ width: 1366, height: 844 });
+        for (let i = 0; i < 4; i++) await p.click('#btnZoomOut');
+        await show({ step: 8, patientCompleted: false });
+        const capitals = await p.evaluate(() => { const e = document.querySelector('#stepContainer .caps'), r = document.createRange(); r.selectNodeContents(e); const a = r.getBoundingClientRect().width; e.style.fontFeatureSettings = 'normal'; return [a, r.getBoundingClientRect().width]; });
+        check('capitals come from the font', Math.abs(capitals[0] - capitals[1]) > 2, capitals);
+      }
+      await own.close();
+    }
+
     // Russian and English: nothing in Georgian for the patient, the header fits, the code and the reload keep the language
     for (const lang of ['ru', 'en']) {
       const own = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, locale: 'ka-GE' });

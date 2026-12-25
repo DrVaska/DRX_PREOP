@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.59)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.60)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.59` (`schemaVersion: 3`, 170/170 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.60` (`schemaVersion: 3`, 171/171 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -23,7 +23,11 @@
    - **Depersonalized Reference PDF:** `docs/official_form_iv_300_7a_reference.pdf` has had patient name, 11-digit personal ID, visit timestamp, and internal record ID metadata redacted. **Never hardcode real patient PII** into code, tests, or demo mode.
 
 2. **Patient UX Rules:**
-   - **Neutral calm styling in Patient Mode:** Selected `დიახ`/`არა` buttons use calm DrX charcoal/slate (`#111111`/`#52525b`, never alarming red).
+   - **Neutral calm styling in Patient Mode:** Selected `დიახ` is dark navy, `არა` a lighter blue, `არ ვიცი` pale blue with a thick navy frame (at least 3:1 between them), never alarming red.
+   - **Look (`v0.60`, taken from the clinic's printed brochure; owner's decisions):** all colours are variables in `:root`; do not write raw colours in the markup. Yellow (`--yellow`) only on navy and never in the clinician panel, where it would read as "moderate risk". Red (`#C8102E`) only for risk, delete, a wrong PIN and the DrX logo. Questions are rows on one white sheet (`.sheet`, `.q-item`, `.q-num`) with no box around each; a dotted line only between sections (`.sec`). The navy band (`renderCover()`) is on step 1, step 8, the final screen and `#prep` only.
+   - **Capitals (Mtavruli):** class `.caps`, weight 700, short headings only, never questions or buttons. The letters come from the font feature `case`, so the text in the HTML stays in ordinary letters; do not type U+1C90–1CBF characters.
+   - **Header buttons (owner's request):** one height (1.85em), one frame, one text size (13px) for the language, text size, doctor, new patient and step buttons. No button may be larger than in `v0.59`.
+   - **Signs (owner's choice, for now):** DrX everywhere (`#drxMark` in the header, reused by the patient's sheet; `paintPrepPicture()` draws the same tile). The clinic's sunburst will replace it on patient pages once the clinic agrees. Until then it stays out of this public repository: the traced shape is only on the owner's computer, in `clinic_sign.svg`, which git ignores.
    - **Compact `32px` Yes/No buttons beside the question** (`min-height: 2rem`; owner's choice, do not enlarge), zero scroll-jump on tap (`render(false)`). Rows use `.q-row` / `.q-text` / `.yn-group`. Questions with a third answer (`"არ ვიცი"` / `"ვერ ვცდი"`) use `.q-row-below`: buttons below the text. With enlarged text the buttons may also drop below when there is no room.
    - **Font (owner's choice, `v0.52`):** FiraGO, licence SIL OFL 1.1, cut down to the needed characters and named "Preop Sans" because "Fira" is a reserved name. Files: `app/assets/fonts/` (weights 400–700, 24 KB each); the build puts them inside the standalone file, never load a font from the internet. If a new symbol looks different from the text around it, add it to `UNICODES` in `scripts/make_font.py` and run the script. `☐ ☑ ✓ ✕` are not in FiraGO and use the device font.
    - **Text size buttons `ა−` / `ა+`** (`TEXT_SCALES`, `applyTextScale()`) change the root font size. Therefore: write sizes in `rem`, never in `px`; never use `@media (min-width: …)` for layout, use `sm:` classes, which follow the `.w-sm` class on `<html>` (screen width divided by the text size). Header and footer sizes are in `em` inside `.bar`.
@@ -76,7 +80,7 @@
 ## 2. Current State (v0.38 — Auto-Scoring + 100% Offline Pilot + GitHub Pages)
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
-- **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~880 KB):**
+- **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~890 KB):**
   - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal → Pre-Sign Review, incomplete-form modal & Signature → Preparation rules with the 8–6–2 fasting card) + Calm Completion Screen (no red flags shown to patient).
   - **Clinician Mode (PIN `1234`):** 4-Group Summary + `"კოპირება EMR-ში"` plain-text report:
     1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A10`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).

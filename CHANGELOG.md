@@ -1,5 +1,17 @@
 # Changelog
 
+## `v0.60` (2026-12-25) — The Look of the Clinic's Brochure
+
+- **Patient pages:** navy header with the DrX sign, the current step in yellow. Questions are rows on one white sheet with no box around each: the number on the left, a thin line between questions, a dotted line between sections. Short headings in Mtavruli capitals.
+- **Header buttons:** language, text size, doctor, new patient and steps now have one height, one frame and one text size.
+- **Answers:** "დიახ" dark navy, "არა" lighter blue, "არ ვიცი" pale blue with a thick navy frame, so they can be told apart at a glance. The buttons are the same size as before, the words on them are 13 px instead of 12.
+- **Step 1:** the name field is on the first screen of a phone; the visit date and time moved to the end of the same page.
+- **Step 7** has the signature in a navy frame, **step 8**, the rules page, the saved picture, the final screen and the patient's sheet follow the brochure.
+- **Clinician panel:** navy instead of black, quieter frames. Risk colours are unchanged.
+- **Accessibility:** answers tell a screen reader what is chosen and for which question; the chosen answer stays visible in the high contrast mode of Windows.
+- At the normal text size no button is larger; at the largest size "შეინახეთ სურათად" is wider on a tablet. The questions, scores, signatures and the official form and annex prints are unchanged.
+- **QA:** simulation suite **171/171**; the browser smoke test now also checks the header, button sizes, colours, headings and side scrolling in three languages and five text sizes.
+
 ## `v0.59` (2026-12-25) — Fixes for the Russian and English Versions
 
 - **Header on phones:** with large text the new language buttons pushed "ახალი პაციენტი" off the screen in all three languages. They now hide when there is no room; the full language names on the first page and on the rules page stay. They no longer show in the clinician panel.

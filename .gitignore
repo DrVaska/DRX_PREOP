@@ -29,3 +29,6 @@ yarn-error.log*
 todua_preop_*.json
 *.patient.json
 exports/
+
+# The clinic's sign: not public until the clinic agrees
+clinic_sign.svg

@@ -24,8 +24,9 @@ UNICODES = ('U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DC,U+0400-04F
 OUT.mkdir(parents=True, exist_ok=True)
 for style, weight in WEIGHTS.items():
     target = OUT / f'preop-sans-{weight}.woff2'
+    # "case" draws Georgian headings in Mtavruli capitals (.caps in the app) while the text itself stays in ordinary letters
     subset.main([str(Path(sys.argv[1]) / f'FiraGO-{style}.woff2'), f'--unicodes={UNICODES}', '--flavor=woff2',
-                 '--name-IDs=*', f'--output-file={target}'])
+                 '--name-IDs=*', f'--output-file={target}', *(['--layout-features+=case'] if weight == 700 else [])])
     font = TTFont(target)
     names = {1: f'Preop Sans {style}', 3: f'Preop Sans {style} (from FiraGO 1.001)', 4: f'Preop Sans {style}',
              6: f'PreopSans-{style}', 16: 'Preop Sans', 17: style}
