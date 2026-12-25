@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.62` (2026-12-25) — Medicines Before Surgery and the Tests a Patient Needs
+
+- **Clinician panel, medicines:** under №34 each medicine now stands in its group with what the standard advises: stop earlier, skip on the morning of surgery, continue, or the clinician decides. Georgian, Russian and Latin names, combined pills under each of their groups, unknown names in one line. Groups ticked in A9 and A10 are added. No doses. Every time has one format, "შეწყდეს 24 სთ-ით ადრე" (hours up to 96, days from 5 on); an exception stands on its own line. GLP-1: consider holding the weekly forms 7 days before, 24 h of liquids only, gastric ultrasound.
+- **Clinician panel, tests:** a short list for this patient, each test with its reason from the answers. When there is no reason, it says so.
+- Both lists are also in the EMR text and in the annex print. The patient does not see them.
+- **A11** now asks about complications of anesthesia in blood relatives too. **A4** has a new chip for a stroke or TIA in the last 3 months: it counts as any stroke in the scores and gives the clinician one line. **A13** is a new question: anemia or an earlier blood transfusion.
+- **№34** has a hint to list over-the-counter medicines, vitamins, hormones and herbal products. The preparation rules have one new item: stop herbal products and supplements 1 week before.
+- All new patient texts are in Georgian, Russian and English. The official form and its print, the scores and earlier signatures are unchanged.
+- **Sources:** UpToDate "Perioperative medication management" and "Preoperative evaluation" (2025–2026), Miller's Anesthesia, 10th ed., ch. 28.
+- **QA:** simulation suite **175/175**; every name in the dictionary is checked against all other groups.
+
 ## `v0.61` (2026-12-25) — Added Calculators Open in View
 
 - **Clinician panel:** pressing "+ DASI" or "+ ARISCAT" in the list at the bottom opened the card higher on the page while the screen stayed at CFS. The page now goes to the opened calculator; the same for all the others.

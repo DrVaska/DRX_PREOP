@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 171-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.61
+ * 175-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.62
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.61') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.62') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -702,9 +702,9 @@ addCase(95, 'A7 dialysis alert includes K+, last dialysis, and patient text', ()
   if (!sum.immediate.some(x => x.includes('K+') && x.includes('მარცხენა AV ფისტულა'))) issues.push('Dialysis K+/text missing');
 });
 
-addCase(96, 'v0.45 annex is A1–A12 without gaps; the official form is complete', () => baseHealthy(70, 'female', 72, 160, 'P96'), (s, t, r, sum, issues) => {
+addCase(96, 'v0.45 annex is A1–A13 without gaps; the official form is complete', () => baseHealthy(70, 'female', 72, 160, 'P96'), (s, t, r, sum, issues) => {
   const nums = api.MODERN_ITEMS.map(m => m.num).join();
-  if (nums !== Array.from({ length: 12 }, (_, i) => 'A' + (i + 1)).join()) issues.push('Annex numbering: ' + nums);
+  if (nums !== Array.from({ length: 13 }, (_, i) => 'A' + (i + 1)).join()) issues.push('Annex numbering: ' + nums);
   if (api.MODERN_ITEMS.some(m => ['m8_implants_iv', 'm12_peri_safety'].includes(m.id))) issues.push('Removed question is back');
   const drugChips = api.MODERN_ITEMS.find(m => m.id === 'm10_diabetes_weight').chips.map(c => c.id).join();
   if (drugChips !== 'insulin,glp1,sglt2,steroids,other_pills') issues.push('A10 chips: ' + drugChips);
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.61') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.62') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.61') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.62') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1145,8 +1145,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.61')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.61"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.62')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.62"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1157,7 +1157,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.61')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.62')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1605,6 +1605,7 @@ addCase(141, 'v0.47 A record signed in v0.46 stays valid; damaged DASI data is r
   s.modernAnswers.m1_mets = 'no';
   const old = JSON.parse(JSON.stringify(s));
   ['dasiAnswers', 'dasiStatus', 'clinicianDasi'].forEach(k => delete old[k]);
+  delete old.modernAnswers.m14_anemia; // A13 came in v0.62
   old.signature.signedPayloadHash = 'AB123ABAB37397F7'; // made by the released v0.46 code
   old.signature.dataUrl = 'data:image/png;base64,AAAA';
   const back = api.migrateV2toV3(old);
@@ -1751,7 +1752,7 @@ addCase(148, 'v0.49 positive answers and №35 reach the panel and the EMR text'
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
   ['№5:', '№37:', 'აპენდექტომია 2010', 'ეპილეფსია'].forEach(x => { if (!rep.includes(x)) issues.push('EMR lacks ' + x); });
-  if (rep.split('ბისოპროლოლი').length !== 2) issues.push('Medicines must be listed once in the EMR text');
+  if (rep.split('წამლები ოპერაციამდე')[0].split('ბისოპროლოლი').length !== 2) issues.push('Medicines must be listed once in the EMR text');
   if (!api.renderClinicianDashboard().includes('აპენდექტომია 2010')) issues.push('Panel lacks №35');
   const only35 = txt => asaOf(issues, `№35 "${txt}"`, 'I', x => { x.texts.q35 = txt; }).usedFactors.join();
   if (only35('სარკოიდოზი') !== '№35: სარკოიდოზი') issues.push('ASA I hides №35: ' + only35('სარკოიდოზი'));
@@ -2136,7 +2137,7 @@ addCase(164, 'v0.56 rules to take home: QR code, own page and picture', () => ba
     [{ step: 0 }, { step: 7 }, { patientCompleted: true }, { mode: 'clinician' }].forEach(x => {
       api.setState(Object.assign(baseHealthy(52, 'female', 70, 165, 'P164'), x));
       const page = els.stepContainer.innerHTML;
-      if ((page.match(/<li>/g) || []).length !== 15 || !page.includes('btnSavePrep')) issues.push('The rules page is not complete: ' + JSON.stringify(x));
+      if ((page.match(/<li>/g) || []).length !== 16 || !page.includes('btnSavePrep')) issues.push('The rules page is not complete: ' + JSON.stringify(x));
       if (/chkNpo|btnRestart|data-yn-type|data-p=|P164/.test(page)) issues.push('The rules page must hold the rules only: ' + JSON.stringify(x));
     });
   } finally {
@@ -2312,7 +2313,7 @@ addCase(168, 'v0.58 English (EN) complete coverage, passport ID, deep links, pic
     if (!items || !items.length) issues.push(`EN missing prep section ${k}`);
     else prepItemCount += items.length;
   });
-  if (prepItemCount !== 15) issues.push(`EN prep total list items = ${prepItemCount}, expected 15`);
+  if (prepItemCount !== 16) issues.push(`EN prep total list items = ${prepItemCount}, expected 16`);
 
   const hashKa = api.computePayloadHash(api.getState());
   api.setLang('en');
@@ -2440,6 +2441,162 @@ addCase(171, 'v0.60 look of the brochure: colours, capitals, signs, no question 
   api.buildPrintArea('sheet');
   if (!els.printArea.innerHTML.includes('#drxMark')) issues.push('The sheet has no DrX sign');
   if (/clinicMark/.test(html)) issues.push('The clinic has not agreed to the use of its sign yet');
+});
+
+// ==================== v0.62 MEDICINES, TESTS, A4 / A11 / A13 (172–175) ====================
+addCase(172, 'v0.62 medicines of №34: every name finds its own group only', () => baseHealthy(50, 'male', 80, 178, 'P172'), (s, t, r, sum, issues) => {
+  const groupsOf = txt => [...new Set(api.recognizeMeds(txt).found.map(f => f.group))].join();
+  const actions = ['blood', 'before', 'morning', 'decide', 'keep'];
+  Object.entries(api.MED_GUIDE).forEach(([id, g]) => {
+    if (!actions.includes(g.action) || !g.label) issues.push('Group without an action or a name: ' + id);
+    if (/\d\s*(მგ|მკგ|ერთეულ)/.test(g.text.join())) issues.push('A dose is written: ' + id);
+    // One format of time: "შეწყდეს 24 სთ-ით ადრე"; hours up to 96, days from 5 on
+    g.text.forEach(line => {
+      if (/შეწყვიტ|გააგრძელ|საათ|\d+ კვირ|მე-\d/.test(line)) issues.push(`Another wording (${id}): ${line}`);
+      (line.match(/\d+(–\d+)? (სთ|დღ)\S*/g) || []).forEach(t => {
+        const n = parseInt(t, 10), hours = t.includes('სთ');
+        if (t.includes('დღე') || t.endsWith('სთ-ში') || line === 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა') return;
+        if (!/ (სთ-ით|დღით)\)?$/.test(t) || (hours ? n > 96 : n < 5)) issues.push(`Time (${id}): ${t}`);
+      });
+    });
+    // Georgian names in the nominative, as patients write them; Latin and Russian as they are
+    g.stems.forEach(st => {
+      const word = st + (/[ა-ჰ]$/.test(st) ? 'ი' : '');
+      const got = groupsOf(word);
+      const pill = api.MED_COMBOS.find(c => c.groups.join() === got);
+      if (got !== id && !(pill && pill.groups.includes(id))) issues.push(`${word}: ${got || 'not recognised'}, expected ${id}`);
+    });
+  });
+  api.MED_COMBOS.forEach(c => c.stems.forEach(st => { if (groupsOf(st) !== c.groups.join()) issues.push(`${st}: ${groupsOf(st)}, expected ${c.groups.join()}`); }));
+  // Every drug the alerts know is in the table too
+  const cls = { anticoag: ['blood'], glp1: ['before', 'morning'], sglt2: ['before'], insulin: ['decide'], steroids: ['keep'] };
+  Object.entries(api.HIGH_RISK_Q34_DRUGS).forEach(([k, d]) => d.patterns.forEach(p => {
+    const g = groupsOf(p).split(',')[0];
+    if (!g || !cls[k].includes(api.MED_GUIDE[g].action)) issues.push(`${p} (${k}) has no place in the table`);
+  }));
+
+  const expect = (txt, want, unknown = '') => {
+    const res = api.recognizeMeds(txt);
+    const got = res.found.map(f => `${f.drug}=${f.group}`).join('|');
+    if (got !== want || res.unknown.join('|') !== unknown) issues.push(`"${txt}": ${got} / ${res.unknown.join('|')}`);
+  };
+  expect('კონკორი 5მგ, ელიქვისი 5 მგ', 'კონკორი 5მგ=beta|ელიქვისი 5 მგ=xa');
+  expect('მეტფორმინი 850მგ დილით და საღამოს', 'მეტფორმინი 850მგ დილით და საღამოს=antidiab');
+  expect('კონკორი 2,5 მგ ლოზაპი 50 მგ', 'კონკორი 2,5 მგ=beta|ლოზაპი 50 მგ=acei');
+  expect('ქონქორი და დიროთონი', 'ქონქორი=beta|დიროთონი=acei');
+  expect('ლოზაპი პლუსი; კონკორ ამლოდიპინი', 'ლოზაპი პლუსი=acei|ლოზაპი პლუსი=diuretic|კონკორ=beta|ამლოდიპინი=ccb');
+  expect('Энап на ночь, L-тироксин 50', 'Энап на ночь=acei|L-тироксин 50=thyroid');
+  expect('ინსულინი ლანტუსი', 'ინსულინი ლანტუსი=insulin');
+  expect('კალიუმის ასპარტატი, ყავა, დილით 1 აბი', '', 'კალიუმის ასპარტატი|ყავა');
+  const many = ['კონკორი', 'ლოზაპი', 'კრესტორი', 'ომეზი', 'ლაზიქსი', 'ნუროფენი', 'გინკგო', 'ვარფარინი', 'ამარილი', 'ლირიკა'];
+  if (api.recognizeMeds(many.join(', ')).found.length !== 10) issues.push('A long list is cut');
+});
+
+addCase(173, 'v0.62 medicines table: panel, text report and annex; the patient does not see it', () => {
+  const s = baseHealthy(66, 'male', 80, 178, 'P173');
+  s.officialAnswers.q34 = 'yes'; s.texts.q34 = 'კონკორი 5მგ, ნუროფენი, ლაზიქსი, ექსფორჟი, კარდიომაგნილი, <b>რაღაც';
+  s.modernAnswers.m9_anticoag = 'yes'; s.modernChips.m9_anticoag = ['aspirin', 'doac'];
+  s.modernAnswers.m10_diabetes_weight = 'yes'; s.modernChips.m10_diabetes_weight = ['glp1', 'other_pills'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  const rows = () => api.medicationGuide().rows.map(x => `${x.drug}=${x.group}`);
+  if (rows().join('|') !== 'კონკორი 5მგ=beta|ნუროფენი=ibuprofen|ლაზიქსი=diuretic|ექსფორჟი=acei|ექსფორჟი=ccb|კარდიომაგნილი=aspirin|ქსარელტო / ელიქვისი / პრადაქსა (A9)=doac|GLP-1 (A10)=glp1') issues.push('Rows: ' + rows().join('|'));
+  api.buildPrintArea('full');
+  const annex = els.printArea.innerHTML;
+  api.buildPrintArea('official');
+  if (/წამლები ოპერაციამდე|კვლევები პასუხების/.test(els.printArea.innerHTML)) issues.push('The official form changed');
+  const views = { panel: api.renderClinicianDashboard(), annex, report: api.buildPlainTextReport() };
+  Object.entries(views).forEach(([name, v]) => {
+    ['ადრე შეწყდეს', 'ოპერაციის დილით გამოტოვოს', 'გაგრძელდეს, ოპერაციის დილითაც', 'შეწყდეს 24 სთ-ით ადრე', 'კომბინირებული აბი', 'ჯგუფი ვერ ამოიცნო', 'გადაწყვეტს ექიმი'].forEach(x => { if (!v.replace(/&nbsp;/g, ' ').includes(x)) issues.push(`${name} lacks: ${x}`); });
+  });
+  if (views.panel.includes('<b>რაღაც') || annex.includes('<b>რაღაც')) issues.push('The text of the patient is not escaped');
+  ['ka', 'ru', 'en'].forEach(l => {
+    api.setLang(l);
+    if ([1, 2, 3, 4, 5].some(i => /clinMedGuide|clinTests|ბეტა-ბლოკერი/.test(api.renderQuestionStep(i)))) issues.push('The patient sees the table: ' + l);
+  });
+  api.setLang('ka');
+  // Each drug shows its own time only
+  const lines = txt => { s.texts.q34 = txt; return api.medicationSections().sections.flatMap(x => x.rows).map(x => x.text.join('; ')).join(' | '); };
+  s.modernAnswers.m9_anticoag = 'no'; s.modernAnswers.m10_diabetes_weight = 'no';
+  [['ელიქვისი 5მგ', 'შეწყდეს 48 სთ-ით ადრე; სისხლდენის მაღალი რისკი ან ნეიროაქსიალური ბლოკი: შეწყდეს 72 სთ-ით ადრე'],
+    ['ბრილინტა', 'შეწყდეს 72 სთ-ით ადრე; ნეიროაქსიალური ბლოკი: შეწყდეს 5–7 დღით ადრე; სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'],
+    ['დაბალმოლეკულური ჰეპარინი', 'პროფილაქტიკური დოზა: შეწყდეს 12 სთ-ით ადრე; სამკურნალო დოზა: შეწყდეს 24 სთ-ით ადრე'],
+    ['ჰეპარინი', 'შეწყდეს 6 სთ-ით ადრე'],
+    ['ოზემპიკი', 'განიხილეთ შეჩერება 7 დღით ადრე; დიაბეტი: ენდოკრინოლოგთან შეთანხმებით; ბოლო 24 სთ: მხოლოდ თხევადი დიეტა; კუჭის ულტრაბგერითი შეფასება'],
+    ['ვიქტოზა', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა; კუჭის ულტრაბგერითი შეფასება']].forEach(([drug, want]) => { if (lines(drug) !== want) issues.push(`${drug}: ${lines(drug)}`); });
+  s.modernAnswers.m9_anticoag = 'yes'; s.modernChips.m9_anticoag = ['clopidogrel'];
+  if (!lines('კონკორი').includes('პლავიქსი: შეწყდეს 5 დღით ადრე; ბრილინტა: შეწყდეს 72 სთ-ით ადრე') || rows().length !== 2 || lines('ბრილინტა').includes('პლავიქსი')) issues.push('The chip of A9: ' + rows().join('|'));
+  s.officialAnswers.q34 = 'no'; s.modernAnswers.m9_anticoag = 'no'; s.modernAnswers.m10_diabetes_weight = 'no';
+  if (rows().length || api.renderClinicianDashboard().includes('clinMedGuide') || api.buildPlainTextReport().includes('წამლები ოპერაციამდე')) issues.push('An empty table is shown');
+});
+
+addCase(174, 'v0.62 tests this patient needs: each with its reason, nothing for a healthy patient', () => baseHealthy(40, 'male', 74, 178, 'P174'), (s, t, r, sum, issues) => {
+  const names = () => api.suggestedTests().map(x => x.name).join('|');
+  if (names() || !api.renderClinicianDashboard().includes('დამატებითი კვლევა არ სჭირდება')) issues.push('A healthy man needs nothing: ' + names());
+  const check = (what, want, fn, age = 40, sex = 'male') => {
+    const x = baseHealthy(age, sex, 74, 178, 'P174');
+    fn(x, x.officialAnswers, x.modernAnswers, x.modernChips, x.clinician);
+    api.setState(x);
+    if (names() !== want) issues.push(`${what}: ${names() || 'nothing'}, expected ${want || 'nothing'}`);
+  };
+  const HB = 'ჰემოგლობინი', CR = 'კრეატინინი', EL = 'ელექტროლიტები', GL = 'გლუკოზა', GLH = 'გლუკოზა, HbA1c', CO = 'INR, aPTT, თრომბოციტები', TS = 'სისხლის ჯგუფი და ანტისხეულები', ECG = 'ეკგ', BNP = 'BNP ან ტროპონინი', PT = 'ორსულობის ტესტი';
+  const meds = txt => (x, o) => { o.q34 = 'yes'; x.texts.q34 = txt; };
+  check('kidney', [HB, CR, EL].join('|'), (x, o) => { o.q19 = 'yes'; });
+  check('melena', HB, (x, o) => { o.q17 = 'yes'; });
+  check('anemia', HB, (x, o, m, ch) => { m.m14_anemia = 'yes'; ch.m14_anemia = ['anemia']; });
+  check('transfusion', TS, (x, o, m, ch) => { m.m14_anemia = 'yes'; ch.m14_anemia = ['transfusion']; });
+  check('A13 without a detail', [HB, TS].join('|'), (x, o, m) => { m.m14_anemia = 'yes'; });
+  check('A13 unknown', '', (x, o, m) => { m.m14_anemia = 'unknown'; });
+  check('high-risk surgery', [HB, TS].join('|'), (x, o, m, ch, c) => { c.highRiskSurgery = true; });
+  check('age 70', [HB, CR].join('|'), () => {}, 70);
+  check('age 70, minor surgery', '', (x, o, m, ch, c) => { c.vteSurgeryBand = 'minor'; }, 70);
+  check('ACE inhibitor', EL, meds('ენაპი 10მგ'));
+  check('lithium', [CR, EL].join('|'), meds('ლითიუმი'));
+  check('diabetes', GLH, (x, o) => { o.q26 = 'yes'; });
+  check('metformin without №26', GLH, meds('სიოფორი'));
+  check('steroid', GL, (x, o, m, ch) => { m.m10_diabetes_weight = 'yes'; ch.m10_diabetes_weight = ['steroids']; });
+  check('warfarin', CO, (x, o, m, ch) => { m.m9_anticoag = 'yes'; ch.m9_anticoag = ['warfarin']; });
+  check('aspirin', '', (x, o, m, ch) => { m.m9_anticoag = 'yes'; ch.m9_anticoag = ['aspirin']; });
+  check('liver', CO, (x, o, m, ch) => { m.m7_organ_onco = 'yes'; ch.m7_organ_onco = ['liver']; });
+  check('arrhythmia', ECG, (x, o) => { o.q3 = 'yes'; });
+  check('tricyclic', ECG, meds('ამიტრიპტილინი'));
+  check('hypertension alone', '', (x, o) => { o.q4 = 'yes'; });
+  check('woman of 30', PT, () => {}, 30, 'female');
+  check('pregnant woman', '', x => { x.gyn.pregnant = 'yes'; }, 30, 'female');
+  check('woman of 60', '', () => {}, 60, 'female');
+  check('RCRI 2 and DASI 34 or less', BNP, (x, o, m, ch, c) => { Object.assign(c, { confirmedIHD: true, confirmedHF: true }); api.DASI_ITEMS.forEach((i, n) => { x.dasiAnswers[i.id] = n < 3 ? 'yes' : 'no'; }); });
+  api.setState(api.defaultState());
+  if (names() || api.renderClinicianDashboard().includes('კვლევა არ სჭირდება')) issues.push('An empty form must not say that nothing is needed');
+});
+
+addCase(175, 'v0.62 recent stroke scores as any stroke; A11 asks about relatives; hint of №34; A13 in three languages', () => {
+  const s = baseHealthy(60, 'male', 80, 178, 'P175');
+  s.modernAnswers.m4_neuro = 'yes'; s.modernChips.m4_neuro = ['stroke_recent'];
+  return s;
+}, (s, t, r, sum, issues) => {
+  if (!sum.immediate.some(x => x.startsWith('ინსულტი / TIA ბოლო 3 თვეში (A4)') && x.includes('90 დღით'))) issues.push('No line about the recent stroke');
+  if (!api.computeTriageSummary(api.getState()).reasons.includes('ინსულტი < 3 თვე')) issues.push('Calendar: ' + api.computeTriageSummary(api.getState()).reasons.join());
+  const scores = chips => { s.modernChips.m4_neuro = chips; api.setState(s); return JSON.stringify([api.calcRCRI(), api.calcASA(), api.getScaleTriggers()]); };
+  const usual = scores(['stroke_tia']);
+  if (api.buildClinicianSummary().immediate.some(x => x.startsWith('ინსულტი'))) issues.push('An old stroke must not give the line');
+  if (scores(['stroke_recent']) !== usual || scores(['stroke_tia', 'stroke_recent']) !== usual) issues.push('A recent stroke changed the scores');
+
+  const a11 = api.MODERN_ITEMS.find(m => m.id === 'm11_prev_anesth'), a13 = api.MODERN_ITEMS.find(m => m.id === 'm14_anemia');
+  if (!a11.text.includes('სისხლით ნათესავს')) issues.push('A11 does not ask about relatives');
+  const words = { ka: ['იბუპროფენი', 'სისხლით ნათესავს', 'ანემია', 'ბოლო 3 თვეში', 'მცენარეული'], ru: ['ибупрофен', 'кровных родственников', 'малокровие', 'последние 3 месяца', 'Растительные'], en: ['ibuprofen', 'blood relative', 'anemia', 'last 3 months', 'herbal'] };
+  Object.entries(words).forEach(([l, w]) => {
+    api.setLang(l);
+    const shown = [1, 2, 3, 4, 5].map(i => api.renderQuestionStep(i)).join('') + api.renderNpoStep();
+    w.forEach(x => { if (!shown.includes(x)) issues.push(`${l} lacks: ${x}`); });
+    if (l !== 'ka' && /[ა-ჰ]/.test(api.tModern(a13).text + Object.values(api.tModern(a13).chips).join(''))) issues.push('A13 is not translated: ' + l);
+  });
+  api.setLang('ka');
+  // The hint is for the screen; the official form keeps its text
+  api.buildPrintArea('official');
+  if (els.printArea.innerHTML.includes('იბუპროფენი')) issues.push('The hint is in the official form');
+  if (api.getMissingItems().length) issues.push('Unanswered: ' + JSON.stringify(api.getMissingItems()));
+  delete s.modernAnswers.m14_anemia;
+  if (!JSON.stringify(api.getMissingItems()).includes('A13')) issues.push('An unanswered A13 is not named');
 });
 
 let passed = 0;

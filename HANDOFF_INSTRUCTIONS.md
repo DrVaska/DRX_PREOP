@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.61)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.62)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.61` (`schemaVersion: 3`, 171/171 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.62` (`schemaVersion: 3`, 175/175 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -18,7 +18,7 @@
      - `2` Gynecology items (`lastCycle`, `pregnant`)
      - Separate metadata fields for `ბარათის ნომერი` (`cardNumber`) and `პალატის ნომერი` (`wardNumber`); since `v0.45` staff enter them (with `department`) in the clinician panel, they stay in both prints
      - Official header, confidentiality notice, and patient signature line.
-   - **Official PDF Answers = STRICTLY `დიახ` / `არა` ONLY.** Never add `"არ ვიცი"` (Unknown) to official Form №IV-300-7/ა questions. `"არ ვიცი"` / `"ვერ ვცდი"` is allowed **only** on modern anesthesiology annex questions (`A1`–`A12`).
+   - **Official PDF Answers = STRICTLY `დიახ` / `არა` ONLY.** Never add `"არ ვიცი"` (Unknown) to official Form №IV-300-7/ა questions. `"არ ვიცი"` / `"ვერ ვცდი"` is allowed **only** on modern anesthesiology annex questions (`A1`–`A13`).
    - **Never fabricate `"no"` for unanswered conditional sub-questions** in JSON or print output. `q8` (vision) and `q9` (oral/dentures) sub-questions are always visible; `q1`, `q2`, `q6`, `q12` sub-questions expand conditionally on parent `"yes"` and print as `— (მშობელი: არა)` when parent is `"no"`. Flipping `დიახ → არა` or `female → male` cleanly clears dependent sub-answers, chips, last-dose entries, free text, and gynecology values.
    - **Depersonalized Reference PDF:** `docs/official_form_iv_300_7a_reference.pdf` has had patient name, 11-digit personal ID, visit timestamp, and internal record ID metadata redacted. **Never hardcode real patient PII** into code, tests, or demo mode.
 
@@ -49,9 +49,15 @@
 3. **Clinical Safety & Calculator Integrity Rules:**
    - **All clinician inputs default to `null`** (never pre-filled `postopOpioids: true`, `vteSurgeryBand: 'major45'`, `spo2Band: 'ge96'`, etc.).
    - **Incomplete scales return `{ status: 'incomplete', score: null, missingFields: [...] }`** — never assign `ASA I` or `"no critical risk found"` on an empty/incomplete form. `buildClinicianSummary().unanswered` lists the open questions; the panel, the text report and the annex print name them in one line.
-   - **Zero prescriptive drug-stopping/dosing orders** — use non-prescriptive verification language only.
+   - **Drug advice only in one place (owner's decision, `v0.62`):** the clinician's table "წამლები ოპერაციამდე" says what the standard advises (continue / skip in the morning / stop earlier / clinician decides). Everywhere else use non-prescriptive verification language. No doses anywhere, and the patient never sees the table.
+     - Data: `MED_GUIDE` (one entry per group: action, label, text, `stems` in Georgian, Latin and Russian) and `MED_COMBOS` (one pill, several groups). `ANTICOAG_GROUPS` and `HIGH_RISK_Q34_DRUGS` are reused, so a brand added there is known here too. Sources: UpToDate "Perioperative medication management" (2026) and Miller's Anesthesia, 10th ed., ch. 28; where they differ, UpToDate. Do not add a group or a time that is not in these sources.
+     - **One format for times (owner's decision):** "შეწყდეს 24 სთ-ით ადრე". Hours up to 96, days from 5 on, never weeks or "last dose on day 2". `text` is a list of lines: the usual case first, then "condition: შეწყდეს 72 სთ-ით ადრე". Drugs with different times are separate groups, so each shows only its own. Test 172 checks this.
+     - **GLP-1 (owner's wording):** weekly forms "განიხილეთ შეჩერება 7 დღით ადრე"; daily forms are left out on the morning; every form: 24 h of liquids only and a gastric ultrasound. Source: multisociety guidance 2024 (ASA, AGA, ASMBS, ISPCOP, SAGES), doi 10.1007/s00464-024-11263-2.
+     - `recognizeMeds()` reads the whole №34 text; close Georgian consonants (ქ/კ/ყ, თ/ტ, ფ/პ, წ/ც, ჭ/ჩ) count as one letter. Nothing the patient wrote is dropped: unknown names are listed in one line. A new name must match only its own group; test 172 compares the whole dictionary with itself.
+     - `suggestedTests()` lists tests only with a reason from the answers. It adds no input fields and changes no score.
+   - **Recent stroke (`v0.62`):** the A4 chip `stroke_recent` counts as a stroke in every score; use `strokeReported()`, not the chip.
    - **Exact clinical formula guardrails:**
-     - **ASA-PS (automatic suggestion, rule approved by the owner in `v0.49`):** №5 = at least III; №1, №2, №36 and epilepsy = at least II; №35 and №37 set no class but are named on the card instead of "no systemic illness". The clinician's yes / no (stroke, insulin, COPD, DVT/PE, cancer, pregnancy, sleep symptoms) replaces the patient's answer; confirmed IHD / HF = III, creatinine > 2 = II. ASA I is given only when all health questions (official, `A1`–`A12`, pregnancy) are answered. `asaConfirmed` always wins. Since `v0.50` (owner's decision) also at least II: №10, №12a, №17, №40, №41, steroids, GLP-1, SGLT-2 (`A10`), CFS 5, DASI ≤ 34.
+     - **ASA-PS (automatic suggestion, rule approved by the owner in `v0.49`):** №5 = at least III; №1, №2, №36 and epilepsy = at least II; №35 and №37 set no class but are named on the card instead of "no systemic illness". The clinician's yes / no (stroke, insulin, COPD, DVT/PE, cancer, pregnancy, sleep symptoms) replaces the patient's answer; confirmed IHD / HF = III, creatinine > 2 = II. ASA I is given only when all health questions (official, `A1`–`A13`, pregnancy) are answered. `asaConfirmed` always wins. Since `v0.50` (owner's decision) also at least II: №10, №12a, №17, №40, №41, steroids, GLP-1, SGLT-2 (`A10`), CFS 5, DASI ≤ 34.
      - **Clinician's correction:** every patient answer that is scored and has a `confirmed…` field shows its yes / no buttons in the card when the patient said yes or left it unclear.
      - **Pregnancy:** the gynecology part is shown only when the chosen sex is female (owner's decision, `v0.51`). Use `pregnancyReported()` / `lactationAnswer()`; older records can hold these answers without a sex, so only "male" excludes them.
      - **Calendar row:** RCRI ≥ 2, ARISCAT ≥ 45, Caprini ≥ 5, CFS ≥ 5, Mini-Cog ≤ 2 and DASI ≤ 34 are named in the row and make it at least yellow. By themselves they do not make it red (owner's decision: Caprini ≥ 5 is too common).
@@ -74,7 +80,7 @@
    - Signature requires real stroke length (`>= 45 px`, `>= 10` points), is confirmed by the footer button `"დადასტურება"` on step 7, which also saves the patient to the calendar and opens the fasting rules, validates PNG data URLs on print, and binds to canonicalized `signedPayloadHash` (including `patient.date` and `modernChipLastDose`; `cardNumber`, `wardNumber` and `department` are not bound, because staff fill them in after signing; the fasting tick is not bound either: the hash holds a constant `npoAcknowledged: true`, which keeps older signatures valid); any subsequent patient edit or tampered import automatically invalidates the signature (`signature.valid = false`).
    - Includes `migrateV2toV3(raw)` which preserves official answers, maps `m_blood_refuse → m13_blood_refuse`, and flags **all** remaining bundled/legacy v2 keys in `legacyUnverified[]` without silently dropping data or auto-scoring.
 
-5. **Annex numbering (changed in `v0.45`):** old `A8` (implants, difficult IV) and `A13` (help with moving, lenses, escort) were removed by the owner; do not add them back. Old → new: `A9→A8`, `A10→A9`, `A11→A10`, `A12→A11`, `A14→A12`. Item ids (`m9_anticoag`, `m13_blood_refuse`, …) did not change. Sections 4+ below and older `CHANGELOG.md` entries use the old numbers.
+5. **Annex numbering (changed in `v0.45`):** old `A8` (implants, difficult IV) and `A13` (help with moving, lenses, escort) were removed by the owner; do not add them back. Old → new: `A9→A8`, `A10→A9`, `A11→A10`, `A12→A11`, `A14→A12`. Item ids (`m9_anticoag`, `m13_blood_refuse`, …) did not change. Today's `A13` (`m14_anemia`, `v0.62`) is a new question about anemia and earlier transfusion. Sections 4+ below and older `CHANGELOG.md` entries use the old numbers.
 
 ---
 
@@ -82,7 +88,7 @@
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
 - **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~890 KB):**
-  - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal → Pre-Sign Review, incomplete-form modal & Signature → Preparation rules with the 8–6–2 fasting card) + Calm Completion Screen (no red flags shown to patient).
+  - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal and `A13` anemia / earlier transfusion → Pre-Sign Review, incomplete-form modal & Signature → Preparation rules with the 8–6–2 fasting card) + Calm Completion Screen (no red flags shown to patient).
   - **Clinician Mode (PIN `1234`):** 4-Group Summary + `"კოპირება EMR-ში"` plain-text report:
     1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A10`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).
     2. *Preop Verification & Conflicts* (`"არ ვიცი"`/`"ვერ ვცდი"` answers, `legacyUnverified`, contradictions `q26` vs insulin/SGLT-2, `q34` vs anticoag/A10, `q9` vs denture, `q43`, `DVT/PE`, `<4 METs` with reason, chronic steroids, prolonged wake, cirrhosis/liver, `"yes"` without chips).
@@ -93,7 +99,7 @@
        - **Collapsed Drawer (`+` buttons):** 1-click surgical override for any non-triggered calculator.
 - **Dual Print Output:**
   1. *Official Form №IV-300-7/ა Only* (includes exact PDF warning & confidentiality notice, wrapped `q35` with no duplication, male gynecology hidden, PNG signature validated).
-  2. *Full Package* (Official Form + page-break Anesthesiology Annex with `A1`–`A12`, `SNAQ` age note, and only active/completed calculators).
+  2. *Full Package* (Official Form + page-break Anesthesiology Annex with `A1`–`A13`, `SNAQ` age note, and only active/completed calculators).
 
 ---
 

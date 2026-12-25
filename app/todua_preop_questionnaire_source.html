@@ -930,7 +930,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.61</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.62</span></span>
     </div>
   </main>
   </div>
@@ -1022,7 +1022,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.61';
+  const APP_VERSION = 'v0.62';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -1124,6 +1124,7 @@
     { id: 'before', title: 'ოპერაციამდე', items: [
       '*მოწევა* შეწყვიტეთ რაც შეიძლება მალე, სასურველია 4 კვირით ადრე.',
       '*ალკოჰოლი* შეწყვიტეთ სულ მცირე 1 კვირით ადრე.',
+      '*მცენარეული საშუალებები* და საკვები დანამატები შეწყვიტეთ 1 კვირით ადრე.',
       'იკვებეთ სრულფასოვნად და დალიეთ საკმარისი *წყალი.*',
       'მიიღეთ *შხაპი* წინა საღამოს და ოპერაციის დილით. კარგად გაისუფთავეთ ჭიპი.',
       '*ნუ გაიპარსავთ* საოპერაციო არეს.',
@@ -1241,7 +1242,7 @@
     { id: 'q31', num: '31', step: 4, text: 'გაქვთ თუ არა ალერგია მედიკამენტებზე', hasText: true, textLabel: 'მედიკამენტის დასახელება და რეაქცია', textPlaceholder: 'მაგ.: პენიცილინი — გამონაყარი / შეშუპება' },
     { id: 'q32', num: '32', step: 4, text: 'გაქვთ თუ არა სეზონური ალერგია' },
     { id: 'q33', num: '33', step: 4, text: 'გაქვთ თუ არა ალერგია კვების პროდუქტებზე', hasText: true, textPlaceholder: 'დაასახელეთ პროდუქტი (სურვილისამებრ)' },
-    { id: 'q34', num: '34', step: 4, text: 'ღებულობთ თუ არა მედიკამენტებს', hasText: true, textLabel: 'მედიკამენტების ჩამონათვალი და დოზა (მძიმით გამოყოფილი)', textPlaceholder: 'მაგ.: კარდიომაგნილი 75მგ, მეტფორმინი 500მგ, ოზემპიკი' },
+    { id: 'q34', num: '34', step: 4, text: 'ღებულობთ თუ არა მედიკამენტებს', hint: 'ჩაწერეთ ყველა წამალი, რომელსაც იღებთ: ურეცეპტოც (მაგ. იბუპროფენი), ვიტამინები, ჰორმონები და მცენარეული საშუალებები.', hasText: true, textLabel: 'მედიკამენტების ჩამონათვალი და დოზა (მძიმით გამოყოფილი)', textPlaceholder: 'მაგ.: კარდიომაგნილი 75მგ, მეტფორმინი 500მგ, ოზემპიკი' },
 
     { id: 'q39', num: '39', step: 5, text: 'ეწევით თუ არა თამბაქოს', hasText: true, textPlaceholder: 'რამდენი ღერი დღეში / რამდენი წელია?' },
     { id: 'q40', num: '40', step: 5, text: 'ეტანებით თუ არა ალკოჰოლს' },
@@ -1273,7 +1274,7 @@
     { id: 'dasi12', num: '12', pts: 7.5, text: 'შეგიძლიათ მონაწილეობა მაღალი ინტენსივობის სპორტში (ცურვა, ტენისი ერთზე ერთში, ფეხბურთი, კალათბურთი, თხილამურები)?' }
   ];
 
-  // 12 Modern Anesthesiology Annex Questions (A1–A12)
+  // 13 Modern Anesthesiology Annex Questions (A1–A13)
   // Selective 'unknown' ("არ ვიცი" / "ვერ ვცდი") ONLY on modern annex questions where clinically appropriate
   const MODERN_ITEMS = [
     {
@@ -1308,6 +1309,7 @@
       text: 'გქონიათ თუ არა ინსულტი, გარდამავალი იშემიური შეტევა (TIA), ეპილეფსია ან კუნთების სისუსტის დაავადება (მაგ. მიასთენია)?',
       chips: [
         { id: 'stroke_tia', label: 'ინსულტი / TIA' },
+        { id: 'stroke_recent', label: 'ინსულტი / TIA ბოლო 3 თვეში' },
         { id: 'epilepsy', label: 'ეპილეფსია / კრუნჩხვები' },
         { id: 'neuromuscular', label: 'ნეიროკუნთოვანი დაავადება (მიასთენია)' }
       ],
@@ -1384,12 +1386,12 @@
     },
     {
       id: 'm11_prev_anesth', num: 'A11', step: 4, allowUnknown: true,
-      text: 'გქონიათ თუ არა წინა ოპერაციაზე ანესთეზიის გართულება, ძლიერი გულისრევა/ღებინება (PONV) ან მგზავრობისას გულისრევა?',
+      text: 'გქონიათ თუ არა თქვენ ან თქვენს სისხლით ნათესავს ანესთეზიის გართულება? ასევე, გქონიათ თუ არა ძლიერი გულისრევა ან ღებინება ოპერაციის შემდეგ ან მგზავრობისას?',
       chips: [
         { id: 'ponv', label: 'ოპერაციის შემდეგ გულისრევა/ღებინება (PONV)' },
         { id: 'motion_sickness', label: 'მგზავრობისას გულისრევა' },
         { id: 'difficult_intubation', label: 'რთული ინტუბაცია / სასუნთქი გზების პრობლემა' },
-        { id: 'prolonged_wake', label: 'გახანგრძლივებული გამოღვიძება' },
+        { id: 'prolonged_wake', label: 'გახანგრძლივებული გამოღვიძება (პირადი ან ოჯახში)' },
         { id: 'mh_history', label: 'ავთვისებიანი ჰიპერთერმია (პირადი ან ოჯახში)' }
       ],
       hasText: true, textPlaceholder: 'აღწერეთ დეტალები (სურვილისამებრ)'
@@ -1398,6 +1400,14 @@
       id: 'm13_blood_refuse', num: 'A12', step: 5, allowUnknown: false,
       text: 'გაქვთ თუ არა პირადი ან რელიგიური მიზეზით უარი სისხლის ან სისხლის კომპონენტების გადასხმაზე?',
       hasText: true, textPlaceholder: 'დამატებითი მითითება (სურვილისამებრ)'
+    },
+    {
+      id: 'm14_anemia', num: 'A13', step: 5, allowUnknown: true,
+      text: 'გქონიათ თუ არა ანემია (სისხლნაკლებობა) ან გადაუსხამთ თუ არა თქვენთვის სისხლი?',
+      chips: [
+        { id: 'anemia', label: 'ანემია' },
+        { id: 'transfusion', label: 'სისხლის გადასხმა' }
+      ]
     }
   ];
 
@@ -1604,7 +1614,7 @@
         q31: { text: 'Есть ли у вас аллергия на лекарства?', textLabel: 'Название препарата и реакция', textPlaceholder: 'Напр.: пенициллин — сыпь / отёк' },
         q32: { text: 'Есть ли у вас сезонная аллергия?' },
         q33: { text: 'Есть ли у вас аллергия на продукты питания?', textPlaceholder: 'Укажите продукт (по желанию)' },
-        q34: { text: 'Принимаете ли вы лекарства?', textLabel: 'Список лекарств и дозировка (через запятую)', textPlaceholder: 'Напр.: кардиомагнил 75мг, метформин 500мг, оземпик' },
+        q34: { text: 'Принимаете ли вы лекарства?', hint: 'Укажите все препараты, которые принимаете: также безрецептурные (напр. ибупрофен), витамины, гормоны и растительные средства.', textLabel: 'Список лекарств и дозировка (через запятую)', textPlaceholder: 'Напр.: кардиомагнил 75мг, метформин 500мг, оземпик' },
         q39: { text: 'Курите ли вы табак?', textPlaceholder: 'Сколько сигарет в день / сколько лет?' },
         q40: { text: 'Употребляете ли вы алкоголь?' },
         q41: { text: 'Употребляете ли вы наркотики?' },
@@ -1649,7 +1659,7 @@
         m4_neuro: {
           text: 'Был ли у вас инсульт, транзиторная ишемическая атака (TIA), эпилепсия или заболевание с мышечной слабостью (напр. миастения)?',
           textPlaceholder: 'Уточните дату (по желанию)',
-          chips: { stroke_tia: 'Инсульт / TIA', epilepsy: 'Эпилепсия / судороги', neuromuscular: 'Нервно-мышечное заболевание (миастения)' }
+          chips: { stroke_tia: 'Инсульт / TIA', stroke_recent: 'Инсульт / TIA за последние 3 месяца', epilepsy: 'Эпилепсия / судороги', neuromuscular: 'Нервно-мышечное заболевание (миастения)' }
         },
         m5_osa: {
           text: 'Беспокоят ли вас проблемы с дыханием во сне (громкий храп, дневная сонливость, остановки дыхания во сне или аппарат CPAP)?',
@@ -1680,13 +1690,17 @@
           chips: { insulin: 'Инсулин (инъекции / помпа)', glp1: 'GLP-1 (оземпик / мунджаро / вегови / рибелсус)', sglt2: 'SGLT-2 таблетки (форсига / джардинс)', steroids: 'Стероиды (за последние 3 мес.)', other_pills: 'Другие таблетки / не помню' }
         },
         m11_prev_anesth: {
-          text: 'Были ли при прошлой операции осложнения анестезии, сильная тошнота/рвота (PONV) или укачивание в транспорте?',
+          text: 'Были ли у вас или у кровных родственников осложнения анестезии? Бывала ли у вас сильная тошнота или рвота после операции или укачивание в транспорте?',
           textPlaceholder: 'Опишите подробнее (по желанию)',
-          chips: { ponv: 'Тошнота/рвота после операции (PONV)', motion_sickness: 'Укачивание в транспорте', difficult_intubation: 'Трудная интубация / проблемы с дыхательными путями', prolonged_wake: 'Длительное пробуждение', mh_history: 'Злокачественная гипертермия (у вас или в семье)' }
+          chips: { ponv: 'Тошнота/рвота после операции (PONV)', motion_sickness: 'Укачивание в транспорте', difficult_intubation: 'Трудная интубация / проблемы с дыхательными путями', prolonged_wake: 'Длительное пробуждение (у вас или в семье)', mh_history: 'Злокачественная гипертермия (у вас или в семье)' }
         },
         m13_blood_refuse: {
           text: 'Отказываетесь ли вы от переливания крови или её компонентов по личным или религиозным причинам?',
           textPlaceholder: 'Дополнительное примечание (по желанию)'
+        },
+        m14_anemia: {
+          text: 'Была ли у вас анемия (малокровие) или переливали ли вам когда-либо кровь?',
+          chips: { anemia: 'Анемия', transfusion: 'Переливание крови' }
         }
       },
       lastDose: {
@@ -1712,6 +1726,7 @@
           before: { title: 'До операции', items: [
             '*Курение* прекратите как можно раньше, желательно за 4 недели.',
             '*Алкоголь* прекратите минимум за 1 неделю.',
+            '*Растительные средства* и пищевые добавки прекратите за 1 неделю.',
             'Питайтесь полноценно и пейте достаточно *воды.*',
             'Примите *душ* вечером накануне и утром в день операции. Тщательно вымойте пупок.',
             '*Не брейте* область операции.',
@@ -1925,7 +1940,7 @@
         q31: { text: 'Do you have any drug allergies?', textLabel: 'Medication name and reaction', textPlaceholder: 'e.g.: penicillin — rash / swelling' },
         q32: { text: 'Do you have seasonal allergies?' },
         q33: { text: 'Do you have any food allergies?', textPlaceholder: 'Specify food (optional)' },
-        q34: { text: 'Are you taking any medications?', textLabel: 'Medication list and doses (comma-separated)', textPlaceholder: 'e.g.: aspirin 75mg, metformin 500mg, ozempic' },
+        q34: { text: 'Are you taking any medications?', hint: 'List everything you take, including over-the-counter medicines (e.g. ibuprofen), vitamins, hormones, and herbal products.', textLabel: 'Medication list and doses (comma-separated)', textPlaceholder: 'e.g.: aspirin 75mg, metformin 500mg, ozempic' },
         q39: { text: 'Do you smoke tobacco?', textPlaceholder: 'How many cigarettes per day / for how many years?' },
         q40: { text: 'Do you drink alcohol?' },
         q41: { text: 'Do you use recreational drugs?' },
@@ -1970,7 +1985,7 @@
         m4_neuro: {
           text: 'Have you had a stroke, transient ischemic attack (TIA), epilepsy, or a muscle-weakness disorder (e.g. myasthenia)?',
           textPlaceholder: 'Specify date (optional)',
-          chips: { stroke_tia: 'Stroke / TIA', epilepsy: 'Epilepsy / seizures', neuromuscular: 'Neuromuscular disorder (myasthenia)' }
+          chips: { stroke_tia: 'Stroke / TIA', stroke_recent: 'Stroke / TIA in the last 3 months', epilepsy: 'Epilepsy / seizures', neuromuscular: 'Neuromuscular disorder (myasthenia)' }
         },
         m5_osa: {
           text: 'Do you have breathing problems during sleep (loud snoring, daytime sleepiness, pauses in breathing, or a CPAP machine)?',
@@ -2001,13 +2016,17 @@
           chips: { insulin: 'Insulin (injection / pump)', glp1: 'GLP-1 (ozempic / mounjaro / wegovy / rybelsus)', sglt2: 'SGLT-2 pills (forxiga / jardiance)', steroids: 'Steroids (within past 3 months)', other_pills: 'Other pills / unsure' }
         },
         m11_prev_anesth: {
-          text: 'Have you had anesthesia complications, severe postoperative nausea/vomiting (PONV), or motion sickness?',
+          text: 'Have you or a blood relative ever had a complication of anesthesia? Have you had severe nausea or vomiting after surgery, or motion sickness?',
           textPlaceholder: 'Provide details (optional)',
-          chips: { ponv: 'Post-op nausea/vomiting (PONV)', motion_sickness: 'Motion sickness', difficult_intubation: 'Difficult intubation / airway issue', prolonged_wake: 'Prolonged waking up', mh_history: 'Malignant hyperthermia (self or family)' }
+          chips: { ponv: 'Post-op nausea/vomiting (PONV)', motion_sickness: 'Motion sickness', difficult_intubation: 'Difficult intubation / airway issue', prolonged_wake: 'Prolonged waking up (self or family)', mh_history: 'Malignant hyperthermia (self or family)' }
         },
         m13_blood_refuse: {
           text: 'Do you have a personal or religious objection to blood or blood product transfusion?',
           textPlaceholder: 'Additional note (optional)'
+        },
+        m14_anemia: {
+          text: 'Have you ever had anemia (a low blood count) or a blood transfusion?',
+          chips: { anemia: 'Anemia', transfusion: 'Blood transfusion' }
         }
       },
       lastDose: {
@@ -2032,6 +2051,7 @@
           before: { title: 'Before surgery', items: [
             'Stop *smoking* as early as possible, ideally 4 weeks before.',
             'Stop *alcohol* at least 1 week before.',
+            'Stop *herbal products* and dietary supplements 1 week before.',
             'Eat balanced meals and drink enough *water.*',
             'Take a *shower* the evening before and on the morning of surgery. Wash your belly button carefully.',
             '*Do not shave* the surgical area.',
@@ -2081,9 +2101,9 @@
     const l = curLang();
     if (l !== 'ka' && TRANSLATIONS[l] && TRANSLATIONS[l].official && TRANSLATIONS[l].official[item.id]) {
       const t = TRANSLATIONS[l].official[item.id];
-      return { text: t.text || item.text, textLabel: t.textLabel || item.textLabel, textPlaceholder: t.textPlaceholder || item.textPlaceholder, subs: t.subs || {} };
+      return { text: t.text || item.text, hint: t.hint || item.hint, textLabel: t.textLabel || item.textLabel, textPlaceholder: t.textPlaceholder || item.textPlaceholder, subs: t.subs || {} };
     }
-    return { text: item.text, textLabel: item.textLabel, textPlaceholder: item.textPlaceholder, subs: {} };
+    return { text: item.text, hint: item.hint, textLabel: item.textLabel, textPlaceholder: item.textPlaceholder, subs: {} };
   }
   function tSnaq(item) {
     const l = curLang();
@@ -2890,6 +2910,252 @@
     return hits;
   }
 
+  // ==================== MEDICINES BEFORE SURGERY: WHAT THE STANDARD SAYS (v0.62, clinician panel only) ====================
+  // Sources: UpToDate "Perioperative medication management" (2026) and Miller's Anesthesia, 10th ed., ch. 28.
+  // Where they differ, the newer UpToDate text is used. No doses here (owner's decision): the clinician decides.
+  // Order of the lists in the panel and in print
+  const MED_ACTIONS = [
+    { id: 'blood', title: 'სისხლის გამათხელებელი', cls: 'text-red-700' },
+    { id: 'before', title: 'ადრე შეწყდეს', cls: 'text-red-700' },
+    { id: 'morning', title: 'ოპერაციის დილით გამოტოვოს', cls: 'text-amber-800' },
+    { id: 'decide', title: 'გადაწყვიტოს ექიმმა', cls: 'text-amber-800' },
+    { id: 'keep', title: 'გაგრძელდეს, ოპერაციის დილითაც', cls: 'text-emerald-800' }
+  ];
+  const MED_SOURCE_NOTE = 'წყარო: UpToDate 2026, მილერი (მე-10 გამოცემა); GLP-1: ASA / AGA 2024. გადაწყვეტს ექიმი.';
+  // One format for every time: "შეწყდეს 24 სთ-ით ადრე", counted from the last dose; hours up to 96, days from 5 on.
+  // The first line is the usual case; an exception has its own line: "პირობა: შეწყდეს 72 სთ-ით ადრე".
+  // "Last dose on the 2nd / 3rd / 5th day before surgery" of the DOAC table is written as 48 h / 72 h / 5 days.
+  // Word beginnings separated by spaces; "_" stands for a space inside a name
+  const stemList = txt => txt.trim().split(/\s+/).map(x => x.replace(/_/g, ' '));
+  const isDabigatran = x => /^(დაბიგატრან|dabigatran|дабигатран|პრადაქს|pradaxa|прадакс)/.test(x);
+  const isFondaparinux = x => /^(ფონდაპარინუქს|fondaparinux|фондапаринукс|არიქსტრ|arixtra|арикстр)/.test(x);
+  const isHeparin = x => /^(ჰეპარინ|heparin|гепарин)/.test(x);
+  const isTicagrelor = x => /^(ტიკაგრელორ|ticagrelor|тикагрелор|ბრილინტ|brilinta|brilique|брилинт)/.test(x);
+  const isPrasugrel = x => /^(პრასუგრელ|prasugrel|прасугрел|ეფიენტ|efient|эффиент|эфиент)/.test(x);
+  const isGlp1Daily = x => /^(რიბელსუს|rybelsus|рибелсус|საქსენდ|საკსენდ|saxenda|саксенд|ვიქტოზ|victoza|виктоз|ლირაგლუტიდ|liraglutide|лираглутид|ბიეტ|byetta|баета|байет)/.test(x);
+  const isGlp1Either = x => /^(სემაგლუტიდ|semaglutide|семаглутид|ექსენატიდ|exenatide|эксенатид)/.test(x);
+
+  const MED_GUIDE = {
+    // --- blood thinners
+    aspirin: { action: 'blood', label: 'ასპირინი', text: ['შეწყდეს 72 სთ-ით ადრე', 'სტენტი, გიდ-ის მძიმე ფორმა ან ცერებროვასკულური დაავადება: გაგრძელდეს'],
+      stems: [...ANTICOAG_GROUPS.aspirin, ...stemList('ციტრამონ citramon цитрамон ასკოფენ ascophen аскофен')] },
+    clopidogrel: { action: 'blood', label: 'კლოპიდოგრელი', text: ['შეწყდეს 5 დღით ადრე', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5–7 დღით ადრე', 'სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'],
+      stems: ANTICOAG_GROUPS.clopidogrel.filter(x => !isTicagrelor(x) && !isPrasugrel(x)) },
+    ticagrelor: { action: 'blood', label: 'ტიკაგრელორი', text: ['შეწყდეს 72 სთ-ით ადრე', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5–7 დღით ადრე', 'სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'], stems: ANTICOAG_GROUPS.clopidogrel.filter(isTicagrelor) },
+    prasugrel: { action: 'blood', label: 'პრასუგრელი', text: ['შეწყდეს 7 დღით ადრე', 'ნეიროაქსიალური ბლოკი: შეწყდეს 7–10 დღით ადრე', 'სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'], stems: ANTICOAG_GROUPS.clopidogrel.filter(isPrasugrel) },
+    // Only the chip "პლავიქსი / ბრილინტა" is ticked, no name is written
+    p2y12: { action: 'blood', label: 'P2Y12-ინჰიბიტორი', text: ['პლავიქსი: შეწყდეს 5 დღით ადრე', 'ბრილინტა: შეწყდეს 72 სთ-ით ადრე', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5–7 დღით ადრე', 'სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'], stems: [] },
+    xa: { action: 'blood', label: 'Xa ფაქტორის ინჰიბიტორი', text: ['შეწყდეს 48 სთ-ით ადრე', 'სისხლდენის მაღალი რისკი ან ნეიროაქსიალური ბლოკი: შეწყდეს 72 სთ-ით ადრე'], stems: ANTICOAG_GROUPS.doac.filter(x => !isDabigatran(x)) },
+    dabigatran: { action: 'blood', label: 'თრომბინის ინჰიბიტორი', text: ['შეწყდეს 48 სთ-ით ადრე (eGFR < 50: 72 სთ-ით)', 'სისხლდენის მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე (eGFR < 50: 5 დღით)', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5 დღით ადრე'], stems: ANTICOAG_GROUPS.doac.filter(isDabigatran) },
+    doac: { action: 'blood', label: 'DOAC', text: ['შეწყდეს 48 სთ-ით ადრე (პრადაქსა, eGFR < 50: 72 სთ-ით)', 'სისხლდენის მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე (პრადაქსა, eGFR < 50: 5 დღით)', 'ნეიროაქსიალური ბლოკი: შეწყდეს 72 სთ-ით ადრე (პრადაქსა: 5 დღით)'], stems: [] },
+    warfarin: { action: 'blood', label: 'K ვიტამინის ანტაგონისტი', text: ['შეწყდეს 5 დღით ადრე', 'INR შემოწმდეს ოპერაციის წინა 24 სთ-ში', 'თრომბოემბოლიის მაღალი რისკი: ბრიჯინგი'],
+      stems: ANTICOAG_GROUPS.warfarin },
+    lmwh: { action: 'blood', label: 'LMWH', text: ['პროფილაქტიკური დოზა: შეწყდეს 12 სთ-ით ადრე', 'სამკურნალო დოზა: შეწყდეს 24 სთ-ით ადრე'],
+      stems: [...ANTICOAG_GROUPS.lmwh.filter(x => !isFondaparinux(x) && !isHeparin(x)), ...stemList('დაბალმოლეკულურ_ჰეპარინ low_molecular_weight_heparin низкомолекулярный_гепарин')] },
+    heparin: { action: 'blood', label: 'არაფრაქციული ჰეპარინი', text: ['შეწყდეს 6 სთ-ით ადრე'], stems: ANTICOAG_GROUPS.lmwh.filter(isHeparin) },
+    fondaparinux: { action: 'blood', label: 'Xa ფაქტორის ინჰიბიტორი (ინექცია)', text: ['ვადა ამ წყაროებში არ წერია'], stems: ANTICOAG_GROUPS.lmwh.filter(isFondaparinux) },
+    cilostazol: { action: 'blood', label: 'ანტიაგრეგანტი', text: ['შეწყდეს 48–72 სთ-ით ადრე', 'მწარმოებლის რჩევა: შეწყდეს 5 დღით ადრე'], stems: stemList('ცილოსტაზოლ cilostazol цилостазол') },
+    dipyridamole: { action: 'blood', label: 'ანტიაგრეგანტი', text: ['შეწყდეს 48 სთ-ით ადრე, თუ ექიმი შეწყვეტას გადაწყვეტს'], stems: stemList('დიპირიდამოლ dipyridamole дипиридамол კურანტილ curantyl курантил') },
+    pentoxifylline: { action: 'blood', label: 'რეოლოგიური წამალი', text: ['შეწყდეს ოპერაციის დილის დოზის შემდეგ'], stems: stemList('პენტოქსიფილინ pentoxifylline пентоксифиллин ტრენტალ trental трентал ვაზონიტ vasonit вазонит') },
+
+    // --- stop earlier
+    ibuprofen: { action: 'before', label: 'NSAID', text: ['შეწყდეს 24 სთ-ით ადრე'], stems: stemList('იბუპროფენ ibuprofen ибупрофен ნუროფენ nurofen нурофен იბუფენ ibufen ибуфен advil адвил ფასპიკ faspic фаспик') },
+    nsaid: { action: 'before', label: 'NSAID', text: ['შეწყდეს 72 სთ-ით ადრე'], stems: stemList(`დიკლოფენაკ diclofenac диклофенак ვოლტარენ voltaren вольтарен დიკლობერლ dicloberl диклоберл ნაკლოფენ naklofen наклофен
+      კეტოროლაკ ketorolac кеторолак კეტოროლ ketorol кеторол კეტანოვ ketanov кетанов ნიმესულიდ nimesulide нимесулид ნიმესილ nimesil нимесил ნაიზ nise найз
+      მელოქსიკამ meloxicam мелоксикам მოვალის movalis мовалис ლორნოქსიკამ lornoxicam лорноксикам ქსეფოკამ xefocam ксефокам პიროქსიკამ piroxicam пироксикам ტენოქსიკამ tenoxicam теноксикам
+      ნაპროქსენ naproxen напроксен ნალგეზინ nalgesin налгезин კეტოპროფენ ketoprofen кетопрофен კეტონალ ketonal кетонал ფლამაქს flamax фламакс
+      დექსკეტოპროფენ dexketoprofen декскетопрофен დექსალგინ dexalgin дексалгин აცეკლოფენაკ aceclofenac ацеклофенак აერტალ airtal aertal аэртал ინდომეტაცინ indomethacin индометацин`) },
+    sglt2: { action: 'before', label: 'SGLT-2 ინჰიბიტორი', text: ['შეწყდეს 72–96 სთ-ით ადრე (კეტოაციდოზის რისკი)'], stems: HIGH_RISK_Q34_DRUGS.sglt2.patterns },
+    // GLP-1: the owner's wording. The liquid diet and the ultrasound are for the whole class, the 7 days for weekly forms only
+    glp1Weekly: { action: 'before', label: 'GLP-1, ყოველკვირეული', text: ['განიხილეთ შეჩერება 7 დღით ადრე', 'დიაბეტი: ენდოკრინოლოგთან შეთანხმებით', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა', 'კუჭის ულტრაბგერითი შეფასება'],
+      stems: HIGH_RISK_Q34_DRUGS.glp1.patterns.filter(x => !isGlp1Daily(x) && !isGlp1Either(x)) },
+    glp1: { action: 'before', label: 'GLP-1', text: ['ყოველკვირეული: განიხილეთ შეჩერება 7 დღით ადრე', 'ყოველდღიური: გამოტოვოს ოპერაციის დღეს', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა', 'კუჭის ულტრაბგერითი შეფასება'], stems: HIGH_RISK_Q34_DRUGS.glp1.patterns.filter(isGlp1Either) },
+    valerian: { action: 'before', label: 'მცენარეული (ვალერიანა)', text: ['თანდათან შემცირდეს და შეწყდეს რამდენიმე კვირით ადრე'], stems: stemList('ვალერიან valerian валериан პერსენ persen персен ნოვოპასიტ novopassit novo-passit новопассит') },
+    herbal: { action: 'before', label: 'მცენარეული / დანამატი', text: ['შეწყდეს 7 დღით ადრე'], stems: stemList(`მცენარეულ herbal травян растительн საკვები_დანამატ ბიოდანამატ supplement бады биодобавк გინკგო გინგკო ginkgo гинкго ბილობილ bilobil билобил ტანაკან tanakan танакан მემოპლანტ memoplant мемоплант
+      ჟენშენ ginseng женьшень ნიორ garlic чеснок კრაზანა hypericum зверобой st_john დეპრიმ deprim деприм ექინაცეა ეხინაცეა echinacea эхинаце იმუნალ immunal иммунал ეფედრა ephedra эфедра კავა_კავა kava кава_кава კურკუმ curcum turmeric куркум ჯანჯაფილ ginger имбир`) },
+    fibrate: { action: 'before', label: 'ფიბრატი / ეზეტიმიბი / ნიაცინი', text: ['შეწყდეს 24 სთ-ით ადრე'], stems: stemList('ფენოფიბრატ fenofibrate фенофибрат ტრაიკორ tricor трайкор ლიპანტილ lipanthyl липантил გემფიბროზილ gemfibrozil гемфиброзил ეზეტიმიბ ezetimibe эзетимиб ეზეტროლ ezetrol эзетрол ნიაცინ niacin ниацин') },
+    theophylline: { action: 'before', label: 'თეოფილინი', text: ['შეწყდეს 12 სთ-ით ადრე (წინა საღამოს)'], stems: stemList('თეოფილინ theophylline теофиллин ეუფილინ euphyllin эуфиллин ამინოფილინ aminophylline аминофиллин ტეოპეკ teopec теопэк') },
+    pde5: { action: 'before', label: 'PDE-5 ინჰიბიტორი', text: ['შეწყდეს 24 სთ-ით ადრე'], stems: stemList('სილდენაფილ sildenafil силденафил ვიაგრა viagra виагра ტადალაფილ tadalafil тадалафил სიალის cialis сиалис ვარდენაფილ vardenafil варденафил ლევიტრა levitra левитра') },
+
+    // --- not on the morning of surgery
+    diuretic: { action: 'morning', label: 'შარდმდენი', text: ['გულის უკმარისობა ძნელად კონტროლირებადი სითხის ბალანსით: გაგრძელდეს'], stems: stemList(`შარდმდენ diuretic мочегонн ფუროსემიდ furosemide фуросемид ლაზიქს lasix лазикс ტორასემიდ torasemide torsemide торасемид ტრიფას trifas трифас დიუვერ diuver диувер ბრიტომარ britomar бритомар
+      ჰიდროქლოროთიაზიდ ჰიდროქლორთიაზიდ hydrochlorothiazide гидрохлоротиазид гидрохлортиазид ჰიპოთიაზიდ hypothiazid гипотиазид ინდაპამიდ indapamide индапамид არიფონ arifon арифон ქლორთალიდონ chlorthalidone хлорталидон
+      სპირონოლაქტონ spironolactone спиронолактон ვეროშპირონ verospiron верошпирон ალდაქტონ aldactone альдактон ეპლერენონ eplerenone эплеренон ინსპრა inspra инспра`) },
+    antidiab: { action: 'morning', label: 'დიაბეტის აბი', text: [], stems: stemList(`მეტფორმინ metformin метформин სიოფორ siofor сиофор გლუკოფაჟ glucophage глюкофаж გლუკოფაგ მეტფოგამა metfogamma метфогамма გლიკლაზიდ gliclazide гликлазид დიაბეტონ diabeton диабетон
+      გლიმეპირიდ glimepiride глимепирид ამარილ amaryl амарил გლიბენკლამიდ glibenclamide глибенкламид მანინილ maninil манинил გლიბომეტ glibomet глибомет გლუკოვანს glucovance глюкованс
+      სიტაგლიპტინ sitagliptin ситаглиптин იანუვია ჯანუვია januvia янувия იანუმეტ ჯანუმეტ janumet янумет ვილდაგლიპტინ vildagliptin вилдаглиптин გალვუს galvus галвус ლინაგლიპტინ linagliptin линаглиптин ტრაჟენტა trajenta тражента
+      საქსაგლიპტინ saxagliptin саксаглиптин ონგლიზა onglyza онглиза ალოგლიპტინ alogliptin алоглиптин ვიპიდია vipidia випидия პიოგლიტაზონ pioglitazone пиоглитазон აკარბოზ acarbose акарбоз გლუკობაი glucobay глюкобай რეპაგლინიდ repaglinide репаглинид ნოვონორმ novonorm новонорм`) },
+    glp1Daily: { action: 'morning', label: 'GLP-1, ყოველდღიური', text: ['ბოლო 24 სთ: მხოლოდ თხევადი დიეტა', 'კუჭის ულტრაბგერითი შეფასება'], stems: HIGH_RISK_Q34_DRUGS.glp1.patterns.filter(isGlp1Daily) },
+    colchicine: { action: 'morning', label: 'პოდაგრის წამალი', text: [], stems: stemList('კოლხიცინ კოლჩიცინ colchicine колхицин კოლხიკუმ colchicum колхикум') },
+    bisphosphonate: { action: 'morning', label: 'ბისფოსფონატი', text: [], stems: stemList('ალენდრონ alendron алендрон ფოსამაქს fosamax фосамакс ფოროზა foroza фороза ოსტალონ ostalon осталон რიზედრონ risedron ризедрон იბანდრონ ibandron ибандрон ბონვივა bonviva бонвива') },
+    stimulant: { action: 'morning', label: 'ფსიქოსტიმულატორი', text: [], stems: stemList('მეთილფენიდატ methylphenidate метилфенидат კონცერტა concerta концерта რიტალინ ritalin риталин') },
+
+    // --- the clinician weighs it up
+    acei: { action: 'decide', label: 'აგფ-ინჰიბიტორი / სარტანი', text: ['ჰიპოტენზიის საფრთხე: გამოტოვოს ოპერაციის დილით', 'გულის უკმარისობა ან ცუდად კონტროლირებადი წნევა: გაგრძელდეს'],
+      stems: stemList(`ენალაპრილ enalapril эналаприл ენაპ enap энап ბერლიპრილ berlipril берлиприл რენიტეკ renitec ренитек ლიზინოპრილ lisinopril лизиноприл დიროტონ diroton диротон ლიზიპრილ პერინდოპრილ perindopril периндоприл პრესტარიუმ prestarium престариум პერინევა perineva перинева
+      რამიპრილ ramipril рамиприл ტრიტაცე tritace тритаце ჰარტილ hartil хартил ამპრილან amprilan амприлан კაპტოპრილ captopril каптоприл კაპოტენ capoten капотен ფოზინოპრილ fosinopril фозиноприл მონოპრილ monopril моноприл ქვინაპრილ quinapril хинаприл აკუპრო accupro аккупро ზოფენოპრილ zofenopril зофеноприл ზოკარდის zocardis зокардис ტრანდოლაპრილ trandolapril трандолаприл
+      ლოზარტან losartan лозартан ლოზაპ lozap лозап კოზაარ cozaar козаар ლორისტა lorista лориста ვალსარტან valsartan валсартан დიოვან diovan диован ვალსაკორ valsacor валсакор კანდესარტან candesartan кандесартан ატაკანდ atacand атаканд ტელმისარტან telmisartan телмисартан მიკარდის micardis микардис
+      ოლმესარტან olmesartan олмесартан კარდოსალ cardosal кардосал ირბესარტან irbesartan ирбесартан აპროველ aprovel апровель აზილსარტან azilsartan азилсартан ედარბი edarbi эдарби საკუბიტრილ sacubitril сакубитрил ენტრესტო entresto энтресто იუპერიო uperio юперио`) },
+    insulin: { action: 'decide', label: 'ინსულინი', text: ['მოკლე მოქმედების: გამოტოვოს ოპერაციის დილით', 'ხანგრძლივი მოქმედების: დილის შემცირებულ დოზას ნიშნავს ექიმი', 'პომპა: მხოლოდ ბაზალური რეჟიმი'], stems: HIGH_RISK_Q34_DRUGS.insulin.patterns },
+    cox2: { action: 'decide', label: 'COX-2 ინჰიბიტორი', text: ['UpToDate: შეწყდეს ოპერაციამდე', 'მილერი: გაგრძელდეს, თუ ქირურგი ძვლის შეხორცების გამო წინააღმდეგი არ არის'], stems: stemList('ცელეკოქსიბ celecoxib целекоксиб ცელებრექს celebrex целебрекс ეტორიკოქსიბ etoricoxib эторикоксиб არკოქსია arcoxia аркоксия') },
+    antipsychotic: { action: 'decide', label: 'ანტიფსიქოზური', text: ['QT ნორმალურია: გაგრძელდეს', 'QT გახანგრძლივებულია: შეწყდეს ფსიქიატრთან შეთანხმებით'], stems: stemList(`ქვეტიაპინ quetiapine кветиапин სეროქველ seroquel сероквель ოლანზაპინ olanzapine оланзапин ზიპრექსა zyprexa зипрекса რისპერიდონ risperidone рисперидон რისპოლეპტ rispolept рисполепт
+      ჰალოპერიდოლ haloperidol галоперидол არიპიპრაზოლ aripiprazole арипипразол აბილიფაი abilify абилифай კლოზაპინ clozapine клозапин აზალეპტინ azaleptin азалептин სულპირიდ sulpiride сульпирид ეგლონილ eglonyl эглонил ქლორპრომაზინ chlorpromazine хлорпромазин ამინაზინ aminazin аминазин`) },
+    maoi: { action: 'decide', label: 'MAO-ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ფსიქიატრთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინისა და ეფედრინის გარეშე)'], stems: stemList('მოკლობემიდ moclobemide моклобемид აურორიქს aurorix аурорикс ფენელზინ phenelzine фенелзин ტრანილციპრომინ tranylcypromine транилципромин') },
+    naltrexone: { action: 'decide', label: 'ოპიოიდური ანტაგონისტი', text: ['შეწყდეს 48–72 სთ-ით ადრე', 'დაიგეგმოს მულტიმოდალური ანალგეზია'], stems: stemList('ნალტრექსონ naltrexone налтрексон ვივიტროლ vivitrol вивитрол') },
+    tamoxifen: { action: 'decide', label: 'SERM', text: ['კიბოს მკურნალობა: გაგრძელდეს, ონკოლოგთან შეთანხმებით', 'პროფილაქტიკა და VTE-ს მაღალი რისკი: შეწყდეს 14 დღით ადრე'], stems: stemList('ტამოქსიფენ tamoxifen тамоксифен ნოლვადექს nolvadex нолвадекс') },
+    raloxifene: { action: 'decide', label: 'SERM', text: ['VTE-ს მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე', 'სხვა შემთხვევაში: გაგრძელდეს'], stems: stemList('რალოქსიფენ raloxifene ралоксифен ევისტა evista эвиста') },
+    hrt: { action: 'decide', label: 'მენოპაუზის ჰორმონი', text: ['VTE-ს დაბალი რისკი: გაგრძელდეს', 'VTE-ს საშუალო ან მაღალი რისკი: შეწყდეს 14 დღით ადრე'], stems: stemList('მენოპაუზ menopaus менопауз ესტრადიოლ estradiol эстрадиол პროგინოვა progynova прогинова ფემოსტონ femoston фемостон კლიმენ climen климен კლიმონორმ klimonorm климонорм ანჟელიკ angeliq анжелик დივიგელ divigel дивигель ესტროჟელ oestrogel estrogel эстрожель') },
+
+    // --- continue
+    beta: { action: 'keep', label: 'ბეტა-ბლოკერი', text: ['უეცრად არ შეწყდეს'], stems: stemList(`ბეტაბლოკერ ბეტა_ბლოკერ ბისოპროლოლ bisoprolol бисопролол კონკორ concor конкор ბიპროლ biprol бипрол კორონალ coronal коронал ნებივოლოლ nebivolol небиволол ნებილეტ nebilet небилет ბინელოლ binelol бинелол
+      მეტოპროლოლ metoprolol метопролол ბეტალოკ betaloc беталок ეგილოკ egilok эгилок კარვედილოლ carvedilol карведилол დილატრენდ dilatrend дилатренд ატენოლოლ atenolol атенолол პროპრანოლოლ propranolol пропранолол ანაპრილინ anaprilin анаприлин ბეტაქსოლოლ betaxolol бетаксолол ლოკრენ lokren локрен სოტალოლ sotalol соталол სოტაჰექსალ sotahexal сотагексал ლაბეტალოლ labetalol лабеталол`) },
+    ccb: { action: 'keep', label: 'კალციუმის ბლოკერი', text: [], stems: stemList(`ამლოდიპინ amlodipine амлодипин ნორვასკ norvasc норваск ამლოდილ amlodil ლერკანიდიპინ lercanidipine лерканидипин ლერკამენ lerkamen леркамен ნიფედიპინ nifedipine нифедипин კორინფარ corinfar коринфар კორდაფლექს cordaflex кордафлекс კორდიპინ cordipin кордипин
+      ფელოდიპინ felodipine фелодипин ლაციდიპინ lacidipine лацидипин ნიტრენდიპინ nitrendipine нитрендипин ნიმოდიპინ nimodipine нимодипин ნიმოტოპ nimotop нимотоп დილტიაზემ diltiazem дилтиазем ვერაპამილ verapamil верапамил იზოპტინ isoptin изоптин`) },
+    central: { action: 'keep', label: 'ცენტრალური წნევის წამალი', text: ['უეცრად არ შეწყდეს'], stems: stemList('კლონიდინ clonidine клонидин კლოფელინ clofelin клофелин მეთილდოპ methyldopa метилдопа დოპეგიტ dopegyt допегит მოქსონიდინ moxonidine моксонидин ფიზიოტენს physiotens физиотенз') },
+    cardiac: { action: 'keep', label: 'გულის წამალი', text: [], stems: stemList(`დიგოქსინ digoxin дигоксин ამიოდარონ amiodarone амиодарон კორდარონ cordarone кордарон პროპაფენონ propafenone пропафенон რიტმონორმ rytmonorm ритмонорм პროპანორმ propanorm пропанорм ფლეკაინიდ flecainide флекаинид
+      ნიტროგლიცერინ nitroglycerin нитроглицерин ნიტრომინტ nitromint нитроминт იზოსორბიდ isosorbide изосорбид კარდიკეტ cardiket кардикет მონოჩინკვე monocinque моночинкве რანოლაზინ ranolazine ранолазин რანექსა ranexa ранекса ივაბრადინ ivabradine ивабрадин კორაქსან coraxan procoralan кораксан ტრიმეტაზიდინ trimetazidine триметазидин პრედუქტალ preductal предуктал`) },
+    statin: { action: 'keep', label: 'სტატინი', text: [], stems: stemList(`სტატინ statin статин ატორვასტატინ atorvastatin аторвастатин ლიპიტორ lipitor липитор ლიპრიმარ liprimar липримар ატორის atoris аторис ტულიპ tulip тулип ტორვაკარდ torvacard торвакард როზუვასტატინ rosuvastatin розувастатин კრესტორ crestor крестор როზარტ rosart розарт მერტენილ mertenil мертенил როქსერა roxera роксера როზულიპ rosulip розулип
+      სიმვასტატინ simvastatin симвастатин ვაზილიპ vasilip вазилип პიტავასტატინ pitavastatin питавастатин ლივაზო livazo ливазо პრავასტატინ pravastatin правастатин`) },
+    gastric: { action: 'keep', label: 'კუჭის წამალი (PPI / H2)', text: [], stems: stemList(`ომეპრაზოლ omeprazole омепразол ომეზ omez омез პანტოპრაზოლ pantoprazole пантопразол კონტროლოკ controloc контролок ნოლპაზა nolpaza нольпаза ეზომეპრაზოლ esomeprazole эзомепразол ნექსიუმ nexium нексиум ემანერა emanera эманера
+      რაბეპრაზოლ rabeprazole рабепразол პარიეტ pariet париет ლანსოპრაზოლ lansoprazole лансопразол დექსლანსოპრაზოლ dexlansoprazole декслансопразол დექსილანტ dexilant дексилант ფამოტიდინ famotidine фамотидин კვამატელ quamatel квамател რანიტიდინ ranitidine ранитидин`) },
+    asthma: { action: 'keep', label: 'ასთმის / ფქოდ-ის წამალი', text: [], stems: stemList(`ინჰალატორ inhaler ингалятор სალბუტამოლ salbutamol сальбутамол ვენტოლინ ventolin вентолин ბეროდუალ berodual беродуал ბეროტეკ berotec беротек ატროვენტ atrovent атровент იპრატროპიუმ ipratropium ипратропи სპირივა spiriva спирива ტიოტროპიუმ tiotropium тиотропи სიმბიკორტ symbicort симбикорт სერეტიდ seretide серетид ფოსტერ foster фостер
+      რელვარ relvar релвар ბუდესონიდ budesonide будесонид პულმიკორტ pulmicort пульмикорт ფლუტიკაზონ fluticasone флутиказон ფლიქსოტიდ flixotide фликсотид ფორმოტეროლ formoterol формотерол სალმეტეროლ salmeterol салметерол ულტიბრო ultibro ультибро ანორო anoro аноро ტრელეჯი trelegy треледжи მონტელუკასტ montelukast монтелукаст სინგულარ singulair сингуляр`) },
+    thyroid: { action: 'keep', label: 'ფარისებური ჯირკვლის წამალი', text: [], stems: stemList('ლევოთიროქსინ levothyroxine левотироксин თიროქსინ thyroxin тироксин ელთიროქსინ eltroxin эльтироксин ეუთიროქს ეუტიროქს euthyrox эутирокс თიამაზოლ thiamazole тиамазол მეთიმაზოლ methimazole метимазол თიროზოლ thyrozol tyrosol тирозол მერკაზოლილ mercazolil мерказолил პროპილთიოურაცილ propylthiouracil пропилтиоурацил') },
+    anticonvulsant: { action: 'keep', label: 'ეპილეფსიის წამალი', text: [], stems: stemList(`ვალპრო valpro вальпро დეპაკინ depakin депакин კონვულექს convulex конвулекс კარბამაზეპინ carbamazepine карбамазепин ფინლეპსინ finlepsin финлепсин ტეგრეტოლ tegretol тегретол ლამოტრიჯინ lamotrigine ламотриджин ლამიქტალ lamictal ламиктал ლევეტირაცეტამ levetiracetam леветирацетам კეპრა keppra кеппра
+      ტოპირამატ topiramate топирамат ტოპამაქს topamax топамакс ფენიტოინ phenytoin фенитоин ფენობარბიტალ phenobarbital фенобарбитал გაბაპენტინ gabapentin габапентин ნეირონტინ neurontin нейронтин პრეგაბალინ pregabalin прегабалин ლირიკა lyrica лирика ოქსკარბაზეპინ oxcarbazepine окскарбазепин ტრილეპტალ trileptal трилептал`) },
+    ssri: { action: 'keep', label: 'ანტიდეპრესანტი (SSRI / SNRI)', text: ['სისხლდენის რისკს ზრდის'], stems: stemList(`სერტრალინ sertraline сертралин ზოლოფტ zoloft золофт ასენტრა asentra асентра ესციტალოპრამ escitalopram эсциталопрам ციპრალექს cipralex ципралекс სელექტრა selectra селектра ციტალოპრამ citalopram циталопрам ფლუოქსეტინ fluoxetine флуоксетин პროზაკ prozac прозак
+      პაროქსეტინ paroxetine пароксетин პაქსილ paxil паксил რექსეტინ rexetin рексетин ფლუვოქსამინ fluvoxamine флувоксамин ფევარინ fevarin феварин ვენლაფაქსინ venlafaxine венлафаксин ვენლაქსორ venlaxor венлаксор დულოქსეტინ duloxetine дулоксетин სიმბალტა cymbalta симбалта`) },
+    antidepressant: { action: 'keep', label: 'ანტიდეპრესანტი', text: [], stems: stemList('ანტიდეპრესანტ antidepress антидепресс მირტაზაპინ mirtazapine миртазапин ტრაზოდონ trazodone тразодон ტრიტიკო trittico триттико ბუპროპიონ bupropion бупропион აგომელატინ agomelatine агомелатин ვალდოქსან valdoxan вальдоксан ვორტიოქსეტინ vortioxetine вортиоксетин ბრინტელიქს brintellix бринтелликс') },
+    tricyclic: { action: 'keep', label: 'ტრიციკლური ანტიდეპრესანტი', text: ['საჭიროა ეკგ (QT)'], stems: stemList('ამიტრიპტილინ amitriptyline амитриптилин კლომიპრამინ clomipramine кломипрамин ანაფრანილ anafranil анафранил იმიპრამინ imipramine имипрамин მელიპრამინ melipramin мелипрамин ნორტრიპტილინ nortriptyline нортриптилин') },
+    benzo: { action: 'keep', label: 'ბენზოდიაზეპინი / ანქსიოლიტიკი', text: [], stems: stemList(`დიაზეპამ diazepam диазепам რელანიუმ relanium реланиум სიბაზონ sibazon сибазон ალპრაზოლამ alprazolam алпразолам ქსანაქს xanax ксанакс კლონაზეპამ clonazepam клоназепам რივოტრილ rivotril ривотрил ლორაზეპამ lorazepam лоразепам ბრომაზეპამ bromazepam бромазепам ფენაზეპამ phenazepam феназепам
+      ტოფიზოპამ tofisopam тофизопам გრანდაქსინ grandaxin грандаксин ბუსპირონ buspirone буспирон`) },
+    lithium: { action: 'keep', label: 'ლითიუმი', text: ['შემოწმდეს ელექტროლიტები და კრეატინინი'], stems: stemList('ლითიუმ lithium литий лития სედალიტ sedalit седалит') },
+    opioid: { action: 'keep', label: 'ოპიოიდი', text: ['გაითვალისწინეთ ტკივილის გეგმაში'], stems: stemList('ტრამადოლ tramadol трамадол ტრამალ tramal трамал ზალდიარ zaldiar залдиар მორფინ morphine морфин ფენტანილ fentanyl фентанил დუროგეზიკ durogesic дюрогезик ოქსიკოდონ oxycodone оксикодон ტაპენტადოლ tapentadol тапентадол კოდეინ codeine кодеин მეთადონ methadone метадон ბუპრენორფინ buprenorphine бупренорфин სუბოქსონ suboxone субоксон') },
+    steroids: { action: 'keep', label: 'სტეროიდი', text: ['განიხილეთ სტრეს-დოზის საჭიროება'], stems: HIGH_RISK_Q34_DRUGS.steroids.patterns },
+    gout: { action: 'keep', label: 'პოდაგრის წამალი', text: [], stems: stemList('ალოპურინოლ allopurinol аллопуринол') },
+    alpha: { action: 'keep', label: 'ალფა-1 ბლოკერი', text: ['კატარაქტის ოპერაცია: გააფრთხილეთ ქირურგი'], stems: stemList('ტამსულოზინ tamsulosin тамсулозин ომნიკ omnic омник დოქსაზოსინ doxazosin доксазозин კარდურა cardura кардура ტერაზოსინ terazosin теразозин ალფუზოსინ alfuzosin алфузозин სილოდოსინ silodosin силодозин') },
+    contraceptive: { action: 'keep', label: 'ჩასახვის საწინააღმდეგო', text: ['თრომბოპროფილაქტიკა რისკის მიხედვით', 'სუგამადექსის შემდეგ: 7 დღე დამატებითი კონტრაცეფცია'], stems: stemList(`ჩასახვის_საწინააღმდეგ კონტრაცეპტ contracept контрацеп противозачаточ იარინა yarina ярина იასმინ yasmin ясмин რეგულონ regulon регулон ნოვინეტ novynette новинет ლოგესტ logest логест
+      ჟანინ jeanine janine жанин დიანე diane диане ჩაროზეტა charozetta чарозетта ლინდინეტ lindynette линдинет მარველონ marvelon марвелон ეთინილესტრადიოლ ethinylestradiol этинилэстрадиол`) },
+    eye: { action: 'keep', label: 'თვალის წვეთი', text: [], stems: stemList('თვალის_წვეთ eye_drop глазные_капли ტიმოლოლ timolol тимолол ლატანოპროსტ latanoprost латанопрост ქსალატან xalatan ксалатан აზოპტ azopt азопт კოსოპტ cosopt косопт დორზოლამიდ dorzolamide дорзоламид ბრიმონიდინ brimonidine бримонидин') },
+    antiretroviral: { action: 'keep', label: 'ანტირეტროვირუსული', text: [], stems: stemList('ანტირეტროვირუს antiretrovir антиретровир დოლუტეგრავირ dolutegravir долутегравир ტივიკაი tivicay тивикай ტრიუმეკ triumeq триумек ბიქტარვ biktarvy биктарви') }
+  };
+
+  // One pill with several groups: it is shown under each of them
+  const MED_COMBOS = [
+    { groups: ['acei', 'diuretic'], stems: stemList(`ნოლიპრელ noliprel нолипрел კო_დიოვან co_diovan ко_диован კო_რენიტეკ co_renitec ко_ренитек კო_პერინევა co_perineva ко_перинева კო_აპროველ co_aprovel ко_апровель კო_ვალსაკორ co_valsacor ლოზაპ_პლუს lozap_plus лозап_плюс ლორისტა_h lorista_h лориста_н
+      ენაპ_h enap_h enap_hl энап_н მიკარდის_პლუს micardis_plus микардис_плюс ტრიტაცე_პლუს tritace_plus тритаце_плюс ბერლიპრილ_პლუს berlipril_plus берлиприл_плюс კარდოსალ_პლუს cardosal_plus кардосал_плюс ატაკანდ_პლუს atacand_plus атаканд_плюс ვალსაკორ_h valsacor_h валсакор_н ედარბი_კლო edarbi_clo эдарби_кло`) },
+    { groups: ['acei', 'ccb'], stems: stemList('ექსფორჟ ექსფორჯ exforge эксфорж პრესტანს prestance престанс ეკვატორ equator экватор ტვინსტა twynsta твинста დალნევა dalneva дальнева ამლესა amlessa амлесса ვამლოსეტ vamloset вамлосет') },
+    { groups: ['acei', 'ccb', 'diuretic'], stems: stemList('ტრიპლიქსამ triplixam трипликсам კო_ექსფორჟ co_exforge ко_эксфорж კო_ამლესა co_amlessa ко_амлесса კო_დალნევა co_dalneva ко_дальнева კო_ვამლოსეტ co_vamloset ко_вамлосет') },
+    { groups: ['beta', 'diuretic'], stems: stemList('ლოდოზ lodoz лодоз') },
+    { groups: ['beta', 'ccb'], stems: stemList('კონკორ_ამ concor_am конкор_ам') },
+    { groups: ['beta', 'acei'], stems: stemList('პრესტილოლ prestilol престилол') },
+    { groups: ['statin', 'ccb'], stems: stemList('კადუეტ caduet кадуэт') },
+    { groups: ['statin', 'acei', 'ccb'], stems: stemList('ლიპერტანს lipertance липертанс') },
+    { groups: ['statin', 'fibrate'], stems: stemList('ინეჯი inegy инеджи როზულიპ_პლუს rosulip_plus розулип_плюс') },
+    { groups: ['sglt2', 'antidiab'], stems: stemList('სინჯარდ synjardy синджард ქსიგდუო xigduo ксигдуо გლიქსამბ glyxambi гликсамб') },
+    { groups: ['insulin', 'glp1Daily'], stems: stemList('სოლიქვა soliqua suliqua соликва ქსალტოფაი xultophy ксултофай') },
+    { groups: ['aspirin', 'clopidogrel'], stems: stemList('კოპლავიქს coplavix коплавикс') }
+  ];
+
+  // Patients write Georgian names by ear, so close consonants count as one letter (length does not change)
+  function foldMed(txt) {
+    return String(txt || '').toLowerCase().replace(/[-–‑]/g, ' ')
+      .replace(/[ქყ]/g, 'კ').replace(/თ/g, 'ტ').replace(/ფ/g, 'პ').replace(/წ/g, 'ც').replace(/ჭ/g, 'ჩ').replace(/ё/g, 'е');
+  }
+
+  let medMatchers = null;
+  function getMedMatchers() {
+    if (!medMatchers) {
+      // "ლოზაპი პლუსი" = "lozap plus"; a last word of one or two letters (H, AM) must end there
+      const word = x => {
+        const parts = foldMed(x).trim().split(/\s+/);
+        return parts.join('ი?\\s*') + (parts.length > 1 && parts[parts.length - 1].length < 3 ? 'ი?(?!\\p{L})' : '');
+      };
+      const re = stems => new RegExp('^(?:' + stems.map(word).sort((a, b) => b.length - a.length).join('|') + ')', 'u');
+      medMatchers = [
+        ...MED_COMBOS.map(c => ({ groups: c.groups, combo: true, re: re(c.stems) })),
+        ...Object.keys(MED_GUIDE).filter(id => MED_GUIDE[id].stems.length).map(id => ({ groups: [id], re: re(MED_GUIDE[id].stems) }))
+      ];
+    }
+    return medMatchers;
+  }
+
+  // Splits a list written by hand into medicines and finds the group of each; nothing the patient wrote is dropped
+  function recognizeMeds(rawText) {
+    const found = [];
+    const unknown = [];
+    const noName = new Set(foldMed('დილით დილას საღამოს ღამით დღეში დღე ერთხელ ორჯერ სამჯერ ჯერ აბი აბები ტაბ მგ მკგ მლ утром вечером раз раза в день таб мг мкг morning evening daily once twice a day tab tablet mg mcg ml').split(' '));
+    String(rawText || '').split(/[;\n+]|,(?!\d)/).map(x => x.trim()).filter(Boolean).forEach(token => {
+      const folded = foldMed(token);
+      const hits = [];
+      for (let i = 0; i < folded.length; i++) {
+        if (!/\p{L}/u.test(folded[i]) || (i > 0 && /\p{L}/u.test(folded[i - 1]))) continue;
+        const rest = folded.slice(i);
+        if (NOT_HIGH_RISK_STEMS.some(x => rest.startsWith(foldMed(x)))) continue;
+        const own = getMedMatchers().map(m => ({ m, hit: rest.match(m.re) })).filter(x => x.hit);
+        if (!own.length) continue;
+        const best = own.find(x => x.m.combo) || own[0];
+        const groups = best.m.groups;
+        // "ინსულინი ლანტუსი" is one entry
+        if (!hits.length || hits[hits.length - 1].groups !== groups) hits.push({ at: i, groups, combo: Boolean(best.m.combo) });
+        i += best.hit[0].length - 1;
+      }
+      if (!hits.length) {
+        const words = folded.match(/\p{L}+/gu) || [];
+        if (words.some(w => w.length > 2 && !noName.has(w))) unknown.push(token);
+        return;
+      }
+      hits.forEach((h, n) => {
+        const drug = token.slice(n ? h.at : 0, hits[n + 1] ? hits[n + 1].at : token.length).replace(/^[\s.,/()-]+|(?:[\s.,/(-]|\s(?:და|и|and)(?=\s*$))+$/g, '');
+        h.groups.forEach(group => found.push({ drug, group, combo: h.combo }));
+      });
+    });
+    return { found, unknown };
+  }
+
+  // Medicines from №34 and A9/A10, each with its group; a group ticked in A9/A10 is added only if no such drug is written
+  function medicationGuide() {
+    const none = { rows: [], unknown: [] };
+    const listed = state.officialAnswers.q34 !== 'no' ? recognizeMeds(state.texts.q34) : { found: [], unknown: [] };
+    const rows = [];
+    const add = r => { if (!rows.some(x => x.drug === r.drug && x.group === r.group)) rows.push(r); };
+    listed.found.forEach(add);
+    const has = groups => rows.some(r => groups.includes(r.group));
+    ['m9_anticoag', 'm10_diabetes_weight'].forEach(id => {
+      if (state.modernAnswers[id] === 'yes') recognizeMeds(state.texts[id]).found.forEach(r => { if (!has([r.group])) add(r); });
+    });
+    const chip = (item, id, group, family) => {
+      if (!activeChip(item, id) || has(family || [group])) return;
+      const def = MODERN_ITEMS.find(x => x.id === item);
+      add({ drug: `${formatChipLabel(def, id).split(' (')[0]} (${def.num})`, group, combo: false });
+    };
+    chip('m9_anticoag', 'aspirin', 'aspirin');
+    chip('m9_anticoag', 'clopidogrel', 'p2y12', ['clopidogrel', 'ticagrelor', 'prasugrel']);
+    chip('m9_anticoag', 'doac', 'doac', ['xa', 'dabigatran']);
+    chip('m9_anticoag', 'warfarin', 'warfarin');
+    chip('m9_anticoag', 'lmwh', 'lmwh', ['lmwh', 'heparin', 'fondaparinux']);
+    chip('m10_diabetes_weight', 'insulin', 'insulin');
+    chip('m10_diabetes_weight', 'glp1', 'glp1', ['glp1', 'glp1Weekly', 'glp1Daily']);
+    chip('m10_diabetes_weight', 'sglt2', 'sglt2');
+    chip('m10_diabetes_weight', 'steroids', 'steroids');
+    if (!rows.length && !listed.unknown.length) return none;
+    return { rows, unknown: listed.unknown };
+  }
+
+  // The same lists for the panel, the text report and the annex
+  function medicationSections() {
+    const { rows, unknown } = medicationGuide();
+    const sections = MED_ACTIONS.map(a => ({
+      ...a,
+      rows: rows.filter(r => MED_GUIDE[r.group].action === a.id).map(r => ({
+        drug: r.drug,
+        label: MED_GUIDE[r.group].label + (r.combo ? ', კომბინირებული აბი' : ''),
+        text: MED_GUIDE[r.group].text
+      }))
+    })).filter(a => a.rows.length);
+    return { sections, unknown };
+  }
+
   function validateDemographics(p, lang) {
     const src = p || {};
     const l = lang || 'ka';
@@ -2954,6 +3220,11 @@
 
   function activeChip(modernId, chipId) {
     return isModernActiveAnswer(modernId) && hasChip(modernId, chipId);
+  }
+
+  // A4: a stroke in the last 3 months counts in the scores as any other stroke
+  function strokeReported() {
+    return activeChip('m4_neuro', 'stroke_tia') || activeChip('m4_neuro', 'stroke_recent');
   }
 
   // A10 insulin: the chip itself, or a №34 drug the patient ticked under A10 that is a known insulin
@@ -3369,7 +3640,7 @@
     const stairsReasons = [];
     if (m.m1_mets === 'no' || m.m1_mets === 'unknown') stairsReasons.push(m.m1_mets === 'unknown' ? 'A1 დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი)' : 'A1 დატვირთვის ამტანობა <4 METs');
     if (m.m2_cied === 'yes') cardiacReasons2.push('A2 CIED / სტენტი / სარქველი');
-    if (activeChip('m4_neuro', 'stroke_tia')) cardiacReasons2.push('A4 ინსულტი / TIA');
+    if (strokeReported()) cardiacReasons2.push('A4 ინსულტი / TIA');
     if (patientReportsInsulin()) cardiacReasons2.push('A10 ინსულინოთერაპია');
     const rcriReasons = [...cardiacReasons, ...stairsReasons, ...cardiacReasons2];
 
@@ -3409,7 +3680,7 @@
     const miniCogReasons = [];
     if (age >= 70) miniCogReasons.push(`ასაკი ${age} (≥70)`);
     if (Number(c.cfsConfirmed) >= 5) miniCogReasons.push(`CFS ${c.cfsConfirmed} (≥5)`);
-    if (c.confirmedCVA === true || (c.confirmedCVA === null && activeChip('m4_neuro', 'stroke_tia'))) miniCogReasons.push('ინსულტი / TIA');
+    if (c.confirmedCVA === true || (c.confirmedCVA === null && strokeReported())) miniCogReasons.push('ინსულტი / TIA');
 
     // A card stays open while it holds entered data, even if the answer that opened it changes; ✕ (manual = false) closes it
     const filled = (...fields) => fields.some(f => c[f] !== null && c[f] !== undefined);
@@ -3440,7 +3711,7 @@
     if (c.confirmedHF === null) missing.push('დადასტურებული გულის უკმარისობა (HF)');
     else if (c.confirmedHF === true) used.push('გულის უკმარისობა (HF)');
 
-    const patientStroke = activeChip('m4_neuro', 'stroke_tia');
+    const patientStroke = strokeReported();
     if (c.confirmedCVA === true || (c.confirmedCVA === null && patientStroke)) {
       used.push('ინსულტი / TIA');
     } else if (c.confirmedCVA === null && state.modernAnswers.m4_neuro !== 'no') {
@@ -4135,7 +4406,7 @@
     }
     if (yes('q7')) hints3.push('სინკოპე / გონების დაკარგვა (≥ ASA III)');
     if (m.m2_cied === 'yes') hints3.push('CIED / სტენტი / სარქველი (≥ ASA III)');
-    if (checked('confirmedCVA', activeChip('m4_neuro', 'stroke_tia'))) hints3.push('ინსულტი / TIA (≥ ASA III)');
+    if (checked('confirmedCVA', strokeReported())) hints3.push('ინსულტი / TIA (≥ ASA III)');
     if (activeChip('m4_neuro', 'neuromuscular')) hints3.push('ნეიროკუნთოვანი დაავადება (≥ ASA III)');
     if (checked('confirmedInsulin', patientReportsInsulin())) hints3.push('ინსულინოთერაპია (≥ ASA III)');
     if (checked('confirmedDvtPe', m.m3_vte === 'yes')) hints3.push('DVT / PE ანამნეზი (≥ ASA III)');
@@ -4239,6 +4510,93 @@
     }
     const risk = score >= 3 ? 'მალნუტრიციის მაღალი რისკი (≥3)' : (score === 2 ? 'საშუალო რისკი (2)' : 'დაბალი რისკი (0–1)');
     return { status: 'complete', score, ageNote, label: `${score} ქულა — ${risk}` };
+  }
+
+  // ==================== TESTS THIS PATIENT NEEDS (v0.62): selective, from the answers; nothing routine ====================
+  const TESTS_NOTE = 'ბოლო 4 თვის ნორმალური პასუხი საკმარისია, თუ მდგომარეობა არ შეცვლილა. კლინიკის სავალდებულო ანალიზები აქ არ შედის.';
+  function suggestedTests() {
+    const o = state.officialAnswers;
+    const c = state.clinician;
+    const dv = validateDemographics(state.patient);
+    const age = dv.ageValid ? dv.age : 0;
+    const anthro = calcAnthropometrics();
+    const meds = medicationGuide().rows;
+    const med = (...groups) => [...new Set(meds.filter(r => groups.includes(r.group)).map(r => r.drug))].join(', ');
+    const yes = (id, label) => o[id] === 'yes' ? `${label} (№${id.slice(1)})` : '';
+    const list = [];
+    const add = (name, ...reasons) => {
+      const why = reasons.filter(Boolean);
+      if (why.length) list.push({ name, reasons: why });
+    };
+
+    const bigSurgery = c.highRiskSurgery === true ? 'მაღალი რისკის ოპერაცია' : (c.vteSurgeryBand === 'arthroplasty' ? 'ართროპლასტიკა / დიდი ტრავმა' : '');
+    const older = age >= 65 && c.vteSurgeryBand !== 'minor' ? `ასაკი ${age}${bigSurgery ? '' : ' (თუ ოპერაცია საშუალო ან მაღალი რისკისაა)'}` : '';
+    const a13open = state.modernAnswers.m14_anemia === 'yes' && !(state.modernChips.m14_anemia || []).length ? 'ანემია ან სისხლის გადასხმა (A13)' : '';
+    const kidney = [yes('q19', 'თირკმლის დაავადება'), activeChip('m7_organ_onco', 'dialysis') ? 'ჰემოდიალიზი (A7)' : ''];
+    const lithium = med('lithium');
+    const diabetic = yes('q26', 'დიაბეტი') || med('insulin', 'antidiab');
+    const cancer = c.activeCancerConfirmed === true || (c.activeCancerConfirmed === null && activeChip('m7_organ_onco', 'active_cancer'));
+
+    add('ჰემოგლობინი', a13open || (activeChip('m14_anemia', 'anemia') ? 'ანემია (A13)' : ''), yes('q17', 'შავი განავალი'), ...kidney,
+      cancer ? 'აქტიური ონკოლოგია (A7)' : '', bigSurgery, older);
+    add('კრეატინინი', ...kidney, lithium, older);
+    add('ელექტროლიტები', ...kidney, med('diuretic', 'acei'), lithium);
+    add(diabetic ? 'გლუკოზა, HbA1c' : 'გლუკოზა', diabetic, med('steroids'),
+      anthro.status === 'complete' && anthro.bmiExact >= 40 ? `BMI ${anthro.bmi}` : '');
+    add('INR, aPTT, თრომბოციტები', med('warfarin'), activeChip('m7_organ_onco', 'liver') ? 'ღვიძლის დაავადება (A7)' : '', yes('q43', 'შედედების პრობლემა'));
+    add('სისხლის ჯგუფი და ანტისხეულები', a13open || (activeChip('m14_anemia', 'transfusion') ? 'წინა გადასხმა (A13)' : ''), bigSurgery);
+    add('ეკგ', yes('q1', 'გულის ტკივილი'), activeChip('m1_mets', 'chest_pain') ? 'გულმკერდის ტკივილი დატვირთვისას (A1)' : '',
+      yes('q3', 'არითმია'), yes('q7', 'გონების დაკარგვა'), med('tricyclic'));
+    const rcri = calcRCRI();
+    const rcriPoints = rcri.score === null ? rcri.provisionalCount : rcri.score;
+    const dasi = calcDASI();
+    if (rcriPoints >= 2 && dasi.score !== null && dasi.score <= 34) add('BNP ან ტროპონინი', `RCRI ${rcriPoints}${rcri.score === null ? '+' : ''} და DASI ${dasi.score}`);
+    if (state.patient.sex === 'female' && age >= 12 && age <= 52 && !pregnancyReported()) add('ორსულობის ტესტი', 'რეპროდუქციული ასაკი: შესთავაზეთ');
+    return list;
+  }
+
+  function noTestsText() {
+    return unansweredQuestions().length
+      ? 'ჯერჯერობით ჩვენება არ ჩანს, კითხვარი ბოლომდე შევსებული არ არის.'
+      : 'პასუხების მიხედვით დამატებითი კვლევა არ სჭირდება.';
+  }
+
+  // "72 სთ-ით" and "5–7 დღით" never break in the middle
+  const keepTogether = txt => txt.replace(/(\d) (?=სთ|დღ)/g, '$1&nbsp;').replace(/(\d)–(?=\d)/g, '$1–&#8288;');
+
+  function renderMedGuide() {
+    const { sections, unknown } = medicationSections();
+    if (!sections.length && !unknown.length) return '';
+    return `
+      <div id="clinMedGuide" class="p-2.5 rounded-xl bg-tint border border-row space-y-2">
+        <div class="text-xs font-bold text-muted">წამლები ოპერაციამდე, სტანდარტის მიხედვით</div>
+        ${sections.map(sec => `
+          <div class="text-[13px] text-ink">
+            <div class="font-bold ${sec.cls}">${sec.title}</div>
+            <ul class="mt-0.5 space-y-1 list-disc pl-4">
+              ${sec.rows.map(r => `<li><span class="font-semibold">${esc(r.drug)}</span> <span class="text-muted">(${esc(r.label)})</span>${r.text.length === 1 ? ': ' : ''}${r.text.map(x => `<span class="${r.text.length > 1 ? 'block' : ''}">${keepTogether(esc(x))}</span>`).join('')}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('')}
+        ${unknown.length ? `<div class="text-[13px] text-ink"><span class="font-bold text-muted">ჯგუფი ვერ ამოიცნო:</span> ${esc(unknown.join(', '))}</div>` : ''}
+        <div class="text-[11px] text-muted">${MED_SOURCE_NOTE}</div>
+      </div>
+    `;
+  }
+
+  function renderSuggestedTests() {
+    const tests = suggestedTests();
+    return `
+      <div id="clinTests" class="p-2.5 rounded-xl bg-tint border border-row space-y-1">
+        <div class="text-xs font-bold text-muted">კვლევები ამ პაციენტის პასუხების მიხედვით</div>
+        ${tests.length ? `
+          <ul class="text-[13px] text-ink space-y-1 list-disc pl-4">
+            ${tests.map(t => `<li><span class="font-semibold">${esc(t.name)}:</span> ${esc(t.reasons.join(', '))}</li>`).join('')}
+          </ul>
+        ` : `<p class="text-[13px] text-ink">${noTestsText()}</p>`}
+        <div class="text-[11px] text-muted">${TESTS_NOTE}</div>
+      </div>
+    `;
   }
 
   // ==================== 4-GROUP CLINICIAN SUMMARY (NON-PRESCRIPTIVE) ====================
@@ -4369,6 +4727,10 @@
     if (state.modernAnswers.m1_mets === 'no' && (activeChip('m1_mets', 'chest_pain') || activeChip('m1_mets', 'dyspnea'))) {
       immediate.push('დაბალი ფუნქციური სტატუსი (<4 METs, A1) გულმკერდის ტკივილის ან ქოშინის გამო: საჭიროა პრეოპერაციული კარდიოპულმონური შეფასება.');
     }
+    if (activeChip('m4_neuro', 'stroke_recent')) {
+      const sNote = state.texts.m4_neuro ? ` (${state.texts.m4_neuro})` : '';
+      immediate.push(`ინსულტი / TIA ბოლო 3 თვეში (A4)${sNote}: გეგმიური ოპერაცია სტანდარტით სულ მცირე 90 დღით გადაიდება. დააზუსტეთ თარიღი.`);
+    }
     if (activeChip('m4_neuro', 'neuromuscular')) {
       immediate.push('ნეიროკუნთოვანი დაავადება / მიასთენია (A4): გაითვალისწინეთ მიორელაქსანტებისადმი მაღალი მგრძნობელობა და NMT მონიტორინგი.');
     }
@@ -4474,7 +4836,7 @@
     }
     if (activeChip('m11_prev_anesth', 'prolonged_wake')) {
       const pwNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
-      verify.push(`გახანგრძლივებული გამოღვიძება წინა ანესთეზიისას (A11)${pwNote}: დააზუსტეთ შესაძლო მიზეზები.`);
+      verify.push(`გახანგრძლივებული გამოღვიძება ანესთეზიის შემდეგ, პირადი ან ოჯახში (A11)${pwNote}: დააზუსტეთ შესაძლო მიზეზები.`);
     }
     if (activeChip('m7_organ_onco', 'liver')) {
       verify.push('ღვიძლის ქრონიკული დაავადება / ციროზი (A7): გადაამოწმეთ INR, თრომბოციტები და მედიკამენტების მეტაბოლიზმი.');
@@ -4582,6 +4944,7 @@
           <div id="txt_${item.id}" class="q-text"><span class="q-num">${item.num}</span>${esc(tOff.text)}</div>
           ${item.textOnly ? '' : renderYNControl('official', item.id, val, false)}
         </div>
+        ${tOff.hint ? `<p class="q-hint">${esc(tOff.hint)}</p>` : ''}
         ${(item.textOnly || (item.hasText && val === 'yes')) ? `
           <div class="q-more">
             ${tOff.textLabel ? `<label for="in_${item.id}" class="lbl">${esc(tOff.textLabel)}</label>` : ''}
@@ -5566,6 +5929,7 @@
       const names = (state.modernChips.m_allergy_extra || []).map(cid => formatChipLabel(item, cid)).join(', ');
       return `ალერგია: ${cut(names || 'ლატექსი/იოდი/კონტრასტი')}`;
     }
+    if (raw.startsWith('ინსულტი / TIA')) return 'ინსულტი < 3 თვე';
     if (raw.includes('კლასი დასაზუსტებელია')) return 'დიაბეტის პრეპარატი';
     if (raw.includes('ანტიკოაგულანტი') || raw.includes('ანტიაგრეგანტი')) return 'ანტიკოაგულანტი';
     if (raw.includes('GLP-1')) return 'GLP-1';
@@ -6492,7 +6856,7 @@
 
         <!-- Group 3: Patient Positives, Meds & SNAQ -->
         <div class="bg-white rounded-2xl border border-row p-4 space-y-2.5">
-          <h3 class="text-[13px] font-bold text-ink">3. პაციენტის დადებითი პასუხები, მედიკამენტები და SNAQ</h3>
+          <h3 class="text-[13px] font-bold text-ink">3. პაციენტის დადებითი პასუხები, მედიკამენტები, კვლევები და SNAQ</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
             <div class="p-2.5 rounded-xl bg-tint border border-row">
               <div class="text-xs font-bold text-muted">მედიკამენტები (№34)</div>
@@ -6504,6 +6868,8 @@
               ${snaq.ageNote ? `<div class="text-[11px] text-amber-700 mt-1">${esc(snaq.ageNote)}</div>` : ''}
             </div>
           </div>
+          ${renderMedGuide()}
+          ${renderSuggestedTests()}
           ${summary.positives.length ? `
             <ul class="space-y-1 text-[13px] text-ink list-disc pl-4">
               ${summary.positives.map(x => `<li>${esc(x)}</li>`).join('')}
@@ -6595,6 +6961,19 @@
     if (lactationAnswer()) {
       lines.push(`  - ლაქტაცია / ძუძუთი კვება (დამატება): ${lactationAnswer() === 'yes' ? 'დიახ' : 'არა'}`);
     }
+    const medGuide = medicationSections();
+    if (medGuide.sections.length || medGuide.unknown.length) {
+      lines.push('');
+      lines.push('წამლები ოპერაციამდე, სტანდარტის მიხედვით:');
+      medGuide.sections.forEach(sec => sec.rows.forEach(r => lines.push(`  - ${sec.title}: ${r.drug} (${r.label})${r.text.length ? ': ' + r.text.join('; ') : ''}`)));
+      if (medGuide.unknown.length) lines.push(`  - ჯგუფი ვერ ამოიცნო: ${medGuide.unknown.join(', ')}`);
+      lines.push(`  ${MED_SOURCE_NOTE}`);
+    }
+    lines.push('');
+    lines.push('კვლევები პასუხების მიხედვით:');
+    const tests = suggestedTests();
+    if (tests.length) tests.forEach(t => lines.push(`  - ${t.name}: ${t.reasons.join(', ')}`));
+    else lines.push(`  - ${noTestsText()}`);
     lines.push('');
     lines.push('4. აქტიური კალკულატორები:');
     scaleList.forEach(sc => {
@@ -6832,6 +7211,8 @@
       ];
       const scales = allScalePairs.filter(([t]) => t.active).map(([, sc]) => sc);
       const summary = buildClinicianSummary();
+      const medGuide = medicationSections();
+      const tests = suggestedTests();
 
       html += `
         <div class="page-break"></div>
@@ -6957,6 +7338,22 @@
             <ul style="margin:3px 0 0 14px;padding:0;">${summary.verify.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
           </div>
         ` : ''}
+
+        ${medGuide.sections.length || medGuide.unknown.length ? `
+          <div style="border:1px solid #64748b;padding:5px;margin-bottom:6px;font-size:9px;break-inside:avoid;">
+            <strong>წამლები ოპერაციამდე, სტანდარტის მიხედვით:</strong>
+            <ul style="margin:3px 0 0 14px;padding:0;">
+              ${medGuide.sections.map(sec => sec.rows.map(r => `<li><strong>${sec.title}:</strong> ${esc(r.drug)} (${esc(r.label)})${r.text.length ? ': ' + esc(r.text.join('; ')) : ''}</li>`).join('')).join('')}
+              ${medGuide.unknown.length ? `<li><strong>ჯგუფი ვერ ამოიცნო:</strong> ${esc(medGuide.unknown.join(', '))}</li>` : ''}
+            </ul>
+            <div style="margin-top:3px;font-size:8px;color:#475569;">${MED_SOURCE_NOTE}</div>
+          </div>
+        ` : ''}
+
+        <div style="border:1px solid #64748b;padding:5px;margin-bottom:6px;font-size:9px;break-inside:avoid;">
+          <strong>კვლევები პასუხების მიხედვით:</strong>
+          ${tests.length ? `<ul style="margin:3px 0 0 14px;padding:0;">${tests.map(t => `<li><strong>${esc(t.name)}:</strong> ${esc(t.reasons.join(', '))}</li>`).join('')}</ul>` : noTestsText()}
+        </div>
 
         <div style="border:1px solid #64748b;padding:5px;font-size:9.5px;min-height:42px;">
           <strong>ანესთეზიოლოგის შენიშვნა:</strong> ${esc(state.clinician.notes || '—')}
@@ -8297,6 +8694,14 @@
     validateDemographics,
     HIGH_RISK_Q34_DRUGS,
     detectHighRiskMedsInQ34,
+    tModern,
+    strokeReported,
+    MED_GUIDE,
+    MED_COMBOS,
+    recognizeMeds,
+    medicationGuide,
+    medicationSections,
+    suggestedTests,
     invalidateSignatureIfEdited,
     confirmSignature,
     renderStep0,

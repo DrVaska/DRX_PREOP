@@ -238,7 +238,7 @@ for (const engine of engines) {
       const box = document.getElementById('card_npo_tick').getBoundingClientRect();
       return { lists: document.querySelectorAll('.prep-list').length, rules: document.querySelectorAll('.prep-list li').length, cards: document.querySelectorAll('#card_npo img').length, seen: box.top > 0 && box.bottom < window.innerHeight };
     });
-    check('preparation rules and the tick in view', prep.lists === 3 && prep.rules === 15 && prep.cards === 4 && prep.seen, prep);
+    check('preparation rules and the tick in view', prep.lists === 3 && prep.rules === 16 && prep.cards === 4 && prep.seen, prep);
     await noSideScroll('preparation rules');
     // The fasting pictures follow the screen: large everywhere, all four alike
     const phoneSize = page.viewportSize();
@@ -375,7 +375,7 @@ for (const engine of engines) {
       const area = document.getElementById('printArea');
       return { name: area.textContent.includes(name), rules: area.querySelectorAll('li').length, rows: area.querySelectorAll('tr').length, answers: area.textContent.includes('აააა') };
     }, NAME);
-    check('patient sheet', sheet.name && sheet.rules === 15 && sheet.rows === 4 && !sheet.answers, sheet);
+    check('patient sheet', sheet.name && sheet.rules === 16 && sheet.rows === 4 && !sheet.answers, sheet);
     if (engine === 'chromium') {
       await page.emulateMedia({ media: 'print' });
       const pagesOf = async () => ((await page.pdf({ format: 'A4', margin: { top: '15mm', bottom: '15mm', left: '15mm', right: '15mm' } })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
@@ -602,7 +602,7 @@ for (const engine of engines) {
       await p.waitForFunction(() => document.documentElement.classList.contains('prep-page'));
       const only = await p.evaluate(() => [document.querySelectorAll('.prep-list li').length, document.querySelectorAll('#chkNpo, #btnRestart, .take-home').length,
         ['btnModeSwitch', 'btnNewPatient', 'patientFooter', 'patientProgressWrap'].filter(id => document.getElementById(id).offsetParent).length, document.documentElement.scrollWidth - document.documentElement.clientWidth]);
-      check(`${name}: the rules page`, only.join() === '15,0,0,0', only);
+      check(`${name}: the rules page`, only.join() === '16,0,0,0', only);
       check(`${name}: no outside requests`, outside.length === 0, outside);
       await own.close();
     }
