@@ -949,7 +949,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.66</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.67</span></span>
     </div>
   </main>
   </div>
@@ -1041,7 +1041,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.66';
+  const APP_VERSION = 'v0.67';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -1113,7 +1113,7 @@
     { id: 1, short: '2. გული/ნევრო', title: 'გულ-სისხლძარღვთა, ნევროლოგია და მხედველობა' },
     { id: 2, short: '3. სუნთქვა', title: 'პირის ღრუ, სასუნთქი გზები და ძილი' },
     { id: 3, short: '4. ორგანოები', title: 'საჭმლის მომნელებელი, თირკმელი და სხვა სისტემები' },
-    { id: 4, short: '5. მედიკამენტები', title: 'ალერგიები, მედიკამენტები და წინა ანესთეზია' },
+    { id: 4, short: '5. მედიკამენტები', title: 'ალერგიები, მედიკამენტები და გადატანილი დაავადებები' },
     { id: 5, short: '6. კვება/ჩვევები', title: 'კვება (SNAQ) და ჩვევები' },
     { id: 6, short: '6+. დამატებითი', title: 'დამატებითი კითხვები' },
     { id: 7, short: '7. ხელმოწერა', title: 'გადამოწმება და ხელმოწერა' },
@@ -1196,6 +1196,7 @@
 
   // Official Form IV-300-7/a exact 43 questions + 17 sub-questions (100% preserved, strictly Yes/No only)
   // alwaysShowSubs: true for q8 (vision) and q9 (oral/dentures) per hybrid sub-question architecture
+  // In the order of the paper form: the patient sees the numbers 1–43 one after another, step by step
   const OFFICIAL_ITEMS = [
     { id: 'q1', num: '1', step: 1, text: 'გაქვთ თუ არა ტკივილი გულის არეში', subs: [
       { id: 'q1_a', text: 'დატვირთვის დროს' },
@@ -1252,21 +1253,21 @@
     { id: 'q28', num: '28', step: 3, text: 'გაქვთ თუ არა კანის დაავადებები' },
     { id: 'q29', num: '29', step: 3, text: 'გაქვთ თუ არა სასქესო ორგანოების დაავადებები' },
     { id: 'q30', num: '30', step: 3, text: 'გაქვთ თუ არა ვენერული დაავადებები' },
-    { id: 'q35', num: '35', step: 3, text: 'ჩამოთვალეთ თქვენს მიერ გადატანილი დაავადებები', textOnly: true, textPlaceholder: 'მაგ.: ჩუტყვავილა, ოპერაციები, ონკოლოგია და სხვ.' },
-    { id: 'q36', num: '36', step: 3, text: 'ინფიცირებული ხართ თუ არა აივ-ინფექციით' },
-    { id: 'q37', num: '37', step: 3, text: 'გაქვთ თუ არა გადატანილი ჰეპატიტი (A, B, C), ტუბერკულოზი' },
-    { id: 'q38', num: '38', step: 3, text: 'მიღებული გაქვთ თუ არა თავის ქალას ტრავმა' },
-    { id: 'q43', num: '43', step: 3, text: 'გაქვთ თუ არა სისხლის შედედების პრობლემები' },
 
     { id: 'q31', num: '31', step: 4, text: 'გაქვთ თუ არა ალერგია მედიკამენტებზე', hasText: true, textLabel: 'მედიკამენტის დასახელება და რეაქცია', textPlaceholder: 'მაგ.: პენიცილინი — გამონაყარი / შეშუპება' },
     { id: 'q32', num: '32', step: 4, text: 'გაქვთ თუ არა სეზონური ალერგია' },
     { id: 'q33', num: '33', step: 4, text: 'გაქვთ თუ არა ალერგია კვების პროდუქტებზე', hasText: true, textPlaceholder: 'დაასახელეთ პროდუქტი (სურვილისამებრ)' },
     { id: 'q34', num: '34', step: 4, text: 'ღებულობთ თუ არა მედიკამენტებს', hint: 'ჩაწერეთ ყველა წამალი, რომელსაც იღებთ: ურეცეპტოც (მაგ. იბუპროფენი), ვიტამინები, ჰორმონები და მცენარეული საშუალებები.', hasText: true, textLabel: 'მედიკამენტების ჩამონათვალი და დოზა' },
+    { id: 'q35', num: '35', step: 4, text: 'ჩამოთვალეთ თქვენს მიერ გადატანილი დაავადებები', textOnly: true, textPlaceholder: 'მაგ.: ჩუტყვავილა, ოპერაციები, ონკოლოგია და სხვ.' },
+    { id: 'q36', num: '36', step: 4, text: 'ინფიცირებული ხართ თუ არა აივ-ინფექციით' },
+    { id: 'q37', num: '37', step: 4, text: 'გაქვთ თუ არა გადატანილი ჰეპატიტი (A, B, C), ტუბერკულოზი' },
+    { id: 'q38', num: '38', step: 4, text: 'მიღებული გაქვთ თუ არა თავის ქალას ტრავმა' },
 
     { id: 'q39', num: '39', step: 5, text: 'ეწევით თუ არა თამბაქოს', hasText: true, textPlaceholder: 'რამდენი ღერი დღეში / რამდენი წელია?' },
     { id: 'q40', num: '40', step: 5, text: 'ეტანებით თუ არა ალკოჰოლს' },
     { id: 'q41', num: '41', step: 5, text: 'იღებთ თუ არა ნარკოტიკებს' },
-    { id: 'q42', num: '42', step: 5, text: 'უჩივით თუ არა უძილობას' }
+    { id: 'q42', num: '42', step: 5, text: 'უჩივით თუ არა უძილობას' },
+    { id: 'q43', num: '43', step: 5, text: 'გაქვთ თუ არა სისხლის შედედების პრობლემები' }
   ];
 
   // Todua Clinic Official SNAQ Box (strictly Yes/No)
@@ -1586,7 +1587,7 @@
         1: { short: '2. Сердце/невро', title: 'Сердечно-сосудистая, неврология и зрение' },
         2: { short: '3. Дыхание', title: 'Полость рта, дыхательные пути и сон' },
         3: { short: '4. Органы', title: 'Пищеварение, почки и другие системы' },
-        4: { short: '5. Лекарства', title: 'Аллергии, лекарства и прошлая анестезия' },
+        4: { short: '5. Лекарства', title: 'Аллергии, лекарства и перенесённые заболевания' },
         5: { short: '6. Питание/привычки', title: 'Питание (SNAQ) и привычки', titleFemale: 'Питание (SNAQ), привычки и гинекология' },
         6: { short: '6+. Доп. вопросы', title: 'Дополнительные вопросы' },
         7: { short: '7. Подпись', title: 'Проверка и подпись' },
@@ -1915,7 +1916,7 @@
         1: { short: '2. Heart/Neuro', title: 'Cardiovascular, Neurology & Vision' },
         2: { short: '3. Breathing', title: 'Oral Cavity, Airways & Sleep' },
         3: { short: '4. Organs', title: 'Digestive, Renal & Other Systems' },
-        4: { short: '5. Meds', title: 'Allergies, Medications & Prior Anesthesia' },
+        4: { short: '5. Meds', title: 'Allergies, Medications & Past Illnesses' },
         5: { short: '6. Nutrition/Habits', title: 'Nutrition (SNAQ) & Habits', titleFemale: 'Nutrition (SNAQ), Habits & Gynecology' },
         6: { short: '6+. Extra', title: 'Additional Questions' },
         7: { short: '7. Signature', title: 'Review & Signature' },

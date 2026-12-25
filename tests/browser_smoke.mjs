@@ -747,10 +747,10 @@ for (const engine of engines) {
       await p.keyboard.press('End');
       await p.keyboard.type('დ');
       check('offers for the next letter', (await offers()).length > 0);
-      const below = p.locator('#card_m_allergy_extra button').first();
+      const below = p.locator('#card_q36 button').first();
       const spot = await below.boundingBox();
       await p.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
-      check('a press below the offers is not lost', (await offers()).length === 0 && await p.evaluate(() => Boolean(window.__TODUA_PREOP_V3__.getState().modernAnswers.m_allergy_extra)));
+      check('a press below the offers is not lost', (await offers()).length === 0 && await p.evaluate(() => Boolean(window.__TODUA_PREOP_V3__.getState().officialAnswers.q36)));
       await p.setViewportSize({ width: 375, height: 667 });
       // Another record drawn while the cursor is in a name does not get these rows
       await name(0).click();

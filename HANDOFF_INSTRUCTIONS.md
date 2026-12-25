@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.66)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.67)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.66` (`schemaVersion: 3`, 179/179 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.67` (`schemaVersion: 3`, 180/180 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -91,7 +91,7 @@
 
 - **100% Offline & Accessible:** Zero external CDN dependencies (`tailwind` & `lucide` CDNs replaced with a self-contained CSS utility subset and inline SVG icons); zoom-friendly viewport (no `user-scalable=no`).
 - **Two-Mode Single-File App (`todua_preop_questionnaire_standalone.html`, ~890 KB):**
-  - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs → Meds/Allergies/Prev Anesth with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits/SNAQ/Gyn + dedicated `A12` blood refusal and `A13` anemia / earlier transfusion → Pre-Sign Review, incomplete-form modal & Signature → Preparation rules with the 8–6–2 fasting card) + Calm Completion Screen (no red flags shown to patient).
+  - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs (№15–30) → Allergies/Meds/Past illnesses (№31–38) and earlier anesthesia with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits (№39–43)/SNAQ/Gyn + dedicated `A12` blood refusal and `A13` anemia / earlier transfusion → Pre-Sign Review, incomplete-form modal & Signature → Preparation rules with the 8–6–2 fasting card) + Calm Completion Screen (no red flags shown to patient). The official questions keep the numbers and the order of the paper form through all the steps (owner's request, `v0.67`); test 180 checks this.
   - **Clinician Mode (PIN `1234`):** 4-Group Summary + `"კოპირება EMR-ში"` plain-text report:
     1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A10`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).
     2. *Preop Verification & Conflicts* (`"არ ვიცი"`/`"ვერ ვცდი"` answers, `legacyUnverified`, contradictions `q26` vs insulin/SGLT-2, `q34` vs anticoag/A10, `q9` vs denture, `q43`, `DVT/PE`, `<4 METs` with reason, chronic steroids, prolonged wake, cirrhosis/liver, `"yes"` without chips).

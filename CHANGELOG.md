@@ -1,5 +1,12 @@
 # Changelog
 
+## `v0.67` (2026-12-25) — Questions in the Order of the Paper Form
+
+- The official questions were grouped by topic, so №35 followed №30, №31–34 came on the next step, and №43 followed №38. Now the numbers 1–43 go one after another: №15–30 on step 4, №31–38 on step 5, №39–43 on step 6.
+- Step 5 is now called "ალერგიები, მედიკამენტები და გადატანილი დაავადებები" (Russian and English likewise).
+- Lists for the clinician follow the same order. Questions, scores, the printed official form and earlier signatures are unchanged.
+- **QA:** simulation suite **180/180**.
+
 ## `v0.66` (2026-12-25) — The Typed Medicine Stays in View on Low Screens
 
 - **№34:** on a phone held sideways, or on a small phone with large text, the page moved too far when the offers opened, and the field being typed in went above the screen. It now stays at the top edge, with the offers under it.
