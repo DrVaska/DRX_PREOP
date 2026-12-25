@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.59` (2026-12-25) — Fixes for the Russian and English Versions
+
+- **Header on phones:** with large text the new language buttons pushed "ახალი პაციენტი" off the screen in all three languages. They now hide when there is no room; the full language names on the first page and on the rules page stay. They no longer show in the clinician panel.
+- **QR code:** a Russian or English patient now gets a code that opens the rules in the same language (`#prep-ru`, `#prep-en`).
+- **Before signing:** the list of open questions is in the patient's language. The clinician's lists stay Georgian.
+- **Picture:** in Russian and English the whole fasting example was bold; now only the marked words are.
+- **Wording:** English "drink enough water" (was "plenty of"); Russian SNAQ 1–2 no longer start with "Не", the question about refusing blood is rephrased, "минимум за 8 часов" and "компрессионные чулки"; question marks added to the main questions and SNAQ in both languages.
+- A language chosen by hand stays after a reload of a `?lang=` or `#prep-xx` link. Button hints are translated. The Russian name "Баета" is recognised in №34.
+- The Georgian questions, scores, signatures and all prints are unchanged.
+- **QA:** simulation suite **170/170**; the browser smoke test now fills the Russian and English versions too.
+
 ## `v0.58` (2026-12-24) — English Language (EN)
 
 - **Patient Mode & Preparation Rules in English (`EN`):** added `en` to `SUPPORTED_LANGS` / `LANG_META` and full `TRANSLATIONS.en` mirroring every key in `TRANSLATIONS.ru` (all 9 steps, 43 official items + 17 sub-questions, 4 `SNAQ`, 12 `DASI` with family gathering for item 10, 12 modern annex items + all chips/placeholders, 6 last-dose labels, Step 8 / `#prep-en` fasting & preparation sections, Canvas picture `surgery-preparation.jpg`, and `buildPatientSheet()`).

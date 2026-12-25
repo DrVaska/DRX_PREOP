@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.58)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.59)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -551,6 +551,8 @@
     .zoom-a-lg { font-size: 1.3em; line-height: 1; }
     /* Language switcher (compact in header, clear pill bar on Step 0 & #prep) */
     .lang-ctl { display: flex; border: 1.5px solid #111111; border-radius: 0.625em; overflow: hidden; background-color: #ffffff; }
+    /* No room beside large text on a phone: the full names on the first page and on the rules page stay */
+    .lang-ctl.hidden, .no-lang .lang-ctl { display: none; }
     .lang-btn { display: flex; align-items: center; justify-content: center; height: 2.4em; padding: 0 0.45em; font-size: 0.72em; font-weight: 700; color: #111111; white-space: nowrap; }
     .lang-btn + .lang-btn { border-left: 1px solid #D4D4D8; }
     .lang-btn[aria-pressed="true"] { background-color: #111111; color: #ffffff; }
@@ -559,7 +561,6 @@
     .lang-pill { flex: 1 1 auto; min-width: 5.5rem; min-height: 2.4rem; padding: 0.375rem 0.75rem; border-radius: 0.625rem; border: 1px solid #CBD5E1; background-color: #F6F6F6; color: #111111; font-size: 0.875rem; font-weight: 700; text-align: center; }
     .lang-pill:hover { border-color: #111111; }
     .lang-pill[aria-pressed="true"] { background-color: #111111; border-color: #111111; color: #ffffff; }
-    .prep-page .lang-ctl { display: flex; }
     .hdr-meta { display: flex; justify-content: space-between; gap: 0.75em; font-size: 0.8125em; color: #5F5F5F; }
     .stepper { display: flex; gap: 0.25em; margin-top: 0.5em; }
     .step-btn { flex: 1 1 0; min-width: 0; min-height: 2.5em; padding: 0 0.25em; font-size: 0.8125em; font-weight: 600; white-space: nowrap; border-radius: 0.6em; border: 1px solid #D9D9D9; background-color: #ffffff; color: #5F5F5F; }
@@ -756,7 +757,7 @@
         </div>
         <div class="hdr-tools">
           <div id="langSwitcher" class="lang-ctl" role="group" aria-label="Language"></div>
-          <div class="zoom-ctl" role="group" aria-label="ტექსტის ზომა">
+          <div id="zoomCtl" class="zoom-ctl" role="group" aria-label="ტექსტის ზომა">
             <button id="btnZoomOut" type="button" class="zoom-btn" title="ტექსტის დაპატარავება" aria-label="ტექსტის დაპატარავება"><span id="zoomLetterOut" class="zoom-a-sm">ა</span>−</button>
             <button id="btnZoomIn" type="button" class="zoom-btn" title="ტექსტის გადიდება" aria-label="ტექსტის გადიდება"><span id="zoomLetterIn" class="zoom-a-lg">ა</span>+</button>
           </div>
@@ -802,7 +803,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.58</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.59</span></span>
     </div>
   </main>
   </div>
@@ -894,7 +895,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.58';
+  const APP_VERSION = 'v0.59';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -1291,6 +1292,10 @@
         prepSubtitle: 'Подготовка к операции',
         modeDoctor: 'Врач',
         newPatient: 'Новый пациент',
+        newPatientTitle: 'Новый пациент — удалить все данные',
+        modeDoctorTitle: 'Перейти в режим врача',
+        zoomGroup: 'Размер текста',
+        stepsNav: 'Шаги',
         feedbackTitle: 'Отправить отзыв или замечание',
         zoomOut: 'Уменьшить текст',
         zoomIn: 'Увеличить текст',
@@ -1369,6 +1374,7 @@
         preSignTitle: 'Проверка перед подписью',
         preSignMissing: 'Пропущено пунктов:',
         preSignEtc: ' и др.',
+        badValue: ' (неверное значение)',
         preSignJump: 'Перейти к первому пропущенному вопросу',
         preSignOk: 'Все обязательные вопросы заполнены. Можно поставить подпись.',
         sigTitle: 'Подпись пациента',
@@ -1378,6 +1384,7 @@
         sigConfirmed: 'Подтверждено • Код: ',
         sigToastNeed: 'Пожалуйста, поставьте подпись',
         sigInvalidated: 'Данные пациента изменены после подписи — требуется повторная подпись.',
+        sigCancelled: 'Подпись отменена — пожалуйста, распишитесь ещё раз',
         doneTitle: 'Анкета успешно заполнена',
         doneBody: 'Спасибо, {name}. Ваши ответы и подпись сохранены. Пожалуйста, передайте устройство анестезиологу или медсестре.',
         doneDefaultName: 'пациент',
@@ -1408,7 +1415,7 @@
         pinOpen: 'Открыть',
         sheetPatient: 'Пациент:',
         sheetPrescription: 'Назначение:',
-        sheetStockings: 'Антитромботические чулки',
+        sheetStockings: 'Компрессионные чулки',
         sheetArrival: 'Прибытие в клинику:',
         sheetDate: 'Дата',
         sheetTime: 'Время',
@@ -1427,60 +1434,60 @@
         8: { short: '8. Подготовка', title: 'Как подготовиться к операции' }
       },
       official: {
-        q1: { text: 'Бывают ли у вас боли в области сердца', subs: { q1_a: 'при нагрузке', q1_b: 'в покое', q1_c: 'ночью' } },
-        q2: { text: 'Бывает ли у вас одышка (нехватка воздуха)', subs: { q2_a: 'при подъёме по лестнице', q2_b: 'в покое', q2_c: 'ночью' } },
-        q3: { text: 'Бывает ли у вас аритмия' },
-        q4: { text: 'Беспокоит ли вас повышенное артериальное давление' },
-        q5: { text: 'Переносили ли вы заболевания сердечно-сосудистой системы (перечислите)', textPlaceholder: 'Напр.: инфаркт миокарда, стенокардия, сердечная недостаточность...' },
-        q6: { text: 'Бывают ли у вас головные боли', subs: {
-          q6_a: 'сопровождаются ли тошнотой',
-          q6_b: 'сопровождаются ли рвотой',
-          q6_c: 'сопровождаются ли шумом в ушах',
-          q6_d: 'сопровождаются ли головокружением'
+        q1: { text: 'Бывают ли у вас боли в области сердца?', subs: { q1_a: 'при нагрузке', q1_b: 'в покое', q1_c: 'ночью' } },
+        q2: { text: 'Бывает ли у вас одышка (нехватка воздуха)?', subs: { q2_a: 'при подъёме по лестнице', q2_b: 'в покое', q2_c: 'ночью' } },
+        q3: { text: 'Бывает ли у вас аритмия?' },
+        q4: { text: 'Беспокоит ли вас повышенное артериальное давление?' },
+        q5: { text: 'Переносили ли вы заболевания сердечно-сосудистой системы? Перечислите их', textPlaceholder: 'Напр.: инфаркт миокарда, стенокардия, сердечная недостаточность...' },
+        q6: { text: 'Бывают ли у вас головные боли?', subs: {
+          q6_a: 'сопровождаются ли тошнотой?',
+          q6_b: 'сопровождаются ли рвотой?',
+          q6_c: 'сопровождаются ли шумом в ушах?',
+          q6_d: 'сопровождаются ли головокружением?'
         }},
-        q7: { text: 'Бывали ли у вас эпизоды потери сознания (обмороки)' },
-        q8: { text: 'Есть ли у вас проблемы со зрением', subs: { q8_a: 'есть ли глаукома', q8_b: 'есть ли миопия (близорукость)' } },
-        q9: { text: 'Есть ли у вас проблемы с полостью рта', subs: { q9_a: 'есть ли шатающиеся зубы', q9_b: 'есть ли зубные протезы', q9_c: 'есть ли съёмные протезы' } },
-        q10: { text: 'Есть ли у вас затруднение глотания' },
-        q11: { text: 'Есть ли у вас боль в горле' },
-        q12: { text: 'Есть ли у вас кашель', subs: { q12_a: 'с кровянистой мокротой', q12_b: 'с желтоватой мокротой' } },
-        q13: { text: 'Бывают ли у вас проявления бронхиальной астмы' },
-        q14: { text: 'Переносили ли вы пневмонию или плеврит' },
-        q15: { text: 'Есть ли у вас боли в животе' },
-        q16: { text: 'Есть ли у вас язвенная болезнь желудка или двенадцатиперстной кишки' },
-        q17: { text: 'Бывал ли у вас стул чёрного цвета' },
-        q18: { text: 'Бывают ли у вас отрыжка, изжога, икота' },
-        q19: { text: 'Есть ли у вас заболевания почек' },
-        q20: { text: 'Есть ли у вас желчнокаменная болезнь' },
-        q21: { text: 'Есть ли у вас боль в пояснице' },
-        q22: { text: 'Есть ли у вас затруднённое мочеиспускание' },
-        q23: { text: 'Есть ли у вас частое мочеиспускание' },
-        q24: { text: 'Есть ли у вас геморрой' },
-        q25: { text: 'Есть ли у вас варикозное расширение вен' },
-        q26: { text: 'Есть ли у вас диабет', textPlaceholder: 'Тип диабета или последний уровень глюкозы (по желанию)' },
-        q27: { text: 'Есть ли у вас заболевания щитовидной железы' },
-        q28: { text: 'Есть ли у вас заболевания кожи' },
-        q29: { text: 'Есть ли у вас заболевания половых органов' },
-        q30: { text: 'Есть ли у вас венерические заболевания' },
+        q7: { text: 'Бывали ли у вас эпизоды потери сознания (обмороки)?' },
+        q8: { text: 'Есть ли у вас проблемы со зрением?', subs: { q8_a: 'есть ли глаукома?', q8_b: 'есть ли миопия (близорукость)?' } },
+        q9: { text: 'Есть ли у вас проблемы с полостью рта?', subs: { q9_a: 'есть ли шатающиеся зубы?', q9_b: 'есть ли зубные протезы?', q9_c: 'есть ли съёмные протезы?' } },
+        q10: { text: 'Есть ли у вас затруднение глотания?' },
+        q11: { text: 'Есть ли у вас боль в горле?' },
+        q12: { text: 'Есть ли у вас кашель?', subs: { q12_a: 'с кровянистой мокротой', q12_b: 'с желтоватой мокротой' } },
+        q13: { text: 'Бывают ли у вас проявления бронхиальной астмы?' },
+        q14: { text: 'Переносили ли вы пневмонию или плеврит?' },
+        q15: { text: 'Есть ли у вас боли в животе?' },
+        q16: { text: 'Есть ли у вас язвенная болезнь желудка или двенадцатиперстной кишки?' },
+        q17: { text: 'Бывал ли у вас стул чёрного цвета?' },
+        q18: { text: 'Бывают ли у вас отрыжка, изжога, икота?' },
+        q19: { text: 'Есть ли у вас заболевания почек?' },
+        q20: { text: 'Есть ли у вас желчнокаменная болезнь?' },
+        q21: { text: 'Есть ли у вас боль в пояснице?' },
+        q22: { text: 'Есть ли у вас затруднённое мочеиспускание?' },
+        q23: { text: 'Есть ли у вас частое мочеиспускание?' },
+        q24: { text: 'Есть ли у вас геморрой?' },
+        q25: { text: 'Есть ли у вас варикозное расширение вен?' },
+        q26: { text: 'Есть ли у вас диабет?', textPlaceholder: 'Тип диабета или последний уровень глюкозы (по желанию)' },
+        q27: { text: 'Есть ли у вас заболевания щитовидной железы?' },
+        q28: { text: 'Есть ли у вас заболевания кожи?' },
+        q29: { text: 'Есть ли у вас заболевания половых органов?' },
+        q30: { text: 'Есть ли у вас венерические заболевания?' },
         q35: { text: 'Перечислите перенесённые вами заболевания', textPlaceholder: 'Напр.: ветрянка, операции, онкология и др.' },
-        q36: { text: 'Инфицированы ли вы ВИЧ' },
-        q37: { text: 'Переносили ли вы гепатит (A, B, C), туберкулёз' },
-        q38: { text: 'Получали ли вы черепно-мозговую травму' },
-        q43: { text: 'Есть ли у вас проблемы со свёртываемостью крови' },
-        q31: { text: 'Есть ли у вас аллергия на лекарства', textLabel: 'Название препарата и реакция', textPlaceholder: 'Напр.: пенициллин — сыпь / отёк' },
-        q32: { text: 'Есть ли у вас сезонная аллергия' },
-        q33: { text: 'Есть ли у вас аллергия на продукты питания', textPlaceholder: 'Укажите продукт (по желанию)' },
-        q34: { text: 'Принимаете ли вы лекарства', textLabel: 'Список лекарств и дозировка (через запятую)', textPlaceholder: 'Напр.: кардиомагнил 75мг, метформин 500мг, оземпик' },
-        q39: { text: 'Курите ли вы табак', textPlaceholder: 'Сколько сигарет в день / сколько лет?' },
-        q40: { text: 'Употребляете ли вы алкоголь' },
-        q41: { text: 'Употребляете ли вы наркотики' },
-        q42: { text: 'Беспокоит ли вас бессонница' }
+        q36: { text: 'Инфицированы ли вы ВИЧ?' },
+        q37: { text: 'Переносили ли вы гепатит (A, B, C), туберкулёз?' },
+        q38: { text: 'Получали ли вы черепно-мозговую травму?' },
+        q43: { text: 'Есть ли у вас проблемы со свёртываемостью крови?' },
+        q31: { text: 'Есть ли у вас аллергия на лекарства?', textLabel: 'Название препарата и реакция', textPlaceholder: 'Напр.: пенициллин — сыпь / отёк' },
+        q32: { text: 'Есть ли у вас сезонная аллергия?' },
+        q33: { text: 'Есть ли у вас аллергия на продукты питания?', textPlaceholder: 'Укажите продукт (по желанию)' },
+        q34: { text: 'Принимаете ли вы лекарства?', textLabel: 'Список лекарств и дозировка (через запятую)', textPlaceholder: 'Напр.: кардиомагнил 75мг, метформин 500мг, оземпик' },
+        q39: { text: 'Курите ли вы табак?', textPlaceholder: 'Сколько сигарет в день / сколько лет?' },
+        q40: { text: 'Употребляете ли вы алкоголь?' },
+        q41: { text: 'Употребляете ли вы наркотики?' },
+        q42: { text: 'Беспокоит ли вас бессонница?' }
       },
       snaq: {
-        snaq1: 'Не теряли ли вы непреднамеренно более 6 кг за последние 6 месяцев',
-        snaq2: 'Не теряли ли вы непреднамеренно более 3 кг за последний месяц',
-        snaq3: 'Беспокоило ли вас снижение аппетита за последний месяц',
-        snaq4: 'Принимаете ли вы питательные добавки или энергетические напитки'
+        snaq1: 'Теряли ли вы непреднамеренно более 6 кг за последние 6 месяцев?',
+        snaq2: 'Теряли ли вы непреднамеренно более 3 кг за последний месяц?',
+        snaq3: 'Беспокоило ли вас снижение аппетита за последний месяц?',
+        snaq4: 'Принимаете ли вы питательные добавки или энергетические напитки?'
       },
       dasi: {
         dasi1: 'Можете ли вы ухаживать за собой (есть, одеваться, мыться, пользоваться туалетом)?',
@@ -1551,7 +1558,7 @@
           chips: { ponv: 'Тошнота/рвота после операции (PONV)', motion_sickness: 'Укачивание в транспорте', difficult_intubation: 'Трудная интубация / проблемы с дыхательными путями', prolonged_wake: 'Длительное пробуждение', mh_history: 'Злокачественная гипертермия (у вас или в семье)' }
         },
         m13_blood_refuse: {
-          text: 'Есть ли у вас личный или религиозный отказ от переливания крови или её компонентов?',
+          text: 'Отказываетесь ли вы от переливания крови или её компонентов по личным или религиозным причинам?',
           textPlaceholder: 'Дополнительное примечание (по желанию)'
         }
       },
@@ -1565,6 +1572,7 @@
       },
       prep: {
         fastingTitle: 'Еда и напитки (8–6–2)',
+        atLeast: 'минимум ',
         fastingIntro: 'Время отсчитывается от *момента прибытия в клинику*. Например, если вы приходите в 08:00: тяжёлая пища до 00:00, лёгкая до 02:00, вода до 06:00.',
         fastingNote: 'В день операции не используйте жевательную резинку. При несоблюдении правил операция может быть перенесена.',
         fasting: [
@@ -1593,7 +1601,7 @@
             'Медицинские *обследования и снимки.*',
             'Удобную *одежду* и личные вещи (халат, ночная рубашка).',
             '*Аппарат CPAP,* если вы пользуетесь им во сне.',
-            '*Антитромботические чулки,* если их назначил врач.'
+            '*Компрессионные чулки,* если их назначил врач.'
           ]}
         }
       }
@@ -1605,6 +1613,10 @@
         prepSubtitle: 'Surgery Preparation',
         modeDoctor: 'Doctor',
         newPatient: 'New patient',
+        newPatientTitle: 'New patient — clear all data',
+        modeDoctorTitle: 'Switch to doctor mode',
+        zoomGroup: 'Text size',
+        stepsNav: 'Steps',
         feedbackTitle: 'Send feedback or a suggestion',
         zoomOut: 'Decrease text size',
         zoomIn: 'Increase text size',
@@ -1683,6 +1695,7 @@
         preSignTitle: 'Review before signing',
         preSignMissing: 'Unanswered items:',
         preSignEtc: ' and more',
+        badValue: ' (invalid value)',
         preSignJump: 'Go to first unanswered question',
         preSignOk: 'All required questions are answered. You may sign below.',
         sigTitle: 'Patient Signature',
@@ -1692,6 +1705,7 @@
         sigConfirmed: 'Confirmed • Code: ',
         sigToastNeed: 'Please provide your signature',
         sigInvalidated: 'Patient details changed after signing — please sign again.',
+        sigCancelled: 'Signature cancelled — please sign again',
         doneTitle: 'Questionnaire completed successfully',
         doneBody: 'Thank you, {name}. Your answers and signature have been recorded. Please hand the device to your anesthesiologist or nurse.',
         doneDefaultName: 'patient',
@@ -1741,60 +1755,60 @@
         8: { short: '8. Preparation', title: 'How to Prepare for Surgery' }
       },
       official: {
-        q1: { text: 'Do you have chest / heart pain', subs: { q1_a: 'with exertion', q1_b: 'at rest', q1_c: 'at night' } },
-        q2: { text: 'Do you experience shortness of breath', subs: { q2_a: 'when climbing stairs', q2_b: 'at rest', q2_c: 'at night' } },
-        q3: { text: 'Do you have an irregular heartbeat (arrhythmia)' },
-        q4: { text: 'Do you have high blood pressure' },
-        q5: { text: 'Have you had any cardiovascular diseases (please list)', textPlaceholder: 'e.g.: heart attack, angina, heart failure...' },
-        q6: { text: 'Do you have headaches', subs: {
+        q1: { text: 'Do you have chest / heart pain?', subs: { q1_a: 'with exertion', q1_b: 'at rest', q1_c: 'at night' } },
+        q2: { text: 'Do you experience shortness of breath?', subs: { q2_a: 'when climbing stairs', q2_b: 'at rest', q2_c: 'at night' } },
+        q3: { text: 'Do you have an irregular heartbeat (arrhythmia)?' },
+        q4: { text: 'Do you have high blood pressure?' },
+        q5: { text: 'Have you had any cardiovascular diseases? Please list them', textPlaceholder: 'e.g.: heart attack, angina, heart failure...' },
+        q6: { text: 'Do you have headaches?', subs: {
           q6_a: 'accompanied by nausea',
           q6_b: 'accompanied by vomiting',
           q6_c: 'accompanied by ringing in the ears',
           q6_d: 'accompanied by dizziness'
         }},
-        q7: { text: 'Have you ever lost consciousness (fainted)' },
-        q8: { text: 'Do you have vision problems', subs: { q8_a: 'do you have glaucoma', q8_b: 'do you have myopia (nearsightedness)' } },
-        q9: { text: 'Do you have any oral or dental problems', subs: { q9_a: 'do you have loose teeth', q9_b: 'do you have dental prostheses', q9_c: 'do you have removable dentures' } },
-        q10: { text: 'Do you have difficulty swallowing' },
-        q11: { text: 'Do you have a sore throat' },
-        q12: { text: 'Do you have a cough', subs: { q12_a: 'with blood-tinged sputum', q12_b: 'with yellowish sputum' } },
-        q13: { text: 'Do you have symptoms of bronchial asthma' },
-        q14: { text: 'Have you ever had pneumonia or pleurisy' },
-        q15: { text: 'Do you have abdominal pain' },
-        q16: { text: 'Do you have a stomach or duodenal ulcer' },
-        q17: { text: 'Have you ever had black stools' },
-        q18: { text: 'Do you have belching, heartburn, or hiccups' },
-        q19: { text: 'Do you have kidney disease' },
-        q20: { text: 'Do you have gallstones' },
-        q21: { text: 'Do you have lower back pain' },
-        q22: { text: 'Do you have difficulty urinating' },
-        q23: { text: 'Do you have frequent urination' },
-        q24: { text: 'Do you have hemorrhoids' },
-        q25: { text: 'Do you have varicose veins' },
-        q26: { text: 'Do you have diabetes', textPlaceholder: 'Type of diabetes or latest blood sugar (optional)' },
-        q27: { text: 'Do you have thyroid disease' },
-        q28: { text: 'Do you have any skin conditions' },
-        q29: { text: 'Do you have any reproductive organ conditions' },
-        q30: { text: 'Do you have any sexually transmitted infections' },
+        q7: { text: 'Have you ever lost consciousness (fainted)?' },
+        q8: { text: 'Do you have vision problems?', subs: { q8_a: 'do you have glaucoma?', q8_b: 'do you have myopia (nearsightedness)?' } },
+        q9: { text: 'Do you have any oral or dental problems?', subs: { q9_a: 'do you have loose teeth?', q9_b: 'do you have dental prostheses?', q9_c: 'do you have removable dentures?' } },
+        q10: { text: 'Do you have difficulty swallowing?' },
+        q11: { text: 'Do you have a sore throat?' },
+        q12: { text: 'Do you have a cough?', subs: { q12_a: 'with blood-tinged sputum', q12_b: 'with yellowish sputum' } },
+        q13: { text: 'Do you have symptoms of bronchial asthma?' },
+        q14: { text: 'Have you ever had pneumonia or pleurisy?' },
+        q15: { text: 'Do you have abdominal pain?' },
+        q16: { text: 'Do you have a stomach or duodenal ulcer?' },
+        q17: { text: 'Have you ever had black stools?' },
+        q18: { text: 'Do you have belching, heartburn, or hiccups?' },
+        q19: { text: 'Do you have kidney disease?' },
+        q20: { text: 'Do you have gallstones?' },
+        q21: { text: 'Do you have lower back pain?' },
+        q22: { text: 'Do you have difficulty urinating?' },
+        q23: { text: 'Do you have frequent urination?' },
+        q24: { text: 'Do you have hemorrhoids?' },
+        q25: { text: 'Do you have varicose veins?' },
+        q26: { text: 'Do you have diabetes?', textPlaceholder: 'Type of diabetes or latest blood sugar (optional)' },
+        q27: { text: 'Do you have thyroid disease?' },
+        q28: { text: 'Do you have any skin conditions?' },
+        q29: { text: 'Do you have any reproductive organ conditions?' },
+        q30: { text: 'Do you have any sexually transmitted infections?' },
         q35: { text: 'Please list any past illnesses or conditions', textPlaceholder: 'e.g.: chickenpox, surgeries, cancer, etc.' },
-        q36: { text: 'Are you HIV positive' },
-        q37: { text: 'Have you had hepatitis (A, B, C) or tuberculosis' },
-        q38: { text: 'Have you ever had a head injury (concussion / trauma)' },
-        q43: { text: 'Do you have blood clotting or bleeding problems' },
-        q31: { text: 'Do you have any drug allergies', textLabel: 'Medication name and reaction', textPlaceholder: 'e.g.: penicillin — rash / swelling' },
-        q32: { text: 'Do you have seasonal allergies' },
-        q33: { text: 'Do you have any food allergies', textPlaceholder: 'Specify food (optional)' },
-        q34: { text: 'Are you taking any medications', textLabel: 'Medication list and doses (comma-separated)', textPlaceholder: 'e.g.: aspirin 75mg, metformin 500mg, ozempic' },
-        q39: { text: 'Do you smoke tobacco', textPlaceholder: 'How many cigarettes per day / for how many years?' },
-        q40: { text: 'Do you drink alcohol' },
-        q41: { text: 'Do you use recreational drugs' },
-        q42: { text: 'Do you have trouble sleeping (insomnia)' }
+        q36: { text: 'Are you HIV positive?' },
+        q37: { text: 'Have you had hepatitis (A, B, C) or tuberculosis?' },
+        q38: { text: 'Have you ever had a head injury (concussion / trauma)?' },
+        q43: { text: 'Do you have blood clotting or bleeding problems?' },
+        q31: { text: 'Do you have any drug allergies?', textLabel: 'Medication name and reaction', textPlaceholder: 'e.g.: penicillin — rash / swelling' },
+        q32: { text: 'Do you have seasonal allergies?' },
+        q33: { text: 'Do you have any food allergies?', textPlaceholder: 'Specify food (optional)' },
+        q34: { text: 'Are you taking any medications?', textLabel: 'Medication list and doses (comma-separated)', textPlaceholder: 'e.g.: aspirin 75mg, metformin 500mg, ozempic' },
+        q39: { text: 'Do you smoke tobacco?', textPlaceholder: 'How many cigarettes per day / for how many years?' },
+        q40: { text: 'Do you drink alcohol?' },
+        q41: { text: 'Do you use recreational drugs?' },
+        q42: { text: 'Do you have trouble sleeping (insomnia)?' }
       },
       snaq: {
-        snaq1: 'Have you lost more than 6 kg unintentionally over the past 6 months',
-        snaq2: 'Have you lost more than 3 kg unintentionally over the past month',
-        snaq3: 'Have you experienced a decreased appetite over the past month',
-        snaq4: 'Do you take nutritional supplements or energy drinks'
+        snaq1: 'Have you lost more than 6 kg unintentionally over the past 6 months?',
+        snaq2: 'Have you lost more than 3 kg unintentionally over the past month?',
+        snaq3: 'Have you experienced a decreased appetite over the past month?',
+        snaq4: 'Do you take nutritional supplements or energy drinks?'
       },
       dasi: {
         dasi1: 'Can you take care of yourself (eating, dressing, bathing, using the toilet)?',
@@ -1891,7 +1905,7 @@
           before: { title: 'Before surgery', items: [
             'Stop *smoking* as early as possible, ideally 4 weeks before.',
             'Stop *alcohol* at least 1 week before.',
-            'Eat balanced meals and drink plenty of *water.*',
+            'Eat balanced meals and drink enough *water.*',
             'Take a *shower* the evening before and on the morning of surgery. Wash your belly button carefully.',
             '*Do not shave* the surgical area.',
             'If you develop a *fever, cough, vomiting, or rash,* call us before coming in.'
@@ -1975,10 +1989,19 @@
       sections: Object.fromEntries(PREP_SECTIONS.map(s => [s.id, { title: s.title, items: s.items }]))
     };
   }
+  function keepLangInUrl(lang) {
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('lang')) u.searchParams.set('lang', lang);
+      if (/^#prep-/i.test(u.hash)) u.hash = '#prep-' + lang;
+      if (u.href !== window.location.href) window.history.replaceState(window.history.state, '', u.href);
+    } catch (e) {}
+  }
   function setLang(nextLang) {
     if (!SUPPORTED_LANGS.includes(nextLang)) return;
     if (state.lang === nextLang) return;
     state.lang = nextLang;
+    keepLangInUrl(nextLang);
     prepPicture = null; // regenerate picture in the new language
     saveState();
     render(false);
@@ -2005,7 +2028,11 @@
     setAttr('btnZoomIn', 'title', tr('zoomIn', 'ტექსტის გადიდება'));
     setAttr('btnZoomIn', 'aria-label', tr('zoomIn', 'ტექსტის გადიდება'));
     setAttr('btnFeedback', 'title', tr('feedbackTitle', 'კოლეგის შენიშვნის ან წინადადების გაგზავნა'));
-    setAttr('btnNewPatient', 'title', tr('newPatient', 'ახალი პაციენტი'));
+    setAttr('btnNewPatient', 'title', tr('newPatientTitle', 'ახალი პაციენტი — ყველა მონაცემის წაშლა'));
+    setAttr('btnNewPatient', 'aria-label', tr('newPatient', 'ახალი პაციენტი'));
+    setAttr('btnShowMissing', 'title', tr('incompleteGo', 'გამოტოვებულ კითხვაზე გადასვლა'));
+    setAttr('zoomCtl', 'aria-label', tr('zoomGroup', 'ტექსტის ზომა'));
+    setAttr('stepPills', 'aria-label', tr('stepsNav', 'ნაბიჯები'));
     setTxt('btnPrevText', tr('prev', 'უკან'));
     setTxt('quickStatus', tr('autoSave', 'ავტომატური შენახვა ჩართულია'));
     setTxt('pinTitle', tr('pinTitle', 'ანესთეზიოლოგის რეჟიმი'));
@@ -2228,13 +2255,14 @@
     sigObj.invalidatedReason = reason || '';
   }
 
+  const SIG_CHANGED_NOTE = 'პაციენტის მონაცემები შეიცვალა ხელმოწერის შემდეგ — საჭიროა ხელახალი ხელმოწერა.';
   function invalidateSignatureIfEdited() {
     if (state.signature && (state.signature.signedPayloadHash || state.signature.valid)) {
       const currentHash = computePayloadHash(state);
       if (currentHash !== state.signature.signedPayloadHash) {
         clearSignatureDrawing(
           state.signature,
-          tr('sigInvalidated', 'პაციენტის მონაცემები შეიცვალა ხელმოწერის შემდეგ — საჭიროა ხელახალი ხელმოწერა.')
+          SIG_CHANGED_NOTE
         );
         state.patientCompleted = false;
         const canvas = document.getElementById('sigCanvas');
@@ -2245,7 +2273,7 @@
         const ph = document.getElementById('sigPlaceholder');
         if (ph && ph.classList) ph.classList.remove('hidden');
         const st = document.getElementById('sigStatusText');
-        if (st) st.textContent = 'ხელმოწერა გაუქმებულია — გთხოვთ მოაწეროთ ხელი ხელახლა';
+        if (st) st.textContent = tr('sigCancelled', 'ხელმოწერა გაუქმებულია — გთხოვთ მოაწეროთ ხელი ხელახლა');
       }
     }
   }
@@ -2664,7 +2692,7 @@
         'ზეპბაუნდ', 'zepbound', 'зепбаунд', 'ტირზეპატიდ', 'tirzepatide', 'тирзепатид',
         'საქსენდ', 'საკსენდ', 'saxenda', 'саксенд', 'ვიქტოზ', 'victoza', 'виктоз',
         'ლირაგლუტიდ', 'liraglutide', 'лираглутид', 'ტრულისიტ', 'trulicity', 'трулисит', 'დულაგლუტიდ', 'dulaglutide', 'дулаглутид',
-        'ბიეტ', 'byetta', 'байет', 'ბაიდურეონ', 'bydureon', 'байдуреон', 'ექსენატიდ', 'exenatide', 'эксенатид'
+        'ბიეტ', 'byetta', 'баета', 'байет', 'ბაიდურეონ', 'bydureon', 'байдуреон', 'ექსენატიდ', 'exenatide', 'эксенатид'
       ]
     },
     sglt2: {
@@ -2977,17 +3005,20 @@
   }
 
   // ==================== MISSING QUESTIONS & PROGRESS ====================
-  function getMissingItems(stepFilter) {
+  // forPatient: labels in the patient's language, everything for the clinician and for printing stays Georgian
+  function getMissingItems(stepFilter, forPatient) {
     const missing = [];
+    const loc = (key, ka) => (forPatient ? tr(key, ka).replace(/^\d\. | \*$/g, '') : ka);
+    const bad = loc('badValue', ' (არასწორი მნიშვნელობა)');
     const checkStep = (s) => stepFilter === undefined || stepFilter === s;
 
     if (checkStep(0)) {
       const dv = validateDemographics(state.patient);
-      if (!state.patient.fullName.trim()) missing.push({ step: 0, id: 'p_fullName', label: 'გვარი, სახელი' });
-      if (!dv.ageValid) missing.push({ step: 0, id: 'p_age', label: dv.ageError ? 'ასაკი (არასწორი მნიშვნელობა)' : 'ასაკი' });
-      if (!state.patient.sex) missing.push({ step: 0, id: 'p_sex', label: 'სქესი' });
-      if (!dv.weightValid) missing.push({ step: 0, id: 'p_weight', label: dv.weightError ? 'წონა (არასწორი მნიშვნელობა)' : 'წონა' });
-      if (!dv.heightValid) missing.push({ step: 0, id: 'p_height', label: dv.heightError ? 'სიმაღლე (არასწორი მნიშვნელობა)' : 'სიმაღლე' });
+      if (!state.patient.fullName.trim()) missing.push({ step: 0, id: 'p_fullName', label: loc('fullName', 'გვარი, სახელი') });
+      if (!dv.ageValid) missing.push({ step: 0, id: 'p_age', label: loc('age', 'ასაკი') + (dv.ageError ? bad : '') });
+      if (!state.patient.sex) missing.push({ step: 0, id: 'p_sex', label: loc('sex', 'სქესი') });
+      if (!dv.weightValid) missing.push({ step: 0, id: 'p_weight', label: loc('weight', 'წონა') + (dv.weightError ? bad : '') });
+      if (!dv.heightValid) missing.push({ step: 0, id: 'p_height', label: loc('height', 'სიმაღლე') + (dv.heightError ? bad : '') });
     }
 
     OFFICIAL_ITEMS.forEach(item => {
@@ -3002,7 +3033,7 @@
         if (showSubs) {
           item.subs.forEach(sub => {
             if (!state.officialAnswers[sub.id]) {
-              missing.push({ step: item.step, id: `card_${sub.id}`, label: `№${item.num} (${sub.text})` });
+              missing.push({ step: item.step, id: `card_${sub.id}`, label: `№${item.num} (${(forPatient && tOfficial(item).subs[sub.id]) || sub.text})` });
             }
           });
         }
@@ -3023,7 +3054,7 @@
         }
       });
       if (state.patient.sex === 'female' && !state.gyn.pregnant) {
-        missing.push({ step: 5, id: 'card_gyn_pregnant', label: 'გინეკოლოგია — ორსულობა' });
+        missing.push({ step: 5, id: 'card_gyn_pregnant', label: loc('gynPregnant', 'გინეკოლოგია — ორსულობა') });
       }
     }
 
@@ -4727,6 +4758,7 @@
   function renderPrepRules() {
     const l = curLang();
     const tp = tPrep(l);
+    const atLeast = esc(tp.atLeast || '≥ ');
     return `
         <h2 class="px-1 text-lg font-bold text-[#111111] leading-snug">${esc(stepTitle(STEP_NPO, l))}</h2>
 
@@ -4744,7 +4776,7 @@
             <div class="food-card rounded-xl border border-red-200 bg-white shadow-sm">
               <img src="assets/fasting_8h_heavy.jpg" alt="${esc(tr('prepAlt8', 'ხინკალი და მწვადი'))}" class="food-pic" />
               <div class="food-txt">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">≥ ${esc(tp.fasting[0].when)}</span>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-800 mb-0.5">${atLeast}${esc(tp.fasting[0].when)}</span>
                 <p class="text-sm font-bold text-slate-900">${esc(tp.fasting[0].title)}</p>
                 <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${esc(tp.fasting[0].text)}</p>
               </div>
@@ -4753,7 +4785,7 @@
             <div class="food-card rounded-xl border border-amber-200 bg-white shadow-sm">
               <img src="assets/fasting_6h_light.jpg" alt="${esc(tr('prepAlt6', 'ტოსტის პური, ფაფა და რძე'))}" class="food-pic" />
               <div class="food-txt">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">≥ ${esc(tp.fasting[1].when)}</span>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-0.5">${atLeast}${esc(tp.fasting[1].when)}</span>
                 <p class="text-sm font-bold text-slate-900">${esc(tp.fasting[1].title)}</p>
                 <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${esc(tp.fasting[1].text)}</p>
               </div>
@@ -4762,7 +4794,7 @@
             <div class="food-card rounded-xl border border-sky-200 bg-white shadow-sm">
               <img src="assets/fasting_2h_clear.jpg" alt="${esc(tr('prepAlt2', 'სუფთა წყალი და გამჭვირვალე ჩაი'))}" class="food-pic" />
               <div class="food-txt">
-                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">≥ ${esc(tp.fasting[2].when)}</span>
+                <span class="inline-block text-[13px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 mb-0.5">${atLeast}${esc(tp.fasting[2].when)}</span>
                 <p class="text-sm font-bold text-slate-900">${esc(tp.fasting[2].title)}</p>
                 <p class="text-[13px] text-slate-600 leading-snug mt-0.5">${esc(tp.fasting[2].text)}</p>
               </div>
@@ -4813,7 +4845,7 @@
   }
 
   function renderSignStep() {
-    const missingBeforeSign = getMissingItems().filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
+    const missingBeforeSign = getMissingItems(undefined, true).filter(m => m.id !== 'card_npo' && m.id !== 'card_sig');
     return `
       <div class="space-y-4">
         <!-- Pre-Sign Review Status -->
@@ -4847,7 +4879,7 @@
 
           ${state.signature.invalidatedReason ? `
             <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900 font-medium">
-              ${esc(state.signature.invalidatedReason)}
+              ${esc(state.signature.invalidatedReason === SIG_CHANGED_NOTE ? tr('sigInvalidated', SIG_CHANGED_NOTE) : state.signature.invalidatedReason)}
             </div>
           ` : ''}
 
@@ -4867,10 +4899,12 @@
   // ==================== PREPARATION RULES TO TAKE HOME ====================
   // In the clinic the device goes back to the doctor: the QR code opens the rules on the patient's own phone.
   // At home the phone is the patient's own: the rules are saved as a picture.
-  const PREP_PAGE_URL = 'https://preop.drx.ge/#prep';
-  // QR code of PREP_PAGE_URL with its white margin; a test reads it back
-  const PREP_QR_SIZE = 33;
-  const PREP_QR_PATH = 'M4 4h7v1h-7zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h2v1h-2zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM19 6h2v1h-2zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h3v1h-3zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM17 8h4v1h-4zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM16 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h5v1h-5zM18 11h1v1h-1zM20 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM15 12h2v1h-2zM20 12h6v1h-6zM28 12h1v1h-1zM5 13h1v1h-1zM7 13h2v1h-2zM13 13h3v1h-3zM17 13h5v1h-5zM24 13h2v1h-2zM27 13h1v1h-1zM6 14h2v1h-2zM9 14h3v1h-3zM14 14h1v1h-1zM18 14h4v1h-4zM25 14h2v1h-2zM6 15h1v1h-1zM8 15h2v1h-2zM12 15h4v1h-4zM18 15h2v1h-2zM21 15h2v1h-2zM26 15h2v1h-2zM10 16h1v1h-1zM14 16h3v1h-3zM18 16h1v1h-1zM21 16h2v1h-2zM25 16h4v1h-4zM4 17h1v1h-1zM6 17h2v1h-2zM9 17h1v1h-1zM11 17h3v1h-3zM16 17h1v1h-1zM18 17h3v1h-3zM24 17h1v1h-1zM27 17h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h4v1h-4zM23 18h4v1h-4zM6 19h1v1h-1zM8 19h2v1h-2zM12 19h1v1h-1zM14 19h2v1h-2zM18 19h1v1h-1zM23 19h2v1h-2zM26 19h2v1h-2zM4 20h2v1h-2zM7 20h2v1h-2zM10 20h1v1h-1zM12 20h2v1h-2zM18 20h9v1h-9zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM20 21h1v1h-1zM24 21h1v1h-1zM4 22h7v1h-7zM12 22h1v1h-1zM14 22h4v1h-4zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM13 23h4v1h-4zM18 23h3v1h-3zM24 23h5v1h-5zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h2v1h-2zM16 24h1v1h-1zM20 24h7v1h-7zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM21 25h3v1h-3zM26 25h3v1h-3zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM15 26h1v1h-1zM19 26h4v1h-4zM25 26h1v1h-1zM27 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM22 27h6v1h-6zM4 28h7v1h-7zM12 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM26 28h3v1h-3z';
+  // One QR code per language, with its white margin; a test reads every code back
+  const PREP_QR = {
+    ka: { url: 'https://preop.drx.ge/#prep', size: 33, path: 'M4 4h7v1h-7zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h2v1h-2zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM19 6h2v1h-2zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h3v1h-3zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM17 8h4v1h-4zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM16 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h5v1h-5zM18 11h1v1h-1zM20 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM15 12h2v1h-2zM20 12h6v1h-6zM28 12h1v1h-1zM5 13h1v1h-1zM7 13h2v1h-2zM13 13h3v1h-3zM17 13h5v1h-5zM24 13h2v1h-2zM27 13h1v1h-1zM6 14h2v1h-2zM9 14h3v1h-3zM14 14h1v1h-1zM18 14h4v1h-4zM25 14h2v1h-2zM6 15h1v1h-1zM8 15h2v1h-2zM12 15h4v1h-4zM18 15h2v1h-2zM21 15h2v1h-2zM26 15h2v1h-2zM10 16h1v1h-1zM14 16h3v1h-3zM18 16h1v1h-1zM21 16h2v1h-2zM25 16h4v1h-4zM4 17h1v1h-1zM6 17h2v1h-2zM9 17h1v1h-1zM11 17h3v1h-3zM16 17h1v1h-1zM18 17h3v1h-3zM24 17h1v1h-1zM27 17h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h4v1h-4zM23 18h4v1h-4zM6 19h1v1h-1zM8 19h2v1h-2zM12 19h1v1h-1zM14 19h2v1h-2zM18 19h1v1h-1zM23 19h2v1h-2zM26 19h2v1h-2zM4 20h2v1h-2zM7 20h2v1h-2zM10 20h1v1h-1zM12 20h2v1h-2zM18 20h9v1h-9zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM20 21h1v1h-1zM24 21h1v1h-1zM4 22h7v1h-7zM12 22h1v1h-1zM14 22h4v1h-4zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM13 23h4v1h-4zM18 23h3v1h-3zM24 23h5v1h-5zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h2v1h-2zM16 24h1v1h-1zM20 24h7v1h-7zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM21 25h3v1h-3zM26 25h3v1h-3zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM15 26h1v1h-1zM19 26h4v1h-4zM25 26h1v1h-1zM27 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM22 27h6v1h-6zM4 28h7v1h-7zM12 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM26 28h3v1h-3z' },
+    ru: { url: 'https://preop.drx.ge/#prep-ru', size: 37, path: 'M4 4h7v1h-7zM18 4h1v1h-1zM23 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h3v1h-3zM20 5h2v1h-2zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM18 6h2v1h-2zM21 6h3v1h-3zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM13 7h3v1h-3zM17 7h1v1h-1zM20 7h1v1h-1zM22 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM16 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h2v1h-2zM19 9h3v1h-3zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM14 11h1v1h-1zM17 11h1v1h-1zM19 11h3v1h-3zM23 11h2v1h-2zM4 12h1v1h-1zM7 12h1v1h-1zM9 12h2v1h-2zM12 12h4v1h-4zM18 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM4 13h1v1h-1zM6 13h4v1h-4zM11 13h1v1h-1zM14 13h1v1h-1zM16 13h2v1h-2zM19 13h3v1h-3zM26 13h1v1h-1zM29 13h1v1h-1zM32 13h1v1h-1zM4 14h2v1h-2zM7 14h1v1h-1zM9 14h2v1h-2zM17 14h3v1h-3zM23 14h1v1h-1zM27 14h1v1h-1zM29 14h3v1h-3zM4 15h2v1h-2zM7 15h1v1h-1zM11 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h2v1h-2zM25 15h1v1h-1zM27 15h2v1h-2zM30 15h2v1h-2zM4 16h4v1h-4zM10 16h4v1h-4zM16 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM29 16h1v1h-1zM31 16h2v1h-2zM4 17h4v1h-4zM9 17h1v1h-1zM11 17h3v1h-3zM15 17h1v1h-1zM17 17h9v1h-9zM6 18h1v1h-1zM8 18h4v1h-4zM14 18h2v1h-2zM17 18h2v1h-2zM21 18h2v1h-2zM24 18h2v1h-2zM28 18h5v1h-5zM6 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM24 19h3v1h-3zM29 19h1v1h-1zM31 19h1v1h-1zM4 20h1v1h-1zM7 20h1v1h-1zM9 20h2v1h-2zM12 20h2v1h-2zM15 20h1v1h-1zM17 20h1v1h-1zM21 20h5v1h-5zM31 20h1v1h-1zM7 21h3v1h-3zM13 21h3v1h-3zM17 21h5v1h-5zM25 21h3v1h-3zM29 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM9 22h2v1h-2zM12 22h4v1h-4zM18 22h3v1h-3zM24 22h3v1h-3zM31 22h2v1h-2zM6 23h2v1h-2zM9 23h1v1h-1zM12 23h2v1h-2zM16 23h1v1h-1zM18 23h1v1h-1zM21 23h7v1h-7zM31 23h2v1h-2zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h2v1h-2zM19 24h1v1h-1zM23 24h6v1h-6zM30 24h1v1h-1zM12 25h1v1h-1zM15 25h2v1h-2zM18 25h2v1h-2zM21 25h4v1h-4zM28 25h1v1h-1zM30 25h3v1h-3zM4 26h7v1h-7zM14 26h1v1h-1zM20 26h3v1h-3zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h3v1h-3zM18 27h2v1h-2zM23 27h2v1h-2zM28 27h3v1h-3zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM13 28h1v1h-1zM15 28h2v1h-2zM20 28h2v1h-2zM24 28h5v1h-5zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM21 29h2v1h-2zM26 29h1v1h-1zM28 29h3v1h-3zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h2v1h-2zM16 30h1v1h-1zM18 30h4v1h-4zM24 30h2v1h-2zM28 30h3v1h-3zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h2v1h-2zM16 31h1v1h-1zM20 31h3v1h-3zM24 31h2v1h-2zM27 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM16 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM31 32h1v1h-1z' },
+    en: { url: 'https://preop.drx.ge/#prep-en', size: 37, path: 'M4 4h7v1h-7zM12 4h8v1h-8zM21 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h6v1h-6zM22 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h5v1h-5zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM18 7h2v1h-2zM21 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM17 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM23 8h2v1h-2zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM17 9h2v1h-2zM22 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM18 11h1v1h-1zM22 11h1v1h-1zM4 12h1v1h-1zM7 12h15v1h-15zM25 12h1v1h-1zM28 12h1v1h-1zM30 12h3v1h-3zM4 13h2v1h-2zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h2v1h-2zM14 13h1v1h-1zM18 13h1v1h-1zM22 13h4v1h-4zM27 13h2v1h-2zM30 13h2v1h-2zM6 14h1v1h-1zM8 14h4v1h-4zM13 14h3v1h-3zM18 14h1v1h-1zM21 14h1v1h-1zM25 14h1v1h-1zM30 14h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM13 15h3v1h-3zM18 15h2v1h-2zM21 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM29 15h1v1h-1zM32 15h1v1h-1zM4 16h7v1h-7zM13 16h1v1h-1zM16 16h3v1h-3zM23 16h5v1h-5zM32 16h1v1h-1zM4 17h4v1h-4zM11 17h2v1h-2zM14 17h1v1h-1zM16 17h1v1h-1zM26 17h7v1h-7zM4 18h1v1h-1zM6 18h1v1h-1zM10 18h2v1h-2zM13 18h2v1h-2zM18 18h2v1h-2zM22 18h3v1h-3zM27 18h2v1h-2zM30 18h1v1h-1zM32 18h1v1h-1zM5 19h3v1h-3zM11 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM17 19h2v1h-2zM20 19h1v1h-1zM22 19h2v1h-2zM27 19h2v1h-2zM30 19h1v1h-1zM32 19h1v1h-1zM8 20h3v1h-3zM12 20h5v1h-5zM19 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM4 21h1v1h-1zM6 21h2v1h-2zM9 21h1v1h-1zM14 21h3v1h-3zM22 21h3v1h-3zM28 21h1v1h-1zM30 21h2v1h-2zM4 22h2v1h-2zM10 22h2v1h-2zM14 22h1v1h-1zM17 22h2v1h-2zM20 22h2v1h-2zM23 22h2v1h-2zM26 22h2v1h-2zM29 22h1v1h-1zM32 22h1v1h-1zM4 23h4v1h-4zM9 23h1v1h-1zM11 23h1v1h-1zM14 23h2v1h-2zM17 23h1v1h-1zM19 23h2v1h-2zM28 23h3v1h-3zM4 24h2v1h-2zM10 24h8v1h-8zM21 24h1v1h-1zM24 24h8v1h-8zM12 25h2v1h-2zM15 25h1v1h-1zM17 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM28 25h2v1h-2zM4 26h7v1h-7zM12 26h6v1h-6zM19 26h3v1h-3zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h2v1h-2zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h3v1h-3zM16 27h2v1h-2zM20 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h6v1h-6zM19 28h2v1h-2zM23 28h7v1h-7zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h2v1h-2zM15 29h2v1h-2zM18 29h1v1h-1zM20 29h6v1h-6zM27 29h1v1h-1zM31 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM20 30h2v1h-2zM23 30h2v1h-2zM27 30h2v1h-2zM30 30h3v1h-3zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h2v1h-2zM19 31h1v1h-1zM22 31h2v1h-2zM26 31h1v1h-1zM28 31h3v1h-3zM32 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM17 32h1v1h-1zM21 32h9v1h-9z' }
+  };
 
   function isPrepPage() {
     return typeof window.location === 'object' && Boolean(window.location) && /^#prep(?:-(ka|ru|en))?$/i.test(window.location.hash || '');
@@ -4889,11 +4923,12 @@
   }
 
   function renderTakeHome() {
+    const qr = PREP_QR[curLang()];
     return `
         <div class="take-home">
-          <svg class="take-qr" viewBox="0 0 ${PREP_QR_SIZE} ${PREP_QR_SIZE}" shape-rendering="crispEdges" role="img" aria-label="QR: ${PREP_PAGE_URL}">
-            <rect width="${PREP_QR_SIZE}" height="${PREP_QR_SIZE}" fill="#FFFFFF"/>
-            <path d="${PREP_QR_PATH}" fill="#111111"/>
+          <svg class="take-qr" viewBox="0 0 ${qr.size} ${qr.size}" shape-rendering="crispEdges" role="img" aria-label="QR: ${qr.url}">
+            <rect width="${qr.size}" height="${qr.size}" fill="#FFFFFF"/>
+            <path d="${qr.path}" fill="#111111"/>
           </svg>
           <div class="space-y-2">
             <h3 class="text-base font-bold text-[#111111]">${esc(tr('takeHomeTitle', 'მომზადების წესები თან წაიღეთ'))}</h3>
@@ -4938,7 +4973,7 @@
         if (line.length && lineW + space + w > width) flush();
         lineW += (line.length ? space : 0) + w;
         line.push({ t, w, bold });
-        if (raw.length > 1 && raw.endsWith('*')) bold = o.bold;
+        if (/.\*[.,;:!?)]*$/.test(raw)) bold = o.bold;
       });
       flush();
     };
@@ -4970,7 +5005,7 @@
       const [border, back, dark] = colors[i];
       const x = PAD + 390, width = FULL - 390 - 24, picH = 220;
       const body = () => {
-        const label = (i < 3 ? '≥ ' : '') + row.when;
+        const label = (i < 3 ? tp.atLeast || '≥ ' : '') + row.when;
         setFont(35, true);
         box(x, y, ctx.measureText(label).width + 32, 56, 12, back);
         const top = y;
@@ -7156,6 +7191,7 @@
     // The header and footer stop growing at 20px (.bar)
     const bar = Math.min(16 * k, 20);
     root.classList.toggle('no-title', root.clientWidth / bar < 25.5);
+    root.classList.toggle('no-lang', root.clientWidth / bar < 20.5);
     root.classList.toggle('h-low', root.clientHeight / bar < 29);
     // Desktop: the clinician gets two columns, the patient gets the steps with their names on the left
     root.classList.toggle('w-lg', root.clientWidth / k >= 1180);
@@ -7243,7 +7279,7 @@
     const headerTitle = document.getElementById('headerTitle');
     const headerSubtitle = document.getElementById('headerSubtitle');
     const btnModeLabel = document.getElementById('btnModeLabel');
-    document.getElementById('btnModeSwitch').title = isClinician ? 'პაციენტის რეჟიმში გადასვლა' : 'ექიმის რეჟიმში გადასვლა';
+    document.getElementById('btnModeSwitch').title = isClinician ? 'პაციენტის რეჟიმში გადასვლა' : tr('modeDoctorTitle', 'ექიმის რეჟიმში გადასვლა');
     const patientProgressWrap = document.getElementById('patientProgressWrap');
     const patientFooter = document.getElementById('patientFooter');
 
@@ -7995,6 +8031,7 @@
     autoFormDate = state.patient.date;
     textScale.patient = 0;
     prepPicture = null;
+    keepLangInUrl(state.lang);
     saveTextScale();
     saveState();
     const rm = document.getElementById('resetModal');
@@ -8195,9 +8232,7 @@
     setLang,
     curLang,
     uiLang,
-    PREP_PAGE_URL,
-    PREP_QR_SIZE,
-    PREP_QR_PATH,
+    PREP_QR,
     visibleSteps,
     renderClinicianDashboard,
     renderClinicianQueue,

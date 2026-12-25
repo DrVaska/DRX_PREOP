@@ -569,6 +569,50 @@ for (const engine of engines) {
       check(`${name}: no outside requests`, outside.length === 0, outside);
       await own.close();
     }
+
+    // Russian and English: nothing in Georgian for the patient, the header fits, the code and the reload keep the language
+    for (const lang of ['ru', 'en']) {
+      const own = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, locale: 'ka-GE' });
+      const p = await own.newPage();
+      p.setDefaultTimeout(15000);
+      p.on('pageerror', e => problems.push(`JS error (${lang}): ` + e.message));
+      await p.goto(`${url}?lang=${lang}`);
+      const show = change => p.evaluate(x => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); Object.assign(s, x); a.setState(s); }, change);
+      const georgian = () => p.evaluate(() => {
+        const found = [], letters = /[ა-ჰ]/, seen = e => e.getClientRects().length && !e.closest('[data-set-lang]');
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = texts.nextNode(); n; n = texts.nextNode()) if (letters.test(n.data) && seen(n.parentElement)) found.push(n.data.trim());
+        document.querySelectorAll('[title], [aria-label], [placeholder], [alt]').forEach(e => ['title', 'aria-label', 'placeholder', 'alt'].forEach(a => { if (letters.test(e.getAttribute(a) || '') && seen(e)) found.push(a + ': ' + e.getAttribute(a)); }));
+        return found;
+      });
+      const yes = await p.evaluate(() => { const a = window.__TODUA_PREOP_V3__, all = (list, v) => Object.fromEntries(list.map(i => [i.id, v])); return { officialAnswers: all(a.OFFICIAL_ITEMS.filter(i => !i.textOnly), 'yes'), modernAnswers: Object.assign(all(a.MODERN_ITEMS, 'yes'), { m1_mets: 'no' }) }; });
+      for (let step = 0; step <= 8; step++) {
+        await show({ step, ...yes });
+        const left = await georgian();
+        check(`${lang} step ${step}: Georgian text`, left.length === 0, left.slice(0, 5));
+      }
+      await show({ step: 1, officialAnswers: {}, modernAnswers: {} });
+      for (let i = 0; i < 5; i++) {
+        if (i) await p.click('#btnZoomIn');
+        for (const width of [320, 360, 375, 390, 412]) {
+          await p.setViewportSize({ width, height: 700 });
+          await p.waitForTimeout(60);
+          const out = await p.evaluate(() => [document.documentElement.scrollWidth - document.documentElement.clientWidth, [...document.querySelectorAll('#appHeader button')].filter(e => e.offsetParent && e.getBoundingClientRect().right > document.documentElement.clientWidth).length]);
+          check(`${lang}: header at ${width} px, text size ${i + 1}`, out.join() === '0,0', out);
+        }
+      }
+      await show({ step: 0 });
+      const other = lang === 'ru' ? 'en' : 'ru';
+      await p.click(`.lang-pill[data-set-lang="${other}"]`);
+      await p.reload();
+      check(`${lang} link, ${other} chosen: stays after a reload`, (await getState(p)).lang === other, (await getState(p)).lang);
+      await p.setViewportSize({ width: 820, height: 1180 });
+      await show({ lang, patientCompleted: true });
+      check(`${lang}: QR code opens the same language`, await p.getAttribute('.take-qr', 'aria-label') === `QR: https://preop.drx.ge/#prep-${lang}`);
+      await show({ mode: 'clinician' });
+      check(`${lang}: no language buttons in the clinician panel`, await p.locator('[data-set-lang]:visible').count() === 0);
+      await own.close();
+    }
   } catch (e) {
     problems.push('stopped: ' + e.message.split('\n').slice(0, 4).join(' | '));
   }

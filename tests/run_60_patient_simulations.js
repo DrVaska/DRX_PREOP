@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 169-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.58
+ * 170-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.59
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -534,7 +534,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.58') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.59') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1080,11 +1080,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.58') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.59') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.58') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.59') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.58')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.58"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.59')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.59"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('#111111') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm #111111 patient bu
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.58')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.59')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2094,9 +2094,11 @@ addCase(163, 'v0.56 a second tap takes an answer back, "fill in again" keeps the
 });
 
 addCase(164, 'v0.56 rules to take home: QR code, own page and picture', () => baseHealthy(52, 'female', 70, 165, 'P164'), (s, t, r, sum, issues) => {
-  // The QR code is read back module by module: format bits, mask, zigzag, bytes (one block, up to version 6)
-  const n = api.PREP_QR_SIZE - 8, m = Array.from({ length: n }, () => Array(n).fill(0));
-  api.PREP_QR_PATH.replace(/M(\d+) (\d+)h(\d+)v1h-(\d+)z/g, (_, x, y, w) => { for (let i = 0; i < +w; i++) m[y - 4][x - 4 + i] = 1; return ''; });
+  // Every QR code is read back module by module: format bits, mask, zigzag, bytes (one block, up to version 6)
+  api.SUPPORTED_LANGS.forEach(lang => {
+  const qr = api.PREP_QR[lang];
+  const n = qr.size - 8, m = Array.from({ length: n }, () => Array(n).fill(0));
+  qr.path.replace(/M(\d+) (\d+)h(\d+)v1h-(\d+)z/g, (_, x, y, w) => { for (let i = 0; i < +w; i++) m[y - 4][x - 4 + i] = 1; return ''; });
   let format = 0;
   for (let i = 0; i <= 5; i++) format |= m[i][8] << i;
   format |= m[7][8] << 6 | m[8][8] << 7 | m[8][7] << 8;
@@ -2117,11 +2119,15 @@ addCase(164, 'v0.56 rules to take home: QR code, own page and picture', () => ba
   }
   const num = (at, len) => parseInt(bits.slice(at, at + len).join(''), 2);
   const read = Array.from({ length: num(4, 8) }, (_, i) => String.fromCharCode(num(12 + 8 * i, 8))).join('');
-  if (read !== 'https://preop.drx.ge/#prep' || api.PREP_PAGE_URL !== read) issues.push('The QR code says: ' + read);
+  if (read !== 'https://preop.drx.ge/#prep' + (lang === 'ka' ? '' : '-' + lang) || qr.url !== read) issues.push('The QR code says: ' + read);
+  api.setLang(lang);
+  if (!api.renderPatientCompletedScreen().includes(qr.path)) issues.push('The final screen has a wrong QR code: ' + lang);
+  });
+  api.setLang('ka');
 
   // The final screen offers both ways; the code carries nothing about the patient
   const done = api.renderPatientCompletedScreen();
-  if (!done.includes(api.PREP_QR_PATH) || !done.includes('btnSavePrep')) issues.push('The final screen has no QR code or no picture button');
+  if (!done.includes(api.PREP_QR.ka.path) || !done.includes('btnSavePrep')) issues.push('The final screen has no QR code or no picture button');
   if (!api.renderNpoStep().includes('btnSavePrep')) issues.push('Step 8 has no picture button');
 
   // The page behind the code: the rules alone, whatever is stored on the device
@@ -2375,6 +2381,44 @@ addCase(169, 'v0.58 English patient keeps official print, EMR & clinician panel 
   api.buildPrintArea('sheet');
   const sheet = els.printArea.innerHTML;
   if (!sheet.includes('How to Prepare for Surgery') || !sheet.includes('Todua Clinic')) issues.push('Patient sheet print should use patient language (EN)');
+});
+
+addCase(170, 'v0.59 patient texts in the chosen language: open items, bold words, question marks', () => {
+  const s = baseHealthy(45, 'female', 65, 165, 'P170');
+  s.patient.sex = '';
+  s.patient.height = '17';
+  s.officialAnswers = {};
+  return s;
+}, (s, t, r, sum, issues) => {
+  const georgian = /[ა-ჰ]/;
+  const listOf = html => (html.match(/<div class="text-amber-800">([^<]*)</) || [])[1] || '';
+  const shown = {};
+  ['ka', 'ru', 'en'].forEach(lang => {
+    api.setLang(lang);
+    shown[lang] = listOf(api.renderSignStep());
+    if (!shown[lang] || georgian.test(shown[lang]) !== (lang === 'ka')) issues.push(`Open items in ${lang}: ${shown[lang]}`);
+    if (!api.getMissingItems().some(m => m.label === 'სქესი')) issues.push('The clinician list must stay Georgian: ' + lang);
+    if (api.getMissingItems(undefined, true).some(m => georgian.test(m.label)) !== (lang === 'ka')) issues.push('A Georgian label for the patient: ' + lang);
+
+    // The picture shows in bold exactly the words that step 8 shows in bold
+    const drawn = [];
+    let font = '';
+    const pen = new Proxy({ measureText: w => ({ width: w.length * 20 }), fillText: w => drawn.push([w, font.startsWith('700')]) }, { get: (o, k) => o[k] || (() => {}), set: (o, k, v) => { if (k === 'font') font = v; return true; } });
+    api.paintPrepPicture(pen, [1, 2, 3, 4]);
+    const intro = api.renderPrepRules().match(/<p class="text-sm text-slate-700">([\s\S]*?)<\/p>/)[1];
+    const plain = intro.replace(/<strong>[\s\S]*?<\/strong>[.,]?/g, ' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean);
+    const at = drawn.findIndex(([w]) => w === plain[0]);
+    const bold = drawn.slice(at, at + intro.replace(/<[^>]+>/g, '').split(/\s+/).length).filter(([, b]) => b).map(([w]) => w);
+    const marked = intro.match(/<strong>([\s\S]*?)<\/strong>/)[1].split(/\s+/);
+    if (at < 0 || bold.join(' ').replace(/[.,]$/, '') !== marked.join(' ')) issues.push(`Bold words in the ${lang} picture: ${bold.join(' ')}`);
+  });
+  if (shown.ka !== 'სქესი, სიმაღლე (არასწორი მნიშვნელობა), №1, №2, №3, №4 და სხვ.') issues.push('The Georgian list changed: ' + shown.ka);
+  api.setLang('ka');
+
+  const { ru, en } = api.TRANSLATIONS;
+  api.OFFICIAL_ITEMS.filter(i => !i.textOnly).forEach(i => [ru, en].forEach(p => { if (!p.official[i.id].text.includes('?')) issues.push('No question mark: ' + p.official[i.id].text); }));
+  Object.values(ru.snaq).concat(Object.values(en.snaq)).forEach(x => { if (!x.endsWith('?')) issues.push('No question mark: ' + x); });
+  if (/plenty/.test(JSON.stringify(en.prep)) || /^Не /.test(ru.snaq.snaq1 + ru.snaq.snaq2)) issues.push('Old wording is back');
 });
 
 let passed = 0;
