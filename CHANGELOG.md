@@ -1,5 +1,12 @@
 # Changelog
 
+## `v0.61` (2026-12-25) — Added Calculators Open in View
+
+- **Clinician panel:** pressing "+ DASI" or "+ ARISCAT" in the list at the bottom opened the card higher on the page while the screen stayed at CFS. The page now goes to the opened calculator; the same for all the others.
+- An answer inside a calculator could move the page by a line or more (up to half a screen on a phone); the tapped button now stays in its place.
+- Scores, rules, texts and prints are unchanged.
+- **QA:** simulation suite **171/171**; the browser smoke test opens every calculator in the list on a phone and on a computer, and no longer depends on how quickly a slow machine resizes the page.
+
 ## `v0.60` (2026-12-25) — The Look of the Clinic's Brochure
 
 - **Patient pages:** navy header with the DrX sign, the current step in yellow. Questions are rows on one white sheet with no box around each: the number on the left, a thin line between questions, a dotted line between sections. Short headings in Mtavruli capitals.

@@ -68,6 +68,8 @@ for (const engine of engines) {
   page.setDefaultTimeout(15000);
   page.on('pageerror', e => problems.push('JS error: ' + e.message));
   const noSideScroll = async label => {
+    // A slow machine may tell the page about its new size late
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth, null, { timeout: 2000 }).catch(() => {});
     const [content, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     check(`${label}: page is wider than the screen`, content <= screen, [content, screen]);
   };
@@ -476,6 +478,41 @@ for (const engine of engines) {
     check('answers corrected by the clinician', before.join() === 'moderate,III,4' && after.join() === 'low,I,2', [before, after]);
     const wide = await panel.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check('corrected panel fits the phone', wide <= 0, wide);
+
+    // A calculator added from the list at the bottom opens in view, and an answer does not move the button away from the finger
+    for (const size of [{ width: 1366, height: 768 }, { width: 375, height: 667 }]) {
+      await panel.setViewportSize(size);
+      await panel.waitForTimeout(200);
+      // The patient's lungs are healthy here, so ARISCAT is in the list too
+      await panel.evaluate(() => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); s.modernAnswers.m6_pulm_airway = 'no'; s.modernChips.m6_pulm_airway = []; s.clinician = a.defaultState().clinician; s.clinicianDasi = {}; a.setState(s); });
+      const lost = await panel.evaluate(async () => {
+        const list = () => [...document.querySelectorAll('[data-toggle-scale]')].filter(b => !b.closest('[id^="calc_"]'));
+        const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const out = [], keys = list().map(b => b.dataset.toggleScale);
+        if (!keys.includes('dasi') || !keys.includes('ariscat')) out.push(['DASI or ARISCAT is not in the list', keys]);
+        for (const key of keys) {
+          const add = list().find(b => b.dataset.toggleScale === key);
+          add.scrollIntoView({ block: 'center' });
+          add.click();
+          await frame();
+          const card = document.getElementById('calc_' + key);
+          const top = card.getBoundingClientRect().top - document.getElementById('appHeader').getBoundingClientRect().bottom;
+          const pageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+          if (top < 0 || (top > 40 && !pageEnd)) out.push([key, Math.round(top)]);
+          const answers = '[data-clin-bool], [data-clin-num], [data-clin-dasi]';
+          for (let i = 0; i < Math.min(4, card.querySelectorAll(answers).length); i++) {
+            const answer = document.getElementById('calc_' + key).querySelectorAll(answers)[i];
+            const before = answer.getBoundingClientRect().top;
+            answer.click();
+            await frame();
+            const moved = document.getElementById('calc_' + key).querySelectorAll(answers)[i].getBoundingClientRect().top - before;
+            if (Math.abs(moved) > 2) out.push([key, 'answer ' + i, Math.round(moved)]);
+          }
+        }
+        return out;
+      });
+      check(`added calculators open in view at ${size.width} px`, lost.length === 0, lost);
+    }
     await ward.close();
 
     // Desktop: real mouse wheel, keyboard, two-column layouts

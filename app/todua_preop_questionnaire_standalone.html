@@ -930,7 +930,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.60</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.61</span></span>
     </div>
   </main>
   </div>
@@ -1022,7 +1022,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.60';
+  const APP_VERSION = 'v0.61';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -5298,7 +5298,7 @@
         : (trig.manual ? 'გახსნილია ხელით ანესთეზიოლოგის მიერ' : (trig.alwaysOn ? '' : 'შეიცავს ექიმის მიერ შევსებულ მონაცემებს'));
 
       return `
-        <div class="rounded-xl border ${cardCls} p-3.5 space-y-2.5">
+        <div id="calc_${trig.key}" class="rounded-xl border ${cardCls} p-3.5 space-y-2.5">
           <div class="clin-row">
             <div>
               <div class="font-bold text-sm">${esc(res.model)} <span class="font-normal text-xs opacity-90">(${esc(res.version)})</span></div>
@@ -7294,10 +7294,32 @@
   function focusedButtonSelector() {
     const el = document.activeElement;
     if (!el || el.tagName !== 'BUTTON' || !el.closest('#stepContainer, #stepPills')) return '';
+    return controlSelector(el);
+  }
+
+  // Finds the same button or list again after the page is drawn anew
+  function controlSelector(el) {
     if (el.id) return '#' + el.id;
     return Array.from(el.attributes)
       .filter(a => a.name.startsWith('data-') && !['data-active', 'data-selected', 'data-done'].includes(a.name))
       .map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  }
+
+  // An answer can add or remove lines above it. In the clinician panel the tapped button or list then stays in its place
+  let tapped = null;
+  function rememberTapped(e) {
+    const el = state.mode === 'clinician' && e.target.closest('#stepContainer button, #stepContainer select');
+    if (!el) return;
+    tapped = { selector: controlSelector(el), top: el.getBoundingClientRect().top };
+    setTimeout(() => { tapped = null; });
+  }
+
+  // A calculator opened from the list at the bottom appears higher on the page, so the page goes to it
+  function showCalcCard(key) {
+    const card = document.getElementById('calc_' + key);
+    const header = document.getElementById('appHeader');
+    const covered = window.getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+    if (card) window.scrollBy(0, card.getBoundingClientRect().top - covered - 12);
   }
 
   function render(scrollToTop = false) {
@@ -7449,6 +7471,10 @@
     } else if (focused) {
       const same = document.querySelector(focused);
       if (same) same.focus({ preventScroll: true });
+    }
+    if (tapped && tapped.selector && isClinician && !scrollToTop) {
+      const same = document.querySelector(tapped.selector);
+      if (same) window.scrollBy(0, same.getBoundingClientRect().top - tapped.top);
     }
   }
 
@@ -7852,10 +7878,13 @@
       btn.onclick = () => {
         const key = btn.getAttribute('data-toggle-scale');
         if (!state.clinician.manualScales) state.clinician.manualScales = {};
-        state.clinician.manualScales[key] = !getScaleTriggers()[key].active;
+        const open = !getScaleTriggers()[key].active;
+        state.clinician.manualScales[key] = open;
         saveState();
         syncActiveQueueRecord();
+        tapped = null;
         render(false);
+        if (open) showCalcCard(key);
       };
     });
 
@@ -8118,6 +8147,7 @@
       placeSideColumn();
       if (typeof window.onresize === 'function') window.onresize();
     });
+    ['click', 'change'].forEach(ev => window.addEventListener(ev, rememberTapped, true));
     window.addEventListener('beforeprint', () => {
       buildPrintArea(isPrepPage() ? 'sheet' : lastPrintMode);
     });

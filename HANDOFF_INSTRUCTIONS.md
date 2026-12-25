@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.60)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.61)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.60` (`schemaVersion: 3`, 171/171 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.61` (`schemaVersion: 3`, 171/171 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -33,6 +33,7 @@
    - **Text size buttons `ა−` / `ა+`** (`TEXT_SCALES`, `applyTextScale()`) change the root font size. Therefore: write sizes in `rem`, never in `px`; never use `@media (min-width: …)` for layout, use `sm:` classes, which follow the `.w-sm` class on `<html>` (screen width divided by the text size). Header and footer sizes are in `em` inside `.bar`.
    - **Desktop layout (`v0.53`):** classes on `<html>`, set by `applyTextScale()`. `.with-side` (patient, from 1000px wide and about 550px high): the steps with their names stay on the left; the same `#patientProgressWrap` element moves from the header to `#sideNav`. `.w-lg` (from 1180px): the calendar stands beside the patient list, and the patient summary (`#clinLeft`) stays beside the calculators. Phones and tablets below these widths keep the old layout.
    - **Mouse wheel:** no `type="number"` fields (the wheel changes the value), no `behavior: 'smooth'` (the browser ignores the wheel until it ends), no lists with their own scroll inside the page.
+   - **Clinician panel, position on the page (`v0.61`):** a calculator opened from the list at the bottom is brought into view (`showCalcCard()`), and the tapped button stays in its place when lines above it change (`rememberTapped()`). Each calculator card has the id `calc_<key>`.
    - **Keyboard:** `render()` gives the focus back to the same button after an answer; keep `data-*` attributes unique per button.
    - **Zero `"ყველა არა"` (All-No) button** — replaced with `"დარჩა N"` jump-to-first-missing navigation.
    - **ASA/ESAIC 8–6–2 Fasting Card:** Informational only (no last-food/last-drink time inputs), using the 4 custom minimalist white-background 3D illustrations (`app/assets/fasting_*.jpg`) + acknowledgment checkbox. Since `v0.47` it is the last screen, opened after the signature is confirmed (owner's decision); the checkbox is therefore not bound to the signature.
