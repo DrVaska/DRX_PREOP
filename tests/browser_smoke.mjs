@@ -760,7 +760,7 @@ for (const engine of engines) {
       await p.reload();
       check('rows after a reload', await p.locator('.med-row').count() === 4 && await name(1).inputValue() === 'ასპირინი კარდიო');
       // The offers are not hidden behind the bottom bar, with any text size
-      for (const [width, height] of [[320, 568], [375, 667], [1366, 700]]) {
+      for (const [width, height] of [[320, 568], [375, 667], [667, 375], [1366, 700]]) {
         await p.setViewportSize({ width, height });
         for (let i = 0; i < 4; i++) if (await p.isEnabled('#btnZoomOut')) await p.click('#btnZoomOut');
         for (let size = 1; size <= 5; size++) {
@@ -771,12 +771,12 @@ for (const engine of engines) {
           const seen = await p.evaluate(() => {
             const box = document.getElementById('medOptions').getBoundingClientRect();
             const input = document.activeElement.getBoundingClientRect();
-            const top = document.getElementById('appHeader').getBoundingClientRect().bottom;
+            const top = Math.max(0, document.getElementById('appHeader').getBoundingClientRect().bottom); // on a low screen the header scrolls away
             const floor = document.getElementById('patientFooter').getBoundingClientRect().top;
             const first = document.querySelector('.med-option').getBoundingClientRect();
             return { name: input.top >= top - 1, first: first.bottom <= floor + 1, all: box.bottom <= floor + 1 || input.top - top < 12, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
           });
-          check(`offers in view: ${width} px, text size ${size}`, seen.name && seen.first && seen.all && seen.wide <= 0, seen);
+          check(`offers in view: ${width}×${height} px, text size ${size}`, seen.name && seen.first && seen.all && seen.wide <= 0, seen);
         }
       }
       await own.close();

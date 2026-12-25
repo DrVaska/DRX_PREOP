@@ -949,7 +949,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.65</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.66</span></span>
     </div>
   </main>
   </div>
@@ -1041,7 +1041,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.65';
+  const APP_VERSION = 'v0.66';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -5212,7 +5212,9 @@
       const bar = document.getElementById('patientFooter');
       const floor = Math.min(view ? view.offsetTop + view.height : window.innerHeight, window.innerHeight - (bar ? bar.offsetHeight : 0));
       const hidden = box.getBoundingClientRect().bottom + 8 - floor;
-      const room = input.getBoundingClientRect().top - 8 - document.getElementById('appHeader').getBoundingClientRect().bottom;
+      // On a low screen the header scrolls away with the page: then the limit is the edge of the screen
+      const top = Math.max(view ? view.offsetTop : 0, document.getElementById('appHeader').getBoundingClientRect().bottom);
+      const room = input.getBoundingClientRect().top - 8 - top;
       if (hidden > 0 || room < 0) window.scrollBy(0, Math.min(hidden, room));
     };
 

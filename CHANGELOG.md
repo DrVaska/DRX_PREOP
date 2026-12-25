@@ -1,5 +1,11 @@
 # Changelog
 
+## `v0.66` (2026-12-25) — The Typed Medicine Stays in View on Low Screens
+
+- **№34:** on a phone held sideways, or on a small phone with large text, the page moved too far when the offers opened, and the field being typed in went above the screen. It now stays at the top edge, with the offers under it.
+- Found by the browser test in Firefox on GitHub; the test had missed it in the other two browsers. It now also checks a phone held sideways.
+- **QA:** simulation suite **179/179**.
+
 ## `v0.65` (2026-12-25) — Medicines Registered in Georgia, Suggestions While Typing
 
 - **№34 for the patient:** a row for each medicine: name, dose, remove. From the second letter up to 6 names are offered, each with its active substance. Close letters (თ/ტ, ქ/კ), Georgian typed in Latin letters, Russian, and one wrong letter are understood. In Russian and English the names are in Latin letters. A name that is not in the list stays as it was written. A list written with commas is divided into rows by itself.
