@@ -26,6 +26,7 @@ acei+ccb	Enalapril, nitrendipine	ენალაპრილი, ნიტრე
 acei+ccb+diuretic	Amlodipine, hydrochlorothiazide, irbesartan	ამლოდიპინი, ჰიდროქლორთიაზიდი, ირბესარტანი	ირდაპინ პლუსი|Irdapin Plus
 acei+ccb+diuretic	Amlodipine, hydrochlorothiazide, olmesartan	ამლოდიპინი, ჰიდროქლორთიაზიდი, ოლმესარტანი	ატენტო პლუსი|Attento Plus	იმპერიუმი|Imperium	იმპერიუმი XL|Imperium XL
 acei+ccb+diuretic	Amlodipine, hydrochlorothiazide, ramipril	ამლოდიპინი, ჰიდროქლორთიაზიდი, რამიპრილი	პოლიტენზა|Polytenza
+acei+ccb+diuretic	Amlodipine, hydrochlorothiazide, telmisartan	ამლოდიპინი, ჰიდროქლორთიაზიდი, ტელმისარტანი	ტელმისტა ტრიო|Telmista Trio
 acei+ccb+diuretic	Amlodipine, hydrochlorothiazide, valsartan	ამლოდიპინი, ჰიდროქლორთიაზიდი, ვალსარტანი	ამლოდიპინი/ვალსარტანი/ჰიდროქლორთიაზიდი|Amlodipino/Valsartan/Hidroclorotiazida	ექსფორჯი H|Exforge H	კო-ვამლოსეტი|Co-Vamloset
 acei+ccb+diuretic	Amlodipine, indapamide, lisinopril	ამლოდიპინი, ინდაპამიდი, ლისინოპრილი	ეკვაპრესი|Ekvapress
 acei+ccb+diuretic	Amlodipine, indapamide, perindopril	ამლოდიპინი, ინდაპამიდი, პერინდოპრილი	ამპეკორი|Ampecor	ამპეკორი ფორტე|Ampecor Fort	კო-ამლესა|Co-Amlessa	ტრიმეიკი|Trimeik	ტრიპლიქსამი|Triplixam
@@ -35,13 +36,13 @@ acei+ccb+statin	Amlodipine, perindopril, rosuvastatin	ამლოდიპი�
 acei+diuretic	Azilsartan, chlortalidone	აზილსარტანი, ქლორტალიდონი	ედარბი კლო|Edarbi Clo
 acei+diuretic	Candesartan, hydrochlorothiazide	კანდესარტანი, ჰიდროქლორთიაზიდი	კანტაბ პლუსი|Cantab Plus	კასარკი H|Casark H	კასარკი HD|Casark HD	სარტონი პლუსი|Sarton Plus
 acei+diuretic	Captopril, hydrochlorothiazide	კაპტოპრილი, ჰიდროქლორთიაზიდი	კაპტოპრილი/ჰიდროქლორთიაზიდი|Captopril/Hidroclorotiazida
-acei+diuretic	Enalapril, hydrochlorothiazide	ენალაპრილი, ჰიდროქლორთიაზიდი	ენა HCT-დენკ|Ena HCT-Denk	ენალაპრილი/ჰიდროქლორთიაზიდი|Enalapril/Hidroclorotiazida	ენალაპრილი/ჰიდროქლოროთიაზიდი|Enalapril/Hidroclorotiazida	ენაპ-H|Enap -H	ენაპ-HL|Enap -HL	ენაპი-HL|Enap -HL	ენოზიდ H|Enozid H	კარლონი პლუსი|Carlon Plus	ნაპრილ-H ბენე ფარმი|Napril-H Bene Pharm
+acei+diuretic	Enalapril, hydrochlorothiazide	ენალაპრილი, ჰიდროქლორთიაზიდი	ენა HCT-დენკ|Ena HCT-Denk	ენალაპრილი H|Enalapril H	ენალაპრილი/ჰიდროქლორთიაზიდი|Enalapril/Hidroclorotiazida	ენალაპრილი/ჰიდროქლოროთიაზიდი|Enalapril/Hidroclorotiazida	ენაპ-H|Enap -H	ენაპ-HL|Enap -HL	ენაპი-HL|Enap -HL	ენოზიდ H|Enozid H	კარლონი პლუსი|Carlon Plus	ნაპრილ-H ბენე ფარმი|Napril-H Bene Pharm
 acei+diuretic	Hydrochlorothiazide, irbesartan	ჰიდროქლორთიაზიდი, ირბესარტანი	ესანტილი პლუსი|Esantil Plus	ირბესარტანი/ჰიდროქლორთიაზიდი|Irbesartan/Hydrochlorothiazide	კო-ირდა|Co-Irda
 acei+diuretic	Hydrochlorothiazide, lisinopril	ჰიდროქლორთიაზიდი, ლისინოპრილი	კვადრიცა H|Quadrica H	კვადრიცა H ფორტე|Quadrica H Forte	კო-დიროტონი|CO-Diroton	რილეის-სანოველი პლუსი|Rilace-sanovel plus
 acei+diuretic	Hydrochlorothiazide, losartan	ჰიდროქლორთიაზიდი, ლოზარტანი	ეკლიპს პლუსი|Eklips plus	კოლოსარ-დენკი|CoLosar-Denk	ლოზაპ პლუსი|Lozap Plus	ლოზარტანი/ჰიდროქლორთიაზიდი|Losartan/Hidroclorotiazida	ლოზატენზი H|Lozatenz H	ლოზატენზი HD|Lozatenz HD	ლოზატენზი-RM|Lozatenz-RM	ლოკარ H პლუსი|Locar H Plus	ლორისტა H|Lorista H	ლორისტა HD|Lorista HD	ლოსაპრეს პლუსი|Losapres Plus	ლოსარტანი/ჰიდროქლოროთიაზიდი|Losartan/Hidroclorotiazida	მაქსარტანი|Maxartan
 acei+diuretic	Hydrochlorothiazide, quinapril	ჰიდროქლორთიაზიდი, კვინაპრილი	აკუზიდი|Accuzide	აკუზიდი ფორტე|Accuzide Fort
 acei+diuretic	Hydrochlorothiazide, ramipril	ჰიდროქლორთიაზიდი, რამიპრილი	ამპრილანი HD|Amprilan HD	ამპრილანი HL|Amprilan HL	არჯელონ H|Argelon H	არჯელონი HL|Argelon HL	ტენზიპრილი H|Tenzipril H	ტენზიპრილი HD|Tenzipril HD	ტენზიპრილი HL|Tenzipril HL	ჰარტილ-D|Hartil -D
-acei+diuretic	Hydrochlorothiazide, telmisartan	ჰიდროქლორთიაზიდი, ტელმისარტანი	მიკარდის პლუსი|Micardis Plus
+acei+diuretic	Hydrochlorothiazide, telmisartan	ჰიდროქლორთიაზიდი, ტელმისარტანი	მიკარდის პლუსი|Micardis Plus	ტელზისარტი H|Telzisart H
 acei+diuretic	Hydrochlorothiazide, valsartan	ჰიდროქლორთიაზიდი, ვალსარტანი	ვალსაკორი H|Valsacor H	ვალსაკორი HD|Valsacor HD	ვალსარტანი/ჰიდროქლორთიაზიდი|Valsartan/Hydrochlorthiazide	კარდოპანი პლიუსი|Cardopan Plus	კო-დიოვანი|CO-Diovan	კო-ვალტანი|CO-Valtan
 acei+diuretic	Indapamide, lisinopril	ინდაპამიდი, ლისინოპრილი	დიროტონ პლუსი|Diroton Plus
 acei+diuretic	Indapamide, perindopril	ინდაპამიდი, პერინდოპრილი	ამრა|Amra	ამრა ბი ფორტე|Amra Bi Forte	ამრა ფორტე|Amra Forte	კოვერსილ პლუსი|Coversyl Plus	ნოლიპრელ ფორტე|Noliprel forte	ნოლიპრელი არგინინი|Noliprel Arginine	ნოლიპრელი ბი-ფორტე|Noliprel Bi-forte	ნოლიპრელი ფორტე არგინინი|Noliprel forte Arginine	პერპრილი პლუსი|Perpril Plus
@@ -78,8 +79,9 @@ antidiab	Gliclazide, metformin	გლიკლაზიდი, მეტფო�
 antidiab	Glimepiride	გლიმეპირიდი	ამარილი|Amaryl	გლიმეპირიდი|Glimepiride	მეპრილი|Mepril
 antidiab	Glimepiride, metformin	გლიმეპირიდი, მეტფორმინი	ამარილი M|Amaryl M
 antidiab	Linagliptin	ლინაგლიპტინი	ლინატინი|Linatin	სანგი|Sangi	ტრაჟენტა|Trajenta
-antidiab	Linagliptin, metformin	ლინაგლიპტინი, მეტფორმინი	ლიზერა დუო|Lizera DUO	ლინატინ მეტი|Linatin Met	სანგი პლუსი|Sangi Plus
+antidiab	Linagliptin, metformin	ლინაგლიპტინი, მეტფორმინი	იენტადუეტო|Jentadueto	ლიზერა დუო|Lizera DUO	ლინატინ მეტი|Linatin Met	სანგი პლუსი|Sangi Plus
 antidiab	Metformin	მეტფორმინი	ასფორმინი|Asformin	გლიკოფრენი|Glycofren	გლიფორი|Glifor	გლუკოსტოპი|GlucoStop	გლუკოფაჟი|Glucophage	გლუკოფაჟი XR|Glucophage XR	ინსუფორი|Insufor	მატოფინი|Matofin	მატოფინი-სანოველი XR|Matofin-Sanovel XR	მეტფოგამა|Metfogamma	მეტფორიქსი|Metforix	მეტფორმინი|Metformin	სიოფორი|Siofor	სიოფორი XR|Siofor XR
+antidiab	Metformin, saxagliptin	მეტფორმინი, საქსაგლიპტინი	კომბიგლიზე|Kombiglyze
 antidiab	Metformin, sitagliptin	მეტფორმინი, სიტაგლიპტინი	ასფორმინი დუო|Asformin Duo	გლორმეტი|Glormet	იანუმეტი|Janumet	მაიმეტსი|Maymetsi	მეტფორმინი/სიტაგლიპტინ|Metformin/Sitagliptin	სიმვია|symvia	სიტაბელ დუო|Sitabel Duo	სიტაბელ მეტი|Sitabel Met	სიტადიაბ მეტი|Sitadiab MET	სიტემ-M XR|Siteme-M XR
 antidiab	Metformin, vildagliptin	მეტფორმინი, ვილდაგლიპტინი	ალიკვალ დუო|Alikval Duo	ასვილდა მეტი|Asvilda MET	გალვუს მეტი|Galvus MET	გალვუსმეტი|GalvusMet	დიალიპტინი-M|Dialiptin-M	ვილდაგლიპტინი/მეტფორმინი|Vildagliptina/Metformina	ვილმეტფორი|Vilmetfor	ვილნობ მეტი|Vilnob Met	ვილპო|Vilpo	ვილტამეტი|Viltamet
 antidiab	Vildagliptin	ვილდაგლიპტინი	V-გლიპტმეტი|V-Gliptmet
@@ -112,19 +114,22 @@ antiretroviral	Elvitegravir, emtricitabine, tenofovir	ელვიტეგრ�
 antiretroviral	Etravirine	ეტრავირინი	ინტელენსი|Intelence
 antiretroviral	Lamivudine	ლამივუდინი	ზეფიქსი|Zeffix	ზეფფიქსი|Zeffix
 antiretroviral	Tenofovir	ტენოფოვირი	ვირეადი|Viread	ტენოვირალი|TENOViRAL	ტენოფორიქს|Tenoforix
-aspirin	Acetylsalicylic acid	აცეტილსალიცილის მჟავა	აგრეგანი|Agregan	აკარდი|Acard	ალკა-ზელტცერი|Alka-Seltzer	ასპი|ASP	ასპირინი|Aspirin	ასპირინი კარდიო|Aspirin Cardio|კარდიოასპირინი	აცეკარდოლი|Acecardol	აცეტილსალიცილის მჟავა|Acetylsalicylic acid	ეკოპირინი|Ecopirin	თრომბო ASS|Thrombo ASS	თრომბოგარდი|Thrombogard	თრომბოპოლი|Thrombopol	უპსარინ უპსა|Upsarin Upsa
+antithrombotic	Sulodexide	სულოდექსიდი	ანგიოფლუქსი|Angioflux	ვესელ დუე F|Vessel Due F	ტრეპარინი|Treparin
+antithrombotic	Triflusal	ტრიფლუსალი	დისგრენი|Disgren
+aspirin	Acetylsalicylic acid	აცეტილსალიცილის მჟავა	აგრეგანი|Agregan	აკარდი|Acard	ალკა-ზელტცერი|Alka-Seltzer	ასპი|ASP	ასპირინი|Aspirin	ასპირინი კარდიო|Aspirin Cardio|კარდიოასპირინი	აცეკარდოლი|Acecardol	აცეტილსალიცილის მჟავა|Acetylsalicylic acid	გოდასალი|Godasal	ეკოპირინი|Ecopirin	ეკოტრინი|Ecotrin	თრომბო ASS|Thrombo ASS	თრომბოგარდი|Thrombogard	თრომბოპოლი|Thrombopol	კაპრინი|Caprin	კორასპინი|Coraspin	უპსარინ უპსა|Upsarin Upsa
 aspirin	Acetylsalicylic acid, ascorbic acid	აცეტილსალიცილის მჟავა, ასკორბინის მჟავა	ასპირინ პლიუს ცე|Aspirin Plus C	ასპირინი C|Aspirin C
 aspirin	Acetylsalicylic acid, glycine	აცეტილსალიცილის მჟავა, გლიცინი	პლუსკარდი|Pluscard
 aspirin	Acetylsalicylic acid, magnesium hydroxide	აცეტილსალიცილის მჟავა, მაგნიუმის ჰიდროქსიდი	ასმადა|Asmada	კარდიოასმაგნე|Cardioasmagne	კარდიომაგნილი|Cardiomagnyl
 aspirin!	Acetylsalicylic acid, ascorbic acid	აცეტილსალიცილის მჟავა, ასკორბინის მჟავა	უფსარინ უფსა C ვიტამინით|Upsarin Upsa with vitamin C
 aspirin!	Acetylsalicylic acid, caffeine, paracetamol	აცეტილსალიცილის მჟავა, კოფეინი, პარაცეტამოლი	ასკოფენი ლ|Askophen L	ფარმადოლი|Farmadol	ციტრამონ მაქსი|Citramon Maxi	ციტრამონი|Citramon
-aspirin+clopidogrel	Acetylsalicylic acid, clopidogrel	აცეტილსალიცილის მჟავა, კლოპიდოგრელი	ასეკლორი|Aseklor	კლოპიდ-ასი|Clopid-As	კოპლავიქსი|CoPlavix	ჰემოპასდუო|Hemopassduo
+aspirin+clopidogrel	Acetylsalicylic acid, clopidogrel	აცეტილსალიცილის მჟავა, კლოპიდოგრელი	ასეკლორი|Aseklor	დუოპლავინი|DuoPlavin	კლოპიდ-ასი|Clopid-As	კოპლავიქსი|CoPlavix	ჰემოპასდუო|Hemopassduo
+aspirin+dipyridamole	Acetylsalicylic acid, dipyridamole	აცეტილსალიცილის მჟავა, დიპირიდამოლი	აგრენოქსი|Aggrenox
 asthma	Aclidinium	აკლიდინიუმი	ბრეტარისი ჯენუეირი|Bretaris Genuair
 asthma	Aclidinium, formoterol	აკლიდინიუმი, ფორმოტეროლი	ბრიმიკა ჯენუეირი|Brimica Genuair
 asthma	Ambroxol, guaifenesin, salbutamol	ამბროქსოლი, გუაიფენესინი, სალბუტამოლი	მელონი|Melon
 asthma	Beclometasone, formoterol	ბეკლომეტაზონი, ფორმოტეროლი	ფოსტერი|Foster
 asthma	Beclometasone, salbutamol	ბეკლომეტაზონი, სალბუტამოლი	ვენტოდუო|Ventoduo
-asthma	Budesonide	ბუდესონიდი	ბუდეკორტი|Budecort	ბუდენა|Budena	ბუდენოზინი|Budenosin	ბუდესონიდი|Budesonida	ბუდეფორი|Budefor	ბუდექტონი|Budecton	კორტეარი|Cortair	ნაფანი|Nafan	პულდესონი|Puldeson	პულმიკორტი|Pulmicort	პულმიჰალი|Pulmihal	უნიკორტი|Unicort
+asthma	Budesonide	ბუდესონიდი	ბუდეკორტი|Budecort	ბუდენა|Budena	ბუდენოზინი|Budenosin	ბუდესონიდი|Budesonida	ბუდეფორი|Budefor	ბუდექტონი|Budecton	კორტეარი|Cortair	მაქსაირი|Maxair	ნაფანი|Nafan	პულდესონი|Puldeson	პულმიკორტი|Pulmicort	პულმიჰალი|Pulmihal	უნიკორტი|Unicort
 asthma	Budesonide, formoterol	ბუდესონიდი, ფორმოტეროლი	სიმბიკორტი პედიატრიული|Symbicort Pediatric	სიმბიკორტი ტურბოჰალერი|Symbicort Turbuhaler	სიმბიკორტი ტურბუჰალერი|Symbicort Turbuhaler
 asthma	Budesonide, formoterol, glycopyrronium	ბუდესონიდი, ფორმოტეროლი, გლიკოპირონიუმი	ბრეზტრი აეროსფერო|Breztri Aerosphere
 asthma	Desloratadine, montelukast	დესლორატადინი, მონტელუკასტი	დესმოტი|Desmot	ლუკამონტი პლუსი|Lucamont Plus	ლუკასტინი პლუსი|Lukastin Plus	მოლუდესი|Moludes
@@ -165,7 +170,7 @@ beta	Sotalol	სოტალოლი	აპო-სოტალოლი|PrAPO-S
 beta+ccb	Amlodipine, bisoprolol	ამლოდიპინი, ბისოპროლოლი	ალოტენდინი|Alotendin
 beta+ccb	Amlodipine, nebivolol	ამლოდიპინი, ნებივოლოლი	ნეზირჯი|Nesyrgy
 beta+diuretic	Atenolol, chlortalidone	ატენოლოლი, ქლორტალიდონი	ატენორიკი|Atenoric	ტენორეტიკი|Tenoretic
-beta+diuretic	Bisoprolol, hydrochlorothiazide	ბისოპროლოლი, ჰიდროქლორთიაზიდი	ემკორი H|Emcor H
+beta+diuretic	Bisoprolol, hydrochlorothiazide	ბისოპროლოლი, ჰიდროქლორთიაზიდი	ბისოპროლოლი H-ნანო|Bisoprolol H-Nano	ემკორი H|Emcor H
 beta+diuretic	Hydrochlorothiazide, nebivolol	ჰიდროქლორთიაზიდი, ნებივოლოლი	ნებილეტი პლუსი|Nebilet Plus	ნევილოლი H|Nevilol H	ნონბლონ H|Nonblon H
 bisphosphonate	Alendronic acid	ალენდრონის მჟავა	ლონდრომაქსი|Londromax	მელდოზი|Meldoz	ფოსამაქსი|Fosamax
 bisphosphonate	Ibandronic acid	იბანდრონის მჟავა	ბონვივა|Bonviva	ვივანატი რომფარმი|ViVanat Rompharm
@@ -173,6 +178,7 @@ bisphosphonate	Risedronic acid	რიზედრონის მჟავა	�
 bisphosphonate	Zoledronic acid	ზოლედრონის მჟავა	აკლასტა|Aclasta	ზოლდრეა - D|Zoldrea - D	ზოლედრო|Zoledro	ზოლენიკი|Zolenic	ზოლენტა რომფარმი|Zolenta Rompharm	ზოლენტონი|Zolenton	ზომეტა|Zometa	ზომტუ|Zomtu
 cardiac	Amiodarone	ამიოდარონი	კორდარონი|Cordarone	როტარიტმილი|Rotaritmil
 cardiac	Digoxin	დიგოქსინი	დიგოქსინი|Digoxin
+cardiac	Ethacizine	ეტაციზინი	ეტაციზინი|Etacizin
 cardiac	Flecainide	ფლეკაინიდი	ფლეკაინიდი|Flecainide	ფლეკარდია|Flecardia
 cardiac	Glyceryl trinitrate	ნიტროგლიცერინი	ნიტროგლიცერინი|Nitroglycerin	ნიტრომინტი|Nitromint
 cardiac	Isosorbide dinitrate	იზოსორბიდის დინიტრატი	იზოკეტი|Isoket	კარდიკეტი|Cardiket
@@ -199,7 +205,6 @@ colchicine	Colchicine	კოლხიცინი	კოლსინი|Kolsin	�
 contraceptive	Calcium levomefolate, drospirenone, ethinylestradiol	ლევომეფოლატი, დროსპირენონი, ეთინილესტრადიოლი	იარინა პლუსი|Yarina Plus
 contraceptive	Chlormadinone, ethinylestradiol	ქლორმადინონი, ეთინილესტრადიოლი	ბელარა|Belara
 contraceptive	Cyproterone, ethinylestradiol	ციპროტერონი, ეთინილესტრადიოლი	დიანე|Diane	დიანე-35|Diane-35
-contraceptive	Desogestrel	დესოგესტრელი	ლაქტინეტი-რიხტერი|Lactinette -Richter
 contraceptive	Desogestrel, ethinylestradiol	დესოგესტრელი, ეთინილესტრადიოლი	ნოვინეტი|Novynette	რეგულონი|Regulon
 contraceptive	Dienogest, estradiol	დიენოგესტი, ესტრადიოლი	კლაირა|Qlaira
 contraceptive	Dienogest, ethinylestradiol	დიენოგესტი, ეთინილესტრადიოლი	ჟანინი|Jeanine
@@ -208,7 +213,6 @@ contraceptive	Drospirenone, ethinylestradiol, levomefolate	დროსპირ
 contraceptive	Ethinylestradiol, etonogestrel	ეთინილესტრადიოლი, ეტონოგესტრელი	ელურინგი|EluRyng	ნოვარინგი|NuvaRing	ნუვარინგი|Nuvaring
 contraceptive	Ethinylestradiol, gestodene	ეთინილესტრადიოლი, გესტოდენი	ლინდინეტი|Lindynette
 contraceptive	Ethinylestradiol, levonorgestrel	ეთინილესტრადიოლი, ლევონორგესტრელი	რიგევიდონი|Rigevidon
-contraceptive	Levonorgestrel	ლევონორგესტრელი	ესკაპელი|Escapelle	ლევოპლანტი|Levoplant	მირენა|Mirena	ნაველა|Navela	პოსტინორი|Postinor	პოსტპილი|Postpil
 cox2	Celecoxib	ცელეკოქსიბი	ლეკოქსა|Lekoxa	ცელგენი|Celgen	ცელებრექსი|Celebrex
 cox2	Etoricoxib	ეტორიკოქსიბი	არკოქსია|Arcoxia	ედოლოქსი|Edolox	ეტოზონი|Etozon	ეტორიკოქსიბი|Etoricoxib	ეტოქსიბი|Etoxib	კოქსიბეტი|Coxibet	კოქსიქეა|Koxikea	როტიკოქსი|Roticox
 dabigatran	Dabigatran	დაბიგატრანი	დაბიფიბი|Dabifib	პრადაქსა|Pradaxa
@@ -243,7 +247,7 @@ eye	Ciclosporin	ციკლოსპორინი	დეპორეს ფ�
 eye	Ciprofloxacin	ციპროფლოქსაცინი	ფლოქსიმედი|Floximed	ქინოფსი|Qinops
 eye	Cromoglicic acid	კრომოგლიცინის მჟავა	აიკროლი|Eyecrol
 eye	Cyclopentolate	ციკლოპენტოლატი	ციკლოპლეგიცედოლი|cicloplegicedol	ციკლოჟონი|cyclojon
-eye	Dexamethasone	დექსამეტაზონი	ალერდექსი|Alerdex	აქსიუმ-ოპტო|Axium-Opto	დეკორტი|Dekort	ეტაკორტილენი|Etacortilen	მედექსოლი|Medexol	ოზურდექსი|Ozurdex	ოფთაკორტალი|Oftacortal	რონიკი|ronic
+eye	Dexamethasone	დექსამეტაზონი	ალერდექსი|Alerdex	აქსიუმ-ოპტო|Axium-Opto	ეტაკორტილენი|Etacortilen	მედექსოლი|Medexol	ოზურდექსი|Ozurdex	ოფთაკორტალი|Oftacortal	რონიკი|ronic
 eye	Dexamethasone, levofloxacin	დექსამეტაზონი, ლევოფლოქსაცინი	L-დექსოპტი|L-Dexopt	დუკრესა|Ducressa
 eye	Dexamethasone, moxifloxacin	დექსამეტაზონი, მოქსიფლოქსაცინი	ბივოდექსი|Bivodex	ბივოქსა-D|Bivoxa-D
 eye	Dexamethasone, neomycin, polymyxin b	დექსამეტაზონი, ნეომიცინი, პოლიმიქსინი B	3-ოპტიკი|3-Optic	ვიზორელი|Vizorel	იოლდექსი|ioldex	მაქსიტროლი|Maxitrol	ნელადექსი|Neladex	ნიუმიქსინი|Newmyxin	ფილარმექსი|Filarmex
@@ -258,20 +262,19 @@ eye	Dorzolamide	დორზოლამიდი	დორზამედი|Do
 eye	Dorzolamide, timolol	დორზოლამიდი, ტიმოლოლი	გლავოპტი ფორტე|Glavopt Forte	დორზასოპტი|Dorzasopt	დორზოპტი პლუსი|Dorzopt Plus	დორზოპტიკი პლიუსი|Dorzoptic plus	კანარდი|Canard	კოსოფტი BK|Cosopt BK	პროტიზოლი|protizol	ტენზიფიქსი|Tenzifix	ფარდინოლი|Phardinol
 eye	Emedastine	ემედასტინი	ემექსატი|Emeksat
 eye	Faricimab	ფარიციმაბი	ვაბისმო|Vabysmo
-eye	Fluconazole	ფლუკონაზოლი	ფლუზამედი|Fluzamed
 eye	Fluorometholone	ფლუორომეთოლონი	ტოლონი|Tolon	ფორმიზორი|Formizor
 eye	Fluorometholone, tetryzoline	ფლუორომეთოლონი, ტეტრიზოლინი	ფლოროლაიფი|Florolife
 eye	Flurbiprofen	ფლურბიპროფენი	ედოლფენი|edolfene	ფლუბორდი|Flubord
 eye	Fusidic acid	ფუზიდის მჟავა	ფუსიქსი|Fusix %	ფუტარონი|Futaron
 eye	Indometacin	ინდომეტაცინი	ინდოფთალმიკი|Indophthalmic
-eye	Ketorolac	კეტოროლაკი	აკუფიქსი|Acufix %	ელიპა|elipa	ენფლუატი|Enfluat	კეტალდინი|Ketaldin
+eye	Ketorolac	კეტოროლაკი	აკუფიქსი|Acufix %	ელიპა|elipa	ენფლუატი|Enfluat
 eye	Ketotifen	კეტოტიფენი	დეტოფენი|Detofen %
 eye	Latanoprost	ლატანოპროსტი	ენიცილი|enicil	ლატანოქსი|Latanox	ლატასოპტი|Latasopt	ლატოტენსი|Latotens	სორპონი|Sorpon	ქსალატანი|Xalatan
 eye	Latanoprost, timolol	ლატანოპროსტი, ტიმოლოლი	ქსალაკომი|Xalacom
 eye	Latanoprostene	ლატანოპროსტენი	ლატანოპროსტენი|Latanoprosten
-eye	Levofloxacin	ლევოფლოქსაცინი	აიფლოქსი|Eyeflox	ლევორიჩი|Levorich	ლევოფტა|Levophtha	ლევოქსიმედი|Levoximed	სოლუფლოქსი-NEW|Soluflox-NEW	უნილევი|Unilev
+eye	Levofloxacin	ლევოფლოქსაცინი	აიფლოქსი|Eyeflox	ლევორიჩი|Levorich	ლევოფტა|Levophtha	სოლუფლოქსი-NEW|Soluflox-NEW	უნილევი|Unilev
 eye	Loteprednol etabonate, tobramycin	ლოტეპრედნოლი, ტობრამიცინი	ზილოტრა|Zylotra %
-eye	Moxifloxacin	მოქსიფლოქსაცინი	ბივოქსა|Bivoxa	დემოქსიფი|Demoxif %	ვიგამოქსი|Vigamox	თორაქსი|torax	მოფლოკი|moflok	სოლუმოქსი|Solumox
+eye	Moxifloxacin	მოქსიფლოქსაცინი	ბივოქსა|Bivoxa	ვიგამოქსი|Vigamox	თორაქსი|torax	მოფლოკი|moflok	სოლუმოქსი|Solumox
 eye	Neomycin, prednisolone	ნეომიცინი, პრედნიზოლონი	სოლპრენე|Solprene
 eye	Nepafenac	ნეპაფენაკი	აპფექტო|Apfecto	ნევანაკი|Nevanac
 eye	Netilmicin	ნეტილმიცინი	ნეტილმედი|Netilmed
@@ -297,7 +300,7 @@ eye	Vitamin e, anthocyanosidic extract of myrtillus	ვიტამინი E, 
 fibrate	Ezetimibe	ეზეტიმიბი	ეზეტიმიბი|Ezetimiba	ეზეტროლი|Ezetrol	ეტიმიბ-დენკი|Etimib-Denk
 fibrate	Fenofibrate	ფენოფიბრატი	ლიპოფენი SR|Lipofen SR	ტრაიკორი|Tricor
 fibrate+statin	Atorvastatin, ezetimibe	ატორვასტატინი, ეზეტიმიბი	ტორვაზინ პლუსი|Torvazin Plus
-fibrate+statin	Ezetimibe, rosuvastatin	ეზეტიმიბი, როზუვასტატინი	ეზევასტინი|Ezevastin	ზეტორი პლუსი|Zetor Plus	ნიუვასტი პლიუსი|Newvast Plus	როვასტატ დუო|Rovastat DUO	როვეზიქსი|Rovezix	როზუვასტატინი/ეზეტიმიბი|Rosuvastatina/Ezetimiba	როზულიპ პლუსი|Rosulip Plus	როზულიპი პლუსი|Rosulip Plus	სორვიტიმბი|Sorvitimb
+fibrate+statin	Ezetimibe, rosuvastatin	ეზეტიმიბი, როზუვასტატინი	ეზევასტინი|Ezevastin	ზეტორი პლუსი|Zetor Plus	ნიუვასტი პლიუსი|Newvast Plus	როვასტატ დუო|Rovastat DUO	როვეზიქსი|Rovezix	როზუვასტატინი ეზეტიმიბი როვეზიქსი|Rosuvastatina Ezetimiba Rovezix	როზუვასტატინი/ეზეტიმიბი|Rosuvastatina/Ezetimiba	როზულიპ პლუსი|Rosulip Plus	როზულიპი პლუსი|Rosulip Plus	სორვიტიმბი|Sorvitimb
 fondaparinux	Fondaparinux	ფონდაპარინუქსი	არიქსტრა|AriXtra
 gastric	Amoxicillin, clarithromycin, lansoprazole	ამოქსიცილინი, კლარითრომიცინი, ლანსოპრაზოლი	ორნამიქსი|Ornamix	ტრიო|Trio
 gastric	Calcium carbonate, famotidine, magnesium hydroxide	კალციუმის კარბონატი, ფამოტიდინი, მაგნიუმის ჰიდროქსიდი	აციდოსტოპი|Acidostop	გასტროპროტექტი|Gastroprotect
@@ -310,9 +313,10 @@ gastric	Pantoprazole	პანტოპრაზოლი	ასპანი|Asp
 gastric	Rabeprazole	რაბეპრაზოლი	ბაუზოლი|Bauzole	ვერაბეზი|Verabez	პარიეტი|Pariet	პეპტირა|Peptyra	პრაბექსი|Prabex	რაბეზოლი|Rabezol	რაბელოკი|Rabeloc	რანექსი|Raneks	რობსენი|Robsen
 gastric	Vonoprazan	ვონოპრაზანი	ვონაბი|Vonab
 glp1Daily	Liraglutide	ლირაგლუტიდი	ვიქტოზა|Victoza	საქსენდა|Saxenda
+glp1Daily	Lixisenatide	ლიქსისენატიდი	ლიქსუმია|Lyxumia
 glp1Daily	Semaglutide	სემაგლუტიდი	რიბელსუსი|Rybelsus
 glp1Weekly	Dulaglutide	დულაგლუტიდი	ტრულიციტი|Trulicity
-glp1Weekly	Semaglutide	სემაგლუტიდი	ვეგოვი|Wegovy	ოზემპიკი|Ozempic
+glp1Weekly	Semaglutide	სემაგლუტიდი	ვეგოვი|Wegovy	ველგია|Velgia	ოზემპიკი|Ozempic	სემავიკი|Semavic
 glp1Weekly	Tirzepatide	ტირზეპატიდი	მოუნჯარო|Mounjaro|მაუნჯარო
 gout	Allopurinol	ალოპურინოლი	ალოპურინოლი|Alopurinol	მილურიტი|Milurit
 gout	Febuxostat	ფებუქსოსტატი	ადენურიკი|Adenuric	ფებუქსოსტატი|Febuxostat
@@ -329,18 +333,20 @@ hrt	Estriol	ესტრიოლი	ესტრიოლი|Estriol	ოვე�
 ibuprofen	Ibuprofen	იბუპროფენი	ადვილ ლიქვი-გელი|Advil Liqui-Gels	ადიბუქსინი|Adibuxin	ბებიტი|Bebit	ბეფრონი|Befron	ბლოკმაქსი საბავშვო|BlokMAX for kids	ბლოკმაქსი ფორტე ბავშვებისთვის|BlokMAX Forte for kids	დოსოფენი|Dosofen	იბუ-ბეიბი|IBU-Baby	იბუ-ფორტე|IBU-Fort	იბუაკუტი|IbuAkut	იბულეკი საბავშვო|Ibulek children	იბუმ ექსპრეს ფორტე|Ibum Express Forte	იბუნორი|IbuNor	იბუპროფენი|Ibuprofeno	იბუფენი|Ibufen	ინტრაფენი|intrafen	ინფორინი|Inforin	კაფეტინ ლედი|caffetin Lady	კაფეტინი რაპიდი|Caffetin Rapid	მიგ|MIG	მიგოფენი|Migofen	ნოვექსი იბუპროფენი|Novex Ibuprofen	ნუროფენ ექსპრეს ფორტე|Nurofen Express Forte	ნუროფენ ექსპრესი|Nurofen Express	ნუროფენ ფორტე|Nurofen Forte	ნუროფენი|Nurofen	ნუროფენი ბავშვებისთვის|Nurofen FOR Children	ნუროფენი საბავშვო|Nurofen FOR Children	პერუფენი|Perufen	სიაფენი|Syafen	ფასპიკი|Faspic
 ibuprofen	Ibuprofen, paracetamol	იბუპროფენი, პარაცეტამოლი	დოლოვილი დუო|dolowill DUO	კაფეტინი დუო|Caffetin Duo	ნუროდუალი|NuroDual
 ibuprofen	Ibuprofen, phenylephrine	იბუპროფენი, ფენილეფრინი	ფენილექსი|FenyLex	ფენილექსი ჯუნიორი|FenyLex Junior
-insulin	Insulin aspart	ინსულინი ასპარტი	ნოვომიქსი|NovoMix	ნოვორაპიდი|NovoRapid
+insulin	Insulin aspart	ინსულინი ასპარტი	ნოვოლოგი|Novolog	ნოვომიქსი|NovoMix	ნოვორაპიდი|NovoRapid
 insulin	Insulin aspart, insulin degludec	ინსულინი ასპარტი, ინსულინი დეგლუდეკი	რიზოდეგი|Ryzodeg
 insulin	Insulin degludec	ინსულინი დეგლუდეკი	ტრესიბა|Tresiba
 insulin	Insulin detemir	ინსულინი დეტემირი	ლევემირი|Levemir
-insulin	Insulin glargine	ინსულინი გლარგინი	ლანტუსი|Lantus	ტუჯეო|Toujeo
+insulin	Insulin glargine	ინსულინი გლარგინი	ბასაგლარი|Basaglar	ლანტუსი|Lantus	ტუჯეო|Toujeo
 insulin	Insulin glulisine	ინსულინი გლულიზინი	აპიდრა|Apidra
 insulin	Insulin human	ადამიანის ინსულინი	აქტრაპიდი|Actrapid	აქტრაპიდი HM|Actrapid HM	ინსულატარდი|Insulatard	პროტაფანი|Protaphane	ჰუმულინი|Humulin
-insulin	Insulin lispro	ინსულინი ლისპრო	ჰუმალოგი|Humalog
+insulin	Insulin icodec	insulin icodec	ავიკლი|Awiqli
+insulin	Insulin lispro	ინსულინი ლისპრო	ლიუმჯევი|Lyumjev	ჰუმალოგი|Humalog
 lithium	Lithium	ლითიუმი	ლითიუმის კარბონატი|Lithium carbonate
 lmwh	Dalteparin	დალტეპარინი	ფრაგმინი|Fragmin
-lmwh	Enoxaparin	ენოქსაპარინი	ენოქსაპარინი|Enoxaparina	ენოქსი|Enox	ექსოპინი|Exopine	ვენაპერტა|Venaperta	თრომბენოქსი|Thrombenox	კლექსანი|Clexane	კლექსიპარინი|Klexiparin	კნოქსანის|Cnoxane Inj	ნეოპარინი მულტი|Neoparin Multi	პარინოქსი|Parinox	ჰემოქსა|Hemoxa
+lmwh	Enoxaparin	ენოქსაპარინი	ენოქსაპარინი|Enoxaparina	ენოქსი|Enox	ექსოპინი|Exopine	ვენაპერტა|Venaperta	თრომბენოქსი|Thrombenox	კლექსანი|Clexane	კლექსიპარინი|Klexiparin	კნოქსანის|Cnoxane Inj	ლოვენოქსი|Lovenox	ნეოპარინი მულტი|Neoparin Multi	პარინოქსი|Parinox	ჰემოქსა|Hemoxa
 lmwh	Nadroparin	ნადროპარინი	ფრაქსიპარინი|Fraxiparine
+lmwh	Tinzaparin	ტინზაპარინი	ინოჰეპი|Innohep
 maoi	Rasagiline	რასაგილინი	აზილექტი|Azilect	პარბოლო|Parbolo	რაზალექტი|Razalect
 naltrexone	Naltrexone	ნალტრექსონი	ედტრექსი|Addtrex	ნოკრევი|Nokrev
 naltrexone+antidepressant	Bupropion, naltrexone	ბუპროპიონი, ნალტრექსონი	მისიმბა|Mysimba
@@ -353,11 +359,12 @@ nsaid	Diclofenac	დიკლოფენაკი	არტენაკი|Arte
 nsaid	Diclofenac, paracetamol	დიკლოფენაკი, პარაცეტამოლი	დოლარენი|Dolaren
 nsaid	Diclofenac, pridinol	დიკლოფენაკი, პრიდინოლი	ბლოკიუმ ფლექსი|Blokium Flex
 nsaid	Etodolac	ეტოდოლაკი	ეტოდინ ფორტი|Etodin Fort	ეტოდინი SR|Etodin SR	ეტოტაკ SR|Etotac SR	ტადოლაკ SR|Tadolak SR	ტადოლაკი ფორტე|Tadolak Fort
+nsaid	Etofenamate	ეტოფენამატი	ეფამატი|Efamat	სანტაფენამატი|Santafenamat	ფლექსო|Flexo
 nsaid	Fenpiverinium, metamizole, pitofenone	ფენპივერინიუმი, მეტამიზოლი, პიტოფენონი	სპაზმალგონი|Spasmalgon	სპაზმოფარმი|Spasmopharm
 nsaid	Flurbiprofen	ფლურბიპროფენი	აქსოფენი|Axofen	აქსოფენი SR|Axofen SR	ზერალგო|Zeralgo	მაჟეზიკი|Majezik	ფეინსტო|Painsto
 nsaid	Indometacin	ინდომეტაცინი	ინდომეტაცინი|Indometacin
 nsaid	Ketoprofen	კეტოპროფენი	ართროკოლი|Artrocol	კეტონალი|Ketonal	კეტონალი დუო|Ketonal DUO	კეტონალი ექსტრა პლუსი|Ketonal Extra Plus	კეტონალი ფორტე|Ketonal forte	კეტოფლექსი|KetoFLEX	ფასტენალი|Fastenal
-nsaid	Ketorolac	კეტოროლაკი	აპო-კეტოროლაკი|PrAPO-Ketorolac	კეტამო|Ketamo	კეტანოვი|Ketanov	კეტზი|Ketzy	კეტოგენი|Ketogen	კეტოროლაკი|Ketorolac	კეტოროლი|Ketorol	მედროლგინი|Medrolgin	ტორადოლი|Toradol	უნეროლაკი|Unerolac
+nsaid	Ketorolac	კეტოროლაკი	აპო-კეტოროლაკი|PrAPO-Ketorolac	კეტალდინი|Ketaldin	კეტამო|Ketamo	კეტანოვი|Ketanov	კეტზი|Ketzy	კეტოგენი|Ketogen	კეტოროლაკი|Ketorolac	კეტოროლი|Ketorol	მედროლგინი|Medrolgin	ტორადოლი|Toradol	უნეროლაკი|Unerolac
 nsaid	Lornoxicam	ლორნოქსიკამი	ლორნადო|Lornado	ლორნიკუსი|Lornikus	ლორნოლიოფი|LornoLyof	ლოქსიკამი|Loxicam	ქსეფოკამი|Xefocam
 nsaid	Meloxicam	მელოქსიკამი	დენკაპი|Denkap	ენზეკამი|Enzecam	ექსისტენი-სანოველი ფორტე|Existen-sanovel forte	კამელოტი|Camelot	ლოქსიდოლი|Loxidol	მელოქსევინი|Melocsevin	მელოქსი|Melox	მელოქსიკამი|Meloxicam	მელსიკამი|Melsikam	მობიკამი|Mobicam	მოვალისი|Movalis	რეკლინი|Reklin	სოლუკამი|Solucam
 nsaid	Metamizole	მეტამიზოლი	ანალგინი|Analgin	ანალგინი მაქსი|Analgin MAX	დევალჯინი|Devaljin	მეტამიზოლ|Metamizol	ომალგინი|Omalgin	ონპირონი|Onpyron
@@ -380,10 +387,14 @@ pde5	Tadalafil	ტადალაფილი	ანდრაქსი|Andrax	�
 pde5	Vardenafil	ვარდენაფილი	ვარდენაფილი|Vardenafilo	ლევიტრა|Levitra
 pentoxifylline	Pentoxifylline	პენტოქსიფილინი	ლატრენი|Latren	ონპენტი|Onpent	პენტოქსიფილინი|Pentoxifylline	ტრენტალი|Trental	ტრენტილინ რეტარდი|Trentilin Retard	ტრენტილინი|Trentilin
 prasugrel	Prasugrel	პრასუგრელი	ეფიენტი|Efient	სუგრელი|Sugrel
-sglt2	Dapagliflozin	დაპაგლიფლოზინი	აპო-დაპაგლიფლოზინი|Prapo-Dapagliflozin	გლიდაპი|Glidap	დაპაგლიფლოზინი|Dapagliflozin	დაპაგრინი|Dapagreen	დაპავან|Dapaone	დაპავიონი|Dapavion	დაპაზანი|Dapazan	დაპაზოქსი|Dapazox	დაპალიფი|Dapalif	დაპლიზა|Daplyza	დაფლოზინი|Daflozin	დიაკორი|Diacor	კალირა|Calira	ტაპაზინი|Tapazin Tab	ფორდია|Fordia	ფორზიგა|Forziga	ფორქსიგა|Forxiga|ფორსიგა
+progestogen	Desogestrel	დესოგესტრელი	ლაქტინეტი-რიხტერი|Lactinette -Richter
+progestogen	Levonorgestrel	ლევონორგესტრელი	ესკაპელი|Escapelle	ლევოპლანტი|Levoplant	მირენა|Mirena	ნაველა|Navela	პოსტინორი|Postinor	პოსტპილი|Postpil
+sglt2	Dapagliflozin	დაპაგლიფლოზინი	აპო-დაპაგლიფლოზინი|Prapo-Dapagliflozin	გლიდაპი|Glidap	დაპაგლიფლოზინი|Dapagliflozin	დაპაგრინი|Dapagreen	დაპავან|Dapaone	დაპავიონი|Dapavion	დაპაზანი|Dapazan	დაპაზოქსი|Dapazox	დაპალიფი|Dapalif	დაპლიზა|Daplyza	დაფლოზინი|Daflozin	დიაკორი|Diacor	კალირა|Calira	ტაპაზინი|Tapazin Tab	ფარქსიგა|Farxiga	ფორდია|Fordia	ფორზიგა|Forziga	ფორქსიგა|Forxiga|ფორსიგა
 sglt2	Empagliflozin	ემპაგლიფლოზინი	გლიფლომედი|Gliflomed	ემპაკროსი|Empacros	ემპაფელი|Empafel	ემპაფლომინი|Empaflomin	ემფაჟი|Emphage	ჯამიზ-დენკ|Jamiz-Denk	ჯარდინსი|Jardiance
 sglt2+antidiab	Dapagliflozin, metformin	დაპაგლიფლოზინი, მეტფორმინი	გლიდაპ-M|Glidap-M	ქსიგდუო XR|Xigduo XR
-sglt2+antidiab	Empagliflozin, metformin	ემპაგლიფლოზინი, მეტფორმინი	ემპაკროსი მეტი|Empacros MET	სინჯარდი|Synjardy
+sglt2+antidiab	Dapagliflozin, saxagliptin	დაპაგლიფლოზინი, საქსაგლიპტინი	ქტერნი|Qtern
+sglt2+antidiab	Empagliflozin, linagliptin, metformin	ემპაგლიფლოზინი, ლინაგლიპტინი, მეტფორმინი	ტრიჯარდი|Trijardy
+sglt2+antidiab	Empagliflozin, metformin	ემპაგლიფლოზინი, მეტფორმინი	ემპაკროსი მეტი|Empacros MET	ემპაფლომინი 12.5/1000|Empaflomin 12.5/1000	ემპაფლომინი 5/1000|Empaflomin 5/1000	სინჯარდი|Synjardy
 ssri	Citalopram	ციტალოპრამი	ადეპრენალი|Adeprenal	პრამი|Pram	ციტალოპრამი|Citalopram	ციტომაქსი|Citomax
 ssri	Duloxetine	დულოქსეტინი	ალეგრო|Alegro	დეპრატალი|Depratal	დოქსეტინი|Doxetin	დულესტინი|Dulestin	დულექსა|Dulexa	დულოზიმი|Dulozim	დულოკი|Duloc	დულოქსეტინი|Duloxetina	დულსევია|Dulsevia	დუქსეტი|Duxet	ნექსესი|Nexes	სიმბალტა|Cymbalta	ფრედულექსი|Fredulex
 ssri	Escitalopram	ესციტალოპრამი	აციპრექსი|Aciprex	დორეპამი|Dorepam	ესპა10|Espa10	ესპა20|Espa20	ესრამი|Esram	ესსოპრამინი|Essopramin	ესციტალოპრამი|Escitalopram	ესციტამი ასინო|Escitam Acino	მედოლაპრამი|Medolapram	სანტაპრამი|Santapram	სევპრამი|Sevpram	ციპრალექსი|Cipralex	ციტაპრა|Citapra	ციტოლესი|Citoles	ციტოპრამი|Citopram
@@ -395,22 +406,25 @@ ssri	Venlafaxine	ვენლაფაქსინი	ველაქსინ�
 statin	Atorvastatin	ატორვასტატინი	ათეროქსი|Ateroks	ამვასტანი|Amvastan	აპო-ატორვასტატინი|Prapo-Atorvastatin	ატორვასტატინი|Atorvastatina	ატორისი|Atoris	დროგსტატი|Drogstat	კოლასტინ-ლ|Colastin-L	ლამბრინექსი|Lambrinex	ლიპრიმარი|Liprimar	რატიზოლი|Ratizol	სტავრა|Stavra	ტორვაკარდი|Torvacard	ტორვასი|Torvas	ტორვიტინი|Torvitin
 statin	Pitavastatin	პიტავასტატინი	ლივაზო|Livazo	პიტაბელი|Pitabel
 statin	Rosuvastatin	როზუვასტატინი	ბუტორი|Butor	დიროსატი|Dirosat	ზეტორი|Zetor	კლივასი|Clivas	კოლნარი|Colnar	კოროსი|Coros	კრესტორი|Crestor	ლდნილი|Ldnil	მერტენილი|Mertenil	ნიუვასტი|Newvast	ნომიპი|Nomip	როვასტატი|Rovastat	როზარტი|Rosart	როზდეი|Rozday	როზვაქსი|Rosvaks	როზუვასტატინი|Rosuvastatina	როზუვინი|Rosuvin	როზულიპი|Rosulip	როლიპექსი|Rolipex	როპუიდო|Ropuido	როსტი|Rost	როსუსტარი|Rosustar	სიროსტინი|Syrostin	სორვასტა|Sorvasta	ულტროქსი|Ultrox
-steroids	Betamethasone	ბეტამეთაზონი	ბეტაფოსი|Betaphos	დიპრომეტა|Diprometa	დიპროსპანი|Diprospan	დიპროფამი|Diprofam	ვეგასპანი|Vegaspan	პროტაზონი|Protazon	პროტაზონი-ნიუ|Protazon - NEW	სერტოსპანი|Sertospan	ფლოსტერონი|Flosteron
-steroids	Budesonide	ბუდესონიდი	ბუდენოფალკ|Budenofalk	მაქსაირი|Maxair
+steroids	Betamethasone	ბეტამეთაზონი	ბეტაფოსი|Betaphos	დიპრომეტა|Diprometa	დიპროსპანი|Diprospan	დიპროფამი|Diprofam	ვეგასპანი|Vegaspan	პროტაზონი|Protazon	პროტაზონი-ნიუ|Protazon - NEW	სერტოსპანი|Sertospan	ფლოსტერონი|Flosteron	ცელესტონი|Celestone
+steroids	Budesonide	ბუდესონიდი	ბუდენოფალკ|Budenofalk
+steroids	Cortisone	კორტიზონი	კორტიზონი|Cortisone
 steroids	Deflazacort	დეფლაზაკორტი	დეფალი|Defal	დეფლაზაკორტი|Deflazacort	დეფლაკორტინი|Deflacortin	ეფზაკორტი|Efzacort
-steroids	Dexamethasone	დექსამეტაზონი	დექსალცექსი|Dexalcex	დექსამეტაზონი|Dexamethasone	დექსამეტაზონი კრკა|Deksametazon Krka	დექსამინეზონი|Dexaminezone	კორდექსა|Kordexa	პაბი-დექსამეტაზონი|Pabi-Dexamethason
-steroids	Fludrocortisone	ფლუდროკორტიზონი	ასტონინ-H|Astonin-H
+steroids	Dexamethasone	დექსამეტაზონი	დეკადრონი|Decadron	დეკორტი|Dekort	დექსალცექსი|Dexalcex	დექსამეტაზონი|Dexamethasone	დექსამეტაზონი კრკა|Deksametazon Krka	დექსამინეზონი|Dexaminezone	კორდექსა|Kordexa	პაბი-დექსამეტაზონი|Pabi-Dexamethason
+steroids	Fludrocortisone	ფლუდროკორტიზონი	ასტონინ-H|Astonin-H	კორტინეფი|Cortineff	ფლორინეფი|Florinef
 steroids	Hydrocortisone	ჰიდროკორტიზონი	გენკორტი|Genkort	ჰიდროკორტიზონი|Hydrocortisone
-steroids	Methylprednisolone	მეთილპრედნიზოლონი	კორტიპოლი|Cortipol	მეთილდროლი|Metildrol	მეთილპრედნიზოლონი|Methylprednisolone	მეტიპრედი|Metipred	პროვისტი|Provist	სლიდერონი|Slideron
+steroids	Methylprednisolone	მეთილპრედნიზოლონი	კორტიპოლი|Cortipol	მეთილდროლი|Metildrol	მეთილპრედნიზოლონი|Methylprednisolone	მეტიპრედი|Metipred	პროვისტი|Provist	სლიდერონი|Slideron	ურბაზონი|Urbason
 steroids	Prednisolone	პრედნიზოლონი	ადელკორტი|Adelcort	დელტაკორტრილი|Deltacortril	კორლტო|Corlto	პაიდოკორტი|Paidocort	პრედნიზოლონი|Prednisolone
-steroids	Prednisone	პრედნიზონი	პრედნიდელტი|Prednidelt
+steroids	Prednisone	პრედნიზონი	დეკორტინი|Decortin	პრედნიდელტი|Prednidelt
 steroids	Triamcinolone	ტრიამცინოლონი	კენალოგი|Kenalog	პოლკორტოლონი|Polcortolon	პროქტოსტეროიდი|Proctosteroid	ტრიამ-დენკ|Triam-Denk
 tamoxifen	Tamoxifen	ტამოქსიფენი	ნოვოფენი|Novofen	ტამოქსენი|Tamoxen	ტამოქსიფენი|Tamoxifen
+tamoxifen	Toremifene	ტორემიფენი	ფარესტონი|Fareston
 theophylline	Doxofylline	დოქსოფილინი	დანობინი|Danobin	დოქსაფინი|Doxafin	პუროქსანი|Puroxan
-thyroid	Levothyroxine	ლევოთიროქსინი	L-თიროქსინი|L-Thyroxin	L-თიროქსინი არისტო|L-Thyroxin Aristo	ეუთიროქსი|Euthyrox	ლ-თიროქსინი Henning inject|L-thyroxine Henning inject	ლევოთირონი|LEVOTiRON	ლევოთიროქსინი|Levotiroxina	ტ4|T4	ტეზარინი|Tezarin
-thyroid	Liothyronine	ლიოთირონინი	თირომელი|Tiromel
+thyroid	Levothyroxine	ლევოთიროქსინი	L-თიროქსინი|L-Thyroxin	L-თიროქსინი არისტო|L-Thyroxin Aristo	T4|T4	ეუთიროქსი|Euthyrox	ლ-თიროქსინი Henning inject|L-thyroxine Henning inject	ლევოთირონი|LEVOTiRON	ლევოთიროქსინი|Levotiroxina	ტ4|T4	ტეზარინი|Tezarin
+thyroid	Liothyronine	ლიოთირონინი	T3|T3	თირომელი|Tiromel
 thyroid	Thiamazole	თიამაზოლი	თიროზოლი|Thyrozol	მეთირონი|Metiron	მერკაზოლილი-ზდოროვიე|Mercazolyl-Zdorovye
-ticagrelor	Ticagrelor	ტიკაგრელორი	აგრელორი|Agrelor	ბრეილი|Breil	ბრილინტა|Brilinta	იანტორა|Yantora	მედგლორი|Medglor	პლატეგრა|Plategra	რეგორინტა|Regorinta	სუპაგრელი|Supagrel	ტიკაბელი|Ticabel	ტიკაგრელორი|Ticagrelor	ტილანტა|TiLANTA
+ticagrelor	Ticagrelor	ტიკაგრელორი	აგრელორი|Agrelor	ბრეილი|Breil	ბრილიკი|Brilique	ბრილინტა|Brilinta	იანტორა|Yantora	მედგლორი|Medglor	პლატეგრა|Plategra	რეგორინტა|Regorinta	სუპაგრელი|Supagrel	ტიკაბელი|Ticabel	ტიკაგრელორი|Ticagrelor	ტილანტა|TiLANTA
+ticlopidine	Ticlopidine	ტიკლოპიდინი	ტიკლიდი|Ticlid
 tricyclic	Amitriptyline	ამიტრიპტილინი	ამიტრიპტილინი|Amitriptyline
 tricyclic	Clomipramine	კლომიპრამინი	ანაფრანილი|Anafranil
 tricyclic	Imipramine	იმიპრამინი	მელიპრამინი|Melipramin
@@ -426,9 +440,11 @@ valerian	Menthol racemic, tinctura belladonnae, valerian	ეთერზეთ�
 valerian	Tinctura absinthii, valerian	მცენარეული, კატაბალახა	კუჭის წვეთები|Kunga pilieni RFF
 valerian	Valerian	კატაბალახა	ვალერიანა|Valeriana	ვალერინ|Valerin	კატაბალახას|Valerianae
 warfarin	Acenocoumarol	აცენოკოუმაროლი	სინკუმარი|Syncumar
-warfarin	Warfarin	ვარფარინი	ვარფარინი|Warfarin
+warfarin	Phenindione	ფენინდიონი	ფენილინი|Phenylin
+warfarin	Phenprocoumon	ფენპროკოუმონი	მარკუმარი|Marcumar
+warfarin	Warfarin	ვარფარინი	ვარფარინი|Warfarin	კუმადინი|Coumadin	მარევანი|Marevan
 xa	Apixaban	აპიქსაბანი	აპიბანი|Apiban	აპიკბანი|Apikban	აპიქსაბანი|Apixaban	აპიქსარი|Apixar	აქტაგენი|Actagen	ელიქვისი|Eliquis	ელიქსაბანი|Elixaban	ელიქუისი|Eliquis	ვასკუბანი|Vascuban	თრომნობი|Tromnob	პექსიბანი|Pexiban	პიქსაბარა|Pixabara	ჰემოქსანი|Hemoxan
-xa	Edoxaban	ედოქსაბანი	ექსაბანი|Eksaban	ლიქსიანა|Lixiana	ობლონელა|Oblonela
+xa	Edoxaban	ედოქსაბანი	ექსაბანი|Eksaban	ლიქსიანა|Lixiana	ობლონელა|Oblonela	სავაისა|Savaysa
 xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vaxato	ვენომია|Venomia	კარდატუქსანი|Kardatuxan	კერმოვენი|Kermoven	მედოქსაბანი|Medoxaban	ნიუროქსბანი|Newroxban Tab	რივაკორდი|Rivacord	რივაროქსაბანი|Rivaroxaban	რივაროქსი|Rivarox	რივიონტა|Rivionta	რივოქსარი|Rivoksar	როქსაბან დენკ|Roxaban Denk	როქსაბანი დენკი|Roxaban Denk	რუნაპლაქსი|Runaplax	სანტაროქსაბანი|Santaroxaban	ქსარელტო|Xarelto	ქსილტესი|Xiltess	ჰემოქსაბანი|Hemoxaban
 	Phloroglucinol	ფლოროგლუცინოლი	სპაზმოვაქსი ორო|Spasmovax ORO
 	2,4-dichlorobenzyl alcohol, amylmetacresol	დიქლორბენზილის სპირტი, ამილმეტაკრესოლი	ლივ-ანგინი|LIV-Angin	ნოვექსი|Novex	სტრეპსილსი|Strepsils	ტაიქოლდ ლორი|Taicold LOR
@@ -447,7 +463,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Aciclovir	აციკლოვირი	აციკლოვირი|Aciclovir	აციჰერპინი|Aciherpin	ვიროსილი|Virosil	ზოვირაქსი|Zovirax	ჰასკოვირი ლიპოჟელი|Hascovir Lipozel	ჰერპევირი|Herpe
 	Aciclovir, hydrocortisone	აციკლოვირი, ჰიდროკორტიზონი	ვირომიქსი|Viromix
 	Acitretin	აციტრეტინი	პსორეტინი|Psoretin
-	Adalimumab	ადალიმუმაბი	ჰუმირა|Humira
+	Adalimumab	ადალიმუმაბი	იუფლიმა|Yuflyma	ჰუკინდრა|Hukyndra	ჰუმირა|Humira
 	Adapalene	ადაპალენი	T3 ადა|T3 Ada	აკნელეკი|Acnelec	დიფერინი|Differine
 	Adapalene, benzoyl peroxide	ადაპალენი, ბენზოილის პეროქსიდი	ეპიდუო|Epiduo
 	Adapalene, benzoyl peroxide hydrous	ადაპალენი, ბენზოილის პეროქსიდი	ეპიდუო ფორტე|Epiduo Forte
@@ -597,10 +613,11 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Butamirate	ბუტამირატი	ბუტამირი|Butamir	ბუტარა|Butara	მაქსიპულმონი|Maxipulmon	სინეკოდი|Sinecod	სინტუსი|Sintuss	ტუსიფენ ბებე|Tussiphen Bebe
 	Cabergoline	კაბერგოლინი	დოსტინექსი|Dostinex
 	Cabozantinib	კაბოზანტინიბი	კაბომეტიქსი|Cabometyx
-	Caffeine	კოფეინი	ნატრიუმი|Caffeine	ნატრიუმის კოფეინ-ბენზოატი|Coffeine-Sodium Benzoate	სიტაფეინი|Sitafein
+	Caffeine	კოფეინი	ნატრიუმის კოფეინ-ბენზოატი|Coffeine-Sodium Benzoate	სიტაფეინი|Sitafein
 	Caffeine, chlorpheniramine, paracetamol…	კოფეინი, ქლორფენირამინი, პარაცეტამოლი…	ფლუკოლდ-N|Flucold-N
 	Caffeine, dimenhydrinate	კოფეინი, დიმენჰიდრინატი	ნორმოსტოპ კოფეინი|normostop cafeina
 	Caffeine, paracetamol	კოფეინი, პარაცეტამოლი	პანადოლი ექსტრა|Panadol Extra	რემიდონი|Remidon	სოლპადეინი აქტივი|Solpadeine Active	ტაილოლი პლუსი|Tylol Plus
+	Caffeine, paracetamol, propyphenazone	კოფეინი, პარაცეტამოლი, პროპიფენაზონი	კაფეტინი SC|caffetin SC
 	Calcifediol	კალციფედიოლი	ჰიდროფეროლი|Hidroferol
 	Calcitriol	კალციტრიოლი	კაჟექსი|Cajex	როკალტროლი|Rocaltrol	ქალივიზი|Qalyviz
 	Calcium acetate	კალციუმის აცეტატი	კალციუმაცეტატ-ნეფრო|Calciumacetat-Nefro	რენაცეტი|Renacet
@@ -644,6 +661,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Centaury powdered	მცენარეული	კანეფრონი N|Canephron N
 	Centella asiatica, metronidazole, miconazole…	მცენარეული, მეტრონიდაზოლი, მიკონაზოლი…	ფემინიტი|Feminity	ფორტეჟინი|Fortegyn
 	Cyanocobalamin	ციანოკობალამინი (B12)	ტრიკორტინი|Tricortin
+	Certolizumab pegol	certolizumab pegol	ციმზია|Cimzia
 	Cetalkonium, choline	ცეტალკონიუმი, ქოლინი	ხოლისალი|Cholisal
 	Cetirizine	ცეტირიზინი	ალერსეტი|Allerset	ალერტეკი|Alertec	ალერჯი რელიფი|Allergy Relief	დენსიპი|Densip	ზირტეკი|Zyrtec	კეჰლი|Kehl	ნოვაცეტრინი|Novacetrin	ნოვექს ცეტირიზინი|Novex Cetirizine	პარლაზინი|Parlazin	როლინოზი|Rolinoz	ტერიქსი|Terix	ცეტეკი|Cetek	ცეტირიზინი|Cetirizine	ჰისტაცეტი|Histacet	ჰიტრიზინი|Hitrizin
 	Cetylpyridinium, lidocaine, lysozyme	ცეტილპირიდინიუმი, ლიდოკაინი, ლიზოციმი	ლიზობაქტი ქომფლით სპრეი|Lysobact Complete Spray
@@ -704,7 +722,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Coagulation factor	შედედების ფაქტორი	რეპლენინი-VF|Replenine -VF
 	Cobimetinib	კობიმეტინიბი	კოტელიკი|Cotellic
 	Cocarboxylase, cyanocobalamin, adenosine triphosphate…	კოკარბოქსილაზა, ციანოკობალამინი (B12), ATP…	კოკარნიტი|Cocarnit	კოკარფამი|Cocarfam
-	Colecalciferol	ვიტამინი D3	D-კოლეროლი|D-Colerol	D-ქოლეფორი|D-Colefor	აქვადეტრიმი ვიტამინი D3|Aquadetrim vitamin D3	დევიტ|Devit	დეკოლეროლი|Decolerol	დეკოლეროლი ფორტე|Decolerol Forte	დესიფეროლი|Desiferol	დეტრი-დროპსი|Detri-Drops	დეტრი-დროფსი|Detri-Drops	დეტრი-კაფსი|Detri-Caps	დროპი|Dropi	ვიგალექს მაქსი|Vigalex Max	ვიგალექს ფორტე|Vigalex Forte	ვიტაგამა|Vitagamma	იბუვიტი D3|ibuvit D3	იუვიტ D3|Juvit D3	კოლედან-D3|Coledan-D3	კოლედანი|Coledan	რეიფეროლი|Rayferol	სოლფატამი|Solfatam	ტრედეროლი|Trederol	ფინევიტი D3|Finevit D3	ფინევიტი-D3|Finevit-D3
+	Colecalciferol	ვიტამინი D3	D-კოლეროლი|D-Colerol	D-ქოლეფორი|D-Colefor	აქვადეტრიმი ვიტამინი D3|Aquadetrim vitamin D3	დევიტ|Devit	დეკო 2000|Deco 2000	დეკოლეროლი|Decolerol	დეკოლეროლი ფორტე|Decolerol Forte	დესიფეროლი|Desiferol	დეტრი-დროპსი|Detri-Drops	დეტრი-დროფსი|Detri-Drops	დეტრი-კაფსი|Detri-Caps	დროპი|Dropi	ვიგალექს მაქსი|Vigalex Max	ვიგალექს ფორტე|Vigalex Forte	ვიტაგამა|Vitagamma	იბუვიტი D3|ibuvit D3	იუვიტ D3|Juvit D3	კოლედან-D3|Coledan-D3	კოლედანი|Coledan	რეიფეროლი|Rayferol	სოლფატამი|Solfatam	ტრედეროლი|Trederol	ფინევიტი D3|Finevit D3	ფინევიტი-D3|Finevit-D3
 	Colestyramine	კოლესტირამინი	JAMP-ქოლესტირამინი|Jamp-Cholestyramine
 	Colistimethate	კოლისტიმეთატი	კოლივანტა|Colivanta	კოლისოდი|Kolisod	კოლისტინი ტზფ|Colistin TZF	კოლიტიმი|Colitim
 	Colistin	კოლისტინი	კოლისტატი|Kolistate	კოლისტიპოლი|Kolistipol
@@ -797,6 +815,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Elderberry flowers powder	მცენარეული	სინუპრეტი|Sinupret	სინუპრეტი ფორტე|Sinupret forte
 	Eletriptan	ელეტრიპტანი	რელპაქსი|Relpax
 	Eltrombopag	ელტრომბოპაგი	ელტროლეიდი|Eltrolade	რევოლეიდი|Revolade
+	Emicizumab	ემიციზუმაბი	ჰემლიბრა|Hemlibra
 	Entecavir	ენტეკავირი	ბარაკლუდი|Baraclude
 	Enterococcus faecalis	სასარგებლო ბაქტერიები	უროსტიმი|Urostim
 	Entrectinib	ენტრეკტინიბი	როზლიტრეკი|Rozlytrek
@@ -809,7 +828,6 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Erythromycin, isotretinoin	ერითრომიცინი, იზოტრეტინოინი	აკნეტი|Aknet	ეტრექსინი|Etrexin	მუნდერმი|Munderm
 	Escherichia coli strain nissle 1917	სასარგებლო ბაქტერიები	მუტაფლორი|Mutaflor
 	Esterase inhibitor	esterase inhibitor	ცინრიზე|Cinryze
-	Etacizin	ეტაციზინი	ეტაციზინი|Etacizin
 	Etamsylate	ეტამსილატი	დიცინონი|Dicynon
 	Etanercept	ეტანერცეპტი	ენბრელი|Enbrel
 	Eteplirsen	ეტეპლირსენი	ექსონდის|Exondys
@@ -818,7 +836,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Ethyl ester of a-bromisovalerianic acid, peppermint oil, phenobarbitale	ბრომიზოვალერიანატი, ეთერზეთი, ფენობარბიტალი	კორვალ-G|Korval-G
 	Ethylbromisovalerianate, peppermint oil, phenobarbital	ბრომიზოვალერიანატი, ეთერზეთი, ფენობარბიტალი	კორვალოლი|Corvalol-Darnitsa
 	Ethylmethylhydroxypyridine	ეთილმეთილჰიდროქსიპირიდინი	დროქსინატი|Droxinat
-	Etofenamate	ეტოფენამატი	დოლო-დენკი გელი|Dolo-Denk Gel	ეფამატი|Efamat	სანტაფენამატი|Santafenamat	ფლექსო|Flexo
+	Etofenamate	ეტოფენამატი	დოლო-დენკი გელი|Dolo-Denk Gel
 	Etoposide	ეტოპოსიდი	ლასტეტი|Lastet
 	Eucalyptus oil	ეთერზეთი	დიფ ჰიტი|Deep Heat
 	Eucalyptus oil, sulfanilamide, sulfathiazole…	ეთერზეთი, სულფანილამიდი, სულფათიაზოლი…	ინგალიპტ-ზდოროვიე|Ingalipt-Zdorovye
@@ -838,7 +856,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Filgrastim	ფილგრასტიმი	აკოფილი|Accofil	ლეუკოსტიმი|Leucostim	ნეუპოსტიმი|Neupostim	ნეუტრომაქსი|Neutromax	ნეუტროფილი|Neutrofil	ტევაგრასტიმი|Tevagrastim
 	Finasteride	ფინასტერიდი	პროსკარი|Proscar
 	Fingolimod	ფინგოლიმოდი	გილენია|Gilenya	ეფ-მოდი|F-MOD	რემოვერა|Removera	ფინგია|Fingya
-	Fluconazole	ფლუკონაზოლი	დიზოლი|Dizolo	დიფლაზონი|Diflazon	დიფლუზოლი|Difluzol	დიფლუკანი|Diflucan	ეფცენი|FCN	ზოლაქსი|Zolax	კანდიმაქსი|Candimax	კანდიფიქსი|Candifix	მედოფლუკონი|Medoflucon	მიკოსისტი|Mycosyst	მიკოფლუ|Micoflu	როფლუზოლი|Rofluzol	ფლუკაზი|Flucaz	ფლუკანი|Flucan	ფლუკონაზოლი|Fluconazol	ფლუკონაზოლო|Fluconazolo	ფლუკონი|Flucon	ფლუნოლი|Flunol	ფლურანგი|Flurung	ფლუქსოგარდი|Fluxogard	ფლუქსოგარდი-RM|Fluxogard-RM	ფობოსი|Fobos	ფუნზოლი|Funzol
+	Fluconazole	ფლუკონაზოლი	დიზოლი|Dizolo	დიფლაზონი|Diflazon	დიფლუზოლი|Difluzol	დიფლუკანი|Diflucan	ეფცენი|FCN	ზოლაქსი|Zolax	კანდიმაქსი|Candimax	კანდიფიქსი|Candifix	მედოფლუკონი|Medoflucon	მიკოსისტი|Mycosyst	მიკოფლუ|Micoflu	როფლუზოლი|Rofluzol	ფლუზამედი|Fluzamed	ფლუკაზი|Flucaz	ფლუკანი|Flucan	ფლუკონაზოლი|Fluconazol	ფლუკონაზოლო|Fluconazolo	ფლუკონი|Flucon	ფლუნოლი|Flunol	ფლურანგი|Flurung	ფლუქსოგარდი|Fluxogard	ფლუქსოგარდი-RM|Fluxogard-RM	ფობოსი|Fobos	ფუნზოლი|Funzol
 	Fludrocortisone, lidocaine, polymyxin b	ფლუდროკორტიზონი, ლიდოკაინი, პოლიმიქსინი B	პაროტიცინი|Paroticin
 	Fluid extract of ivy leavs	მცენარეული	ბრონქიპრეტი სიროფი TE|Bronchipret Syrup TE
 	Flumetasone, salicylic acid	ფლუმეტაზონი, სალიცილის მჟავა	ლორინდენი A|Lorinden A
@@ -869,6 +887,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Glycerol	გლიცერინი	გლიცერინი|Glycerin	გლიცერინის სუპოზიტორიები|Supozitoare cu glicerina	გლიცეროლი ნიუ.ფა.დემ|Glicerolo New.Fa.Dem	გლიცეროლი სელლა|Glicerolo Sella	გლიცეროლი სელლა ახალშობილები|Glicerolo Sella Prima Infanzia	გლიცეროლი სელლა მოზრდილები|Glicerolo Sella Adulti	გლიცეროლო ნოვა არგენტია|Glicerolo Nova Argentia	გლიცეროლო ფარმა ტრენტა|Glicerolo Pharma Trenta	ზეტალაქსი|Zetalax	კანოვა ბავშვები|Kanova ninos	კანოვა მოზრდილები|Kanova adultos	კოვონია მშრალი და შემაწუხებელი ხველისთვის სიროფი|Covonia Dry & Tickly Cough Linctus
 	Glycosaminoglycan peptide complex	გლიკოზამინოგლიკანები	რუმალონი|Rumalon
 	Goldenrod dry extract	მცენარეული	პროსტამედი|Prostamed
+	Golimumab	გოლიმუმაბი	სიმპონი|Simponi
 	Golodirsen	გოლოდირსენი	ვიონდის|Vyondys
 	Goserelin	გოსერელინი	ზოლადექსი|Zoladex	ზოლადექსი დეპო|Zoladex Depot
 	Gotu kola, metronidazole, miconazole…	მცენარეული, მეტრონიდაზოლი, მიკონაზოლი…	ნიუმეზოლი|Newmezole
@@ -931,6 +950,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Ketotifen	კეტოტიფენი	კეტოტიფენი|Ketotifen
 	Lactobacillus helveticus r0052	სასარგებლო ბაქტერიები	ლაციდოფილი-WM|Lacidofil -WM
 	Lactulose	ლაქტულოზა	დუფალაკი|Duphalac	ლაქტუვიტი|Lactuvit	ლაქტულოზა|Lactulosum	ლოპილოქსი|Lopilox	მედულაკი-WM|Medulac-WM
+	Lanreotide	ლანრეოტიდი	სომატულინი|Somatuline
 	Lanthanum	ლანთანუმი	ლანთანობი|Lantanob
 	Lapatinib	ლაპატინიბი	ტაივერბი|Tyverb
 	Leflunomide	ლეფლუნომიდი	არავა|Arava	ელაფრა|Elafra
@@ -941,7 +961,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Levocarnitine	ლევოკარნიტინი	L-კადეტინი|L-Cadetin	ალმიბა|Almiba	ინესტომი|Inestom	ინესტომი პედიატრიული|Inestom Pediatric	ინტელექტა|Intelecta	კარდიტონი|Carditon	კარნილევ კიდსი|Karnilev Kids	კარნილევი|Karnilev	კარტანი|Cartan	მეტაკარტინი|Metacartin
 	Levocetirizine	ლევოცეტირიზინი	კრებროსი|Crebros	კსივოზანი|Ksivozan	ლევოცეტირიზინი|Levocetirizina	ლევცეტინი ODS|Levcethin ODS	ლეტრანი|Letran	პოლეზინი|Pollezin	ქსალერგანი|Xallergan	ცეზერა|Cezera	ცსინობროლი|Csinobrol
 	Levodropropizine	ლევოდროპროპიზინი	ბროვინი|Brovin	ლაპაზინი CR|Lapazin CR Tab	ლევოდრილი|LevoDril	ლევოდროპინი|Levodropin	რაპიტუსი|Rapitus	სოლვეტუსანი|Solvetusan
-	Levofloxacin	ლევოფლოქსაცინი	ადიფლოქსი|Adiflox	ვალმოქსი|Valmox	ილფლოქსი|Ilflox	კაპოქსინი|Kapoxin	კაპრიფლოქსი|Capriflox	კლოქსაცინი|Clocsacin	ლევიტა|Levita	ლევნიბიოტი|Levnibiot	ლევო-დენკ|Levo-Denk	ლევომაკი|Levomac	ლევორენჯი|Levoreng	ლევოსტარი|Levostar	ლევოტექსი|Levotex	ლევოფლოქსაცინი|Levofloxacin	ლეფზინი|Lefzin	ლეფლოგარდი|Leflogard	მარლეოქსი|Marleox	მეფლოციდი|Meflocid	სოლუფლოქსი|Soluflox	სოლუფლოქსი-NPG|Soluflox-NPG	ფლაქსიდელი|Flaxidel	ფლოქსილევო|Floxilevo
+	Levofloxacin	ლევოფლოქსაცინი	ადიფლოქსი|Adiflox	ვალმოქსი|Valmox	ილფლოქსი|Ilflox	კაპოქსინი|Kapoxin	კაპრიფლოქსი|Capriflox	კლოქსაცინი|Clocsacin	ლევიტა|Levita	ლევნიბიოტი|Levnibiot	ლევო-დენკ|Levo-Denk	ლევომაკი|Levomac	ლევორენჯი|Levoreng	ლევოსტარი|Levostar	ლევოტექსი|Levotex	ლევოფლოქსაცინი|Levofloxacin	ლევოქსიმედი|Levoximed	ლეფზინი|Lefzin	ლეფლოგარდი|Leflogard	მარლეოქსი|Marleox	მეფლოციდი|Meflocid	სოლუფლოქსი|Soluflox	სოლუფლოქსი-NPG|Soluflox-NPG	ფლაქსიდელი|Flaxidel	ფლოქსილევო|Floxilevo
 	Levomenthol	ეთერზეთი	პერსკინდოლი ქულ გელი|Perskindol Cool GEL
 	Levomenthol, liquorice liquid extract	ეთერზეთი, მცენარეული	კოვონია პროდუქტიული ხველის მენთოლიანი მიქსტურა|Covonia Chesty Cough Mixture Mentholated
 	Lidocaine, methyluracil	ლიდოკაინი, მეთილურაცილი	სტომაგელი|Stomagel
@@ -1004,7 +1024,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Modafinil	მოდაფინილი	ასპენდოსი|Aspendos	მოდაფინილი|Modafinil	მოდიოგენი|Modiogen
 	Mometasone	მომეტაზონი	ამეტაზონი|Ametazon	აპო-მომეტაზონი|APO-Mometasone	ელოკომი|Elocom	ელოკონი|Elocon	ეტარინი|Etarin	ეტაციდი|Etacid	ვეგტაზონი|Vegtazon	კოდერმო|Codermo	მეტაფიქსი|Metafix	მომენექსი|Momenex	მომერატი|Momerat	მონექსი|Monex	ნაზონექსი|Nasonex	ნასოალდო|Nasoaldo	ნასომეტი|Nassomet	ნეპტა|Nepta	რენოქსი|Renox	სანტამონტი|Santamont
 	Motherwort herb	მცენარეული	შავბალახას|Motherwort
-	Moxifloxacin	მოქსიფლოქსაცინი	აველოქსი|Avelox	დომინალი|Dominal	მოქსიკუმი|Moxicum	მოქსინი|Moxin	მოქსირალი|Moxiral	მოქსიფლოქსაცინი|Moxifloxacin	მოქსიქოლი|Moxiqol	ფლოქსაფე|Floxsafe	ჰელიომოქსი|Heliomox
+	Moxifloxacin	მოქსიფლოქსაცინი	აველოქსი|Avelox	დემოქსიფი|Demoxif	დომინალი|Dominal	მოქსიკუმი|Moxicum	მოქსინი|Moxin	მოქსირალი|Moxiral	მოქსიფლოქსაცინი|Moxifloxacin	მოქსიქოლი|Moxiqol	ფლოქსაფე|Floxsafe	ჰელიომოქსი|Heliomox
 	Mucaltin (dry extract of marshmallow)	მცენარეული	მუკალტინი|Mucaltin
 	Mupirocin	მუპიროცინი	ბაკმირპი|Bacmirpi %2 Merhem	ბაქტრობანი|Bactroban	მუპიროცინა|Mupirocina	მუპობელი|Mupobel
 	Mycophenolate	მიკოფენოლატი	მაირეპტი|Myrept	მიკოფენოლატი|Mycophenolate
@@ -1034,6 +1054,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Nystatin	ნისტატინი	ნისტატინი|Nystatin	ფუნისტატინი|Funistatin
 	Ocrelizumab	ოკრელიზუმაბი	ოკრევუსი|Ocrevus
 	Octenidine, phenoxyethanol	ოკტენიდინი, ფენოქსიეთანოლი	ოქტენისეპტი|octenisept	ოქტიზი|Octizy
+	Octreotide	ოკტრეოტიდი	სანდოსტატინი|Sandostatin
 	Ofatumumab	ოფატუმუმაბი	ბონსპრი|Bonspri
 	Ofloxacin	ოფლოქსაცინი	ტარივიდი|Tarivid
 	Olaparib	ოლაპარიბი	ლინპარზა|Lynparza
@@ -1068,7 +1089,8 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Penicillamine	პენიცილამინი	მეტალკაპტასი|Metalcaptase
 	Permethrin	პერმეტრინი	პედექსი|Pedeks	პერმეტრინი|Permethrin	სკაბესტი|Skabest
 	Phenibut	ფენიბუტი	ბიფრენი|Bifren	ნოოფენი|Noofen
-	Phenylephrine	ფენილეფრინი	რელიფი|Relief	ფენილეფრინი|Phenylephrine
+	Phenylephrine	ფენილეფრინი	რელიფი|Relief
+	Phenyleprine	ფენილეფრინი	ფენილეფრინი|Phenylephrine
 	Phloroglucinol	ფლოროგლუცინოლი	სპაზმოვაქსი|Spasmovax
 	Phosphatidylcholine	ფოსფატიდილქოლინი	ესენციალე N|Essentiale N	ესენციალე მაქსი|Essentiale MAX	სერსენცა|Sersenca
 	Picosulfate	პიკოსულფატი	ლაქსოდალი|Laxodal
@@ -1138,6 +1160,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Sofosbuvir, velpatasvir, voxilaprevir	სოფოსბუვირი, ველპატასვირი, ვოქსილაპრევირი	ვოსევი|Vosevi
 	Soft extract of gelsemium	მცენარეული	კოკლუსედალ ნურისონი|Coquelusedal Nourrisson
 	Solifenacin	სოლიფენაცინი	ბლაციდეკი|Blacidec	ვეზიკარი|Vesicare	ვეზიფიქსი|Vesifix	ვესიზიმი|Vesizim	სოლიგეტი|Soliget	სოლიფენაცინი|Solifenacina	ფემეცინი|Femmecin
+	Somatropin	სომატროპინი	გენოტროპინი|Genotropin	ნორდიტროპინი|Norditropin
 	Sorafenib	სორაფენიბი	ნექსავარი|Nexavar	რექსანიბი|Rexanib	სორაფენიბი|Sorafenib	სოფექსანი|Sofexan
 	Spiramycin	სპირამიცინი	დორამიცინი|Doramycin	სპრამაქსი|Spramax
 	Spores of polyantibiotic-resistant bacillus clausii	სასარგებლო ბაქტერიები	ენტეროჯერმინა|Enterogermina	ენტეროჯერმინა ფორტე|Enterogermina Forte
@@ -1148,7 +1171,6 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Sulfadiazine	სულფადიაზინი	დერმაზინი|Dermazin	სილვედერმა|Silvederma	სილვერდინი|Silverdin %1 Krem	სულფარგინი|Sulfargin
 	Sulfamethoxazole, trimethoprim	სულფამეთოქსაზოლი, ტრიმეთოპრიმი	ბაქტრიმ ფორტე|Bactrim Forte	ბაქტრიმი ფორტე|Bactrim Forte	ბისეპტოლი|Biseptol	სუმეტროლიმი|Sumetrolim
 	Sulfasalazine	სულფასალაზინი	სულფასალაზინი|Sulfasalazin
-	Sulodexide	სულოდექსიდი	ანგიოფლუქსი|Angioflux	ვესელ დუე F|Vessel Due F	ტრეპარინი|Treparin
 	Sumatriptan	სუმატრიპტანი	JAMP სუმატრიპტანი DF|PrJAMP Sumatriptan DF	ამიგრენი|Amigren	აპო-სუმატრიპტანი|PrAPO-Sumatriptan	იმიგრანი|Imigran	მიგრალგინი|Migralgin	სუმატრიპტანი|Sumatriptan
 	Sunitinib	სუნიტინიბი	სინებიტონი|Sinebiton	სუნიტინიბი|Sunitinib	სუნუბისი|Sunubis	სუტენტი|Sutent	სუტესგო|Sutesgo	სუტირემი|Sutirem
 	Symphyti extract, vitamin e	მცენარეული, ვიტამინი E	ჟივოკოსტას|Jivokost
@@ -1177,13 +1199,11 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Tocilizumab	ტოცილიზუმაბი	ავტოზმა|Avtozma	აქტემრა|Actemra
 	Tofacitinib	ტოფაციტინიბი	ქსელჯანზი|Xeljanz
 	Tolperisone	ტოლპერიზონი	მიდოკალმ ლონგი|Mydocalm Long	მიდოკალმი|Mydocalm	ტოლკიმადო|Tolkimado
-	Toremifene	ტორემიფენი	ფარესტონი|Fareston
 	Trametinib	ტრამეტინიბი	მეკინისტი|Mekinist
 	Tranexamic acid	ტრანექსამის მჟავა	მედსამიკი|Medsamic	ტრავოზალი|Travozal	ტრანექსამის მჟავა ბიოინდუსტრია ლ.ი.მ|Acido Tranexamico Bioindustria L.i.m
 	Tretinoin	ტრეტინოინი	აკნელიზი|Acnelyse	ვესანოიდი|Vesanoid	რეტ-ავიტი კრემი|Ret-Avit Cream
 	Triamcinolone	ტრიამცინოლონი	ფტოროკორტი|Ftorocort
 	Trifarotene	ტრიფაროტენი	აკლიფი|Aklief
-	Triflusal	ტრიფლუსალი	დისგრენი|Disgren
 	Trihexyphenidyl	ტრიჰექსიფენიდილი	ციკლოდოლი|Cyclodol	ციკლოდოლი გრინდექსი|Cyclodol Grindeks
 	Trimebutine	ტრიმებუტინი	იბუტინი|ibutin	ტემპასი|Tempas	ტრიბუქსი|Tribux	ტრიბუქსი ფორტე|Tribux Forte	ტრიდატ ფორტე|Tridat Forte	ტრიმებუტინი|Trimebutine
 	Triptorelin	ტრიპტორელინი	გონაპეპტილი|Gonapeptyl	დეკაპეპტილ დეპოტ|Decapeptyl Depot	დეკაპეპტილი|Decapeptyl	დეკაპეპტილი დეპო|Decapeptyl Depo

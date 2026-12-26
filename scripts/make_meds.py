@@ -22,12 +22,12 @@ OUT = ROOT / 'app' / 'assets' / 'meds_ge.tsv'
 # ---------- substance -> group of MED_GUIDE. A word covers every substance that begins with it; "*x" is an ending
 GROUPS = {
     'aspirin': 'acetylsalicylic', 'clopidogrel': 'clopidogrel', 'ticagrelor': 'ticagrelor', 'prasugrel': 'prasugrel',
-    'xa': 'rivaroxaban apixaban edoxaban', 'dabigatran': 'dabigatran', 'warfarin': 'warfarin acenocoumarol phenprocoumon',
+    'xa': 'rivaroxaban apixaban edoxaban', 'dabigatran': 'dabigatran', 'warfarin': 'warfarin acenocoumarol phenprocoumon phenindione',
     'lmwh': 'enoxaparin nadroparin dalteparin bemiparin tinzaparin parnaparin reviparin', 'heparin': 'heparin', 'fondaparinux': 'fondaparinux',
-    'cilostazol': 'cilostazol', 'dipyridamole': 'dipyridamole', 'pentoxifylline': 'pentoxifylline',
+    'cilostazol': 'cilostazol', 'ticlopidine': 'ticlopidine', 'antithrombotic': 'sulodexide triflusal', 'dipyridamole': 'dipyridamole', 'pentoxifylline': 'pentoxifylline',
     'ibuprofen': 'ibuprofen dexibuprofen',
     'nsaid': 'diclofenac kebuzone ketorolac nimesulide meloxicam lornoxicam tenoxicam piroxicam naproxen ketoprofen dexketoprofen flurbiprofen aceclofenac '
-             'indomet etodolac mefenamic tolfenamic niflumic phenylbutazone metamizole nabumetone tiaprofenic',
+             'indomet etodolac mefenamic tolfenamic niflumic phenylbutazone metamizole nabumetone tiaprofenic etofenamate',
     'cox2': 'celecoxib etoricoxib parecoxib', 'sglt2': '*gliflozin', 'glp1': 'exenatide semaglutide', 'glp1Daily': 'liraglutide lixisenatide',
     'glp1Weekly': 'dulaglutide tirzepatide albiglutide',
     'valerian': 'valerian', 'herbal': 'ginkgo ginseng hypericum echinacea',
@@ -39,10 +39,10 @@ GROUPS = {
     'acei': '*pril *sartan sacubitril aliskiren', 'insulin': 'insulin',
     'antipsychotic': 'quetiapine olanzapine risperidone paliperidone haloperidol aripiprazole clozapine sulpiride chlorpromazine amisulpride levomepromazine '
                      'ziprasidone cariprazine lurasidone chlorprothixene tiapride perphenazine trifluoperazine zuclopenthixol flupentixol brexpiprazole periciazine thioridazine fluphenazine',
-    'maoi': 'moclobemide phenelzine tranylcypromine selegiline rasagiline safinamide', 'naltrexone': 'naltrexone', 'tamoxifen': 'tamoxifen', 'raloxifene': 'raloxifene',
+    'maoi': 'moclobemide phenelzine tranylcypromine selegiline rasagiline safinamide', 'naltrexone': 'naltrexone', 'tamoxifen': 'tamoxifen toremifene', 'raloxifene': 'raloxifene',
     'hrt': 'estradiol estriol tibolone', 'beta': '*olol carvedilol sotalol labetalol', 'ccb': '*dipine verapamil diltiazem',
     'central': 'clonidine methyldopa moxonidine rilmenidine',
-    'cardiac': 'digoxin amiodarone propafenone flecainide nitroglycerin glyceryl isosorbide ranolazine ivabradine trimetazidine lappaconitine molsidomine nicorandil',
+    'cardiac': 'digoxin amiodarone propafenone flecainide nitroglycerin glyceryl isosorbide ranolazine ivabradine trimetazidine lappaconitine etacizin ethacizine molsidomine nicorandil',
     'statin': 'atorvastatin rosuvastatin simvastatin pravastatin fluvastatin lovastatin pitavastatin',
     'gastric': 'omeprazole pantoprazole esomeprazole rabeprazole lansoprazole dexlansoprazole famotidine ranitidine nizatidine vonoprazan ilaprazole',
     'asthma': 'salbutamol levosalbutamol fenoterol ipratropium tiotropium formoterol salmeterol indacaterol vilanterol olodaterol umeclidinium glycopyrronium aclidinium montelukast zafirlukast '
@@ -69,7 +69,7 @@ SALTS = re.compile(r'\b(hydrochloride|dihydrochloride|hydrobromide|hcl|besilate|
                    r'decanoate|undecanoate|pamoate|embonate|lactate|pantothenate|folinate|hyaluronate|picosulfate|polystyrene|hydroxide|carbonate|oxide|lysine|trometamol|tromethamine|benzoate|salicylate|sulfonate|xinafoate|pivalate|isonicotinate|betadex|bunod|palmitate|polysulfonate|methylsulfate|pentahydrate|alfa|beta|beta-1a)\b.*')
 PREFIX = [(w, g) for g, ws in GROUPS.items() for w in ws.split() if w[0] != '*']
 ENDING = [(w[1:], g) for g, ws in GROUPS.items() for w in ws.split() if w[0] == '*']
-ORDER = ['acei', 'beta', 'ccb', 'diuretic'] + [g for g in GROUPS if g not in ('acei', 'beta', 'ccb', 'diuretic')] + ['contraceptive', 'eye']
+ORDER = ['acei', 'beta', 'ccb', 'diuretic'] + [g for g in GROUPS if g not in ('acei', 'beta', 'ccb', 'diuretic')] + ['contraceptive', 'progestogen', 'eye']
 
 
 def plain(txt):
@@ -84,7 +84,7 @@ def group_of(part):
 
 # ---------- the register's text of the form -> how the medicine is taken
 ROUTES = [
-    ('eye', r'თვალ|ოფთალმ'), ('nose', r'ცხვირ|ნაზალ'), ('ear', r'ყურ'), ('inhaled', r'ინჰალ|ინგალ'), ('vaginal', r'ვაგინ|საშოს'),
+    ('eye', r'თვალ|ოფთალმ'), ('nose', r'ცხვირ|ნაზალ'), ('ear', r'ყურ'), ('inhaled', r'ინჰალ|ინგალ|ნებულაიზ'), ('vaginal', r'ვაგინ|საშოს'),
     ('skin', r'მალამო|გელი|კრემ|შამპუნ|ლოსიონ|გარეგან|ადგილობრივ|ლაქი|ლინიმენტ|ემულგელ|პასტა|კანზე'),
     ('injection', r'ინექც|ინფუზ|ამპულ|ლიოფილ|ინტრავენ|კუნთ|კანქვეშ|შპრიც|კარტრიჯ|კალამ'),
 ]
@@ -117,8 +117,8 @@ def groups_of(parts, route):
     if HRT.search(whole):
         return ['hrt']
     if len(parts) == 1 and re.match(r'desogestrel|levonorgestrel|drospirenone|ulipristal|etonogestrel', parts[0]):
-        return ['contraceptive']
-    if route == 'vaginal' or re.search(r'hydrocortisone.*(tetracycline|zinc|lidocaine|metronidazole)|lauromacrogol|nystatin', whole):
+        return ['progestogen']
+    if route == 'vaginal' or (route != 'injection' and re.search(r'hydrocortisone.*(tetracycline|zinc|lidocaine|metronidazole)|lauromacrogol|nystatin', whole)):
         return []  # suppositories and lozenges that act where they are put
     found = []
     for part in parts:
@@ -201,7 +201,7 @@ def by_substance(ka, lat, parts):
     kas, lats = [re.split(r'\s*/\s*', x) for x in (ka, lat)]
     first = [re.split(r'[ -]', x)[0] for x in lats]
     ok = [any(len(a) > 5 and a[:3].lower().replace('hid', 'hyd') == w[:3] and distance(a.lower().replace('hidro', 'hydro'), w) <= max(2, len(w) // 3) for p in parts for w in re.split(r'[ -]', p)) for a in first]
-    if len(kas) != len(lats) or not all(ok):
+    if len(kas) != len(lats) or not all(ok) or ka.startswith('ნატრიუმის '):
         return ka, lat
     kas = [x if re.match(r'\S+ მჟავა$', x) else re.sub(r'(?<=ი)ს$', '', re.split(r'[ -]', x)[0]) for x in (re.sub(r'(?<=მჟავა) .*', '', x) for x in kas)]
     return '/'.join(kas), '/'.join(f'{a} acid' if re.search(r' acid', x, re.I) else a for a, x in zip(first, lats))
@@ -254,7 +254,7 @@ def substance_names(rows):
                 for k in re.split(r'[/ -]', ka):
                     if len(k) > 5 and k[0] == spelled(part)[0] and k[-2:] == spelled(part)[-2:] and distance(k, spelled(part)) <= max(1, len(k) // 5):
                         seen[part][k] += 1
-    return {p: seen[p].most_common(1)[0][0] if p in seen else spelled(p) for p in wanted}
+    return {p: seen[p].most_common(1)[0][0] if p in seen else spelled(p) for p in sorted(wanted)}
 
 
 def read_register(folder):
@@ -273,8 +273,34 @@ def read_register(folder):
                 continue
             ka, lat = by_substance(name_ka(x[3]), name_lat(x[2]), parts)
             if len(ka) > 1 and re.search(r'[ა-ჰ]', ka):
-                rows.append((ka, lat, parts, route, groups_of(parts, route), kind))
+                rows.append((ka, lat, parts, route, groups_of(parts, route), kind, x[3], x[2]))
     return rows
+
+
+WHOLE_BODY = ('mouth', 'injection', 'inhaled')
+
+
+def own_names(rows, report):
+    """A medicine of another group keeps the rest of its name: "ტელმისტა ტრიო", "ემპაფლომინი 5/1000", not "ტელმისტა", "ემპაფლომინი"."""
+    same = defaultdict(Counter)
+    for ka, _, _, route, groups, *_ in rows:
+        if route in WHOLE_BODY:
+            same[ka][tuple(groups)] += 1
+    out = []
+    for row in rows:
+        ka, lat, parts, route, groups, kind, raw_ka, raw_lat = row
+        usual = max(same[ka], key=lambda g: (len(g) > 0, -len(g), same[ka][g])) if route in WHOLE_BODY else None
+        if usual is not None and tuple(groups) != usual:
+            full = (name_ka(raw_ka), name_lat(raw_lat))
+            if full[0] == ka:
+                strength = [re.match(r'\D*\d+(?:[.,]\d+)?(?:/\d+(?:[.,]\d+)?)*', tidy(x)) for x in (raw_ka, raw_lat)]
+                full = tuple(f + m[0][len(re.match(r'\D*', m[0])[0].rstrip()):] if m else f for m, f in zip(strength, full))
+            if full[0] != ka:
+                if report:
+                    print('OWN NAME:', ka, '->', full[0], '|', full[1], groups)
+                row = (*full, *row[2:])
+        out.append(row)
+    return out
 
 
 def main(folder, report=False):
@@ -284,11 +310,12 @@ def main(folder, report=False):
     for ka, lat, parts, groups in EXTRA:
         if ka not in known:
             parts = sorted(parts.split('+'))
-            rows.append((ka, lat, parts, 'mouth', groups.split('+') if groups else groups_of(parts, 'mouth'), ''))
+            rows.append((ka, lat, parts, 'mouth', groups.split('+') if groups else groups_of(parts, 'mouth'), '', ka, lat))
+    rows = own_names(rows, report)
     ka_of = {**substance_names(rows), **KA}
     # one name -> its medicines; tablets decide the group before a cream or drops of the same name
     names, known_names = defaultdict(list), {r[0] for r in rows}
-    for ka, lat, parts, route, groups, kind in rows:
+    for ka, lat, parts, route, groups, kind, *_ in rows:
         short = LAST_KA.sub('', ka)
         names[short if short in known_names else ka].append((lat, tuple(parts), route, tuple(groups), kind))
     lines = defaultdict(list)
@@ -299,6 +326,8 @@ def main(folder, report=False):
         for p in parts:
             routes[bare(p)].add(route)
     for ka, items in sorted(names.items()):
+        if any(x[2] in WHOLE_BODY for x in items):  # also tablets or injections: the eye drops do not decide
+            items = [x for x in items if x[2] != 'eye']
         by = Counter((x[1], x[3]) for x in items)
         if ka in single:
             # The name of a substance: its usual form decides, not the drops or the cream that happen to be registered
@@ -396,6 +425,21 @@ EXTRA = [(*x.split('|'), '')[:4] for x in """
 ეფიენტი|Efient|prasugrel
 ლიქსიანა|Lixiana|edoxaban
 სინკუმარი|Syncumar|acenocoumarol
+კუმადინი|Coumadin|warfarin
+მარევანი|Marevan|warfarin
+მარკუმარი|Marcumar|phenprocoumon
+ფენილინი|Phenylin|phenindione
+ლოვენოქსი|Lovenox|enoxaparin
+ინოჰეპი|Innohep|tinzaparin
+სავაისა|Savaysa|edoxaban
+ბრილიკი|Brilique|ticagrelor
+ტიკლიდი|Ticlid|ticlopidine
+აგრენოქსი|Aggrenox|acetylsalicylic acid+dipyridamole
+დუოპლავინი|DuoPlavin|acetylsalicylic acid+clopidogrel
+კაპრინი|Caprin|acetylsalicylic acid
+კორასპინი|Coraspin|acetylsalicylic acid
+ეკოტრინი|Ecotrin|acetylsalicylic acid
+გოდასალი|Godasal|acetylsalicylic acid
 ტრენტალი|Trental|pentoxifylline
 პენტოქსიფილინი|Pentoxifylline|pentoxifylline
 პლეტალი|Pletal|cilostazol
@@ -408,6 +452,27 @@ EXTRA = [(*x.split('|'), '')[:4] for x in """
 პროტაფანი|Protaphane|insulin human
 ტუჯეო|Toujeo|insulin glargine
 ნოვომიქსი|NovoMix|insulin aspart
+ნოვოლოგი|Novolog|insulin aspart
+ბასაგლარი|Basaglar|insulin glargine
+ლიუმჯევი|Lyumjev|insulin lispro
+ავიკლი|Awiqli|insulin icodec
+ლიქსუმია|Lyxumia|lixisenatide
+სემავიკი|Semavic|semaglutide|glp1Weekly
+ველგია|Velgia|semaglutide|glp1Weekly
+ფარქსიგა|Farxiga|dapagliflozin
+ქტერნი|Qtern|dapagliflozin+saxagliptin
+ტრიჯარდი|Trijardy|empagliflozin+linagliptin+metformin
+იენტადუეტო|Jentadueto|linagliptin+metformin
+კომბიგლიზე|Kombiglyze|metformin+saxagliptin
+კორტინეფი|Cortineff|fludrocortisone
+ფლორინეფი|Florinef|fludrocortisone
+ურბაზონი|Urbason|methylprednisolone
+დეკორტინი|Decortin|prednisone
+ცელესტონი|Celestone|betamethasone
+დეკადრონი|Decadron|dexamethasone
+კორტიზონი|Cortisone|cortisone
+T3|T3|liothyronine
+T4|T4|levothyroxine
 მანინილი|Maninil|glibenclamide
 ტრაჟენტა|Trajenta|linagliptin
 ჯარდინსი|Jardiance|empagliflozin
@@ -468,6 +533,15 @@ EXTRA = [(*x.split('|'), '')[:4] for x in """
 ცერუკალი|Cerucal|metoclopramide
 სუმამედი|Sumamed|azithromycin
 ჰუმირა|Humira|adalimumab
+იუფლიმა|Yuflyma|adalimumab
+ჰუკინდრა|Hukyndra|adalimumab
+ციმზია|Cimzia|certolizumab pegol
+სიმპონი|Simponi|golimumab
+სანდოსტატინი|Sandostatin|octreotide
+სომატულინი|Somatuline|lanreotide
+ჰემლიბრა|Hemlibra|emicizumab
+გენოტროპინი|Genotropin|somatropin
+ნორდიტროპინი|Norditropin|somatropin
 ენბრელი|Enbrel|etanercept
 """.strip().split('\n')]
 

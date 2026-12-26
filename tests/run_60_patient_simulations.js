@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 180-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.67
+ * 182-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.68
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.67') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.68') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -978,6 +978,7 @@ addCase(111, 'F4a: Caprini stays incomplete when patient items are unanswered (m
   api.setState(s);
   const fMf = api.calcVTEScreen().missingFields.join(' | ');
   if (!fMf.includes('ორსულობის')) issues.push(`Female Caprini missingFields missing pregnancy: ${fMf}`);
+  if (!fMf.includes('№34') || mf.includes('№34')) issues.push(`Hormones are asked about in women only: ${mf} / ${fMf}`);
 });
 
 addCase(112, 'F4b: Clinician overrides complete Caprini & low-risk label notes abbreviated screen', () => {
@@ -987,6 +988,7 @@ addCase(112, 'F4b: Clinician overrides complete Caprini & low-risk label notes a
   s.clinician.confirmedVaricose = false;
   s.clinician.confirmedCopd = false;
   s.clinician.confirmedPregnant = false;
+  s.clinician.confirmedEstrogen = false;
   s.clinician.confirmedDvtPe = false;
   s.clinician.activeCancerConfirmed = false;
   return s;
@@ -1080,11 +1082,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.67') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.68') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.67') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.68') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1147,8 +1149,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.67')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.67"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.68')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.68"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1159,7 +1161,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.67')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.68')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1812,7 +1814,8 @@ addCase(151, 'v0.49 calendar labels name the real reason', () => baseHealthy(40,
     return api.computeTriageSummary(x).reasons;
   };
   const expect = (label, list, wanted) => { if (!wanted.every(w => list.includes(w))) issues.push(`${label}: ${list.join(' | ')}`); };
-  expect('metformin', reasons((x, c) => c('m10_diabetes_weight', 'med:მეტფორმინი')), ['დიაბეტის პრეპარატი']);
+  expect('unknown tablet', reasons((x, c) => c('m10_diabetes_weight', 'med:რაღაცუცი')), ['დიაბეტის პრეპარატი']);
+  if (reasons((x, c) => c('m10_diabetes_weight', 'med:მეტფორმინი')).includes('დიაბეტის პრეპარატი')) issues.push('Metformin is known: nothing to clarify');
   if (reasons((x, c) => c('m10_diabetes_weight', 'med:მეტფორმინი')).includes('GLP-1')) issues.push('Metformin labelled GLP-1');
   expect('GLP-1', reasons((x, c) => c('m10_diabetes_weight', 'glp1')), ['GLP-1']);
   expect('allergy', reasons(x => { x.officialAnswers.q31 = 'yes'; x.texts.q31 = 'პენიცილინი (ციება)'; }), ['ალერგია: პენიცილინი (ციება)']);
@@ -1894,6 +1897,7 @@ addCase(155, 'v0.50 the clinician can refute every scored patient answer in its 
     ['confirmedDvtPe', x => { x.modernAnswers.m3_vte = 'yes'; }, () => api.calcVTEScreen()],
     ['confirmedPregnant', x => { x.gyn.pregnant = 'yes'; }, () => api.calcVTEScreen()],
     ['confirmedVaricose', x => { x.officialAnswers.q25 = 'yes'; }, () => api.calcVTEScreen()],
+    ['confirmedEstrogen', x => { x.officialAnswers.q34 = 'yes'; x.texts.q34 = 'იარინა'; }, () => api.calcVTEScreen()],
     ['confirmedSnore', (x, c) => c('m5_osa', 'snore'), () => api.calcStopBang()],
     ['confirmedTired', (x, c) => c('m5_osa', 'tired'), () => api.calcStopBang()],
     ['confirmedApnea', (x, c) => c('m5_osa', 'cpap'), () => api.calcStopBang()],
@@ -2693,6 +2697,114 @@ addCase(180, 'v0.67 the official questions follow the numbers of the paper form 
   if (nums.join() !== Array.from({ length: 43 }, (_, i) => i + 1).join()) issues.push('Order of the questions: ' + nums.join());
   const steps = api.OFFICIAL_ITEMS.map(i => i.step);
   if (steps.some((x, i) => i && x < steps[i - 1])) issues.push('A later question stands on an earlier step: ' + steps.join());
+});
+
+addCase(181, 'v0.68 A9 / A10: a recognised medicine of №34 is not asked about again', () => baseHealthy(60, 'female', 80, 165, 'P181'), (s, t, r, sum, issues) => {
+  const item = id => api.MODERN_ITEMS.find(m => m.id === id);
+  const start = list => {
+    const x = baseHealthy(60, 'female', 80, 165, 'P181');
+    x.officialAnswers.q34 = 'yes'; x.texts.q34 = list;
+    delete x.modernAnswers.m9_anticoag; delete x.modernAnswers.m10_diabetes_weight;
+    api.setState(x);
+    return x;
+  };
+  let clock = 1000;
+  const yes = id => api.answerTap('modern', id, 'yes', clock += 5000);
+  const chips = (x, id) => (x.modernChips[id] || []).join();
+  const asked = id => [...api.renderModernCard(item(id)).matchAll(/data-chip-id="med:([^"]+)"/g)].map(m => m[1]).join();
+
+  // The owner's example: nothing to ask in A9, two groups are known in A10
+  let x = start('ბისეპტოლი 480x2, როზულიპი, უპერიო, მოუნჯარო 5 მგ, მაგნეროტი, იარინა, ფორქსიგა, კარბამაზეპინი');
+  if (chips(x, 'm10_diabetes_weight')) issues.push('Ticked before the patient answered');
+  yes('m10_diabetes_weight'); yes('m9_anticoag');
+  if (chips(x, 'm10_diabetes_weight') !== 'glp1,sglt2' || chips(x, 'm9_anticoag')) issues.push('A10: ' + chips(x, 'm10_diabetes_weight') + ' | A9: ' + chips(x, 'm9_anticoag'));
+  if (asked('m9_anticoag') || asked('m10_diabetes_weight')) issues.push('Recognised medicines are asked about: ' + asked('m9_anticoag') + ' | ' + asked('m10_diabetes_weight'));
+  if (!api.renderModernCard(item('m10_diabetes_weight')).includes('GLP-1 (მოუნჯარო):') || !api.renderModernCard(item('m10_diabetes_weight')).includes('SGLT-2 აბები (ფორქსიგა):')) issues.push('The last dose does not name the medicine');
+
+  // The patient takes a button off: it does not come back by itself
+  api.toggleChip('m10_diabetes_weight', 'sglt2'); api.syncQ34Chips();
+  if (chips(x, 'm10_diabetes_weight') !== 'glp1') issues.push('A button taken off came back');
+  // The medicine leaves №34: its button and last dose leave too, the patient's own buttons stay
+  api.toggleChip('m10_diabetes_weight', 'steroids');
+  x.modernChipLastDose['m10_diabetes_weight:glp1'] = 'yesterday';
+  x.texts.q34 = 'ფორქსიგა'; api.syncQ34Chips();
+  if (chips(x, 'm10_diabetes_weight') !== 'steroids' || x.modernChipLastDose['m10_diabetes_weight:glp1']) issues.push('After removal: ' + chips(x, 'm10_diabetes_weight') + ' ' + JSON.stringify(x.modernChipLastDose));
+  // "No" clears, "yes" again finds the same
+  api.answerTap('modern', 'm10_diabetes_weight', 'no', clock += 5000);
+  if (x.modernChips.m10_diabetes_weight) issues.push('Buttons stay after "no"');
+  yes('m10_diabetes_weight');
+  if (chips(x, 'm10_diabetes_weight') !== 'sglt2') issues.push('Second "yes": ' + chips(x, 'm10_diabetes_weight'));
+
+  // Unknown names are still asked about; medicines without a button are ticked by name; ointments, eye drops and painkillers do not count
+  x = start('რაღაცუცი, კლოპიდ-ასი, კურანტილი, მეტფორმინი 500 მგ, ჰიდროკორტიზონის მალამო, ჰეპარინის მალამო, ციტრამონი, სოლიქვა');
+  yes('m9_anticoag'); yes('m10_diabetes_weight');
+  if (chips(x, 'm9_anticoag') !== 'aspirin,clopidogrel,med:კურანტილი' || asked('m9_anticoag') !== 'რაღაცუცი,კურანტილი') issues.push('A9: ' + chips(x, 'm9_anticoag') + ' | ' + asked('m9_anticoag'));
+  if (chips(x, 'm10_diabetes_weight') !== 'insulin,glp1,med:მეტფორმინი 500 მგ' || asked('m10_diabetes_weight') !== 'რაღაცუცი,მეტფორმინი 500 მგ') issues.push('A10: ' + chips(x, 'm10_diabetes_weight') + ' | ' + asked('m10_diabetes_weight'));
+  const now = api.buildClinicianSummary().immediate.join(' | ');
+  if (now.includes('კლასი დასაზუსტებელია') || /მალამო|ციტრამონი/.test(now)) issues.push('Clinician: ' + now);
+
+  // More than eight medicines: the ninth is known too
+  x = start('ა1, ბ2, გ3, დ4, ე5, ვ6, ზ7, თ8, ქსარელტო 20 მგ'); yes('m9_anticoag');
+  if (chips(x, 'm9_anticoag') !== 'doac') issues.push('Ninth medicine: ' + chips(x, 'm9_anticoag'));
+
+  // Metformin alone: insulin is not left open
+  x = start('მეტფორმინი'); yes('m10_diabetes_weight');
+  if (api.calcRCRI().missingFields && api.calcRCRI().missingFields.some(m => m.includes('ინსულინ'))) issues.push('Metformin leaves insulin open');
+  // Contradiction is still shown to the clinician, but not for a painkiller that only sounds like a steroid
+  x = start('მოუნჯარო, მედროლგინი'); x.modernAnswers.m10_diabetes_weight = 'no'; x.modernAnswers.m9_anticoag = 'no';
+  const lines = api.buildClinicianSummary().immediate.join(' | ');
+  if (!lines.includes('მოუნჯარო') || lines.includes('მედროლგინი')) issues.push('Contradiction: ' + lines);
+
+  // The memory of what was ticked is not part of the signed answers, and a damaged one does no harm
+  const h = api.computePayloadHash(x); x.q34Ticked = { m9_anticoag: { doac: true } };
+  if (api.computePayloadHash(x) !== h) issues.push('q34Ticked changes the signature code');
+  if (JSON.stringify(api.sanitizeV3State({ ...JSON.parse(JSON.stringify(x)), q34Ticked: { a: 5, b: { c: 'x', d: true } } }).q34Ticked) !== '{"b":{"d":true}}') issues.push('q34Ticked is not cleaned');
+});
+
+addCase(182, 'v0.68 contraceptives: with estrogen and without', () => baseHealthy(30, 'female', 60, 165, 'P182'), (s, t, r, sum, issues) => {
+  s.officialAnswers.q34 = 'yes'; s.texts.q34 = 'იარინა, ლაქტინეტი, მირენა, რეგულონი, ფემოსტონი';
+  const rows = api.medicationSections().sections.flatMap(x => x.rows);
+  const text = drug => (rows.find(x => x.drug === drug) || { text: [] }).text.join(' | ');
+  ['იარინა', 'რეგულონი'].forEach(d => { if (!/VTE-ს მაღალი რისკი: განიხილეთ შეჩერება 28 დღით ადრე/.test(text(d)) || !text(d).includes('სუგამადექსის შემდეგ: 7 დღე')) issues.push(d + ': ' + text(d)); });
+  ['ლაქტინეტი', 'მირენა'].forEach(d => { if (text(d).includes('VTE') || !text(d).includes('სუგამადექსის შემდეგ: 7 დღე')) issues.push(d + ': ' + text(d)); });
+  if (!text('ფემოსტონი').includes('14 დღით ადრე')) issues.push('ფემოსტონი: ' + text('ფემოსტონი'));
+});
+
+addCase(183, 'v0.68 Caprini counts estrogen and the drugs its authors name with it (+1, women only)', () => baseHealthy(30, 'female', 60, 165, 'P183'), (s, t, r, sum, issues) => {
+  s.clinician.vteSurgeryBand = 'minor'; s.officialAnswers.q34 = 'yes';
+  const score = list => { s.texts.q34 = list; api.setState(s); return api.calcVTEScreen(); };
+  const none = score('ომეპრაზოლი').score;
+  if (none !== 1 || api.getScaleTriggers().vte.reasons.length) issues.push('Without hormones: ' + none);
+  ['იარინა', 'Yarina 1 ტაბ', 'რეგულონი', 'ფემოსტონი 2/10', 'ნუვარინგი', 'ტამოქსიფენი 20 მგ', 'ევისტა', 'ფემარა', 'არიმიდექსი', 'ჩასახვის საწინააღმდეგო აბი'].forEach(m => { if (score(m).score !== none + 1) issues.push(m + ' is not counted'); });
+  ['ლაქტინეტი', 'მირენა', 'ექსემესტანი', 'ნებიდო', 'რაღაცუცი'].forEach(m => { if (score(m).score !== none) issues.push(m + ' is counted'); });
+  const two = score('იარინა, ტამოქსიფენი 20 მგ');
+  if (two.score !== none + 1 || !two.usedFactors.includes('ჰორმონული პრეპარატი: იარინა, ტამოქსიფენი (+1)')) issues.push('Two hormones: ' + two.usedFactors.join(' | '));
+  if (!api.getScaleTriggers().vte.reasons.some(x => x.includes('იარინა'))) issues.push('The card does not open');
+  if (!/data-clin-bool="confirmedEstrogen" data-val="true" data-active="true"/.test(api.renderClinicianDashboard())) issues.push('"დიახ" is not shown as chosen');
+  s.officialAnswers.q34 = 'no'; if (api.calcVTEScreen().score !== none) issues.push('Counted although №34 is "no"');
+  s.officialAnswers.q34 = 'yes'; s.patient.sex = 'male';
+  if (api.calcVTEScreen().score !== none || api.renderClinicianDashboard().includes('confirmedEstrogen')) issues.push('Counted in a man');
+});
+
+addCase(184, 'v0.68 two medicines in one row, sound-alike names, second substances', () => baseHealthy(50, 'male', 80, 178, 'P184'), (s, t, r, sum, issues) => {
+  const groups = (text, want) => { const got = [...new Set(api.recognizeMeds(text).found.map(x => x.group))].sort().join('+'); if (got !== want) issues.push(`${text}: ${got || '-'}, not ${want || '-'}`); };
+  const left = (text, want) => { const got = api.recognizeMeds(text).unknown.join('|'); if (got !== want) issues.push(`${text}: unknown "${got}", not "${want}"`); };
+  const item = id => api.MODERN_ITEMS.find(i => i.id === id);
+  const ask = (text, id) => { s.officialAnswers.q34 = 'yes'; s.texts.q34 = text; api.setState(s); const q = api.q34For(item(id)); return [...Object.keys(q.buttons), ...q.own].join() + '/' + q.unknown.join(); };
+  // An unknown name beside a known medicine is not lost
+  [['კონკორი და უცნობოლი', 'უცნობოლი'], ['კონკორი უცნობოლი', 'უცნობოლი'], ['კონკორი (უცნობოლი)', 'უცნობოლი'], ['ასპირინი + უცნობოლი 5 მგ', 'უცნობოლი 5 მგ'], ['Конкор и неизвестин', 'неизвестин']].forEach(x => left(...x));
+  // The dose, the form, the time, the reason and the maker are not a medicine
+  ['კონკორი 5 მგ დილით და საღამოს', 'ბისოპროლოლი-ტევა 5 მგ ტაბლეტი', 'ლოზაპი 50 მგ წნევის გამო ყოველდღე', 'ტრულისიტი 1.5 მგ კვირაში ერთხელ', 'Энап 10 мг утром и вечером', 'Concor 5 mg tablet every morning', 'ვოლტარენის ემულგელი', 'დეპო-მედროლი'].forEach(x => left(x, ''));
+  if (ask('ასპირინი და უცნობოლი', 'm9_anticoag') !== 'aspirin/med:უცნობოლი') issues.push('A9: ' + ask('ასპირინი და უცნობოლი', 'm9_anticoag'));
+  // Drops or an ointment in the same row do not hide the tablets, alone they still do not count
+  if (ask('ქსარელტო და თვალის წვეთები', 'm9_anticoag') !== 'doac/') issues.push('Drops hide Xarelto');
+  if (ask('პრედნიზოლონი და კრემი', 'm10_diabetes_weight') !== 'steroids/') issues.push('A cream hides prednisolone');
+  if (ask('ჰიდროკორტიზონის ლოსიონი, ჰიდროკორტიზონის მალამო', 'm10_diabetes_weight') !== '/') issues.push('A lotion counts as a steroid');
+  if (ask('ვესელ დუე', 'm9_anticoag') !== 'med:ვესელ დუე/') issues.push('Vessel Due: ' + ask('ვესელ დუე', 'm9_anticoag'));
+  if (ask('მეტფორმინი ინსულინრეზისტენტობის გამო', 'm10_diabetes_weight').startsWith('insulin')) issues.push('Insulin resistance is taken for insulin');
+  [['კუმადინი', 'warfarin'], ['კორასპინი', 'aspirin'], ['დისგრენი', 'antithrombotic'], ['ტიკლიდი', 'ticlopidine'], ['დეკორტი', 'steroids'], ['მაქსაირი', 'asthma'], ['ფარქსიგა', 'sglt2'], ['ტელმისტა ტრიო', 'acei+ccb+diuretic'], ['ტელმისტა', 'acei'],
+    ['ენალაპრილი H', 'acei+diuretic'], ['Diovan HCT', 'acei+diuretic'], ['კონკორ AM', 'beta+ccb'], ['ემპაფლომინი 5/1000', 'antidiab+sglt2'], ['ემპაფლომინი', 'sglt2'], ['დეკო 2000', ''], ['ნიაცინამიდი', ''], ['დიანეალი', ''], ['დიანე', 'contraceptive'],
+    ['ნიაცინი', 'fibrate'], ['ზემო წნევა 140', ''], ['დიკლოფენაკ ნატრიუმი', 'nsaid'], ['ეტაციზინი', 'cardiac'], ['T3', 'thyroid']].forEach(x => groups(...x));
 });
 
 let passed = 0;

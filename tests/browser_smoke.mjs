@@ -782,6 +782,41 @@ for (const engine of engines) {
       await own.close();
     }
 
+    // A9 and A10 follow №34 (v0.68): what is recognised is ticked, only unknown names are asked about
+    {
+      const own = await browser.newContext({ viewport: { width: 375, height: 1400 }, hasTouch: true, locale: 'ka-GE' });
+      const p = await own.newPage();
+      p.setDefaultTimeout(15000);
+      p.on('pageerror', e => problems.push('JS error (A9 / A10): ' + e.message));
+      await p.goto(url);
+      await p.evaluate(() => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); Object.assign(s, { step: 4, medRows: [] }); s.officialAnswers.q34 = 'yes'; s.texts.q34 = 'მოუნჯარო 5 მგ, იარინა'; a.setState(s); });
+      const chips = () => p.evaluate(() => (window.__TODUA_PREOP_V3__.getState().modernChips.m10_diabetes_weight || []).join());
+      const asked = () => p.locator('#card_m10_diabetes_weight [data-chip-id^="med:"]').allInnerTexts();
+      await p.locator('#card_m10_diabetes_weight [data-yn-val="yes"]').click();
+      check('A10: a recognised medicine is ticked and not asked about', await chips() === 'glp1' && (await asked()).length === 0, [await chips(), await asked()]);
+      check('A10: the last dose names the medicine', (await p.locator('#card_m10_diabetes_weight').innerText()).includes('GLP-1 (მოუნჯარო)'));
+      // №34 is changed later: A10 follows, and the cursor stays in the list
+      await p.locator('.med-name').nth(2).click();
+      await p.keyboard.type('ფორქსიგ');
+      await p.locator('.med-option').first().click();
+      await p.waitForTimeout(150);
+      check('A10 follows a medicine added later', await chips() === 'glp1,sglt2' && (await p.locator('#card_m10_diabetes_weight').innerText()).includes('SGLT-2 აბები (ფორქსიგა)'), await chips());
+      check('the cursor stays in №34', await p.locator('.med-dose').nth(2).evaluate(e => e === document.activeElement));
+      await p.locator('.med-name').nth(3).click();
+      await p.keyboard.type('რაღაცუცი');
+      // The press that leaves №34 lands on a button of the card that is drawn anew
+      await p.locator('[data-chip-dose-key="m10_diabetes_weight:glp1"][data-dose-val="yesterday"]').click();
+      await p.waitForTimeout(150);
+      check('a press in A10 straight after №34 is not lost', await p.evaluate(() => window.__TODUA_PREOP_V3__.getState().modernChipLastDose['m10_diabetes_weight:glp1'] === 'yesterday'));
+      check('A10 asks only about the unknown name', (await asked()).join() === 'რაღაცუცი', await asked());
+      await p.locator('.med-x').nth(0).click();
+      await p.waitForTimeout(150);
+      check('A10: the button leaves with the medicine', await chips() === 'sglt2' && await p.locator('[data-chip-dose-key^="m10_diabetes_weight:glp1"]').count() === 0, await chips());
+      await p.locator('#card_m10_diabetes_weight [data-chip-id="steroids"]').click();
+      check('the new card answers to a press', await chips() === 'sglt2,steroids', await chips());
+      await own.close();
+    }
+
     // Russian and English: nothing in Georgian for the patient, the header fits, the code and the reload keep the language
     for (const lang of ['ru', 'en']) {
       const own = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, locale: 'ka-GE' });

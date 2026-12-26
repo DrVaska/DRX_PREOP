@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.67)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.68)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.67` (`schemaVersion: 3`, 180/180 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.68` (`schemaVersion: 3`, 184/184 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -57,6 +57,10 @@
      - **Registered medicines (`v0.65`):** `app/assets/meds_ge.tsv`, one line for each substance: groups, substance in Latin and Georgian, then the names. Never edit it by hand: `scripts/make_meds.py` makes it from the national register's Excel files (how to download them is written at the top of the script; the files themselves stay out of the repository). The group comes from the active substance and the form, not from the sound of the name. To correct a group change `GROUPS`, an everyday name goes to `ALIASES`, a medicine the register lacks to `EXTRA`. The build puts the list into `MEDS_RAW`.
      - `recognizeMeds()`: a whole registered name decides its groups. `MED_GUIDE` / `MED_COMBOS` answer for everything else, and also when the register knows no group or fewer groups than they do. `soundKey()` gives one spelling for Georgian, Latin and Cyrillic; if two medicines of different groups sound the same, nothing is guessed.
      - **№34 rows:** `state.texts.q34` is still the only record (hash, prints, reports). `state.medRows` only remembers how it is divided into name and dose and is ignored when it does not match the text (`medRows()`); write with `setMedRows()`. `bindMedList()` works on the rows in place, without `render()`, so that the phone's keyboard stays open. Leaving a name field must never write old rows into the state: drawing another record also takes the cursor away (the browser smoke test checks this).
+     - **№34 and A9 / A10 (owner's request, `v0.68`):** a recognised medicine is never asked about again. When the patient answers "yes", `syncQ34Chips()` ticks the buttons known from №34 (`q34For()`); medicines that belong there without a button of their own (metformin, dipyridamole) are ticked by name; only names the program does not know are offered. `state.q34Ticked` remembers what was ticked, so a button the patient takes off does not come back and one whose medicine leaves №34 goes away; it is not part of the signed answers. The yes / no question itself stays, because the last dose is asked under it. `detectHighRiskMedsInQ34()` now uses the same groups as the medicines table (`groupsForQuestions()`), not letters; ointments, gels and drops do not count there.
+     - **Several medicines in one row (`v0.68`):** `recognizeMeds()` returns as `unknown` also the names left beside a recognised medicine (`leftNames()`); `BESIDE_MED` lists the words that are not a name (form, time, reason, maker): add a word there if the program asks about it for nothing. `LOCAL_FORM` works on each part of a row (`MED_JOIN`).
+     - **Caprini (`v0.68`, owner's request):** +1 in women for estrogen of any kind, tamoxifen, raloxifene, toremifene, anastrozole, letrozole found in №34 (`estrogenMeds()`; Cronin et al. 2019, doi 10.1177/1076029619838052). Progestogen alone, exemestane and testosterone do not count. The clinician can change it (`confirmedEstrogen`).
+     - **Contraceptives (`v0.68`):** `contraceptive` (with estrogen; UpToDate, Miller) and `progestogen` (without; US MEC 2024, CDC: surgery is category 1) are separate groups. Do not merge them: the advice about stopping is only for estrogen.
      - `suggestedTests()` lists tests only with a reason from the answers. It adds no input fields and changes no score.
    - **Recent stroke (`v0.62`):** the A4 chip `stroke_recent` counts as a stroke in every score; use `strokeReported()`, not the chip.
    - **Exact clinical formula guardrails:**

@@ -1,5 +1,21 @@
 # Changelog
 
+## `v0.68` (2026-12-26) — Recognised Medicines Are Not Asked About Again, Contraceptives Checked
+
+- **A9 / A10 for the patient:** after "დიახ" the medicines of №34 that the program knows are no longer listed with the question whether they belong to the group. Those that belong are ticked at once (Mounjaro: GLP-1; Forxiga: SGLT-2), and the last dose is asked with the name: "ბოლო მიღება — GLP-1 (მოუნჯარო)". The patient can take a button off. Only names the program does not know are still asked about. When №34 changes, A9 and A10 follow.
+- **For the clinician:** A9 / A10 are now compared with №34 by the group of the medicine, not by the letters of its name: "მედროლგინი" (ketorolac) is no longer reported as a steroid, "სოლიქვა" is reported as insulin and GLP-1, ointments and drops are not reported as blood thinners or steroids. Metformin and other known tablets for diabetes are no longer "კლასი დასაზუსტებელია", also in the calendar, and do not leave the insulin question of RCRI open.
+- **Contraceptives with estrogen:** a line was missing: with a high VTE risk consider stopping 28 days before, with another contraception (UpToDate; Miller's Anesthesia, 10th ed.). After sugammadex the additional contraception is now named non-hormonal.
+- **Contraceptives without estrogen** (Lactinette, Mirena and others) are a group of their own: only the line about sugammadex (US MEC 2024, CDC).
+- **Caprini:** hormones now count, +1 in women: contraceptives and menopausal hormones with estrogen, tamoxifen, raloxifene, anastrozole, letrozole (completion rules of the authors, Cronin et al. 2019). The program finds them in №34 and names them on the card; the clinician can change the answer. Progestogen alone, exemestane and testosterone do not count.
+- **All medicines checked** against the register's active substances (8952 names) and against 374 common and foreign names. Corrected:
+  - Two medicines in one row: a name the program does not know is no longer lost beside a known one ("კონკორი და უცნობი"), and eye drops or a cream in the same row no longer hide the tablets ("ქსარელტო და თვალის წვეთები").
+  - Vessel Due, Angioflux, Disgren, Ticlid are antithrombotics; Dekort is a steroid; Maxair is an inhaler; Telmista Trio, Enalapril H, Diovan HCT, Concor AM and the like show the second substance.
+  - "ინსულინრეზისტენტობა" is not insulin, "დეკო 2000" is vitamin D3, "ნიაცინამიდი", "დიანეალი", "ზემო წნევა" are not taken for other medicines.
+  - About 45 names added, mostly from abroad (Coumadin, Lovenox, Brilique, Coraspin, Farxiga, Basaglar, Florinef and others).
+- Mounjaro has one spelling everywhere: "მოუნჯარო".
+- The official form, its print, the points of the other scores and earlier signatures are unchanged.
+- **QA:** simulation suite **184/184**; every name of the list compared with the previous version; the browser smoke test changes №34 and checks that A10 follows.
+
 ## `v0.67` (2026-12-25) — Questions in the Order of the Paper Form
 
 - The official questions were grouped by topic, so №35 followed №30, №31–34 came on the next step, and №43 followed №38. Now the numbers 1–43 go one after another: №15–30 on step 4, №31–38 on step 5, №39–43 on step 6.

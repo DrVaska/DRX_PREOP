@@ -949,7 +949,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.67</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.68</span></span>
     </div>
   </main>
   </div>
@@ -1041,7 +1041,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.67';
+  const APP_VERSION = 'v0.68';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -1394,10 +1394,10 @@
     {
       id: 'm10_diabetes_weight', num: 'A10', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
       perChipLastDose: ['insulin', 'glp1', 'sglt2', 'steroids'],
-      text: 'იღებთ თუ არა ინსულინს, დიაბეტის ან წონის კლების პრეპარატებს (ოზემპიკი, მუნჯარო, ვეგოვი, რიბელსუსი, ფორქსიგა, ჯარდიანსი) ან სტეროიდებს?',
+      text: 'იღებთ თუ არა ინსულინს, დიაბეტის ან წონის კლების პრეპარატებს (ოზემპიკი, მოუნჯარო, ვეგოვი, რიბელსუსი, ფორქსიგა, ჯარდიანსი) ან სტეროიდებს?',
       chips: [
         { id: 'insulin', label: 'ინსულინი (ინექცია / პომპა)' },
-        { id: 'glp1', label: 'GLP-1 (ოზემპიკი / მუნჯარო / ვეგოვი / რიბელსუსი აბი)' },
+        { id: 'glp1', label: 'GLP-1 (ოზემპიკი / მოუნჯარო / ვეგოვი / რიბელსუსი აბი)' },
         { id: 'sglt2', label: 'SGLT-2 აბები (ფორქსიგა / ჯარდიანსი)' },
         { id: 'steroids', label: 'სტეროიდები (ბოლო 3 თვე)' },
         { id: 'other_pills', label: 'სხვა აბები / არ მახსოვს' }
@@ -2301,6 +2301,7 @@
       officialAnswers: {}, // { q1: 'yes'|'no', q1_a: 'yes'|'no', ... }
       snaqAnswers: {},     // { snaq1: 'yes'|'no', ... }
       medRows: [],         // №34 on the screen: [{ name, dose }]; texts.q34 holds the same list as text and is the record
+      q34Ticked: {},       // buttons of A9 / A10 known from №34: { m9_anticoag: { doac: true (ticked by the program) | false (was ticked already) } }
       dasiAnswers: {},     // { dasi1: 'yes'|'no', ... } patient's answers, signed
       dasiStatus: '',      // '' | 'skipped' = left without an answer
       clinicianDasi: {},   // answers added or corrected by the clinician, not part of the signature
@@ -2337,6 +2338,7 @@
         confirmedVaricose: null,
         confirmedCopd: null,
         confirmedPregnant: null,
+        confirmedEstrogen: null,
         creatinineOver2: null,
         highRiskSurgery: null,
         postopOpioids: null,
@@ -2533,6 +2535,9 @@
     });
     s.dasiStatus = s.dasiStatus === 'skipped' ? 'skipped' : '';
     s.medRows = (Array.isArray(s.medRows) ? s.medRows : []).filter(isPlainObject).map(r => mergeSection({ name: '', dose: '' }, { name: r.name, dose: r.dose }));
+    const ticked = isPlainObject(s.q34Ticked) ? s.q34Ticked : {};
+    s.q34Ticked = {};
+    Object.keys(ticked).filter(id => isPlainObject(ticked[id])).forEach(id => { s.q34Ticked[id] = cleanMap(ticked[id], v => typeof v === 'boolean'); });
     s.texts = cleanMap(s.texts, isScalar);
     Object.keys(s.texts).forEach(k => { s.texts[k] = String(s.texts[k]); });
     s.modernChips = cleanMap(s.modernChips, Array.isArray);
@@ -2842,7 +2847,7 @@
   function parseQ34Meds() {
     const raw = (state.texts.q34 || '').trim();
     if (!raw) return [];
-    return splitMeds(raw).filter(s => s.length >= 2).slice(0, 8);
+    return splitMeds(raw).filter(s => s.length >= 2);
   }
 
   // Stems grouped by the A9 chip they belong to ('other' has no chip). Georgian, Latin & Russian Cyrillic.
@@ -2925,37 +2930,34 @@
   };
 
   // Potassium aspartate and aspartame are not insulin aspart
+  // Beginnings that only look like a name of the hand-made list: niacinamide, Tricortin, Dianeal, Neoral
+  const NOT_LISTED_STEMS = ['ნიაცინამიდ', 'niacinamid', 'ниацинамид', 'tricort', 'დიანეალ', 'dianeal', 'ნიორალ'];
+  // Not a medicine at all
+  const NOT_A_MEDICINE = /^(?:ინსულინო?\s?რეზ|ინსულინის\s+(?:მიმართ\s+)?რეზ|insulin\s+resist|инсулинорез|ზემო\s+ცნევ)\p{L}*/u;
   const NOT_HIGH_RISK_STEMS = ['ასპარტატ', 'aspartat', 'аспартат', 'ასპარტამ', 'aspartam', 'аспартам'];
-
-  function matchesDrugStem(text, stems) {
-    const low = String(text || '').toLowerCase();
-    return stems.some(stem => {
-      const idx = low.indexOf(stem);
-      if (idx === -1 || NOT_HIGH_RISK_STEMS.some(x => low.startsWith(x, idx))) return false;
-      return idx === 0 || /[\s(\-/"'.,;]/.test(low[idx - 1]);
-    });
-  }
 
   // Groups of the medicines table that A9 and A10 ask about, by their buttons there
   const REGISTERED_HIGH_RISK = {
-    anticoag: { aspirin: 'aspirin', clopidogrel: 'clopidogrel', ticagrelor: 'clopidogrel', prasugrel: 'clopidogrel', xa: 'doac', dabigatran: 'doac', warfarin: 'warfarin', lmwh: 'lmwh', heparin: 'lmwh', fondaparinux: 'lmwh', cilostazol: 'other', dipyridamole: 'other' },
+    anticoag: { aspirin: 'aspirin', clopidogrel: 'clopidogrel', ticagrelor: 'clopidogrel', prasugrel: 'clopidogrel', xa: 'doac', dabigatran: 'doac', warfarin: 'warfarin', lmwh: 'lmwh', heparin: 'lmwh', fondaparinux: 'lmwh', cilostazol: 'other', dipyridamole: 'other', ticlopidine: 'other', antithrombotic: 'other' },
     glp1: { glp1: 'glp1', glp1Weekly: 'glp1', glp1Daily: 'glp1' },
     sglt2: { sglt2: 'sglt2' },
     insulin: { insulin: 'insulin' },
     steroids: { steroids: 'steroids' }
   };
 
-  // Buttons of A9 / A10 for the registered medicines in the text; aspirin inside a painkiller is not a blood thinner here
-  function registeredHighRisk(text, cls) {
-    const out = [];
-    for (const w of String(text || '').matchAll(/[\p{L}\p{N}]+/gu)) {
-      const reg = registeredMedAt(text.slice(w.index));
-      if (reg && !reg.item.sub.painkiller) reg.item.sub.groups.forEach(g => { if (REGISTERED_HIGH_RISK[cls][g]) out.push(REGISTERED_HIGH_RISK[cls][g]); });
-    }
-    return out;
+  // An ointment, a gel or drops act where they are put: no blood thinner and no steroid for A9 / A10
+  const LOCAL_FORM = /(^|[^\p{L}])(მალამო|კრემ|გელ|წვეთ|სპრეი|ლოსიონ|ემულგელ|ემულსი|პასტა|лосьон|мазь|мази|крем|гел|капл|спрей|ointment|cream|gel|emulgel|lotion|drops|spray)/iu;
+
+  // Words and signs that join two medicines written in one row
+  const MED_JOIN = /\s(?:და|и|and)\s|\s[-–—]\s|[+&()]|\/(?!\s*\d)/iu;
+
+  // Groups of the medicines in the text; aspirin inside a painkiller is not a blood thinner here
+  function groupsForQuestions(text) {
+    const each = splitMeds(text).flatMap(med => med.split(MED_JOIN)); // "ქსარელტო და თვალის წვეთები": the drops say nothing about the tablets
+    return [...new Set(each.filter(med => !LOCAL_FORM.test(med)).flatMap(med => recognizeMeds(med).found).filter(x => !x.painkiller).map(x => x.group))];
   }
 
-  const anticoagGroupsIn = text => [...new Set([...Object.keys(ANTICOAG_GROUPS).filter(g => matchesDrugStem(text, ANTICOAG_GROUPS[g])), ...registeredHighRisk(text, 'anticoag')])];
+  const anticoagGroupsIn = text => [...new Set(groupsForQuestions(text).map(g => REGISTERED_HIGH_RISK.anticoag[g]).filter(Boolean))];
 
   // The group is ticked in A9, or the drug itself is ticked or written there
   function anticoagCoveredInA9(drug) {
@@ -2970,13 +2972,60 @@
     if (!raw) return hits;
     const tokens = raw.split(/[;\n+]+|,(?!\d)/).map(s => s.trim()).filter(s => s.length >= 2);
     tokens.forEach(tok => {
-      Object.keys(HIGH_RISK_Q34_DRUGS).forEach(cls => {
-        if ((matchesDrugStem(tok, HIGH_RISK_Q34_DRUGS[cls].patterns) || registeredHighRisk(tok, cls).length) && !hits[cls].includes(tok)) {
-          hits[cls].push(tok);
-        }
+      const groups = groupsForQuestions(tok);
+      Object.keys(hits).forEach(cls => {
+        if (groups.some(g => REGISTERED_HIGH_RISK[cls][g]) && !hits[cls].includes(tok)) hits[cls].push(tok);
       });
     });
     return hits;
+  }
+
+  // Which medicines of №34 belong to A9 and to A10, and under which button; 'other' has no button there
+  const Q34_BELONGS = {
+    m9_anticoag: REGISTERED_HIGH_RISK.anticoag,
+    m10_diabetes_weight: Object.assign({ antidiab: 'other' }, REGISTERED_HIGH_RISK.glp1, REGISTERED_HIGH_RISK.sglt2, REGISTERED_HIGH_RISK.insulin, REGISTERED_HIGH_RISK.steroids)
+  };
+
+  // №34 for the question A9 or A10. A recognised medicine is not asked about again:
+  //   buttons — buttons known from №34, with the names; own — belongs here but has no button; unknown — only these are asked about
+  function q34For(item) {
+    const out = { buttons: {}, own: [], unknown: [] };
+    parseQ34Meds().forEach(med => {
+      const to = [...new Set(groupsForQuestions(med).map(g => Q34_BELONGS[item.id][g]).filter(Boolean))];
+      const buttons = to.filter(id => item.chips.some(ch => ch.id === id));
+      buttons.forEach(id => { (out.buttons[id] = out.buttons[id] || []).push(medRowFromText(med).name); });
+      if (to.length && !buttons.length) out.own.push('med:' + med);
+      recognizeMeds(med).unknown.forEach(name => out.unknown.push('med:' + name));
+    });
+    return out;
+  }
+
+  // Ticks in A9 / A10 what №34 already says. Each button is ticked once: the patient may take it off. It goes away with the medicine
+  function syncQ34Chips() {
+    let changed = false;
+    MODERN_ITEMS.filter(i => i.reuseQ34).forEach(item => {
+      const known = state.modernAnswers[item.id] === 'yes' ? q34For(item) : { buttons: {}, own: [] };
+      const now = [...Object.keys(known.buttons), ...known.own];
+      const seen = state.q34Ticked[item.id] || {};
+      const chips = () => state.modernChips[item.id] || [];
+      Object.keys(seen).filter(c => !now.includes(c)).forEach(c => {
+        if (seen[c] && chips().includes(c)) {
+          state.modernChips[item.id] = chips().filter(x => x !== c);
+          if (state.modernChipLastDose) delete state.modernChipLastDose[`${item.id}:${c}`];
+          changed = true;
+        }
+        delete seen[c];
+      });
+      now.filter(c => !(c in seen)).forEach(c => {
+        seen[c] = !chips().includes(c);
+        if (!seen[c]) return;
+        moveGeneralDose(item.id, c);
+        state.modernChips[item.id] = [...chips(), c];
+        changed = true;
+      });
+      state.q34Ticked[item.id] = seen;
+    });
+    return changed;
   }
 
   // ==================== MEDICINES BEFORE SURGERY: WHAT THE STANDARD SAYS (v0.62, clinician panel only) ====================
@@ -3025,6 +3074,8 @@
     fondaparinux: { action: 'blood', label: 'Xa ფაქტორის ინჰიბიტორი (ინექცია)', text: ['ვადა ამ წყაროებში არ წერია'], stems: ANTICOAG_GROUPS.lmwh.filter(isFondaparinux) },
     cilostazol: { action: 'blood', label: 'ანტიაგრეგანტი', text: ['შეწყდეს 48–72 სთ-ით ადრე', 'მწარმოებლის რჩევა: შეწყდეს 5 დღით ადრე'], stems: stemList('ცილოსტაზოლ cilostazol цилостазол') },
     dipyridamole: { action: 'blood', label: 'ანტიაგრეგანტი', text: ['შეწყდეს 48 სთ-ით ადრე, თუ ექიმი შეწყვეტას გადაწყვეტს'], stems: stemList('დიპირიდამოლ dipyridamole дипиридамол კურანტილ curantyl курантил') },
+    ticlopidine: { action: 'blood', label: 'ტიკლოპიდინი', text: ['შეწყდეს 10 დღით ადრე'], stems: stemList('ტიკლოპიდინ ticlopidine тиклопидин ტიკლიდ ticlid тиклид') },
+    antithrombotic: { action: 'blood', label: 'ანტითრომბოზული', text: ['წყაროში ვადა არ წერია, გადაწყვიტოს ექიმმა'], stems: stemList('სულოდექსიდ sulodexide сулодексид ვესელ_დუე vessel_due вессел_дуэ ტრიფლუსალ ტრიფლუზალ triflusal трифлузал') },
     pentoxifylline: { action: 'blood', label: 'რეოლოგიური წამალი', text: ['შეწყდეს ოპერაციის დილის დოზის შემდეგ'], stems: stemList('პენტოქსიფილინ pentoxifylline пентоксифиллин ტრენტალ trental трентал ვაზონიტ vasonit вазонит') },
 
     // --- stop earlier
@@ -3103,8 +3154,10 @@
     steroids: { action: 'keep', label: 'სტეროიდი', text: ['განიხილეთ სტრეს-დოზის საჭიროება'], stems: HIGH_RISK_Q34_DRUGS.steroids.patterns },
     gout: { action: 'keep', label: 'პოდაგრის წამალი', text: [], stems: stemList('ალოპურინოლ allopurinol аллопуринол') },
     alpha: { action: 'keep', label: 'ალფა-1 ბლოკერი', text: ['კატარაქტის ოპერაცია: გააფრთხილეთ ქირურგი'], stems: stemList('ტამსულოზინ tamsulosin тамсулозин ომნიკ omnic омник დოქსაზოსინ doxazosin доксазозин კარდურა cardura кардура ტერაზოსინ terazosin теразозин ალფუზოსინ alfuzosin алфузозин სილოდოსინ silodosin силодозин') },
-    contraceptive: { action: 'keep', label: 'ჩასახვის საწინააღმდეგო', text: ['თრომბოპროფილაქტიკა რისკის მიხედვით', 'სუგამადექსის შემდეგ: 7 დღე დამატებითი კონტრაცეფცია'], stems: stemList(`ჩასახვის_საწინააღმდეგ კონტრაცეპტ contracept контрацеп противозачаточ იარინა yarina ярина იასმინ yasmin ясмин რეგულონ regulon регулон ნოვინეტ novynette новинет ლოგესტ logest логест
-      ჟანინ jeanine janine жанин დიანე diane диане ჩაროზეტა charozetta чарозетта ლინდინეტ lindynette линдинет მარველონ marvelon марвелон ეთინილესტრადიოლ ethinylestradiol этинилэстрадиол`) },
+    contraceptive: { action: 'keep', label: 'ჩასახვის საწინააღმდეგო', text: ['თრომბოპროფილაქტიკა რისკის მიხედვით', 'VTE-ს მაღალი რისკი: განიხილეთ შეჩერება 28 დღით ადრე და სხვა კონტრაცეფცია', 'სუგამადექსის შემდეგ: 7 დღე დამატებითი არაჰორმონული კონტრაცეფცია'], stems: stemList(`ჩასახვის_საწინააღმდეგ კონტრაცეპტ contracept контрацеп противозачаточ იარინა yarina ярина იასმინ yasmin ясмин რეგულონ regulon регулон ნოვინეტ novynette новинет ლოგესტ logest логест
+      ჟანინ jeanine janine жанин დიანე diane диане ლინდინეტ lindynette линдинет მარველონ marvelon марвелон ეთინილესტრადიოლ ethinylestradiol этинилэстрадиол`) },
+    // Without estrogen no higher risk of thrombosis with surgery: US MEC 2024 (CDC), category 1
+    progestogen: { action: 'keep', label: 'ჩასახვის საწინააღმდეგო, მხოლოდ გესტაგენი', text: ['სუგამადექსის შემდეგ: 7 დღე დამატებითი არაჰორმონული კონტრაცეფცია'], stems: stemList('ჩაროზეტა charozetta чарозетта ლაქტინეტ lactinette лактинет ექსლუტონ exluton экслютон მირენა mirena мирена დეზოგესტრელ დესოგესტრელ desogestrel дезогестрел') },
     eye: { action: 'keep', label: 'თვალის წვეთი', text: [], stems: stemList('თვალის_წვეთ eye_drop глазные_капли ტიმოლოლ timolol тимолол ლატანოპროსტ latanoprost латанопрост ქსალატან xalatan ксалатан აზოპტ azopt азопт კოსოპტ cosopt косопт დორზოლამიდ dorzolamide дорзоламид ბრიმონიდინ brimonidine бримонидин') },
     antiretroviral: { action: 'keep', label: 'ანტირეტროვირუსული', text: [], stems: stemList('ანტირეტროვირუს antiretrovir антиретровир დოლუტეგრავირ dolutegravir долутегравир ტივიკაი tivicay тивикай ტრიუმეკ triumeq триумек ბიქტარვ biktarvy биктарви') }
   };
@@ -3255,6 +3308,31 @@
     return medMatchers;
   }
 
+  // Words beside a medicine that are not another medicine: form, time, reason, maker
+  const BESIDE_MED = stemList(`ტაბლეტ ტაბ ლოსიონ ემულსი პასტა კომპი კომბი პლუს მეტი კომბო სოლუ დეპო ოფტან კიდევ лосьон глаз нос ухо уши плюс комби plus combi comp solu depo biloba wort eye nose nasal აბი აბებ კაფსულ ხსნარ წვეთ სიროფ სუსპენზ ფხვნილ გრანულ გელი კრემ მალამო სპრეი ემულგელ სანთ პლასტირ ამპულ ინექცი ნემს შპრიც კალამ კალმ პომპ ინჰალ საინჰალაც საინექცი საინფუზ ნებულაიზ აეროზოლ დრაჟე შუშხუნ საღეჭ
+      აპკიან გარს დაფარულ შემოგარს მყარ რბილ ორალურ პერორალურ რექტალურ ვაგინალურ მისაღებ მოსამზადებ კონცენტრატ ნაყენ ლიმონ არომატ გემო კომპლექს ფორტე რეტარდ დუო მაქსი ექსტრა ინტენს კონტი სოლოსტარ სოლო სტარ ფლექს პენფილ კვიკპენ თვალ ყურ ცხვირ კანზე კანქვეშ
+      დილ დღე საღამო ღამ ძილ შუადღ კვირ თვე წელ წლ საათ ერთ ორი ორჯერ სამ ოთხ ხუთ ექვს შვიდ რვა ცხრა ნახევ მეოთხედ მთელ ჯერ დოზ თითო დღიურ ყოველ ხოლმე ხანდახან ზოგჯერ იშვიათ ხშირ მუდმივ რეგულარ საჭირო უზმო ჭამ კვებ სადილ ვახშამ საუზმ უკვე ახლა აღარ არის იყო მხოლოდ მერე შემდეგ წინ ადრე გამოშვებ
+      მიკროგრამ მილიგრამ გრამ მილილიტრ ერთეულ მილიონ ცალ კოლოფ წამალ წამლ ვსვამ ვიღებ მივიღ ვღებულ დავლიე ვლევ ვიკეთებ ვიყენებ ვიტან შევწყვიტ შეწყვეტ დავიწყ დამინიშნ დანიშნ ექიმ მიხედვით გამო მიზნ საწინააღმდეგ შემთხვევ როცა როდესაც მჭირდ სახელ მახსოვს ზუსტ დაახლოებით
+      წნევ გულ შაქრ დიაბეტ სისხლ ქოლესტერ კუჭ ტკივილ ფარისებრ ნერვ ძილისთ ალერგი ასთმ თირკმ ღვიძლ სახსრ ხერხემ თავის ტკივ ინსულტ ინფარქტ სტენტ არითმი ეპილეფს დეპრეს ანემი პროსტატ პოდაგრ ოსტეოპოროზ ჰიპერტ სიცხ გრიპ გაციებ ხველ მკურნალ პროფილაქტ
+      ჰიდროქლორიდ ქლორიდ ნატრიუმ კალიუმ კალციუმ მაგნიუმ სულფატ ფოსფატ ციტრატ მალეატ ტარტრატ ფუმარატ ბესილატ სუქცინატ აცეტატ ნიტრატ მჟავა ვიტამინ მიკრო გასტრო
+      ნორმონ სტადა შტადა სოფარმა რომფარმ აკორდ დენკ გრინდექს სლავია ბიოგარან ფარმოზ ბერლინ ჰემი ალკალოიდ აურობინდო ფარმა ბენე გენერის ჯენერის არისტო ბიოინდუსტრია ფარმი ალდო უნიონ ნორმოგენ კალცექს ორიონ აუროვიტას ოლფა ოლაინფარმ გობენს პენტაფარმა ნიკომედ როვი რიხტერ გედეონ ტევა სანდოზ რატიოფარმ ზენტივა კრკა პფაიზერ ბაიერ ნოვარტის სერვიე აბდი ავერს ჯეპეი ჯიემპი ვეგაფარმ დარნიცა ზდოროვ არტერიუმ ბორისოვ ფარმაკ აპო მილან კოცაკ ქართულ თურქულ გერმანულ რუსულ უკრაინულ ფრანგულ
+      таб капс капл раств сироп порош суспенз мазь мази гель крем спрей свеч пластыр ампул инъек укол шприц ручк ингал форте ретард утр веч ноч день дня дней днем недел месяц раз два три один одну одна пол полов четверт кажд иногда редко часто постоян натощак еды едой сейчас только потом после перед при для мг мкг мл ед принима пью пил назнач врач доктор давлен серд сахар диабет кров холестер желуд боли болей щитовид нерв сна аллерг астм почек печен сустав голов натрия калия кальция магния гидрохлорид кислот витамин
+      tab caps solut syrup powder susp inject pen drop oint cream spray patch inhal film coat oral retard forte mono morning evening night noon daily day dail week month once twice three times every each half quarter sometimes needed before after with without food take taking took took stopped since from blood pressure heart sugar diabet cholest stomach pain thyroid sleep allerg asthma hydrochlor sodium potassium calcium magnes sulfat phosphat acid vitamin
+      normon stada sopharma rompharm denk accord grindeks biogaran slavia farmoz berlin chemie alkaloid aurobindo pharma generis aristo teva sandoz ratiopharm zentiva krka pfizer bayer novartis servier mylan richter gedeon actavis`).map(foldMed);
+
+  // Names in a recognised row that nothing is known about: "კონკორი და კუმადინი"
+  function leftNames(token, folded, taken) {
+    const chars = [...token];
+    if (chars.length !== folded.length) return [];
+    taken.forEach(([from, to]) => {
+      while (to < folded.length && /[\p{L}\p{N}]/u.test(folded[to])) to++;
+      if (/[-–‑]/.test(chars[to] || '') && /\p{L}/u.test(folded[to + 1] || '')) { to++; while (to < folded.length && /[\p{L}\p{N}]/u.test(folded[to])) to++; } // "ბისოპროლოლი-ტევა"
+      for (let i = from; i < to; i++) chars[i] = '\n';
+    });
+    return chars.join('').split(/\n+/).flatMap(x => x.split(MED_JOIN)).map(x => x.replace(/^[\s.,:/()\p{N}-]+|[\s.,:/(-]+$/gu, ''))
+      .filter(x => (foldMed(x).match(/\p{L}+/gu) || []).some(w => w.length > 3 && !BESIDE_MED.some(b => w.startsWith(b))));
+  }
+
   // Splits a list written by hand into medicines and finds the group of each; nothing the patient wrote is dropped
   function recognizeMeds(rawText) {
     const found = [];
@@ -3264,32 +3342,43 @@
     String(rawText || '').split(/[;\n+]|,(?!\d)/).map(x => x.trim()).filter(Boolean).forEach(token => {
       const folded = foldMed(token);
       const hits = [];
+      const taken = []; // [from, to] of what is recognised
       for (let i = 0; i < folded.length; i++) {
         const digit = i === 0 && /\p{N}/u.test(folded[0]); // only a registered name may begin with a number
         if (!digit && (!/\p{L}/u.test(folded[i]) || (i > 0 && /\p{L}/u.test(folded[i - 1])))) continue;
         const rest = folded.slice(i);
         if (NOT_HIGH_RISK_STEMS.some(x => rest.startsWith(foldMed(x)))) continue;
-        const own = digit ? [] : getMedMatchers().map(m => ({ m, hit: rest.match(m.re) })).filter(x => x.hit);
+        const notDrug = rest.match(NOT_A_MEDICINE);
+        if (notDrug) { taken.push([i, i + notDrug[0].length]); i += notDrug[0].length - 1; continue; }
+        const own = digit || NOT_LISTED_STEMS.some(x => rest.startsWith(foldMed(x))) ? [] : getMedMatchers().map(m => ({ m, hit: rest.match(m.re) })).filter(x => x.hit);
         const best = own.find(x => x.m.combo) || own[0];
         const reg = noName.has(rest.match(/^[\p{L}\p{N}]+/u)[0]) ? null : registeredMedAt(token.slice(i));
         if (!best && !reg) continue;
         // A whole registered name decides; where the clinic's own list knows more groups than the register, the list does
         const listed = best ? best.m.groups : [];
         const registered = reg ? reg.item.sub.groups : [];
-        const groups = registered.some(g => !listed.includes(g)) ? registered : listed;
+        const groups = [...(registered.some(g => !listed.includes(g)) ? registered : listed)];
+        const length = Math.max(best ? best.hit[0].length : 0, reg ? reg.length : 0);
+        // "ტელმისარტანი H", "Diovan HCT", "კონკორ AM": the letters after the name are the second substance
+        const suffix = rest.slice(length).match(/^\p{L}{0,2}[\s-]+(?:(hct|hctz|hc|hd|h|н|პლუსი?|plus|плюс|კომპი?|comp)|(am|ам))(?!\p{L})/u);
+        const second = suffix && (suffix[1] ? 'diuretic' : 'ccb');
+        const withSecond = second && groups.length === 1 && (groups[0] === 'acei' || groups[0] === 'beta');
+        if (withSecond) groups.push(second);
         // "ინსულინი ლანტუსი" is one entry
         const last = hits[hits.length - 1];
         if (!last || !groups.length || last.groups.join() !== groups.join()) hits.push({ at: i, groups, combo: groups.length > 1, sub: reg && reg.item.sub });
-        i += Math.max(best ? best.hit[0].length : 0, reg ? reg.length : 0) - 1;
+        taken.push([i, i + length + (withSecond ? suffix[0].length : 0)]);
+        i = taken[taken.length - 1][1] - 1;
       }
       if (!hits.length) {
         const words = folded.match(/\p{L}+/gu) || [];
         if (words.some(w => w.length > 2 && !noName.has(w))) unknown.push(token);
         return;
       }
+      unknown.push(...leftNames(token, folded, taken));
       hits.forEach((h, n) => {
         const drug = token.slice(n ? h.at : 0, hits[n + 1] ? hits[n + 1].at : token.length).replace(/^[\s.,/()-]+|(?:[\s.,/(-]|\s(?:და|и|and)(?=\s*$))+$/g, '');
-        h.groups.forEach(group => found.push({ drug, group, combo: h.combo }));
+        h.groups.forEach(group => found.push(Object.assign({ drug, group, combo: h.combo }, h.sub && h.sub.painkiller ? { painkiller: true } : {})));
         if (!h.groups.length) other.push({ drug, substance: h.sub.ka || h.sub.lat });
       });
     });
@@ -3403,6 +3492,16 @@
     return state.patient.sex !== 'male' && state.gyn.pregnant === 'yes';
   }
 
+  // Hormones that count in Caprini (+1, women only): estrogen of any kind and the drugs its authors name with it
+  // (Cronin et al. 2019, completion of the 2013 version). Progestogen alone, exemestane and testosterone do not count.
+  const CAPRINI_HORMONES = ['contraceptive', 'hrt', 'tamoxifen', 'raloxifene'];
+  const CAPRINI_AROMATASE = ['ანასტროზოლი', 'ლეტროზოლი'];
+  function estrogenMeds() {
+    if (state.patient.sex === 'male' || state.officialAnswers.q34 === 'no') return [];
+    const { found, other } = recognizeMeds(state.texts.q34);
+    return [...new Set([...found.filter(x => CAPRINI_HORMONES.includes(x.group)), ...other.filter(x => CAPRINI_AROMATASE.includes(x.substance))].map(x => medRowFromText(x.drug).name))];
+  }
+
   function activeChip(modernId, chipId) {
     return isModernActiveAnswer(modernId) && hasChip(modernId, chipId);
   }
@@ -3431,7 +3530,9 @@
     if (!ans || ans === 'unknown') return true;
     if (ans !== 'yes' || patientReportsInsulin()) return false;
     const knownClasses = ['glp1', 'sglt2', 'insulin', 'steroids'];
-    return !knownClasses.some(k => hasChip('m10_diabetes_weight', k));
+    if (knownClasses.some(k => hasChip('m10_diabetes_weight', k))) return false;
+    // A recognised tablet for diabetes (metformin) answers the question too
+    return !(state.modernChips.m10_diabetes_weight || []).some(c => String(c).startsWith('med:') && groupsForQuestions(c.slice(4)).includes('antidiab'));
   }
 
   // A11 unanswered / unknown, or "yes" without any detail selected
@@ -3507,6 +3608,7 @@
         if (id === 'q34') {
           state.medRows = [];
           pruneQ34MedChips();
+          syncQ34Chips();
         }
       }
     } else if (type === 'modern') {
@@ -3566,17 +3668,16 @@
       Object.keys(back.details).forEach(k => { state[k] = Object.assign(state[k] || {}, back.details[k]); });
     }
     delete takenBack[id];
+    if (type === 'modern' || id === 'q34') syncQ34Chips();
     return true;
   }
 
-  function toggleChip(modernId, chipId) {
-    if (!Array.isArray(state.modernChips[modernId])) state.modernChips[modernId] = [];
-    const idx = state.modernChips[modernId].indexOf(chipId);
-    // A question-level last dose must not carry over to a different drug
+  // A question-level last dose must not carry over to a different drug
+  function moveGeneralDose(modernId, chipId) {
     const item = MODERN_ITEMS.find(m => m.id === modernId);
     const perChip = (item && item.perChipLastDose) || [];
     const generalDose = state.modernLastDose[modernId];
-    if (generalDose && (idx >= 0 || perChip.includes(chipId))) {
+    if (generalDose && (hasChip(modernId, chipId) || perChip.includes(chipId))) {
       const dosed = perChip.filter(cid => hasChip(modernId, cid));
       if (!state.modernChipLastDose) state.modernChipLastDose = {};
       if (dosed.length === 1 && !state.modernChipLastDose[`${modernId}:${dosed[0]}`]) {
@@ -3584,6 +3685,12 @@
       }
       delete state.modernLastDose[modernId];
     }
+  }
+
+  function toggleChip(modernId, chipId) {
+    if (!Array.isArray(state.modernChips[modernId])) state.modernChips[modernId] = [];
+    const idx = state.modernChips[modernId].indexOf(chipId);
+    moveGeneralDose(modernId, chipId);
     if (idx >= 0) {
       state.modernChips[modernId].splice(idx, 1);
       if (state.modernChipLastDose) delete state.modernChipLastDose[`${modernId}:${chipId}`];
@@ -3815,6 +3922,7 @@
     if (activeChip('m7_organ_onco', 'active_cancer')) vteReasons.push('A7 აქტიური ონკოლოგია (+2)');
     if (activeChip('m6_pulm_airway', 'copd')) vteReasons.push('A6 ფქოდ/COPD (+1)');
     if (pregnancyReported()) vteReasons.push('ორსულობა (+1)');
+    if (estrogenMeds().length) vteReasons.push(`№34 ჰორმონული პრეპარატი: ${estrogenMeds().join(', ')} (+1)`);
     if (bmi !== null && bmiExact >= 30) vteReasons.push(`BMI ${bmi} (≥30)`);
     if (age >= 61) vteReasons.push(`ასაკი ${age} (≥61)`);
     if (c.thrombophiliaConfirmed === true) vteReasons.push('დადასტურებული თრომბოფილია (+3)');
@@ -3885,7 +3993,7 @@
       rcri:     { key: 'rcri',     name: 'RCRI (გული)',       alwaysOn: false, triggered: rcriReasons.length > 0,     manual: Boolean(manual.rcri), active: isActive('rcri', rcriReasons, filled('confirmedIHD', 'confirmedHF', 'confirmedCVA', 'confirmedInsulin', 'creatinineOver2', 'highRiskSurgery')),    reasons: rcriReasons },
       dasi:     { key: 'dasi',     name: 'DASI (ამტანობა)',   alwaysOn: false, triggered: dasiReasons.length > 0,     manual: Boolean(manual.dasi), active: isActive('dasi', dasiReasons, dasiAnswered), reasons: dasiReasons, reasonLabel: 'რეკომენდებულია' },
       ariscat:  { key: 'ariscat',  name: 'ARISCAT (ფილტვი)',  alwaysOn: false, triggered: ariscatReasons.length > 0,  manual: Boolean(manual.ariscat), active: isActive('ariscat', ariscatReasons, filled('spo2Band', 'respInfection30d', 'preopHbUnder10', 'incisionSite', 'surgeryDuration', 'emergency')), reasons: ariscatReasons },
-      vte:      { key: 'vte',      name: 'Caprini / VTE',     alwaysOn: false, triggered: vteReasons.length > 0,      manual: Boolean(manual.vte),  active: isActive('vte', vteReasons, filled('vteSurgeryBand', 'confirmedVaricose', 'confirmedCopd', 'confirmedPregnant', 'confirmedDvtPe', 'activeCancerConfirmed', 'thrombophiliaConfirmed')), reasons: vteReasons },
+      vte:      { key: 'vte',      name: 'Caprini / VTE',     alwaysOn: false, triggered: vteReasons.length > 0,      manual: Boolean(manual.vte),  active: isActive('vte', vteReasons, filled('vteSurgeryBand', 'confirmedVaricose', 'confirmedCopd', 'confirmedPregnant', 'confirmedEstrogen', 'confirmedDvtPe', 'activeCancerConfirmed', 'thrombophiliaConfirmed')), reasons: vteReasons },
       stopBang: { key: 'stopBang', name: 'STOP-Bang (OSA)',   alwaysOn: false, triggered: stopBangReasons.length > 0, manual: Boolean(manual.stopBang), active: isActive('stopBang', stopBangReasons, filled('confirmedTired', 'confirmedApnea', 'neckOver40')), reasons: stopBangReasons },
       obese:    { key: 'obese',    name: 'OBESE (ნიღაბი)',    alwaysOn: false, triggered: obeseReasons.length > 0,    manual: Boolean(manual.obese), active: isActive('obese', obeseReasons, filled('beard', 'edentulous')),  reasons: obeseReasons },
       cfs:      { key: 'cfs',      name: 'CFS (ფრაილტი)',     alwaysOn: false, triggered: cfsReasons.length > 0,      manual: Boolean(manual.cfs),  active: isActive('cfs', cfsReasons, filled('cfsConfirmed')), reasons: cfsReasons },
@@ -4364,6 +4472,12 @@
       } else if (state.patient.sex === 'female' && c.confirmedPregnant === null && !state.gyn.pregnant) {
         missing.push('ორსულობის სტატუსი (გინეკოლოგია)');
       }
+      const hormones = estrogenMeds();
+      if (c.confirmedEstrogen === true || (c.confirmedEstrogen === null && hormones.length)) {
+        pts += 1; used.push(`ჰორმონული პრეპარატი${hormones.length ? ': ' + hormones.join(', ') : ''} (+1)`);
+      } else if (state.patient.sex === 'female' && c.confirmedEstrogen === null && (!o.q34 || (o.q34 === 'yes' && !String(state.texts.q34 || '').trim()))) {
+        missing.push('ჰორმონული პრეპარატები (№34)');
+      }
     }
 
     if (c.confirmedDvtPe === true || (c.confirmedDvtPe === null && m.m3_vte === 'yes')) {
@@ -4835,7 +4949,8 @@
         immediate.push(`ინსულინოთერაპია (A10): გადაამოწმეთ ბოლო მიღება (${d}) და პერიოპერაციული გლიკემიის გეგმა.`);
       }
       const hasKnownClass = ['glp1', 'sglt2', 'insulin', 'steroids'].some(k => rawChips.includes(k));
-      const medChips = rawChips.filter(k => typeof k === 'string' && k.startsWith('med:')).map(k => k.slice(4));
+      const plainTablet = med => { const g = groupsForQuestions(med); return g.length > 0 && !g.some(x => REGISTERED_HIGH_RISK.glp1[x] || REGISTERED_HIGH_RISK.sglt2[x] || REGISTERED_HIGH_RISK.insulin[x]); };
+      const medChips = rawChips.filter(k => typeof k === 'string' && k.startsWith('med:')).map(k => k.slice(4)).filter(med => !plainTablet(med));
       if (medChips.length > 0) {
         const d = getEffectiveLastDoseText(m10) || 'ბოლო მიღება უცნობია';
         immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A10 — ${medChips.join(', ')}): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
@@ -5147,6 +5262,11 @@
   }
 
   let mouseIsDown = false;
+  // A page that moves under the finger loses the press: such changes wait until it ends
+  function afterPress(change) {
+    if (mouseIsDown) window.addEventListener('mouseup', () => setTimeout(change, 0), { once: true, capture: true });
+    else setTimeout(change, 0);
+  }
 
   // Works on the rows themselves: drawing the page anew would close the phone's keyboard
   function bindMedList() {
@@ -5225,6 +5345,7 @@
       closeOptions();
       save();
       doseOf(row).focus();
+      q34Changed();
     };
 
     // "კონკორი 5 მგ" written in the name field: the dose goes to its own field
@@ -5295,24 +5416,88 @@
       moveDose(e.target.closest('.med-row'));
       // The text does not change here; when it differs, another record is already open and these rows are old
       if (joinMeds(written()) === state.texts.q34) save();
-      // The offers close after the press that took the cursor away: a page that moves under the finger loses the press
+      // The offers close after the press that took the cursor away
       const box = document.getElementById('medOptions');
-      const close = () => setTimeout(() => { if (box && document.getElementById('medOptions') === box) closeOptions(); }, 0);
-      if (mouseIsDown) window.addEventListener('mouseup', close, { once: true, capture: true });
-      else close();
+      afterPress(() => { if (box && document.getElementById('medOptions') === box) closeOptions(); });
     });
     list.onchange = () => q34Changed();
   }
 
-  // №34 was edited: buttons made from it in A9 and A10 go away with the medicine. No re-render here: it would swallow the click that caused the blur
-  function q34Changed() {
-    if (!pruneQ34MedChips()) return;
-    invalidateSignatureIfEdited();
-    saveState();
-    const valid = parseQ34Meds().map(med => 'med:' + med);
-    document.querySelectorAll('[data-chip-id^="med:"]').forEach(btn => {
-      if (!valid.includes(btn.getAttribute('data-chip-id'))) btn.remove();
+  // Answers, follow-up buttons and text fields inside `root`
+  function bindAnswers(root) {
+    // Yes / No / Unknown buttons (zero scroll jump, clean dependent reset)
+    root.querySelectorAll('[data-yn-type]').forEach(btn => {
+      btn.onclick = () => {
+        if (!answerTap(btn.getAttribute('data-yn-type'), btn.getAttribute('data-yn-id'), btn.getAttribute('data-yn-val'), Date.now())) return;
+        invalidateSignatureIfEdited();
+        saveState();
+        render(false);
+      };
     });
+
+    // Follow-up chips
+    root.querySelectorAll('[data-chip-item]').forEach(btn => {
+      btn.onclick = () => {
+        toggleChip(btn.getAttribute('data-chip-item'), btn.getAttribute('data-chip-id'));
+      };
+    });
+
+    // Per-chip last-dose chips (e.g. A9/A10 split drug groups)
+    root.querySelectorAll('[data-chip-dose-key]').forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.getAttribute('data-chip-dose-key');
+        const val = btn.getAttribute('data-dose-val');
+        if (!state.modernChipLastDose) state.modernChipLastDose = {};
+        state.modernChipLastDose[key] = state.modernChipLastDose[key] === val ? '' : val;
+        // Mirror single anticoag dose to modernLastDose for backward compatibility
+        if (key.startsWith('m9_anticoag:')) {
+          const antChips = (state.modernChips.m9_anticoag || []).filter(c => !c.startsWith('med:'));
+          if (antChips.length === 1) state.modernLastDose.m9_anticoag = state.modernChipLastDose[key];
+        }
+        invalidateSignatureIfEdited();
+        saveState();
+        render(false);
+      };
+    });
+
+    // Last-dose chips
+    root.querySelectorAll('[data-dose-item]').forEach(btn => {
+      btn.onclick = () => {
+        const itemId = btn.getAttribute('data-dose-item');
+        const val = btn.getAttribute('data-dose-val');
+        state.modernLastDose[itemId] = state.modernLastDose[itemId] === val ? '' : val;
+        invalidateSignatureIfEdited();
+        saveState();
+        render(false);
+      };
+    });
+
+    // Free text fields
+    root.querySelectorAll('[data-text-id]').forEach(inp => {
+      inp.oninput = () => {
+        state.texts[inp.getAttribute('data-text-id')] = inp.value;
+        invalidateSignatureIfEdited();
+        saveState();
+      };
+    });
+  }
+
+  // №34 was edited: A9 and A10 follow it. Only these two cards are drawn anew: the cursor and the keyboard stay in the list
+  function q34Changed() {
+    const pruned = pruneQ34MedChips();
+    if (syncQ34Chips() || pruned) {
+      invalidateSignatureIfEdited();
+      saveState();
+    }
+    afterPress(() => MODERN_ITEMS.filter(i => i.reuseQ34).forEach(item => {
+      const card = document.getElementById(`card_${item.id}`);
+      if (!card || !card.parentNode || card.contains(document.activeElement)) return;
+      const box = document.createElement('div');
+      box.innerHTML = renderModernCard(item).trim();
+      const fresh = box.firstElementChild;
+      card.replaceWith(fresh);
+      bindAnswers(fresh);
+    }));
   }
 
   function renderOfficialCard(item) {
@@ -5353,7 +5538,9 @@
     const val = state.modernAnswers[item.id] || '';
     const txt = state.texts[item.id] || '';
     const tMod = tModern(item);
-    const q34Meds = item.reuseQ34 ? parseQ34Meds() : [];
+    const known = item.reuseQ34 ? q34For(item) : null;
+    // Asked about: names the program does not know, and what is already ticked. A recognised medicine is not
+    const q34Meds = known ? parseQ34Meds().filter(med => hasChip(item.id, 'med:' + med) || known.own.includes('med:' + med) || known.unknown.includes('med:' + med)) : [];
     const expanded = item.chipsOnNoOrUnknown ? (val === 'no' || val === 'unknown') : (val === 'yes');
     const selectedDoseChips = Array.isArray(item.perChipLastDose)
       ? item.perChipLastDose.filter(cid => hasChip(item.id, cid))
@@ -5392,7 +5579,8 @@
 
             ${item.hasLastDose ? (selectedDoseChips.length > 0 ? selectedDoseChips.map(cid => {
               const rawLbl = (tMod.chips && tMod.chips[cid]) || formatChipLabel(item, cid);
-              const shortLbl = rawLbl.split('(')[0].trim();
+              const names = known && known.buttons[cid] ? ` (${known.buttons[cid].join(', ')})` : '';
+              const shortLbl = rawLbl.split('(')[0].trim() + names;
               const key = `${item.id}:${cid}`;
               return `
               <div>
@@ -6162,6 +6350,7 @@
         ${(o.q25 !== 'no' || c.confirmedVaricose !== null) ? renderClinToggle('confirmedVaricose', 'ვარიკოზული ვენები (№25, +1)') : ''}
         ${(m6Unresolved || activeChip('m6_pulm_airway', 'copd') || c.confirmedCopd !== null) ? renderClinToggle('confirmedCopd', 'ფქოდ / COPD (A6, +1)') : ''}
         ${((state.patient.sex === 'female' && (!state.gyn.pregnant || c.confirmedPregnant !== null)) || pregnancyReported()) ? renderClinToggle('confirmedPregnant', 'ორსულობა (გინეკოლოგია, +1)') : ''}
+        ${(state.patient.sex !== 'male' && (estrogenMeds().length || c.confirmedEstrogen !== null || (state.patient.sex === 'female' && o.q34 !== 'no'))) ? renderClinToggle('confirmedEstrogen', 'ესტროგენი ან ანტიესტროგენი (№34, +1)', estrogenMeds().length > 0) : ''}
         ${(m.m3_vte !== 'no' || c.confirmedDvtPe !== null) ? renderClinToggle('confirmedDvtPe', 'დადასტურებული DVT / PE ანამნეზი (+3)') : ''}
         ${renderClinToggle('activeCancerConfirmed', 'დადასტურებული აქტიური ონკოლოგია (+2)')}
         ${renderClinToggle('thrombophiliaConfirmed', 'დადასტურებული თრომბოფილია (+3)')}
@@ -8344,61 +8533,7 @@
       };
     });
 
-    // Yes / No / Unknown buttons (zero scroll jump, clean dependent reset)
-    document.querySelectorAll('[data-yn-type]').forEach(btn => {
-      btn.onclick = () => {
-        if (!answerTap(btn.getAttribute('data-yn-type'), btn.getAttribute('data-yn-id'), btn.getAttribute('data-yn-val'), Date.now())) return;
-        invalidateSignatureIfEdited();
-        saveState();
-        render(false);
-      };
-    });
-
-    // Follow-up chips
-    document.querySelectorAll('[data-chip-item]').forEach(btn => {
-      btn.onclick = () => {
-        toggleChip(btn.getAttribute('data-chip-item'), btn.getAttribute('data-chip-id'));
-      };
-    });
-
-    // Per-chip last-dose chips (e.g. A9/A10 split drug groups)
-    document.querySelectorAll('[data-chip-dose-key]').forEach(btn => {
-      btn.onclick = () => {
-        const key = btn.getAttribute('data-chip-dose-key');
-        const val = btn.getAttribute('data-dose-val');
-        if (!state.modernChipLastDose) state.modernChipLastDose = {};
-        state.modernChipLastDose[key] = state.modernChipLastDose[key] === val ? '' : val;
-        // Mirror single anticoag dose to modernLastDose for backward compatibility
-        if (key.startsWith('m9_anticoag:')) {
-          const antChips = (state.modernChips.m9_anticoag || []).filter(c => !c.startsWith('med:'));
-          if (antChips.length === 1) state.modernLastDose.m9_anticoag = state.modernChipLastDose[key];
-        }
-        invalidateSignatureIfEdited();
-        saveState();
-        render(false);
-      };
-    });
-
-    // Last-dose chips
-    document.querySelectorAll('[data-dose-item]').forEach(btn => {
-      btn.onclick = () => {
-        const itemId = btn.getAttribute('data-dose-item');
-        const val = btn.getAttribute('data-dose-val');
-        state.modernLastDose[itemId] = state.modernLastDose[itemId] === val ? '' : val;
-        invalidateSignatureIfEdited();
-        saveState();
-        render(false);
-      };
-    });
-
-    // Free text fields
-    document.querySelectorAll('[data-text-id]').forEach(inp => {
-      inp.oninput = () => {
-        state.texts[inp.getAttribute('data-text-id')] = inp.value;
-        invalidateSignatureIfEdited();
-        saveState();
-      };
-    });
+    bindAnswers(document);
     bindMedList();
 
     // Gyn text
@@ -9073,6 +9208,9 @@
     validateDemographics,
     HIGH_RISK_Q34_DRUGS,
     detectHighRiskMedsInQ34,
+    q34For,
+    syncQ34Chips,
+    renderModernCard,
     tModern,
     strokeReported,
     ihdReported,
