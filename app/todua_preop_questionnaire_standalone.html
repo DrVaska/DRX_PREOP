@@ -949,7 +949,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.68</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.69</span></span>
     </div>
   </main>
   </div>
@@ -1028,11 +1028,11 @@
   <!-- Overwrite Confirmation Modal (Import JSON / Demo) -->
   <div id="overwriteModal" class="modal no-print fixed inset-0 z-50 hidden bg-navy/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-row">
-      <h3 id="overwriteModalTitle" class="text-lg font-bold text-navy">მიმდინარე მონაცემების ჩანაცვლება?</h3>
-      <p id="overwriteModalMsg" class="text-base text-muted mt-1.5">სესიაში უკვე არის შეყვანილი მონაცემები. გაგრძელება ჩაანაცვლებს მიმდინარე ჩანაწერს.</p>
+      <h3 id="overwriteModalTitle" class="text-lg font-bold text-navy">ახალი ჩანაწერის გახსნა?</h3>
+      <p id="overwriteModalMsg" class="text-base text-muted mt-1.5">ახლანდელი პაციენტის ჩანაწერი კალენდარში რჩება.</p>
       <div class="flex justify-end gap-2 mt-5">
         <button id="cancelOverwrite" type="button" class="px-4 py-2.5 rounded-xl border border-edge text-base font-semibold text-ink hover:bg-page">გაუქმება</button>
-        <button id="confirmOverwrite" type="button" class="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-base font-semibold hover:bg-amber-700">ჩანაცვლება</button>
+        <button id="confirmOverwrite" type="button" class="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-base font-semibold hover:bg-amber-700">გახსნა</button>
       </div>
     </div>
   </div>
@@ -1041,7 +1041,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.68';
+  const APP_VERSION = 'v0.69';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3291,6 +3291,49 @@
     return Math.min(...prev.slice(Math.max(0, q.length - max))) <= max;
   }
 
+  // Letters to change, add or drop to make one key from the other
+  function letterDistance(a, b) {
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = row;
+    }
+    return prev[b.length];
+  }
+
+  // For the clinician: the registered name a misspelled one looks like ("ვარფრინი": "ვარფარინი"). Only shown, never counted
+  function nearestMed(text) {
+    const words = medRowFromText(text).name.split(/\s+/);
+    for (const typed of words.length > 1 ? [words.join(' '), words[0]] : words) {
+      const q = soundStem(soundKey(typed));
+      if (q.length < 5) continue;
+      const max = q.length >= 9 ? 2 : 1;
+      let best = null;
+      const compare = (k, ka, sub) => {
+        const key = soundStem(k);
+        if (key[0] !== q[0] || Math.abs(key.length - q.length) > max) return;
+        const d = letterDistance(q, key);
+        // Of equally near names the one with advice in the standard is shown; one word of several must be such a name
+        const rank = d * 2 + (sub.groups.length ? 0 : 1);
+        if (d <= max && (typed === words.join(' ') || sub.groups.length) && (!best || rank < best.rank)) best = { ka, sub, rank };
+      };
+      getMedsIndex().names.forEach(n => {
+        [n.key, n.latKey, ...n.aliasKeys].forEach(k => compare(k, n.ka, n.sub));
+        n.sub.keys.forEach(k => compare(k, n.sub.ka, n.sub));
+      });
+      if (best) return best;
+    }
+    return null;
+  }
+
+  function unknownMedText(text) {
+    const near = nearestMed(text);
+    if (!near) return text;
+    const what = near.sub.groups.length ? near.sub.groups.map(g => MED_GUIDE[g].label).join(', ') : near.sub.ka;
+    return `${text} (იქნებ „${near.ka}“${soundKey(near.ka).includes(soundStem(soundKey(what))) ? '' : `, ${what}`}?)`;
+  }
+
   let medMatchers = null;
   function getMedMatchers() {
     if (!medMatchers) {
@@ -3416,7 +3459,12 @@
 
   // The same lists for the panel, the text report and the annex
   function medicationSections() {
-    const { rows, other, unknown } = medicationGuide();
+    const guide = medicationGuide();
+    const { other } = guide;
+    // A combined pill stopped days before is not taken that morning anyway: one line is enough
+    const stopped = guide.rows.filter(r => r.combo && MED_GUIDE[r.group].action === 'before').map(r => r.drug);
+    const rows = guide.rows.filter(r => !(MED_GUIDE[r.group].action === 'morning' && stopped.includes(r.drug)));
+    const unknown = guide.unknown.map(unknownMedText);
     const sections = MED_ACTIONS.map(a => ({
       ...a,
       rows: rows.filter(r => MED_GUIDE[r.group].action === a.id).map(r => ({
@@ -3867,7 +3915,9 @@
     const vtMax = Math.round(ibw * 8);
     const ibwNotes = [];
     if (h < 152.4) ibwNotes.push('სიმაღლე < 152 სმ — Devine IBW ქვედა ზღვარია, გადაამოწმეთ VT კლინიკურად');
-    if (bmi < 16) ibwNotes.push('BMI < 16 (მძიმე წონის დეფიციტი/კახექსია) — გადაამოწმეთ მედიკამენტების დოზირება, ელექტროლიტები და VT კლინიკურად');
+    // The adult limit of 16 says nothing about a child: 15.9 is usual at the age of 8
+    const underweight = bmi < 16 && !(dv.ageValid && dv.age < 18);
+    if (underweight) ibwNotes.push('BMI < 16 (მძიმე წონის დეფიციტი/კახექსია) — გადაამოწმეთ მედიკამენტების დოზირება, ელექტროლიტები და VT კლინიკურად');
 
     return {
       model: 'IBW / LBW / VT',
@@ -3876,6 +3926,7 @@
       score: Number(bmi.toFixed(1)),
       bmi: Number(bmi.toFixed(1)),          // display only
       bmiExact: Number(bmi.toFixed(6)),     // compare thresholds against this
+      underweight,                          // adults only, BMI < 16
       ibw: Number(ibw.toFixed(1)),
       lbw: Number(lbw.toFixed(1)),
       adjbw: adjbw !== null ? Number(adjbw.toFixed(1)) : null,
@@ -4699,7 +4750,7 @@
     const anthro = calcAnthropometrics();
     if (anthro.status === 'complete' && anthro.bmiExact >= 40) hints3.push('BMI ≥ 40 (≥ ASA III)');
     else if (anthro.status === 'complete' && anthro.bmiExact >= 30) hints2.push('BMI 30–39.9 (≥ ASA II)');
-    if (anthro.status === 'complete' && anthro.bmiExact < 16) hints3.push('BMI < 16 / კახექსია (≥ ASA III)');
+    if (anthro.underweight) hints3.push('BMI < 16 / კახექსია (≥ ASA III)');
     if (c.confirmedIHD === true) hints3.push('იშემიური დაავადება (≥ ASA III)');
     if (c.confirmedHF === true) hints3.push('გულის უკმარისობა (≥ ASA III)');
     if (yes('q5')) hints3.push('გულ-სისხლძარღვთა დაავადება №5 (≥ ASA III)');
@@ -4820,7 +4871,7 @@
   }
 
   // ==================== TESTS THIS PATIENT NEEDS (v0.62): selective, from the answers; nothing routine ====================
-  const TESTS_NOTE = 'ბოლო 4 თვის ნორმალური პასუხი საკმარისია, თუ მდგომარეობა არ შეცვლილა. კლინიკის სავალდებულო ანალიზები აქ არ შედის.';
+  const TESTS_NOTE = 'ბოლო 4 თვის ნორმალური პასუხი საკმარისია, თუ მდგომარეობა არ შეცვლილა. კლინიკის სავალდებულო ანალიზები აქ არ შედის. BNP: ESC 2022, AHA/ACC 2024.';
   function suggestedTests() {
     const o = state.officialAnswers;
     const c = state.clinician;
@@ -4846,7 +4897,7 @@
 
     add('ჰემოგლობინი', a13open || (activeChip('m14_anemia', 'anemia') ? 'ანემია (A13)' : ''), yes('q17', 'შავი განავალი'), ...kidney,
       cancer ? 'აქტიური ონკოლოგია (A7)' : '', bigSurgery, older);
-    add('კრეატინინი', ...kidney, lithium, older);
+    add('კრეატინინი', ...kidney, lithium, med('dabigatran', 'doac'), older); // the time of Pradaxa depends on eGFR
     add('ელექტროლიტები', ...kidney, med('diuretic', 'acei'), lithium);
     add(diabetic ? 'გლუკოზა, HbA1c' : 'გლუკოზა', diabetic, med('steroids'),
       anthro.status === 'complete' && anthro.bmiExact >= 40 ? `BMI ${anthro.bmi}` : '');
@@ -4857,7 +4908,25 @@
     const rcri = calcRCRI();
     const rcriPoints = rcri.score === null ? rcri.provisionalCount : rcri.score;
     const dasi = calcDASI();
-    if (rcriPoints >= 2 && dasi.score !== null && dasi.score <= 34) add('BNP ან ტროპონინი', `RCRI ${rcriPoints}${rcri.score === null ? '+' : ''} და DASI ${dasi.score}`);
+    const poorReserve = rcriPoints >= 2 && dasi.score !== null && dasi.score <= 34 ? `RCRI ${rcriPoints}${rcri.score === null ? '+' : ''} და DASI ${dasi.score}` : '';
+    // BNP before surgery that is not minor: known cardiovascular disease, 65 and older, 45 and older with symptoms
+    // (AHA/ACC 2024, class 2a; within ESC 2022, class IIa)
+    const confirmed = (field, reported) => typeof c[field] === 'boolean' ? c[field] : reported;
+    const bnp = c.vteSurgeryBand === 'minor' || (age > 0 && age < 18) ? [] : [
+      yes('q5', 'გულ-სისხლძარღვთა დაავადება'),
+      confirmed('confirmedIHD', ihdReported()) ? 'იშემიური დაავადება' : '',
+      confirmed('confirmedHF', false) ? 'გულის უკმარისობა' : '',
+      activeChip('m2_cied', 'valve') ? 'ხელოვნური სარქველი (A2)' : '',
+      confirmed('confirmedCVA', strokeReported()) ? 'ინსულტი / TIA' : '',
+      age >= 65 ? `ასაკი ${age}` : '',
+      ...(age >= 45 ? [
+        yes('q1', 'გულის ტკივილი') || (activeChip('m1_mets', 'chest_pain') ? 'გულმკერდის ტკივილი დატვირთვისას (A1)' : ''),
+        yes('q2', 'ქოშინი') || (activeChip('m1_mets', 'dyspnea') ? 'ქოშინი დატვირთვისას (A1)' : ''),
+        yes('q3', 'არითმია')
+      ] : [])
+    ].filter(Boolean);
+    if (bnp.length && !bigSurgery) bnp[bnp.length - 1] += '; თუ ოპერაცია საშუალო ან მაღალი რისკისაა';
+    add(poorReserve ? 'BNP ან ტროპონინი' : 'BNP ან NT-proBNP', poorReserve, ...bnp);
     if (state.patient.sex === 'female' && age >= 12 && age <= 52 && !pregnancyReported()) add('ორსულობის ტესტი', 'რეპროდუქციული ასაკი: შესთავაზეთ');
     return list;
   }
@@ -5071,7 +5140,7 @@
     if (anthroSum.status === 'complete' && anthroSum.bmiExact >= 40) {
       immediate.push(`მძიმე სიმსუქნე / BMI ≥ 40 (${anthroSum.bmi}): დაგეგმეთ ბარიატრიული მაგიდა, პოზიციონირება (რამპი), რთული სასუნთქი გზები და LBW/AdjBW დოზირება.`);
     }
-    if (anthroSum.status === 'complete' && anthroSum.bmiExact < 16) {
+    if (anthroSum.underweight) {
       immediate.push(`მძიმე კახექსია / BMI < 16 (${anthroSum.bmi}): მაღალია ჰიპოთერმიის, ელექტროლიტური დარღვევებისა და დოზირების გადაჭარბების რისკი.`);
     }
 
@@ -6854,10 +6923,12 @@
       if (byId >= 0) return byId;
     }
     if (!name) return -1;
-    // Name + date identifies a patient only when at least one side has no personal ID
+    // Name + date identifies a patient only when at least one side has no personal ID, and age and sex do not differ
+    const fits = (a, b) => !norm(a) || !norm(b) || norm(a) === norm(b);
     return queueRecords.findIndex(r => {
       const q = patientOf(r);
-      return Boolean(q) && !(pid && norm(q.personalId)) && norm(q.fullName) === name && recordVisit(r).visitDate === date;
+      return Boolean(q) && !(pid && norm(q.personalId)) && norm(q.fullName) === name && recordVisit(r).visitDate === date &&
+        fits(q.age, p.age) && fits(q.sex, p.sex);
     });
   }
 
@@ -7162,7 +7233,7 @@
                     </div>
                     <div class="sm:col-span-2 flex flex-wrap items-center gap-1">
                       <span class="text-xs font-bold px-2 py-0.5 rounded-md border ${triage.badgeClass}">${esc(triage.asaLabel)}</span>
-                      ${triage.bmi !== null ? `<span class="text-[11px] text-muted">BMI ${triage.bmi}</span>` : ''}
+                      ${triage.bmi !== null && !shownReasons.includes(`BMI ${triage.bmi}`) ? `<span class="text-[11px] text-muted">BMI ${triage.bmi}</span>` : ''}
                     </div>
                     <div class="sm:col-span-4 flex flex-wrap gap-1">
                       ${shownReasons.length > 0
@@ -8153,7 +8224,7 @@
     if (hasSessionData(state)) {
       openOverwriteModal(
         'დემო პაციენტის ჩატვირთვა?',
-        'მიმდინარე სესიაში არსებული პაციენტის მონაცემები შეიცვლება სადემონსტრაციო ჩანაწერით.',
+        'გაიხსნება სადემონსტრაციო პაციენტი. ახლანდელი პაციენტის ჩანაწერი კალენდარში რჩება.',
         loadDemoPatient
       );
       return;
@@ -8890,7 +8961,7 @@
             if (hasSessionData(state)) {
               openOverwriteModal(
                 'JSON ფაილის იმპორტი?',
-                'მიმდინარე სესიაში არსებული პაციენტის მონაცემები შეიცვლება იმპორტირებული ფაილით.',
+                'ფაილის პაციენტი ცალკე ჩანაწერად დაემატება და გაიხსნება. ახლანდელი პაციენტის ჩანაწერი კალენდარში რჩება.',
                 () => applyImportedPayload(parsed)
               );
               return;

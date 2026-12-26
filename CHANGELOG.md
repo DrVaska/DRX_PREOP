@@ -1,5 +1,20 @@
 # Changelog
 
+## `v0.69` (2026-12-26) — BNP by the Guidelines, Patients of the Same Name Kept Apart
+
+After a review of 50 fictional scenarios.
+
+- **BNP / NT-proBNP** is now suggested to the clinician with known cardiovascular disease, at 65 and older, or at 45 and older with chest pain, dyspnea or arrhythmia, before surgery that is not minor (AHA/ACC 2024, class 2a; within ESC 2022, class IIa). The earlier line for RCRI 2 or more with DASI 34 or less stays.
+- **Two patients of the same name on the same day:** when one of them had no personal ID, the second form replaced the first. Now age and sex must match as well; a form filled in again still updates its own record.
+- **A misspelled medicine:** next to a name that is not recognised the clinician sees the nearest registered one ("ვარფრინი (იქნებ „ვარფარინი“, K ვიტამინის ანტაგონისტი?)"). It is only a hint and changes nothing else.
+- **Creatinine** is suggested with Pradaxa at any age: the time of stopping depends on eGFR.
+- **Synjardy and other combined pills** that are stopped days before are no longer listed again under "ოპერაციის დილით გამოტოვოს".
+- **Children:** a BMI under 16 is no longer called cachexia and does not give ASA III under the age of 18.
+- **Import of a file and the demo patient:** the dialog now says what happens: a separate record opens, the present one stays in the calendar.
+- **Calendar:** BMI is no longer shown twice in a row.
+- Questions, the printed official form, the scores of adults and earlier signatures are unchanged.
+- **QA:** simulation suite **187/187**.
+
 ## `v0.68` (2026-12-26) — Recognised Medicines Are Not Asked About Again, Contraceptives Checked
 
 - **A9 / A10 for the patient:** after "დიახ" the medicines of №34 that the program knows are no longer listed with the question whether they belong to the group. Those that belong are ticked at once (Mounjaro: GLP-1; Forxiga: SGLT-2), and the last dose is asked with the name: "ბოლო მიღება — GLP-1 (მოუნჯარო)". The patient can take a button off. Only names the program does not know are still asked about. When №34 changes, A9 and A10 follow.

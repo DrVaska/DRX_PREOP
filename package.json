@@ -1,6 +1,6 @@
 {
   "name": "drx-preop",
-  "version": "0.68.0",
+  "version": "0.69.0",
   "private": true,
   "description": "Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) — 100% offline two-mode pilot prototype",
   "scripts": {

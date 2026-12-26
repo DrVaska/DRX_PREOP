@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.68)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.69)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.68` (`schemaVersion: 3`, 184/184 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.69` (`schemaVersion: 3`, 187/187 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -60,6 +60,10 @@
      - **№34 and A9 / A10 (owner's request, `v0.68`):** a recognised medicine is never asked about again. When the patient answers "yes", `syncQ34Chips()` ticks the buttons known from №34 (`q34For()`); medicines that belong there without a button of their own (metformin, dipyridamole) are ticked by name; only names the program does not know are offered. `state.q34Ticked` remembers what was ticked, so a button the patient takes off does not come back and one whose medicine leaves №34 goes away; it is not part of the signed answers. The yes / no question itself stays, because the last dose is asked under it. `detectHighRiskMedsInQ34()` now uses the same groups as the medicines table (`groupsForQuestions()`), not letters; ointments, gels and drops do not count there.
      - **Several medicines in one row (`v0.68`):** `recognizeMeds()` returns as `unknown` also the names left beside a recognised medicine (`leftNames()`); `BESIDE_MED` lists the words that are not a name (form, time, reason, maker): add a word there if the program asks about it for nothing. `LOCAL_FORM` works on each part of a row (`MED_JOIN`).
      - **Caprini (`v0.68`, owner's request):** +1 in women for estrogen of any kind, tamoxifen, raloxifene, toremifene, anastrozole, letrozole found in №34 (`estrogenMeds()`; Cronin et al. 2019, doi 10.1177/1076029619838052). Progestogen alone, exemestane and testosterone do not count. The clinician can change it (`confirmedEstrogen`).
+     - **Misspelled names (`v0.69`):** `nearestMed()` finds the registered name one letter away (two from nine letters on) and `unknownMedText()` shows it to the clinician only ("ვარფრინი (იქნებ „ვარფარინი“…?)"). It is a hint: no group, no advice, no change of A9 / A10. Medicines not registered in Georgia (Contrave, Subutex, Jumex, Reduxin) may stay unrecognised (owner's decision).
+     - **BNP (`v0.69`, owner's request):** `suggestedTests()` offers "BNP ან NT-proBNP" with known cardiovascular disease, at 65 and older, or at 45 and older with chest pain, dyspnea or arrhythmia; not before minor surgery, not under 18 (AHA/ACC 2024, class 2a; within ESC 2022, class IIa). ESC also counts risk factors alone (hypertension, diabetes, smoking); they are left out on purpose.
+     - **Child's BMI (`v0.69`):** `calcAnthropometrics().underweight` (BMI < 16) is for adults only; use it, not `bmiExact < 16`.
+     - **Same name, same day (`v0.69`):** without a personal ID on one side, `findQueueIndexForPatient()` also needs the same age and sex (an empty one fits).
      - **Contraceptives (`v0.68`):** `contraceptive` (with estrogen; UpToDate, Miller) and `progestogen` (without; US MEC 2024, CDC: surgery is category 1) are separate groups. Do not merge them: the advice about stopping is only for estrogen.
      - `suggestedTests()` lists tests only with a reason from the answers. It adds no input fields and changes no score.
    - **Recent stroke (`v0.62`):** the A4 chip `stroke_recent` counts as a stroke in every score; use `strokeReported()`, not the chip.
