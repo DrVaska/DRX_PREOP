@@ -949,7 +949,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.69</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.71</span></span>
     </div>
   </main>
   </div>
@@ -1041,7 +1041,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.69';
+  const APP_VERSION = 'v0.71';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -1294,7 +1294,7 @@
     { id: 'dasi12', num: '12', pts: 7.5, text: 'შეგიძლიათ მონაწილეობა მაღალი ინტენსივობის სპორტში (ცურვა, ტენისი ერთზე ერთში, ფეხბურთი, კალათბურთი, თხილამურები)?' }
   ];
 
-  // 13 Modern Anesthesiology Annex Questions (A1–A13)
+  // 17 Modern Anesthesiology Annex Questions (A1–A17), one subject in each since v0.71
   // Selective 'unknown' ("არ ვიცი" / "ვერ ვცდი") ONLY on modern annex questions where clinically appropriate
   const MODERN_ITEMS = [
     {
@@ -1346,31 +1346,47 @@
       ]
     },
     {
-      id: 'm6_pulm_airway', num: 'A6', step: 2, allowUnknown: false,
-      text: 'გაქვთ თუ არა ფილტვის ქრონიკული დაავადება (ფქოდ/COPD), ბოლო 1 თვეში გადატანილი გაციება/COVID, ან კისრის/პირის გაღების შეზღუდვა?',
+      id: 'm_neck_mouth', num: 'A6', step: 2, allowUnknown: false,
+      text: 'გიჭირთ თუ არა კისრის მოძრაობა ან პირის ფართოდ გაღება?',
+      hasText: true, textPlaceholder: 'დააზუსტეთ (სურვილისამებრ)'
+    },
+    {
+      id: 'm_lung_chronic', num: 'A7', step: 2, allowUnknown: false,
+      text: 'გაქვთ თუ არა ფილტვის ქრონიკული დაავადება (მაგ. ფქოდ/COPD) ან იყენებთ თუ არა სახლში ინჰალატორს ან ჟანგბადს?',
       chips: [
         { id: 'copd', label: 'ფქოდ (COPD)' },
         { id: 'inhaler', label: 'ინჰალატორი' },
-        { id: 'recent_uri', label: 'გაციება / COVID ბოლო 4 კვირაში' },
-        { id: 'limited_neck_mouth', label: 'კისრის ან პირის გაღების შეზღუდვა' },
         { id: 'home_o2', label: 'სახლში ვიყენებ ჟანგბადს' }
       ],
-      hasText: true, textPlaceholder: 'დააზუსტეთ სიმპტომი ან ინჰალატორი (სურვილისამებრ)'
+      hasText: true, textPlaceholder: 'დააზუსტეთ (სურვილისამებრ)'
     },
     {
-      id: 'm7_organ_onco', num: 'A7', step: 3, allowUnknown: false,
-      text: 'გაქვთ თუ არა ღვიძლის ქრონიკული დაავადება, ჰემოდიალიზი/ფისტულა, ან ჩატარებული ონკოლოგიური მკურნალობა (ქიმიო/სხივური, მასტექტომია, Port-a-Cath)?',
+      id: 'm_resp_infection', num: 'A8', step: 2, allowUnknown: false,
+      text: 'გქონდათ თუ არა ბოლო 1 თვეში გაციება ან COVID?',
+      hasText: true, textPlaceholder: 'როდის (სურვილისამებრ)'
+    },
+    {
+      id: 'm_liver_chronic', num: 'A9', step: 3, allowUnknown: false,
+      text: 'გაქვთ თუ არა ღვიძლის ქრონიკული დაავადება (მაგ. ციროზი)?',
+      hasText: true, textPlaceholder: 'დიაგნოზი (სურვილისამებრ)'
+    },
+    {
+      id: 'm_hemodialysis', num: 'A10', step: 3, allowUnknown: false,
+      text: 'გიტარდებათ თუ არა ჰემოდიალიზი ან გაქვთ თუ არა ფისტულა დიალიზისთვის?',
+      hasText: true, textPlaceholder: 'ფისტულის მხარე, ბოლო დიალიზი'
+    },
+    {
+      id: 'm_cancer', num: 'A11', step: 3, allowUnknown: false,
+      text: 'გაქვთ ან გქონიათ თუ არა ონკოლოგიური დაავადება (ავთვისებიანი სიმსივნე)?',
       chips: [
-        { id: 'active_cancer', label: 'აქტიური ონკოლოგია / ქიმიო-სხივური' },
-        { id: 'mastectomy', label: 'მასტექტომია / ლიმფოდისექცია' },
-        { id: 'portacath', label: 'Port-a-Cath' },
-        { id: 'liver', label: 'ღვიძლის დაავადება / ციროზი' },
-        { id: 'dialysis', label: 'ჰემოდიალიზი / AV ფისტულა' }
+        { id: 'active_cancer', label: 'ახლა მაქვს ან ვმკურნალობ' },
+        { id: 'past_cancer', label: 'გადატანილი მაქვს' },
+        { id: 'mastectomy', label: 'მასტექტომია / ლიმფოდისექცია' }
       ],
-      hasText: true, textPlaceholder: 'მხარე (მარჯვ/მარცხ), პრეპარატი ან ბოლო დიალიზი'
+      hasText: true, textPlaceholder: 'დიაგნოზი, ოპერაციის მხარე'
     },
     {
-      id: 'm_allergy_extra', num: 'A8', step: 4, allowUnknown: true,
+      id: 'm_allergy_extra', num: 'A12', step: 4, allowUnknown: true,
       text: 'გაქვთ თუ არა ალერგია ლატექსზე, იოდზე ან საკონტრასტო ნივთიერებაზე?',
       chips: [
         { id: 'latex', label: 'ლატექსი' },
@@ -1379,7 +1395,7 @@
       ]
     },
     {
-      id: 'm9_anticoag', num: 'A9', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
+      id: 'm9_anticoag', num: 'A13', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
       perChipLastDose: ['aspirin', 'clopidogrel', 'doac', 'warfarin', 'lmwh'],
       text: 'იღებთ თუ არა სისხლის გამათხელებელ პრეპარატებს (ასპირინი, კარდიომაგნილი, პლავიქსი, ქსარელტო, ელიქვისი, ვარფარინი)?',
       chips: [
@@ -1392,7 +1408,7 @@
       hasText: true, textPlaceholder: 'სხვა დასახელება ან ზუსტი დოზა (სურვილისამებრ)'
     },
     {
-      id: 'm10_diabetes_weight', num: 'A10', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
+      id: 'm10_diabetes_weight', num: 'A14', step: 4, allowUnknown: true, reuseQ34: true, hasLastDose: true,
       perChipLastDose: ['insulin', 'glp1', 'sglt2', 'steroids'],
       text: 'იღებთ თუ არა ინსულინს, დიაბეტის ან წონის კლების პრეპარატებს (ოზემპიკი, მოუნჯარო, ვეგოვი, რიბელსუსი, ფორქსიგა, ჯარდიანსი) ან სტეროიდებს?',
       chips: [
@@ -1405,7 +1421,7 @@
       hasText: true, textPlaceholder: 'დასახელება ან ბოლო მიღების თარიღი (სურვილისამებრ)'
     },
     {
-      id: 'm11_prev_anesth', num: 'A11', step: 4, allowUnknown: true,
+      id: 'm11_prev_anesth', num: 'A15', step: 4, allowUnknown: true,
       text: 'გქონიათ თუ არა თქვენ ან თქვენს სისხლით ნათესავს ანესთეზიის გართულება? ასევე, გქონიათ თუ არა ძლიერი გულისრევა ან ღებინება ოპერაციის შემდეგ ან მგზავრობისას?',
       chips: [
         { id: 'ponv', label: 'ოპერაციის შემდეგ გულისრევა/ღებინება (PONV)' },
@@ -1417,12 +1433,12 @@
       hasText: true, textPlaceholder: 'აღწერეთ დეტალები (სურვილისამებრ)'
     },
     {
-      id: 'm13_blood_refuse', num: 'A12', step: 5, allowUnknown: false,
+      id: 'm13_blood_refuse', num: 'A16', step: 5, allowUnknown: false,
       text: 'გაქვთ თუ არა პირადი ან რელიგიური მიზეზით უარი სისხლის ან სისხლის კომპონენტების გადასხმაზე?',
       hasText: true, textPlaceholder: 'დამატებითი მითითება (სურვილისამებრ)'
     },
     {
-      id: 'm14_anemia', num: 'A13', step: 5, allowUnknown: true,
+      id: 'm14_anemia', num: 'A17', step: 5, allowUnknown: true,
       text: 'გქონიათ თუ არა ანემია (სისხლნაკლებობა) ან გადაუსხამთ თუ არა თქვენთვის სისხლი?',
       chips: [
         { id: 'anemia', label: 'ანემია' },
@@ -1563,7 +1579,7 @@
         resetAnsBtn: 'Заполнить заново',
         cancel: 'Отмена',
         incompleteTitle: 'Незаполненные вопросы',
-        incompleteBody: 'В анкете пропущено <strong id="incompleteModalCount">{n}</strong> пунктов. Вернуться к первому пропущенному вопросу или всё равно продолжить?',
+        incompleteBody: 'Пропущено пунктов в анкете: <strong id="incompleteModalCount">{n}</strong>. Вернуться к первому пропущенному вопросу или всё равно продолжить?',
         incompleteForce: 'Всё равно продолжить',
         incompleteGo: 'К пропущенному вопросу',
         npoToast: 'Пожалуйста, отметьте, что ознакомились с правилами подготовки',
@@ -1688,15 +1704,31 @@
           text: 'Беспокоят ли вас проблемы с дыханием во сне (громкий храп, дневная сонливость, остановки дыхания во сне или аппарат CPAP)?',
           chips: { snore: 'Громкий храп', tired: 'Дневная усталость / сонливость', observed_apnea: 'Остановки дыхания во сне', cpap: 'Использую аппарат CPAP' }
         },
-        m6_pulm_airway: {
-          text: 'Есть ли у вас хроническая болезнь лёгких (ХОБЛ/COPD), простуда/COVID за последний месяц или ограничение движений шеи/открывания рта?',
-          textPlaceholder: 'Уточните симптом или ингалятор (по желанию)',
-          chips: { copd: 'ХОБЛ (COPD)', inhaler: 'Ингалятор', recent_uri: 'Простуда / COVID за последние 4 недели', limited_neck_mouth: 'Ограничение движений шеи или открывания рта', home_o2: 'Пользуюсь кислородом дома' }
+        m_neck_mouth: {
+          text: 'Трудно ли вам двигать шеей или широко открывать рот?',
+          textPlaceholder: 'Уточните (по желанию)'
         },
-        m7_organ_onco: {
-          text: 'Есть ли у вас хроническая болезнь печени, гемодиализ/фистула или онкологическое лечение (химио/лучевая терапия, мастэктомия, Port-a-Cath)?',
-          textPlaceholder: 'Сторона (прав/лев), препарат или последний диализ',
-          chips: { active_cancer: 'Активная онкология / химио-лучевая', mastectomy: 'Мастэктомия / лимфодиссекция', portacath: 'Port-a-Cath', liver: 'Заболевание печени / цирроз', dialysis: 'Гемодиализ / AV-фистула' }
+        m_lung_chronic: {
+          text: 'Есть ли у вас хроническая болезнь лёгких (напр. ХОБЛ/COPD) или пользуетесь ли вы дома ингалятором или кислородом?',
+          textPlaceholder: 'Уточните (по желанию)',
+          chips: { copd: 'ХОБЛ (COPD)', inhaler: 'Ингалятор', home_o2: 'Пользуюсь кислородом дома' }
+        },
+        m_resp_infection: {
+          text: 'Была ли у вас простуда или COVID за последний месяц?',
+          textPlaceholder: 'Когда (по желанию)'
+        },
+        m_liver_chronic: {
+          text: 'Есть ли у вас хроническая болезнь печени (напр. цирроз)?',
+          textPlaceholder: 'Диагноз (по желанию)'
+        },
+        m_hemodialysis: {
+          text: 'Проходите ли вы гемодиализ или есть ли у вас фистула для диализа?',
+          textPlaceholder: 'Сторона фистулы, последний диализ'
+        },
+        m_cancer: {
+          text: 'Есть ли у вас сейчас или было ли раньше онкологическое заболевание (злокачественная опухоль)?',
+          textPlaceholder: 'Диагноз, сторона операции',
+          chips: { active_cancer: 'Есть сейчас или лечусь', past_cancer: 'Было раньше, лечение закончено', mastectomy: 'Мастэктомия / удаление лимфоузлов' }
         },
         m_allergy_extra: {
           text: 'Есть ли у вас аллергия на латекс, йод или контрастное вещество?',
@@ -1892,7 +1924,7 @@
         resetAnsBtn: 'Fill in again',
         cancel: 'Cancel',
         incompleteTitle: 'Unanswered questions',
-        incompleteBody: 'There are <strong id="incompleteModalCount">{n}</strong> unanswered items in the questionnaire. Would you like to return to the first unanswered question or continue anyway?',
+        incompleteBody: 'Unanswered items in the questionnaire: <strong id="incompleteModalCount">{n}</strong>. Would you like to return to the first unanswered question or continue anyway?',
         incompleteForce: 'Continue anyway',
         incompleteGo: 'Go to unanswered',
         npoToast: 'Please confirm that you have read the preparation rules',
@@ -2017,15 +2049,31 @@
           text: 'Do you have breathing problems during sleep (loud snoring, daytime sleepiness, pauses in breathing, or a CPAP machine)?',
           chips: { snore: 'Loud snoring', tired: 'Daytime fatigue / sleepiness', observed_apnea: 'Breathing pauses during sleep', cpap: 'Use a CPAP machine' }
         },
-        m6_pulm_airway: {
-          text: 'Do you have chronic lung disease (COPD), a cold/COVID in the past month, or limited neck/mouth movement?',
-          textPlaceholder: 'Specify symptom or inhaler (optional)',
-          chips: { copd: 'COPD', inhaler: 'Inhaler', recent_uri: 'Cold / COVID in the past 4 weeks', limited_neck_mouth: 'Limited neck or mouth opening', home_o2: 'Home oxygen' }
+        m_neck_mouth: {
+          text: 'Do you have difficulty moving your neck or opening your mouth wide?',
+          textPlaceholder: 'Specify (optional)'
         },
-        m7_organ_onco: {
-          text: 'Do you have chronic liver disease, hemodialysis/AV fistula, or cancer treatment (chemo/radiation, mastectomy, Port-a-Cath)?',
-          textPlaceholder: 'Side (left/right), medication, or last dialysis',
-          chips: { active_cancer: 'Active cancer / chemo-radiation', mastectomy: 'Mastectomy / lymph node dissection', portacath: 'Port-a-Cath', liver: 'Liver disease / cirrhosis', dialysis: 'Hemodialysis / AV fistula' }
+        m_lung_chronic: {
+          text: 'Do you have a chronic lung disease (e.g. COPD), or do you use an inhaler or oxygen at home?',
+          textPlaceholder: 'Specify (optional)',
+          chips: { copd: 'COPD', inhaler: 'Inhaler', home_o2: 'Home oxygen' }
+        },
+        m_resp_infection: {
+          text: 'Have you had a cold or COVID in the past month?',
+          textPlaceholder: 'When (optional)'
+        },
+        m_liver_chronic: {
+          text: 'Do you have a chronic liver disease (e.g. cirrhosis)?',
+          textPlaceholder: 'Diagnosis (optional)'
+        },
+        m_hemodialysis: {
+          text: 'Are you on hemodialysis, or do you have a dialysis fistula?',
+          textPlaceholder: 'Fistula side, last dialysis'
+        },
+        m_cancer: {
+          text: 'Do you have, or have you ever had, cancer?',
+          textPlaceholder: 'Diagnosis, side of surgery',
+          chips: { active_cancer: 'Have it now or in treatment', past_cancer: 'Had it before, treatment finished', mastectomy: 'Mastectomy / lymph node removal' }
         },
         m_allergy_extra: {
           text: 'Are you allergic to latex, iodine, or contrast dye?',
@@ -2301,7 +2349,7 @@
       officialAnswers: {}, // { q1: 'yes'|'no', q1_a: 'yes'|'no', ... }
       snaqAnswers: {},     // { snaq1: 'yes'|'no', ... }
       medRows: [],         // №34 on the screen: [{ name, dose }]; texts.q34 holds the same list as text and is the record
-      q34Ticked: {},       // buttons of A9 / A10 known from №34: { m9_anticoag: { doac: true (ticked by the program) | false (was ticked already) } }
+      q34Ticked: {},       // buttons of A13 / A14 known from №34: { m9_anticoag: { doac: true (ticked by the program) | false (was ticked already) } }
       dasiAnswers: {},     // { dasi1: 'yes'|'no', ... } patient's answers, signed
       dasiStatus: '',      // '' | 'skipped' = left without an answer
       clinicianDasi: {},   // answers added or corrected by the clinician, not part of the signature
@@ -2553,6 +2601,40 @@
     return s;
   }
 
+  // Records made before v0.71: the old A6 (lungs, infection, neck) and A7 (liver, dialysis, cancer) become six questions.
+  // "No" answers all parts, but not cancer: only its treatment was asked about. What was not ticked beside a "yes" stays open.
+  function splitOldQuestions(s) {
+    const PARTS = {
+      m6_pulm_airway: { copd: 'm_lung_chronic', inhaler: 'm_lung_chronic', home_o2: 'm_lung_chronic', recent_uri: 'm_resp_infection', limited_neck_mouth: 'm_neck_mouth' },
+      m7_organ_onco: { liver: 'm_liver_chronic', dialysis: 'm_hemodialysis', active_cancer: 'm_cancer', mastectomy: 'm_cancer', portacath: '' }
+    };
+    const old = Object.keys(PARTS).filter(id => s.modernAnswers[id]);
+    if (!old.length) return s;
+    old.forEach(id => {
+      const part = PARTS[id];
+      const ans = s.modernAnswers[id];
+      const ticked = (s.modernChips[id] || []).filter(c => part[c] !== undefined);
+      const note = [ticked.includes('portacath') ? 'Port-a-Cath' : '', String(s.texts[id] || '').trim()].filter(Boolean).join(', ');
+      if (ans === 'no') new Set(Object.values(part)).forEach(q => { if (q && q !== 'm_cancer') s.modernAnswers[q] = 'no'; });
+      let noted = false;
+      if (ans === 'yes') ticked.filter(c => part[c]).forEach(c => {
+        const q = part[c];
+        s.modernAnswers[q] = 'yes';
+        if (MODERN_ITEMS.find(i => i.id === q).chips) s.modernChips[q] = [...(s.modernChips[q] || []), c];
+        if (note) { s.texts[q] = note; noted = true; }
+      });
+      if (ans === 'yes' && !noted && (note || !ticked.length)) {
+        s.legacyUnverified.push({ key: id, label: id === 'm6_pulm_airway' ? 'ძველი A6: ფილტვი, გაციება, კისერი/პირი' : 'ძველი A7: ღვიძლი, დიალიზი, ონკოლოგია', text: note });
+      }
+      delete s.modernAnswers[id]; delete s.modernChips[id]; delete s.texts[id];
+    });
+    if (s.signature.valid) {
+      clearSignatureDrawing(s.signature, 'A6 და A7 ცალკე კითხვებად დაიშალა — საჭიროა ხელახალი ხელმოწერა.');
+      s.patientCompleted = false;
+    }
+    return s;
+  }
+
   // Safe v2 -> v3 migration: legacy bundled keys go to legacyUnverified, NEVER auto-scored
   function migrateV2toV3(raw) {
     const next = defaultState();
@@ -2575,7 +2657,7 @@
           );
         }
       }
-      return merged;
+      return splitOldQuestions(merged);
     }
     // Migrate v2 structure
     if (raw.patient) {
@@ -2850,7 +2932,7 @@
     return splitMeds(raw).filter(s => s.length >= 2);
   }
 
-  // Stems grouped by the A9 chip they belong to ('other' has no chip). Georgian, Latin & Russian Cyrillic.
+  // Stems grouped by the A13 chip they belong to ('other' has no chip). Georgian, Latin & Russian Cyrillic.
   const ANTICOAG_GROUPS = {
     warfarin: ['ვარფარინ', 'warfarin', 'варфарин', 'აცენოკუმაროლ', 'acenocoumarol', 'аценокумарол', 'სინკუმ', 'sincoum', 'синкум', 'sintrom', 'სინტრომ', 'синтром'],
     doac: [
@@ -2878,15 +2960,15 @@
     other: ['ცილოსტაზოლ', 'cilostazol', 'цилостазол', 'დიპირიდამოლ', 'dipyridamole', 'дипиридамол', 'კურანტილ', 'curantyl', 'курантил']
   };
 
-  // High-risk drug dictionary for cross-checking №34 free text against A9/A10 (Georgian, Latin & Cyrillic generic/brand stems).
+  // High-risk drug dictionary for cross-checking №34 free text against A13/A14 (Georgian, Latin & Cyrillic generic/brand stems).
   // Clinician review recommended (Dr. Khachiashvili) to expand with clinic-specific local brands.
   const HIGH_RISK_Q34_DRUGS = {
     anticoag: {
-      label: 'ანტიკოაგულანტი / ანტიაგრეგანტი (A9)',
+      label: 'ანტიკოაგულანტი / ანტიაგრეგანტი (A13)',
       patterns: Object.values(ANTICOAG_GROUPS).flat()
     },
     glp1: {
-      label: 'GLP-1 აგონისტი (A10)',
+      label: 'GLP-1 აგონისტი (A14)',
       patterns: [
         'ოზემპიკ', 'ოზემპიც', 'ozempic', 'оземпик', 'ვეგოვ', 'wegovy', 'вегов', 'რიბელსუს', 'rybelsus', 'рибелсус',
         'სემაგლუტიდ', 'semaglutide', 'семаглутид', 'მაუნჯარო', 'მუნჯარო', 'mounjaro', 'мунджаро', 'маунджаро',
@@ -2897,7 +2979,7 @@
       ]
     },
     sglt2: {
-      label: 'SGLT-2 ინჰიბიტორი (A10)',
+      label: 'SGLT-2 ინჰიბიტორი (A14)',
       patterns: [
         'ჯარდიანს', 'იარდიანს', 'jardiance', 'джардинс', 'джардианс', 'ემპაგლიფლოზინ', 'empagliflozin', 'эмпаглифлозин',
         'ფორქსიგ', 'ფორსიგ', 'forxiga', 'farxiga', 'форсиг', 'форксиг', 'დაპაგლიფლოზინ', 'dapagliflozin', 'дапаглифлозин',
@@ -2907,7 +2989,7 @@
       ]
     },
     insulin: {
-      label: 'ინსულინი (A10)',
+      label: 'ინსულინი (A14)',
       patterns: [
         'ინსულინ', 'insulin', 'инсулин', 'ლანტუს', 'lantus', 'лантус', 'ტუჯეო', 'toujeo', 'туджео', 'ტრესიბ', 'tresiba', 'тресиб',
         'ლევერმირ', 'ლევემირ', 'levemir', 'левемир', 'ნოვორაპიდ', 'novorapid', 'новорапид', 'აპიდრ', 'apidra', 'апидр',
@@ -2918,7 +3000,7 @@
       ]
     },
     steroids: {
-      label: 'სტეროიდი (A10)',
+      label: 'სტეროიდი (A14)',
       patterns: [
         'პრედნიზოლონ', 'prednisolone', 'преднизолон', 'პრედნიზონ', 'prednisone', 'преднизон',
         'მეთილპრედნიზოლონ', 'methylprednisolone', 'метилпреднизолон', 'მედროლ', 'medrol', 'медрол', 'მეტიპრედ', 'metipred', 'метипред',
@@ -2936,7 +3018,7 @@
   const NOT_A_MEDICINE = /^(?:ინსულინო?\s?რეზ|ინსულინის\s+(?:მიმართ\s+)?რეზ|insulin\s+resist|инсулинорез|ზემო\s+ცნევ)\p{L}*/u;
   const NOT_HIGH_RISK_STEMS = ['ასპარტატ', 'aspartat', 'аспартат', 'ასპარტამ', 'aspartam', 'аспартам'];
 
-  // Groups of the medicines table that A9 and A10 ask about, by their buttons there
+  // Groups of the medicines table that A13 and A14 ask about, by their buttons there
   const REGISTERED_HIGH_RISK = {
     anticoag: { aspirin: 'aspirin', clopidogrel: 'clopidogrel', ticagrelor: 'clopidogrel', prasugrel: 'clopidogrel', xa: 'doac', dabigatran: 'doac', warfarin: 'warfarin', lmwh: 'lmwh', heparin: 'lmwh', fondaparinux: 'lmwh', cilostazol: 'other', dipyridamole: 'other', ticlopidine: 'other', antithrombotic: 'other' },
     glp1: { glp1: 'glp1', glp1Weekly: 'glp1', glp1Daily: 'glp1' },
@@ -2945,7 +3027,7 @@
     steroids: { steroids: 'steroids' }
   };
 
-  // An ointment, a gel or drops act where they are put: no blood thinner and no steroid for A9 / A10
+  // An ointment, a gel or drops act where they are put: no blood thinner and no steroid for A13 / A14
   const LOCAL_FORM = /(^|[^\p{L}])(მალამო|კრემ|გელ|წვეთ|სპრეი|ლოსიონ|ემულგელ|ემულსი|პასტა|лосьон|мазь|мази|крем|гел|капл|спрей|ointment|cream|gel|emulgel|lotion|drops|spray)/iu;
 
   // Words and signs that join two medicines written in one row
@@ -2959,7 +3041,7 @@
 
   const anticoagGroupsIn = text => [...new Set(groupsForQuestions(text).map(g => REGISTERED_HIGH_RISK.anticoag[g]).filter(Boolean))];
 
-  // The group is ticked in A9, or the drug itself is ticked or written there
+  // The group is ticked in A13, or the drug itself is ticked or written there
   function anticoagCoveredInA9(drug) {
     const chips = state.modernChips.m9_anticoag || [];
     const own = [...chips.filter(c => String(c).startsWith('med:')).map(c => c.slice(4)), state.texts.m9_anticoag || ''].flatMap(anticoagGroupsIn);
@@ -2980,13 +3062,13 @@
     return hits;
   }
 
-  // Which medicines of №34 belong to A9 and to A10, and under which button; 'other' has no button there
+  // Which medicines of №34 belong to A13 and to A14, and under which button; 'other' has no button there
   const Q34_BELONGS = {
     m9_anticoag: REGISTERED_HIGH_RISK.anticoag,
     m10_diabetes_weight: Object.assign({ antidiab: 'other' }, REGISTERED_HIGH_RISK.glp1, REGISTERED_HIGH_RISK.sglt2, REGISTERED_HIGH_RISK.insulin, REGISTERED_HIGH_RISK.steroids)
   };
 
-  // №34 for the question A9 or A10. A recognised medicine is not asked about again:
+  // №34 for the question A13 or A14. A recognised medicine is not asked about again:
   //   buttons — buttons known from №34, with the names; own — belongs here but has no button; unknown — only these are asked about
   function q34For(item) {
     const out = { buttons: {}, own: [], unknown: [] };
@@ -3000,7 +3082,7 @@
     return out;
   }
 
-  // Ticks in A9 / A10 what №34 already says. Each button is ticked once: the patient may take it off. It goes away with the medicine
+  // Ticks in A13 / A14 what №34 already says. Each button is ticked once: the patient may take it off. It goes away with the medicine
   function syncQ34Chips() {
     let changed = false;
     MODERN_ITEMS.filter(i => i.reuseQ34).forEach(item => {
@@ -3121,6 +3203,7 @@
     antipsychotic: { action: 'decide', label: 'ანტიფსიქოზური', text: ['QT ნორმალურია: გაგრძელდეს', 'QT გახანგრძლივებულია: შეწყდეს ფსიქიატრთან შეთანხმებით'], stems: stemList(`ქვეტიაპინ quetiapine кветиапин სეროქველ seroquel сероквель ოლანზაპინ olanzapine оланзапин ზიპრექსა zyprexa зипрекса რისპერიდონ risperidone рисперидон რისპოლეპტ rispolept рисполепт
       ჰალოპერიდოლ haloperidol галоперидол არიპიპრაზოლ aripiprazole арипипразол აბილიფაი abilify абилифай კლოზაპინ clozapine клозапин აზალეპტინ azaleptin азалептин სულპირიდ sulpiride сульпирид ეგლონილ eglonyl эглонил ქლორპრომაზინ chlorpromazine хлорпромазин ამინაზინ aminazin аминазин`) },
     maoi: { action: 'decide', label: 'MAO-ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ფსიქიატრთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინისა და ეფედრინის გარეშე)'], stems: stemList('მოკლობემიდ moclobemide моклобемид აურორიქს aurorix аурорикс ფენელზინ phenelzine фенелзин ტრანილციპრომინ tranylcypromine транилципромин') },
+    maoiB: { action: 'decide', label: 'MAO-B ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ნევროლოგთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინისა და ეფედრინის გარეშე)'], stems: stemList('სელეგილინ selegiline селегилин რასაგილინ rasagiline разагилин აზილექტ azilect азилект საფინამიდ safinamide сафинамид') },
     naltrexone: { action: 'decide', label: 'ოპიოიდური ანტაგონისტი', text: ['შეწყდეს 48–72 სთ-ით ადრე', 'დაიგეგმოს მულტიმოდალური ანალგეზია'], stems: stemList('ნალტრექსონ naltrexone налтрексон ვივიტროლ vivitrol вивитрол') },
     tamoxifen: { action: 'decide', label: 'SERM', text: ['კიბოს მკურნალობა: გაგრძელდეს, ონკოლოგთან შეთანხმებით', 'პროფილაქტიკა და VTE-ს მაღალი რისკი: შეწყდეს 14 დღით ადრე'], stems: stemList('ტამოქსიფენ tamoxifen тамоксифен ნოლვადექს nolvadex нолвадекс') },
     raloxifene: { action: 'decide', label: 'SERM', text: ['VTE-ს მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე', 'სხვა შემთხვევაში: გაგრძელდეს'], stems: stemList('რალოქსიფენ raloxifene ралоксифен ევისტა evista эвиста') },
@@ -3225,6 +3308,7 @@
         item.aliasKeys = alias ? alias.split(';').map(soundKey) : [];
         names.push(item);
       });
+      sub.count = list.length;
     });
     // Exact names first, so that a substance never hides a medicine of the same name
     names.forEach(n => [n.key, n.latKey, ...n.aliasKeys].forEach(k => put(soundStem(k), n)));
@@ -3261,7 +3345,7 @@
       return q.length >= 3 && n.sub.keys.some(k => k.startsWith(q)) ? 2 : 9;
     };
     const found = [];
-    const add = (n, rank) => { if (rank < 9) found.push({ n, sort: rank * 1000 + (n.sub.groups.length ? 0 : 400) + n.key.length }); };
+    const add = (n, rank) => { if (rank < 9) found.push({ n, sort: rank * 1000 + (n.sub.groups.length ? 0 : 400) + n.key.length - (rank === 3 ? Math.min(n.sub.count, 99) : 0) }); };
     names.forEach(n => add(n, rankOf(n)));
     // A wrong letter is looked for only when little is found
     if (found.length < limit && q.length >= 5) {
@@ -3315,7 +3399,8 @@
         if (key[0] !== q[0] || Math.abs(key.length - q.length) > max) return;
         const d = letterDistance(q, key);
         // Of equally near names the one with advice in the standard is shown; one word of several must be such a name
-        const rank = d * 2 + (sub.groups.length ? 0 : 1);
+        // Then the substance sold under more names: "ამლადიპინი" is amlodipine, not the brand "ამრადიპინი"
+        const rank = d * 2 + (sub.groups.length ? 0 : 1) - Math.min(sub.count, 99) / 100;
         if (d <= max && (typed === words.join(' ') || sub.groups.length) && (!best || rank < best.rank)) best = { ka, sub, rank };
       };
       getMedsIndex().names.forEach(n => {
@@ -3359,8 +3444,8 @@
       წნევ გულ შაქრ დიაბეტ სისხლ ქოლესტერ კუჭ ტკივილ ფარისებრ ნერვ ძილისთ ალერგი ასთმ თირკმ ღვიძლ სახსრ ხერხემ თავის ტკივ ინსულტ ინფარქტ სტენტ არითმი ეპილეფს დეპრეს ანემი პროსტატ პოდაგრ ოსტეოპოროზ ჰიპერტ სიცხ გრიპ გაციებ ხველ მკურნალ პროფილაქტ
       ჰიდროქლორიდ ქლორიდ ნატრიუმ კალიუმ კალციუმ მაგნიუმ სულფატ ფოსფატ ციტრატ მალეატ ტარტრატ ფუმარატ ბესილატ სუქცინატ აცეტატ ნიტრატ მჟავა ვიტამინ მიკრო გასტრო
       ნორმონ სტადა შტადა სოფარმა რომფარმ აკორდ დენკ გრინდექს სლავია ბიოგარან ფარმოზ ბერლინ ჰემი ალკალოიდ აურობინდო ფარმა ბენე გენერის ჯენერის არისტო ბიოინდუსტრია ფარმი ალდო უნიონ ნორმოგენ კალცექს ორიონ აუროვიტას ოლფა ოლაინფარმ გობენს პენტაფარმა ნიკომედ როვი რიხტერ გედეონ ტევა სანდოზ რატიოფარმ ზენტივა კრკა პფაიზერ ბაიერ ნოვარტის სერვიე აბდი ავერს ჯეპეი ჯიემპი ვეგაფარმ დარნიცა ზდოროვ არტერიუმ ბორისოვ ფარმაკ აპო მილან კოცაკ ქართულ თურქულ გერმანულ რუსულ უკრაინულ ფრანგულ
-      таб капс капл раств сироп порош суспенз мазь мази гель крем спрей свеч пластыр ампул инъек укол шприц ручк ингал форте ретард утр веч ноч день дня дней днем недел месяц раз два три один одну одна пол полов четверт кажд иногда редко часто постоян натощак еды едой сейчас только потом после перед при для мг мкг мл ед принима пью пил назнач врач доктор давлен серд сахар диабет кров холестер желуд боли болей щитовид нерв сна аллерг астм почек печен сустав голов натрия калия кальция магния гидрохлорид кислот витамин
-      tab caps solut syrup powder susp inject pen drop oint cream spray patch inhal film coat oral retard forte mono morning evening night noon daily day dail week month once twice three times every each half quarter sometimes needed before after with without food take taking took took stopped since from blood pressure heart sugar diabet cholest stomach pain thyroid sleep allerg asthma hydrochlor sodium potassium calcium magnes sulfat phosphat acid vitamin
+      доз помп вдох таб капс капл раств сироп порош суспенз мазь мази гель крем спрей свеч пластыр ампул инъек укол шприц ручк ингал форте ретард утр веч ноч день дня дней днем недел месяц раз два три один одну одна пол полов четверт кажд иногда редко часто постоян натощак еды едой сейчас только потом после перед при для мг мкг мл ед принима пью пил назнач врач доктор давлен серд сахар диабет кров холестер желуд боли болей щитовид нерв сна аллерг астм почек печен сустав голов натрия калия кальция магния гидрохлорид кислот витамин
+      pump puff dose unit tab caps solut syrup powder susp inject pen drop oint cream spray patch inhal film coat oral retard forte mono morning evening night noon daily day dail week month once twice three times every each half quarter sometimes needed before after with without food take taking took took stopped since from blood pressure heart sugar diabet cholest stomach pain thyroid sleep allerg asthma hydrochlor sodium potassium calcium magnes sulfat phosphat acid vitamin
       normon stada sopharma rompharm denk accord grindeks biogaran slavia farmoz berlin chemie alkaloid aurobindo pharma generis aristo teva sandoz ratiopharm zentiva krka pfizer bayer novartis servier mylan richter gedeon actavis`).map(foldMed);
 
   // Names in a recognised row that nothing is known about: "კონკორი და კუმადინი"
@@ -3422,13 +3507,13 @@
       hits.forEach((h, n) => {
         const drug = token.slice(n ? h.at : 0, hits[n + 1] ? hits[n + 1].at : token.length).replace(/^[\s.,/()-]+|(?:[\s.,/(-]|\s(?:და|и|and)(?=\s*$))+$/g, '');
         h.groups.forEach(group => found.push(Object.assign({ drug, group, combo: h.combo }, h.sub && h.sub.painkiller ? { painkiller: true } : {})));
-        if (!h.groups.length) other.push({ drug, substance: h.sub.ka || h.sub.lat });
+        if (!h.groups.length) other.push({ drug, substance: h.sub.ka || h.sub.lat, lat: h.sub.lat });
       });
     });
     return { found, other, unknown };
   }
 
-  // Medicines from №34 and A9/A10, each with its group; a group ticked in A9/A10 is added only if no such drug is written
+  // Medicines from №34 and A13/A14, each with its group; a group ticked in A13/A14 is added only if no such drug is written
   function medicationGuide() {
     const none = { rows: [], other: [], unknown: [] };
     const listed = state.officialAnswers.q34 !== 'no' ? recognizeMeds(state.texts.q34) : { found: [], other: [], unknown: [] };
@@ -3528,7 +3613,7 @@
   // The lactation question is asked up to age 52 (or while the age is unknown)
   function lactationAsked() {
     const age = parseInt(state.patient.age, 10);
-    return state.patient.sex !== 'male' && (!age || age <= 52);
+    return state.patient.sex !== 'male' && (!age || age <= 52) && !menopauseReported();
   }
 
   function lactationAnswer() {
@@ -3560,11 +3645,50 @@
   }
 
   // A4: a stroke in the last 3 months counts in the scores as any other stroke
+  const saysYes = id => state.modernAnswers[id] === 'yes';
+  // Treated cancer: said so, or the operation tells of it
+  function pastCancerReported() {
+    return !activeChip('m_cancer', 'active_cancer') && (activeChip('m_cancer', 'past_cancer') || activeChip('m_cancer', 'mastectomy'));
+  }
+
+  function cancerLabel() {
+    return pastCancerReported() ? 'გადატანილი ონკოლოგია' : (activeChip('m_cancer', 'active_cancer') ? 'აქტიური ონკოლოგია' : 'ონკოლოგია');
+  }
+  // The clinician's switch covers active and past cancer (Caprini counts both); only the active one matters elsewhere
+  function activeCancer() {
+    const c = state.clinician.activeCancerConfirmed;
+    return typeof c === 'boolean' ? c && !pastCancerReported() : activeChip('m_cancer', 'active_cancer');
+  }
+
+  // "მენოპაუზა" in the field for the last cycle; "პერიმენოპაუზა" and "არ მაქვს" do not count
+  function menopauseReported() {
+    const txt = String(state.gyn.lastCycle || '').toLowerCase();
+    return state.patient.sex !== 'male' && !/(^|[^\p{L}])(არა?|no|not|нет|не)(?!\p{L})/u.test(txt) &&
+      /(?<!პერი|პრე|peri|pre|пери|пре|пред)[\s-]?(მენოპაუ|კლიმაქს|menopaus|менопауз|климакс)/u.test(txt);
+  }
+
+  // Medicines that are not taken without a long-term disease. Left out: painkillers, stomach and eye medicines, hormones
+  // for women, herbs, vitamins, antibiotics
+  const NOT_LONG_TERM = ['ibuprofen', 'nsaid', 'cox2', 'gastric', 'eye', 'contraceptive', 'progestogen', 'hrt', 'valerian', 'herbal', 'pde5'];
+  const LONG_TERM_SUBSTANCES = new RegExp('levodopa|(?:mab|cept|nib|ciclib)( pegol)?$|^(?:' + `amantadine apomorphine pramipexole ropinirole rotigotine trihexyphenidyl biperiden riluzole
+    donepezil memantine galantamine rivastigmine pyridostigmine neostigmine glatiramer fingolimod teriflunomide interferon peginterferon
+    methotrexate azathioprine mercaptopurine mycophenol tacrolimus sirolimus everolimus ciclosporin leflunomide hydroxychloroquine sulfasalazine mesalazine penicillamine
+    abiraterone bicalutamide enzalutamide anastrozole letrozole exemestane fulvestrant capecitabine goserelin leuprorelin megestrol hydroxycarbamide hydroxyurea
+    lenalidomide pomalidomide temozolomide olaparib venetoclax tioguanine bosentan ambrisentan riociguat pirfenidone cinacalcet sevelamer lanthanum epoetin
+    deferasirox octreotide lanreotide cabergoline bromocriptine desmopressin entecavir eltrombopag inclisiran`.trim().split(/\s+/).join('|') + ')', 'i');
+  function longTermMeds() {
+    const guide = medicationGuide();
+    return [...new Set([
+      ...guide.rows.filter(x => !NOT_LONG_TERM.includes(x.group) && !x.painkiller && !(x.group === 'insulin' && state.clinician.confirmedInsulin === false)),
+      ...guide.other.filter(x => LONG_TERM_SUBSTANCES.test(x.lat || ''))
+    ].map(x => x.drug))];
+  }
+
   function strokeReported() {
     return activeChip('m4_neuro', 'stroke_tia') || activeChip('m4_neuro', 'stroke_recent');
   }
 
-  // A10 insulin: the chip itself, or a №34 drug the patient ticked under A10 that is a known insulin
+  // A14 insulin: the chip itself, or a №34 drug the patient ticked under A14 that is a known insulin
   function patientReportsInsulin() {
     if (activeChip('m10_diabetes_weight', 'insulin')) return true;
     if (state.modernAnswers.m10_diabetes_weight !== 'yes') return false;
@@ -3572,7 +3696,7 @@
       typeof c === 'string' && c.startsWith('med:') && detectHighRiskMedsInQ34(c.slice(4)).insulin.length > 0);
   }
 
-  // A10 unanswered / unknown, or "yes" without any drug class selected
+  // A14 unanswered / unknown, or "yes" without any drug class selected
   function insulinStatusUnresolved() {
     const ans = state.modernAnswers.m10_diabetes_weight;
     if (!ans || ans === 'unknown') return true;
@@ -3583,7 +3707,11 @@
     return !(state.modernChips.m10_diabetes_weight || []).some(c => String(c).startsWith('med:') && groupsForQuestions(c.slice(4)).includes('antidiab'));
   }
 
-  // A11 unanswered / unknown, or "yes" without any detail selected
+  // A7 unanswered, or "yes" without saying what
+  function lungStatusUnresolved() {
+    return !state.modernAnswers.m_lung_chronic || (saysYes('m_lung_chronic') && !(state.modernChips.m_lung_chronic || []).length);
+  }
+  // A15 unanswered / unknown, or "yes" without any detail selected
   function ponvStatusUnresolved() {
     const ans = state.modernAnswers.m11_prev_anesth;
     return !ans || ans === 'unknown' || (ans === 'yes' && !(state.modernChips.m11_prev_anesth || []).length);
@@ -3955,13 +4083,13 @@
     if (o.q13 === 'yes') ariscatReasons.push('№13 ბრონქული ასთმა');
     if (o.q14 === 'yes') ariscatReasons.push('№14 პნევმონია/პლევრიტი');
     if (o.q39 === 'yes') ariscatReasons.push('№39 თამბაქოს მოწევა');
-    if (m.m6_pulm_airway === 'yes') {
-      if (activeChip('m6_pulm_airway', 'copd')) ariscatReasons.push('A6 ფქოდ/COPD');
-      if (activeChip('m6_pulm_airway', 'recent_uri')) ariscatReasons.push('A6 რესპ. ინფექცია ბოლო 4 კვ.');
-      if (activeChip('m6_pulm_airway', 'home_o2')) ariscatReasons.push('A6 ჟანგბადი სახლში');
-      if (activeChip('m6_pulm_airway', 'inhaler')) ariscatReasons.push('A6 ინჰალატორი');
-      if (!(state.modernChips.m6_pulm_airway || []).length) ariscatReasons.push('A6 სასუნთქი გზების/ფილტვის ჩივილი');
+    if (m.m_lung_chronic === 'yes') {
+      if (activeChip('m_lung_chronic', 'copd')) ariscatReasons.push('A7 ფქოდ/COPD');
+      if (activeChip('m_lung_chronic', 'home_o2')) ariscatReasons.push('A7 ჟანგბადი სახლში');
+      if (activeChip('m_lung_chronic', 'inhaler')) ariscatReasons.push('A7 ინჰალატორი');
+      if (!(state.modernChips.m_lung_chronic || []).length) ariscatReasons.push('A7 ფილტვის ქრონიკული დაავადება');
     }
+    if (m.m_resp_infection === 'yes') ariscatReasons.push('A8 რესპ. ინფექცია ბოლო 4 კვ.');
     if (c.incisionSite === 'upper_abd' || c.incisionSite === 'intrathoracic') {
       ariscatReasons.push('ზედა აბდომინალური / თორაკალური განაკვეთი');
     }
@@ -3970,8 +4098,8 @@
     const vteReasons = [];
     if (o.q25 === 'yes') vteReasons.push('№25 ვარიკოზული ვენები (+1)');
     if (m.m3_vte === 'yes') vteReasons.push('A3 DVT/PE ანამნეზი (+3)');
-    if (activeChip('m7_organ_onco', 'active_cancer')) vteReasons.push('A7 აქტიური ონკოლოგია (+2)');
-    if (activeChip('m6_pulm_airway', 'copd')) vteReasons.push('A6 ფქოდ/COPD (+1)');
+    if (m.m_cancer === 'yes') vteReasons.push(`A11 ${cancerLabel()} (+2)`);
+    if (activeChip('m_lung_chronic', 'copd')) vteReasons.push('A7 ფქოდ/COPD (+1)');
     if (pregnancyReported()) vteReasons.push('ორსულობა (+1)');
     if (estrogenMeds().length) vteReasons.push(`№34 ჰორმონული პრეპარატი: ${estrogenMeds().join(', ')} (+1)`);
     if (bmi !== null && bmiExact >= 30) vteReasons.push(`BMI ${bmi} (≥30)`);
@@ -3993,7 +4121,7 @@
     if (m.m1_mets === 'no' || m.m1_mets === 'unknown') stairsReasons.push(m.m1_mets === 'unknown' ? 'A1 დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი)' : 'A1 დატვირთვის ამტანობა <4 METs');
     if (m.m2_cied === 'yes') cardiacReasons2.push('A2 CIED / სტენტი / სარქველი');
     if (strokeReported()) cardiacReasons2.push('A4 ინსულტი / TIA');
-    if (patientReportsInsulin()) cardiacReasons2.push('A10 ინსულინოთერაპია');
+    if (patientReportsInsulin()) cardiacReasons2.push('A14 ინსულინოთერაპია');
     const rcriReasons = [...cardiacReasons, ...stairsReasons, ...cardiacReasons2];
 
     // DASI: recommended when there is a cardiac risk marker (or smoking) and the patient cannot, or did not try to, climb two floors;
@@ -4020,8 +4148,8 @@
     if (age > 55) obeseReasons.push(`ასაკი ${age} (>55)`);
     if (activeChip('m5_osa', 'snore')) obeseReasons.push('A5 ხვრინვა');
     if (o.q9_b === 'yes' || o.q9_c === 'yes') obeseReasons.push('№9 პროთეზი (გადაამოწმეთ უკბილობა)');
-    if (activeChip('m6_pulm_airway', 'limited_neck_mouth')) obeseReasons.push('A6 კისრის/პირის შეზღუდვა');
-    if (activeChip('m11_prev_anesth', 'difficult_intubation')) obeseReasons.push('A11 წინა რთული ინტუბაცია');
+    if (m.m_neck_mouth === 'yes') obeseReasons.push('A6 კისრის/პირის შეზღუდვა');
+    if (activeChip('m11_prev_anesth', 'difficult_intubation')) obeseReasons.push('A15 წინა რთული ინტუბაცია');
 
     // CFS
     const cfsReasons = [];
@@ -4427,11 +4555,11 @@
     else if (c.spo2Band === 'le90') { score += 24; used.push('SpO2 ≤90% (+24)'); }
     else if (c.spo2Band === '91_95') { score += 8; used.push('SpO2 91–95% (+8)'); }
 
-    const patientUri = activeChip('m6_pulm_airway', 'recent_uri');
+    const patientUri = saysYes('m_resp_infection');
     if (c.respInfection30d === true || (c.respInfection30d === null && patientUri)) {
       score += 17; used.push('რესპ. ინფექცია ბოლო 30 დღეში (+17)');
-    } else if (c.respInfection30d === null && state.modernAnswers.m6_pulm_airway !== 'no') {
-      missing.push('რესპ. ინფექცია 30 დღეში');
+    } else if (c.respInfection30d === null && state.modernAnswers.m_resp_infection !== 'no') {
+      missing.push('რესპ. ინფექცია 30 დღეში (A8)');
     }
 
     if (c.preopHbUnder10 === null) missing.push('პრეოპ. Hb ≤ 10 გ/დლ (ექიმი)');
@@ -4483,7 +4611,7 @@
 
   function calcVTEScreen() {
     // Abbreviated Caprini 2013 risk factor screen:
-    // NEVER treats q43 (bleeding) as thrombophilia (+3), NEVER treats Port-a-Cath alone as active cancer (+2)
+    // NEVER treats q43 (bleeding) as thrombophilia (+3), cancer counts whether present or past (+2)
     // NEVER reports complete when patient-level Caprini items are unanswered.
     const dv = validateDemographics(state.patient);
     const age = dv.ageValid ? dv.age : null;
@@ -4509,12 +4637,11 @@
       missing.push('ვარიკოზული ვენები (№25)');
     }
 
-    const m6Unresolved = !m.m6_pulm_airway || m.m6_pulm_airway === 'unknown' ||
-      (m.m6_pulm_airway === 'yes' && (!state.modernChips.m6_pulm_airway || state.modernChips.m6_pulm_airway.length === 0));
-    if (c.confirmedCopd === true || (c.confirmedCopd === null && !m6Unresolved && activeChip('m6_pulm_airway', 'copd'))) {
+    const lungOpen = lungStatusUnresolved();
+    if (c.confirmedCopd === true || (c.confirmedCopd === null && activeChip('m_lung_chronic', 'copd'))) {
       pts += 1; used.push('ფქოდ/COPD (+1)');
-    } else if (c.confirmedCopd === null && m6Unresolved) {
-      missing.push('ფქოდ/COPD სტატუსი (A6)');
+    } else if (c.confirmedCopd === null && lungOpen) {
+      missing.push('ფქოდ/COPD სტატუსი (A7)');
     }
 
     if (state.patient.sex !== 'male') {
@@ -4537,13 +4664,11 @@
       missing.push('DVT/PE ანამნეზის დაზუსტება (A3)');
     }
 
-    const m7Unresolved = !m.m7_organ_onco || m.m7_organ_onco === 'unknown' ||
-      (m.m7_organ_onco === 'yes' && (!state.modernChips.m7_organ_onco || state.modernChips.m7_organ_onco.length === 0));
-    const activeCancerPatient = activeChip('m7_organ_onco', 'active_cancer');
-    if (c.activeCancerConfirmed === true || (c.activeCancerConfirmed === null && !m7Unresolved && activeCancerPatient)) {
-      pts += 2; used.push('აქტიური ონკოლოგია (+2)');
-    } else if (c.activeCancerConfirmed === null && m7Unresolved) {
-      missing.push('აქტიური ონკოლოგიის სტატუსი (A7)');
+    // Malignancy "present or past" is one item of the 2013 version
+    if (c.activeCancerConfirmed === true || (c.activeCancerConfirmed === null && m.m_cancer === 'yes')) {
+      pts += 2; used.push(`${cancerLabel()} (+2)`);
+    } else if (c.activeCancerConfirmed === null && !m.m_cancer) {
+      missing.push('ონკოლოგიის სტატუსი (A11)');
     }
 
     if (c.thrombophiliaConfirmed === true) {
@@ -4739,6 +4864,7 @@
         label: 'არასრულია — ASA I არ მიენიჭება ცარიელ ფორმაზე'
       };
     }
+    const hints4 = [];
     const hints3 = [];
     const hints2 = [];
     const o = state.officialAnswers;
@@ -4754,17 +4880,26 @@
     if (c.confirmedIHD === true) hints3.push('იშემიური დაავადება (≥ ASA III)');
     if (c.confirmedHF === true) hints3.push('გულის უკმარისობა (≥ ASA III)');
     if (yes('q5')) hints3.push('გულ-სისხლძარღვთა დაავადება №5 (≥ ASA III)');
-    if (activeChip('m7_organ_onco', 'dialysis')) hints3.push('ჰემოდიალიზი / ESRD (≥ ASA III)');
-    if (activeChip('m6_pulm_airway', 'home_o2')) hints3.push('ჟანგბადოთერაპია სახლში (≥ ASA III)');
-    if (checked('confirmedCopd', activeChip('m6_pulm_airway', 'copd'))) hints3.push('ფქოდ / COPD (≥ ASA III)');
-    if (activeChip('m7_organ_onco', 'liver')) hints3.push('ღვიძლის ქრონიკული დაავადება / ციროზი (≥ ASA III)');
-    if (m.m1_mets === 'no') hints3.push('< 4 METs (≥ ASA III)');
+    if (saysYes('m_hemodialysis')) hints3.push('ჰემოდიალიზი / ESRD (≥ ASA III)');
+    if (activeChip('m_lung_chronic', 'home_o2')) hints3.push('ჟანგბადოთერაპია სახლში (≥ ASA III)');
+    if (checked('confirmedCopd', activeChip('m_lung_chronic', 'copd'))) hints3.push('ფქოდ / COPD (≥ ASA III)');
+    if (saysYes('m_liver_chronic')) hints3.push('ღვიძლის ქრონიკული დაავადება / ციროზი (≥ ASA III)');
+    // Stairs stopped by a painful leg or joint alone say nothing about the heart and lungs
+    const m1Chips = state.modernChips.m1_mets || [];
+    const onlyJoint = m1Chips.length > 0 && m1Chips.every(x => x === 'joint_leg');
+    if (m.m1_mets === 'no') {
+      if (onlyJoint) hints2.push('სართულებს ვერ ადის ფეხის ან სახსრის ტკივილის გამო (≥ ASA II)');
+      else hints3.push('< 4 METs (≥ ASA III)');
+    }
     if ((yes('q1') && (yes('q1_b') || yes('q1_c'))) || (yes('q2') && (yes('q2_b') || yes('q2_c')))) {
       hints3.push('არასტაბილური სიმპტომი მოსვენებისას / ღამით (≥ ASA III)');
     }
     if (yes('q7')) hints3.push('სინკოპე / გონების დაკარგვა (≥ ASA III)');
     if (m.m2_cied === 'yes') hints3.push('CIED / სტენტი / სარქველი (≥ ASA III)');
-    if (checked('confirmedCVA', strokeReported())) hints3.push('ინსულტი / TIA (≥ ASA III)');
+    if (checked('confirmedCVA', strokeReported())) {
+      if (activeChip('m4_neuro', 'stroke_recent')) hints4.push('ინსულტი / TIA ბოლო 3 თვეში (≥ ASA IV)');
+      else hints3.push('ინსულტი / TIA (≥ ASA III)');
+    }
     if (activeChip('m4_neuro', 'neuromuscular')) hints3.push('ნეიროკუნთოვანი დაავადება (≥ ASA III)');
     if (checked('confirmedInsulin', patientReportsInsulin())) hints3.push('ინსულინოთერაპია (≥ ASA III)');
     if (checked('confirmedDvtPe', m.m3_vte === 'yes')) hints3.push('DVT / PE ანამნეზი (≥ ASA III)');
@@ -4786,15 +4921,18 @@
     if (yes('q10')) hints2.push('ყლაპვის გაძნელება №10 (≥ ASA II)');
     if (yes('q12') && yes('q12_a')) hints2.push('სისხლიანი ნახველი №12ა (≥ ASA II)');
     if (yes('q17')) hints2.push('შავი განავალი №17 (≥ ASA II)');
-    if (activeChip('m10_diabetes_weight', 'steroids')) hints2.push('სტეროიდი A10 (≥ ASA II)');
-    if (activeChip('m10_diabetes_weight', 'glp1')) hints2.push('GLP-1 A10 (≥ ASA II)');
-    if (activeChip('m10_diabetes_weight', 'sglt2')) hints2.push('SGLT-2 A10 (≥ ASA II)');
+    if (activeChip('m10_diabetes_weight', 'steroids')) hints2.push('სტეროიდი A14 (≥ ASA II)');
+    if (activeChip('m10_diabetes_weight', 'glp1')) hints2.push('GLP-1 A14 (≥ ASA II)');
+    if (activeChip('m10_diabetes_weight', 'sglt2')) hints2.push('SGLT-2 A14 (≥ ASA II)');
+    if (yes('q43')) hints2.push('სისხლის შედედების პრობლემა №43 (≥ ASA II)');
+    const anemiaChips = state.modernChips.m14_anemia || [];
+    if (m.m14_anemia === 'yes' && (!anemiaChips.length || anemiaChips.includes('anemia'))) hints2.push('ანემია A17 (≥ ASA II)');
     if (Number(c.cfsConfirmed) === 5) hints2.push('CFS 5 (≥ ASA II)');
     const dasi = calcDASI();
     if (dasi.score !== null && dasi.score <= 34) hints2.push(`DASI ${dasi.score} (≥ ASA II)`);
     if (state.patient.sex !== 'male' && checked('confirmedPregnant', pregnancyReported())) hints2.push('ორსულობა (≥ ASA II)');
     if (m.m9_anticoag === 'yes') hints2.push('ანტიკოაგულანტი / ანტიაგრეგანტი (≥ ASA II)');
-    if (checked('activeCancerConfirmed', activeChip('m7_organ_onco', 'active_cancer'))) hints2.push('აქტიური ონკოლოგია (≥ ASA II)');
+    if (activeCancer()) hints2.push('აქტიური ონკოლოგია (≥ ASA II)');
     const sleepFields = ['confirmedSnore', 'confirmedTired', 'confirmedApnea'];
     const sleepSymptom = checked('confirmedSnore', activeChip('m5_osa', 'snore')) ||
       checked('confirmedTired', activeChip('m5_osa', 'tired')) ||
@@ -4802,8 +4940,14 @@
     const sleepUnspecified = m.m5_osa === 'yes' && !(state.modernChips.m5_osa || []).length && !sleepFields.every(f => c[f] === false);
     if (sleepSymptom || sleepUnspecified) hints2.push('OSA / ძილის აპნოე (≥ ASA II)');
 
-    const hints = [...hints3, ...hints2];
-    const autoCls = hints3.length ? 'III' : (hints2.length ? 'II' : 'I');
+    // A medicine for a long-term disease, when no answer names the disease itself
+    if (!hints4.length && !hints3.length && !hints2.length) {
+      const longTerm = longTermMeds();
+      if (longTerm.length) hints2.push(`მუდმივი წამალი: ${longTerm.slice(0, 3).join(', ')}${longTerm.length > 3 ? '…' : ''} (≥ ASA II)`);
+    }
+
+    const hints = [...hints4, ...hints3, ...hints2];
+    const autoCls = hints4.length ? 'IV' : (hints3.length ? 'III' : (hints2.length ? 'II' : 'I'));
     // ASA I needs every question that could raise the class to be answered
     if (autoCls === 'I') {
       const open = unansweredQuestions().filter(x => !['p_fullName', 'p_age'].includes(x.id) && !x.id.startsWith('card_snaq'));
@@ -4819,6 +4963,32 @@
           usedFactors: [],
           missingFields: [listLabels(open)],
           label: 'არასრულია — კითხვები უპასუხოა'
+        };
+      }
+      // "I do not know", or "yes" without saying which disease, where the answer could raise the class
+      const unclear = MODERN_ITEMS.filter(item => {
+        const ans = m[item.id];
+        if (item.id === 'm1_mets') return ans === 'unknown' && !(dasi.score > 34);
+        if (item.id === 'm3_vte') return ans === 'unknown' && typeof c.confirmedDvtPe !== 'boolean';
+        if (item.id === 'm5_osa') return ans === 'unknown' && !sleepFields.every(f => c[f] === false);
+        if (['m2_cied', 'm9_anticoag', 'm14_anemia'].includes(item.id)) return ans === 'unknown';
+        if (['m4_neuro', 'm_lung_chronic', 'm_cancer', 'm10_diabetes_weight'].includes(item.id)) {
+          return ans === 'unknown' || (ans === 'yes' && !(state.modernChips[item.id] || []).length);
+        }
+        return false;
+      }).map(item => item.num);
+      if (unclear.length) {
+        return {
+          model: 'ASA-PS',
+          version: 'ASA 2020',
+          status: 'incomplete',
+          isAuto: false,
+          score: null,
+          level: null,
+          rec: '',
+          usedFactors: [],
+          missingFields: [`დასაზუსტებელი პასუხები: ${unclear.join(', ')}`],
+          label: `კლასი დასაზუსტებელია: ${unclear.join(', ')}`
         };
       }
     }
@@ -4871,7 +5041,7 @@
   }
 
   // ==================== TESTS THIS PATIENT NEEDS (v0.62): selective, from the answers; nothing routine ====================
-  const TESTS_NOTE = 'ბოლო 4 თვის ნორმალური პასუხი საკმარისია, თუ მდგომარეობა არ შეცვლილა. კლინიკის სავალდებულო ანალიზები აქ არ შედის. BNP: ESC 2022, AHA/ACC 2024.';
+  const TESTS_NOTE = 'ბოლო 4 თვის ნორმალური პასუხი საკმარისია, თუ მდგომარეობა არ შეცვლილა. კლინიკის სავალდებულო ანალიზები აქ არ შედის. ეკგ, BNP: ESC 2022, AHA/ACC 2024.';
   function suggestedTests() {
     const o = state.officialAnswers;
     const c = state.clinician;
@@ -4889,45 +5059,54 @@
 
     const bigSurgery = c.highRiskSurgery === true ? 'მაღალი რისკის ოპერაცია' : (c.vteSurgeryBand === 'arthroplasty' ? 'ართროპლასტიკა / დიდი ტრავმა' : '');
     const older = age >= 65 && c.vteSurgeryBand !== 'minor' ? `ასაკი ${age}${bigSurgery ? '' : ' (თუ ოპერაცია საშუალო ან მაღალი რისკისაა)'}` : '';
-    const a13open = state.modernAnswers.m14_anemia === 'yes' && !(state.modernChips.m14_anemia || []).length ? 'ანემია ან სისხლის გადასხმა (A13)' : '';
-    const kidney = [yes('q19', 'თირკმლის დაავადება'), activeChip('m7_organ_onco', 'dialysis') ? 'ჰემოდიალიზი (A7)' : ''];
+    const anemiaOpen = state.modernAnswers.m14_anemia === 'yes' && !(state.modernChips.m14_anemia || []).length ? 'ანემია ან სისხლის გადასხმა (A17)' : '';
+    const kidney = [yes('q19', 'თირკმლის დაავადება'), saysYes('m_hemodialysis') ? 'ჰემოდიალიზი (A10)' : ''];
     const lithium = med('lithium');
     const diabetic = yes('q26', 'დიაბეტი') || med('insulin', 'antidiab');
-    const cancer = c.activeCancerConfirmed === true || (c.activeCancerConfirmed === null && activeChip('m7_organ_onco', 'active_cancer'));
 
-    add('ჰემოგლობინი', a13open || (activeChip('m14_anemia', 'anemia') ? 'ანემია (A13)' : ''), yes('q17', 'შავი განავალი'), ...kidney,
-      cancer ? 'აქტიური ონკოლოგია (A7)' : '', bigSurgery, older);
+    add('ჰემოგლობინი', anemiaOpen || (activeChip('m14_anemia', 'anemia') ? 'ანემია (A17)' : ''), yes('q17', 'შავი განავალი'), ...kidney,
+      activeCancer() ? 'აქტიური ონკოლოგია (A11)' : '', bigSurgery, older);
     add('კრეატინინი', ...kidney, lithium, med('dabigatran', 'doac'), older); // the time of Pradaxa depends on eGFR
     add('ელექტროლიტები', ...kidney, med('diuretic', 'acei'), lithium);
     add(diabetic ? 'გლუკოზა, HbA1c' : 'გლუკოზა', diabetic, med('steroids'),
       anthro.status === 'complete' && anthro.bmiExact >= 40 ? `BMI ${anthro.bmi}` : '');
-    add('INR, aPTT, თრომბოციტები', med('warfarin'), activeChip('m7_organ_onco', 'liver') ? 'ღვიძლის დაავადება (A7)' : '', yes('q43', 'შედედების პრობლემა'));
-    add('სისხლის ჯგუფი და ანტისხეულები', a13open || (activeChip('m14_anemia', 'transfusion') ? 'წინა გადასხმა (A13)' : ''), bigSurgery);
-    add('ეკგ', yes('q1', 'გულის ტკივილი'), activeChip('m1_mets', 'chest_pain') ? 'გულმკერდის ტკივილი დატვირთვისას (A1)' : '',
-      yes('q3', 'არითმია'), yes('q7', 'გონების დაკარგვა'), med('tricyclic'));
+    add('INR, aPTT, თრომბოციტები', med('warfarin'), saysYes('m_liver_chronic') ? 'ღვიძლის დაავადება (A9)' : '', yes('q43', 'შედედების პრობლემა'));
+    add('სისხლის ჯგუფი და ანტისხეულები', anemiaOpen || (activeChip('m14_anemia', 'transfusion') ? 'წინა გადასხმა (A17)' : ''), bigSurgery);
+    const confirmed = (field, reported) => typeof c[field] === 'boolean' ? c[field] : reported;
+    const minor = c.vteSurgeryBand === 'minor';
+    const child = age > 0 && age < 18;
+    const known = [ // known cardiovascular disease
+      yes('q5', 'გულ-სისხლძარღვთა დაავადება'),
+      confirmed('confirmedIHD', ihdReported()) ? 'იშემიური დაავადება' : '',
+      confirmed('confirmedHF', false) ? 'გულის უკმარისობა' : '',
+      activeChip('m2_cied', 'valve') ? 'ხელოვნური სარქველი (A2)' : '',
+      confirmed('confirmedCVA', strokeReported()) ? 'ინსულტი / TIA' : ''
+    ].filter(Boolean);
+    const dyspnea = yes('q2', 'ქოშინი') || (activeChip('m1_mets', 'dyspnea') ? 'ქოშინი დატვირთვისას (A1)' : '');
+    // ECG: symptoms before any surgery; a known disease before surgery that is not minor (AHA/ACC 2024, class 2a)
+    const ecg = [yes('q1', 'გულის ტკივილი'), activeChip('m1_mets', 'chest_pain') ? 'გულმკერდის ტკივილი დატვირთვისას (A1)' : '',
+      child ? '' : dyspnea, yes('q3', 'არითმია'), yes('q7', 'გონების დაკარგვა'), med('tricyclic')].filter(Boolean);
+    const ecgKnown = minor || child ? [] : [...known, activeChip('m2_cied', 'pacemaker') ? 'კარდიოსტიმულატორი (A2)' : ''].filter(Boolean);
+    if (ecgKnown.length && !ecg.length && !bigSurgery) ecgKnown[ecgKnown.length - 1] += '; თუ ოპერაცია საშუალო ან მაღალი რისკისაა';
+    add('ეკგ', ...ecg, ...ecgKnown);
     const rcri = calcRCRI();
     const rcriPoints = rcri.score === null ? rcri.provisionalCount : rcri.score;
     const dasi = calcDASI();
     const poorReserve = rcriPoints >= 2 && dasi.score !== null && dasi.score <= 34 ? `RCRI ${rcriPoints}${rcri.score === null ? '+' : ''} და DASI ${dasi.score}` : '';
     // BNP before surgery that is not minor: known cardiovascular disease, 65 and older, 45 and older with symptoms
     // (AHA/ACC 2024, class 2a; within ESC 2022, class IIa)
-    const confirmed = (field, reported) => typeof c[field] === 'boolean' ? c[field] : reported;
-    const bnp = c.vteSurgeryBand === 'minor' || (age > 0 && age < 18) ? [] : [
-      yes('q5', 'გულ-სისხლძარღვთა დაავადება'),
-      confirmed('confirmedIHD', ihdReported()) ? 'იშემიური დაავადება' : '',
-      confirmed('confirmedHF', false) ? 'გულის უკმარისობა' : '',
-      activeChip('m2_cied', 'valve') ? 'ხელოვნური სარქველი (A2)' : '',
-      confirmed('confirmedCVA', strokeReported()) ? 'ინსულტი / TIA' : '',
+    const bnp = minor || child ? [] : [
+      ...known,
       age >= 65 ? `ასაკი ${age}` : '',
       ...(age >= 45 ? [
         yes('q1', 'გულის ტკივილი') || (activeChip('m1_mets', 'chest_pain') ? 'გულმკერდის ტკივილი დატვირთვისას (A1)' : ''),
-        yes('q2', 'ქოშინი') || (activeChip('m1_mets', 'dyspnea') ? 'ქოშინი დატვირთვისას (A1)' : ''),
+        dyspnea,
         yes('q3', 'არითმია')
       ] : [])
     ].filter(Boolean);
     if (bnp.length && !bigSurgery) bnp[bnp.length - 1] += '; თუ ოპერაცია საშუალო ან მაღალი რისკისაა';
     add(poorReserve ? 'BNP ან ტროპონინი' : 'BNP ან NT-proBNP', poorReserve, ...bnp);
-    if (state.patient.sex === 'female' && age >= 12 && age <= 52 && !pregnancyReported()) add('ორსულობის ტესტი', 'რეპროდუქციული ასაკი: შესთავაზეთ');
+    if (state.patient.sex === 'female' && age >= 12 && age <= 52 && !pregnancyReported() && !menopauseReported()) add('ორსულობის ტესტი', 'რეპროდუქციული ასაკი: შესთავაზეთ');
     return list;
   }
 
@@ -4994,41 +5173,41 @@
     if (state.modernAnswers.m_allergy_extra === 'yes') {
       const mAll = mById('m_allergy_extra');
       const chips = (state.modernChips.m_allergy_extra || []).map(cid => formatChipLabel(mAll, cid)).join(', ');
-      immediate.push(`ლატექსი/იოდი/კონტრასტი (A8): გადაამოწმეთ პროტოკოლი (${chips || 'დასაზუსტებელია'}).`);
+      immediate.push(`ლატექსი/იოდი/კონტრასტი (A12): გადაამოწმეთ პროტოკოლი (${chips || 'დასაზუსტებელია'}).`);
     }
     if (state.modernAnswers.m9_anticoag === 'yes') {
       const mAnt = mById('m9_anticoag');
       const selected = (state.modernChips.m9_anticoag || []).map(cid => formatChipLabel(mAnt, cid)).join(', ');
       const dose = getEffectiveLastDoseText(mAnt) || 'ბოლო მიღება უცნობია';
-      immediate.push(`ანტიკოაგულანტი/ანტიაგრეგანტი (A9${selected ? ': ' + selected : ''}): გადაამოწმეთ ბოლო დოზის ფანჯარა (${dose}) და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
+      immediate.push(`ანტიკოაგულანტი/ანტიაგრეგანტი (A13${selected ? ': ' + selected : ''}): გადაამოწმეთ ბოლო დოზის ფანჯარა (${dose}) და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
     }
     if (state.modernAnswers.m10_diabetes_weight === 'yes') {
       const m10 = mById('m10_diabetes_weight');
       const rawChips = state.modernChips.m10_diabetes_weight || [];
       if (hasChip('m10_diabetes_weight', 'glp1')) {
         const d = getChipLastDoseLabel('m10_diabetes_weight', 'glp1') || 'ბოლო მიღება უცნობია';
-        immediate.push(`GLP-1 აგონისტი (A10 — მათ შორის პერორალური ფორმა): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და ასპირაციის რისკის შეფასება.`);
+        immediate.push(`GLP-1 აგონისტი (A14 — მათ შორის პერორალური ფორმა): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და ასპირაციის რისკის შეფასება.`);
       }
       if (hasChip('m10_diabetes_weight', 'sglt2')) {
         const d = getChipLastDoseLabel('m10_diabetes_weight', 'sglt2') || 'ბოლო მიღება უცნობია';
-        immediate.push(`SGLT-2 ინჰიბიტორი (A10): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და კეტოაციდოზის რისკი.`);
+        immediate.push(`SGLT-2 ინჰიბიტორი (A14): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და კეტოაციდოზის რისკი.`);
       }
       if (hasChip('m10_diabetes_weight', 'insulin')) {
         const d = getChipLastDoseLabel('m10_diabetes_weight', 'insulin') || 'ბოლო მიღება უცნობია';
-        immediate.push(`ინსულინოთერაპია (A10): გადაამოწმეთ ბოლო მიღება (${d}) და პერიოპერაციული გლიკემიის გეგმა.`);
+        immediate.push(`ინსულინოთერაპია (A14): გადაამოწმეთ ბოლო მიღება (${d}) და პერიოპერაციული გლიკემიის გეგმა.`);
       }
       const hasKnownClass = ['glp1', 'sglt2', 'insulin', 'steroids'].some(k => rawChips.includes(k));
       const plainTablet = med => { const g = groupsForQuestions(med); return g.length > 0 && !g.some(x => REGISTERED_HIGH_RISK.glp1[x] || REGISTERED_HIGH_RISK.sglt2[x] || REGISTERED_HIGH_RISK.insulin[x]); };
       const medChips = rawChips.filter(k => typeof k === 'string' && k.startsWith('med:')).map(k => k.slice(4)).filter(med => !plainTablet(med));
       if (medChips.length > 0) {
         const d = getEffectiveLastDoseText(m10) || 'ბოლო მიღება უცნობია';
-        immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A10 — ${medChips.join(', ')}): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
-      } else if (!hasKnownClass && rawChips.includes('other_pills')) {
+        immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A14 — ${medChips.join(', ')}): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
+      } else if (!hasKnownClass && rawChips.includes('other_pills') && !medicationGuide().rows.some(x => x.group === 'antidiab')) {
         const d = getEffectiveLastDoseText(m10) || 'ბოლო მიღება უცნობია';
-        immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A10 — სხვა აბები / სახელი არ ახსოვს): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
+        immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A14 — სხვა აბები / სახელი არ ახსოვს): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
       }
     }
-    // Cross-check №34 free text against A9/A10 without auto-mutating patient answers or scores (F1)
+    // Cross-check №34 free text against A13/A14 without auto-mutating patient answers or scores (F1)
     if (state.officialAnswers.q34 !== 'no' && String(state.texts.q34 || '').trim()) {
       const detected = detectHighRiskMedsInQ34(state.texts.q34);
       const anticoagAns = state.modernAnswers.m9_anticoag;
@@ -5041,11 +5220,11 @@
       };
       const openAnticoag = anticoagAns === 'yes' ? detected.anticoag.filter(d => !anticoagCoveredInA9(d)) : detected.anticoag;
       if (openAnticoag.length) {
-        immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${openAnticoag.join(', ')} (${describeMismatch(anticoagAns, 'A9')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
+        immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${openAnticoag.join(', ')} (${describeMismatch(anticoagAns, 'A13')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
       }
       ['glp1', 'sglt2', 'insulin', 'steroids'].forEach(cls => {
         if (detected[cls].length && !activeChip('m10_diabetes_weight', cls)) {
-          immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${detected[cls].join(', ')} (${describeMismatch(diabetesAns, 'A10')}) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
+          immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${detected[cls].join(', ')} (${describeMismatch(diabetesAns, 'A14')}) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
         }
       });
     }
@@ -5073,19 +5252,19 @@
         activeChip('m11_prev_anesth', 'difficult_intubation') ? 'რთული ინტუბაცია' : '',
         activeChip('m11_prev_anesth', 'mh_history') ? 'ავთვისებიანი ჰიპერთერმია (MH)' : ''
       ].filter(Boolean).join(', ');
-      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A11 — ${paKinds})${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
+      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A15 — ${paKinds})${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
     }
-    if (activeChip('m7_organ_onco', 'dialysis')) {
-      const dNote = state.texts.m7_organ_onco ? ` (${state.texts.m7_organ_onco})` : '';
-      immediate.push(`ჰემოდიალიზი / AV ფისტულა (A7)${dNote}: დააზუსტეთ ფისტულის მხარე (მანჟეტის/IV აკრძალვა), ბოლო დიალიზის დრო და პრეოპერაციული K+ / მოცულობის სტატუსი.`);
+    if (saysYes('m_hemodialysis')) {
+      const dNote = state.texts.m_hemodialysis ? ` (${state.texts.m_hemodialysis})` : '';
+      immediate.push(`ჰემოდიალიზი / AV ფისტულა (A10)${dNote}: დააზუსტეთ ფისტულის მხარე (მანჟეტის/IV აკრძალვა), ბოლო დიალიზის დრო და პრეოპერაციული K+ / მოცულობის სტატუსი.`);
     }
-    if (activeChip('m7_organ_onco', 'mastectomy')) {
-      const mNote = state.texts.m7_organ_onco ? ` (${state.texts.m7_organ_onco})` : '';
-      immediate.push(`მასტექტომია / ლიმფოდისექცია (A7)${mNote}: დააზუსტეთ მხარე მანჟეტისა და IV წვდომის შეზღუდვისთვის.`);
+    if (activeChip('m_cancer', 'mastectomy')) {
+      const mNote = state.texts.m_cancer ? ` (${state.texts.m_cancer})` : '';
+      immediate.push(`მასტექტომია / ლიმფოდისექცია (A11)${mNote}: დააზუსტეთ მხარე მანჟეტისა და IV წვდომის შეზღუდვისთვის.`);
     }
     if (state.modernAnswers.m13_blood_refuse === 'yes') {
       const note = state.texts.m13_blood_refuse ? ` (${state.texts.m13_blood_refuse})` : '';
-      immediate.push(`სისხლის გადასხმაზე უარი (A12): გადაამოწმეთ წერილობითი ინფორმირებული უარი და PBM გეგმა${note}.`);
+      immediate.push(`სისხლის გადასხმაზე უარი (A16): გადაამოწმეთ წერილობითი ინფორმირებული უარი და PBM გეგმა${note}.`);
     }
     if (pregnancyReported()) {
       immediate.push('ორსულობა (გინეკოლოგია): დააზუსტეთ გესტაციის ვადა, მეან-გინეკოლოგის შეფასება და ანესთეზიის უსაფრთხოება.');
@@ -5112,14 +5291,14 @@
     if (activeChip('m4_neuro', 'neuromuscular')) {
       immediate.push('ნეიროკუნთოვანი დაავადება / მიასთენია (A4): გაითვალისწინეთ მიორელაქსანტებისადმი მაღალი მგრძნობელობა და NMT მონიტორინგი.');
     }
-    if (activeChip('m6_pulm_airway', 'limited_neck_mouth')) {
+    if (saysYes('m_neck_mouth')) {
       immediate.push('კისრის ან პირის გაღების შეზღუდვა (A6): რთული სასუნთქი გზების ნიშანი — გადაამოწმეთ სასუნთქი გზების გეგმა.');
     }
-    if (activeChip('m6_pulm_airway', 'home_o2')) {
-      immediate.push('ჟანგბადოთერაპია სახლში (A6): გადაამოწმეთ საბაზისო SpO2, რესპირატორული სტატუსი და პოსტოპერაციული მონიტორინგი.');
+    if (activeChip('m_lung_chronic', 'home_o2')) {
+      immediate.push('ჟანგბადოთერაპია სახლში (A7): გადაამოწმეთ საბაზისო SpO2, რესპირატორული სტატუსი და პოსტოპერაციული მონიტორინგი.');
     }
-    if (activeChip('m6_pulm_airway', 'recent_uri')) {
-      immediate.push('რესპირატორული ინფექცია ბოლო 4 კვირაში (A6): დააზუსტეთ მიმდინარე სიმპტომები, ცხელება და ARISCAT რისკი.');
+    if (saysYes('m_resp_infection')) {
+      immediate.push('რესპირატორული ინფექცია ბოლო 4 კვირაში (A8): დააზუსტეთ მიმდინარე სიმპტომები, ცხელება და ARISCAT რისკი.');
     }
     if (state.officialAnswers.q12 === 'yes' && state.officialAnswers.q12_a === 'yes') {
       immediate.push('სისხლიანი ნახველი / ჰემოპტიზი (№12ა): დააზუსტეთ მიზეზი ოპერაციამდე.');
@@ -5158,18 +5337,18 @@
     });
     if (state.legacyUnverified && state.legacyUnverified.length > 0) {
       state.legacyUnverified.forEach(lu => {
-        verify.push(`v2 იმპორტი (დასაზუსტებელი): ${lu.label}${lu.text ? ' — ' + lu.text : ''}`);
+        verify.push(`ძველი ჩანაწერი (დასაზუსტებელი): ${lu.label}${lu.text ? ' — ' + lu.text : ''}`);
       });
     }
     // Conflict checks
     if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'insulin')) {
-      verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A10-ში მონიშნულია ინსულინი.');
+      verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A14-ში მონიშნულია ინსულინი.');
     }
     if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'sglt2')) {
       verify.push('დასაზუსტებელია SGLT-2 ჩვენება (№26 დიაბეტი = „არა“): მიღებულია გულის უკმარისობის/CKD-სთვის თუ დიაბეტისთვის?');
     }
     if (state.officialAnswers.q34 === 'no' && (state.modernAnswers.m9_anticoag === 'yes' || state.modernAnswers.m10_diabetes_weight === 'yes')) {
-      verify.push('წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A9/A10-ში მონიშნულია მაღალი რისკის პრეპარატები.');
+      verify.push('წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები.');
     }
     if (state.officialAnswers.q9 === 'no' && (state.officialAnswers.q9_a === 'yes' || state.officialAnswers.q9_b === 'yes' || state.officialAnswers.q9_c === 'yes')) {
       verify.push('დასაზუსტებელი: №9 (პირის ღრუ) = „არა“, თუმცა მონიშნულია მერყევი კბილი ან პროთეზი.');
@@ -5208,16 +5387,21 @@
       const prefix = state.modernAnswers.m1_mets === 'unknown' ? 'დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი, A1)' : 'დაბალი ფუნქციური სტატუსი (<4 METs, A1)';
       verify.push(`${prefix}${reasons ? ' — მიზეზი: ' + reasons : ''}${txt}: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI.`);
     }
+    // Exertion only: at rest, at night or as the reason in A1 the symptom is already above
+    const exertion = [['q1', 'გულის ტკივილი დატვირთვისას (№1ა)', 'chest_pain'], ['q2', 'ქოშინი კიბეზე ასვლისას (№2ა)', 'dyspnea']]
+      .filter(([id, , chip]) => ['', '_a'].every(x => state.officialAnswers[id + x] === 'yes') && !['_b', '_c'].some(x => state.officialAnswers[id + x] === 'yes') &&
+        !(state.modernAnswers.m1_mets === 'no' && activeChip('m1_mets', chip))).map(x => x[1]);
+    if (exertion.length) verify.push(`${exertion.join(', ')}: განიხილეთ კარდიოპულმონური შეფასება.`);
     if (activeChip('m10_diabetes_weight', 'steroids')) {
       const d = getChipLastDoseLabel('m10_diabetes_weight', 'steroids');
-      verify.push(`ქრონიკული სტეროიდები ბოლო 3 თვეში (A10${d ? ', ბოლო: ' + d : ''}): გადაამოწმეთ დოზა/ხანგრძლივობა და ადრენალური სტრეს-დოზის საჭიროება.`);
+      verify.push(`ქრონიკული სტეროიდები ბოლო 3 თვეში (A14${d ? ', ბოლო: ' + d : ''}): გადაამოწმეთ დოზა/ხანგრძლივობა და ადრენალური სტრეს-დოზის საჭიროება.`);
     }
     if (activeChip('m11_prev_anesth', 'prolonged_wake')) {
       const pwNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
-      verify.push(`გახანგრძლივებული გამოღვიძება ანესთეზიის შემდეგ, პირადი ან ოჯახში (A11)${pwNote}: დააზუსტეთ შესაძლო მიზეზები.`);
+      verify.push(`გახანგრძლივებული გამოღვიძება ანესთეზიის შემდეგ, პირადი ან ოჯახში (A15)${pwNote}: დააზუსტეთ შესაძლო მიზეზები.`);
     }
-    if (activeChip('m7_organ_onco', 'liver')) {
-      verify.push('ღვიძლის ქრონიკული დაავადება / ციროზი (A7): გადაამოწმეთ INR, თრომბოციტები და მედიკამენტების მეტაბოლიზმი.');
+    if (saysYes('m_liver_chronic')) {
+      verify.push('ღვიძლის ქრონიკული დაავადება / ციროზი (A9): გადაამოწმეთ INR, თრომბოციტები და მედიკამენტების მეტაბოლიზმი.');
     }
     if (lactationAnswer() === 'yes') {
       verify.push('ლაქტაცია / ძუძუთი კვება (დამატება): შეარჩიეთ ლაქტაციასთან თავსებადი ანესთეტიკები და ანალგეტიკები.');
@@ -5387,7 +5571,10 @@
       closeOptions();
       // Nothing to offer when the name is already written in full
       if (!found.length || (found.length === 1 && [found[0].ka, found[0].lat].includes(typed))) return;
-      options = found.map(n => ({ name: georgian ? n.ka : n.lat, sub: (georgian && n.sub.ka) || n.sub.lat }));
+      // "Rosuvastatina" is the Spanish spelling of the substance: shown as "Rosuvastatin", once
+      const plain = n => n.lat.toLowerCase().replace(/[aeo]$/, '') === n.sub.lat.toLowerCase().replace(/e$/, '') ? n.sub.lat : n.lat;
+      options = found.map(n => ({ name: georgian ? n.ka : plain(n), sub: (georgian && n.sub.ka) || n.sub.lat }))
+        .filter((x, i, all) => all.findIndex(y => y.name === x.name) === i);
       const box = document.createElement('div');
       box.id = 'medOptions';
       box.className = 'med-options';
@@ -5511,7 +5698,7 @@
       };
     });
 
-    // Per-chip last-dose chips (e.g. A9/A10 split drug groups)
+    // Per-chip last-dose chips (e.g. A13/A14 split drug groups)
     root.querySelectorAll('[data-chip-dose-key]').forEach(btn => {
       btn.onclick = () => {
         const key = btn.getAttribute('data-chip-dose-key');
@@ -5551,7 +5738,7 @@
     });
   }
 
-  // №34 was edited: A9 and A10 follow it. Only these two cards are drawn anew: the cursor and the keyboard stay in the list
+  // №34 was edited: A13 and A14 follow it. Only these two cards are drawn anew: the cursor and the keyboard stay in the list
   function q34Changed() {
     const pruned = pruneQ34MedChips();
     if (syncQ34Chips() || pruned) {
@@ -6350,7 +6537,7 @@
       </div>
     `));
 
-    // 2. Apfel PONV (Always on — 3/4 from patient, 1 click for doctor; extra toggle if A11 unknown/unanswered)
+    // 2. Apfel PONV (Always on — 3/4 from patient, 1 click for doctor; extra toggle if A15 unknown/unanswered)
     cards.push(wrapCard(triggers.apfel, results.apfel, `
       ${(ponvStatusUnresolved() || activeChip('m11_prev_anesth', 'ponv') || activeChip('m11_prev_anesth', 'motion_sickness') || c.confirmedPonvMotion !== null) ? renderClinToggle('confirmedPonvMotion', 'წინა PONV / კინეტოზი (ექიმის დაზუსტება)') : ''}
       ${renderClinToggle('postopOpioids', 'დაგეგმილი პოსტოპერაციული ოპიოიდები')}
@@ -6404,8 +6591,6 @@
 
     // 5. VTE / Caprini (Triggered or manual)
     if (triggers.vte.active) {
-      const m6Unresolved = !m.m6_pulm_airway || m.m6_pulm_airway === 'unknown' ||
-        (m.m6_pulm_airway === 'yes' && (!state.modernChips.m6_pulm_airway || state.modernChips.m6_pulm_airway.length === 0));
       cards.push(wrapCard(triggers.vte, results.vte, `
         <div class="py-1">
           <label class="block text-xs font-semibold text-muted mb-1">ოპერაციის VTE კატეგორია (სავალდებულო):</label>
@@ -6417,11 +6602,11 @@
           </select>
         </div>
         ${(o.q25 !== 'no' || c.confirmedVaricose !== null) ? renderClinToggle('confirmedVaricose', 'ვარიკოზული ვენები (№25, +1)') : ''}
-        ${(m6Unresolved || activeChip('m6_pulm_airway', 'copd') || c.confirmedCopd !== null) ? renderClinToggle('confirmedCopd', 'ფქოდ / COPD (A6, +1)') : ''}
+        ${(lungStatusUnresolved() || activeChip('m_lung_chronic', 'copd') || c.confirmedCopd !== null) ? renderClinToggle('confirmedCopd', 'ფქოდ / COPD (A7, +1)') : ''}
         ${((state.patient.sex === 'female' && (!state.gyn.pregnant || c.confirmedPregnant !== null)) || pregnancyReported()) ? renderClinToggle('confirmedPregnant', 'ორსულობა (გინეკოლოგია, +1)') : ''}
         ${(state.patient.sex !== 'male' && (estrogenMeds().length || c.confirmedEstrogen !== null || (state.patient.sex === 'female' && o.q34 !== 'no'))) ? renderClinToggle('confirmedEstrogen', 'ესტროგენი ან ანტიესტროგენი (№34, +1)', estrogenMeds().length > 0) : ''}
         ${(m.m3_vte !== 'no' || c.confirmedDvtPe !== null) ? renderClinToggle('confirmedDvtPe', 'დადასტურებული DVT / PE ანამნეზი (+3)') : ''}
-        ${renderClinToggle('activeCancerConfirmed', 'დადასტურებული აქტიური ონკოლოგია (+2)')}
+        ${renderClinToggle('activeCancerConfirmed', 'ონკოლოგია, აქტიური ან გადატანილი (+2)')}
         ${renderClinToggle('thrombophiliaConfirmed', 'დადასტურებული თრომბოფილია (+3)')}
       `));
     }
@@ -6674,7 +6859,7 @@
       if (sbScored && stopBang.level === 'high') addReason(sbLabel);
       if (snaq.status === 'complete' && snaq.score >= 3) addReason(`SNAQ ${snaq.score}/7`);
       // A row that is red only because of the ASA class first says what the class comes from
-      const asaReasons = asa.status === 'auto' && asa.score !== 'I' ? asa.usedFactors.map(f => f.replace(/ \(≥ ASA I+\)$/, '')) : [];
+      const asaReasons = asa.status === 'auto' && asa.score !== 'I' ? asa.usedFactors.map(f => f.replace(/ \(≥ ASA I[IV]*\)$/, '')) : [];
       if (level === 'high' && !reasons.length && scaleReasons.length && !scaleReasons.some(x => x.startsWith(asaReasons[0]))) addReason(asaReasons[0]);
       scaleReasons.forEach(addReason);
       if (level !== 'high') {
@@ -6814,8 +6999,8 @@
         visitDate: tomorrow, visitTime: '09:45', card: 'DEMO-4125', ward: '401', reviewStatus: 'new',
         customize: (d) => {
           d.officialAnswers.q19 = 'yes';
-          d.modernAnswers.m7_organ_onco = 'yes'; d.modernChips.m7_organ_onco = ['dialysis'];
-          d.texts.m7_organ_onco = 'მარცხენა წინამხრის AV ფისტულა';
+          d.modernAnswers.m_hemodialysis = 'yes';
+          d.texts.m_hemodialysis = 'მარცხენა წინამხრის AV ფისტულა';
         }
       }),
       makeDemoRecord({
@@ -6844,9 +7029,9 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          // Clean only: a signature is never re-checked or cleared here
+          // Clean only: a signature is never re-checked here
           return parsed.filter(r => isPlainObject(r) && isPlainObject(r.data)).map(r => {
-            r.data = sanitizeV3State(r.data);
+            r.data = splitOldQuestions(sanitizeV3State(r.data));
             return r;
           });
         }
@@ -8611,6 +8796,9 @@
     document.querySelectorAll('[data-gyn]').forEach(inp => {
       inp.oninput = () => {
         state.gyn[inp.getAttribute('data-gyn')] = inp.value;
+        // The breast-feeding question goes away as soon as "menopause" is written; the keyboard stays open
+        const lactCard = document.getElementById('card_gyn_lactating');
+        if (lactCard) lactCard.classList.toggle('hidden', !lactationAsked());
         invalidateSignatureIfEdited();
         saveState();
       };

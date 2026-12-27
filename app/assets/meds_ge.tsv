@@ -347,7 +347,7 @@ lmwh	Dalteparin	დალტეპარინი	ფრაგმინი|Fragm
 lmwh	Enoxaparin	ენოქსაპარინი	ენოქსაპარინი|Enoxaparina	ენოქსი|Enox	ექსოპინი|Exopine	ვენაპერტა|Venaperta	თრომბენოქსი|Thrombenox	კლექსანი|Clexane	კლექსიპარინი|Klexiparin	კნოქსანის|Cnoxane Inj	ლოვენოქსი|Lovenox	ნეოპარინი მულტი|Neoparin Multi	პარინოქსი|Parinox	ჰემოქსა|Hemoxa
 lmwh	Nadroparin	ნადროპარინი	ფრაქსიპარინი|Fraxiparine
 lmwh	Tinzaparin	ტინზაპარინი	ინოჰეპი|Innohep
-maoi	Rasagiline	რასაგილინი	აზილექტი|Azilect	პარბოლო|Parbolo	რაზალექტი|Razalect
+maoiB	Rasagiline	რასაგილინი	აზილექტი|Azilect	პარბოლო|Parbolo	რაზალექტი|Razalect
 naltrexone	Naltrexone	ნალტრექსონი	ედტრექსი|Addtrex	ნოკრევი|Nokrev
 naltrexone+antidepressant	Bupropion, naltrexone	ბუპროპიონი, ნალტრექსონი	მისიმბა|Mysimba
 nsaid	Aceclofenac	აცეკლოფენაკი	აერტალი|Airtal	აცეკლოფენაკი|Aceclofenac	ვაცენაკი|Vacenac

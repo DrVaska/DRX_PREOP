@@ -39,7 +39,7 @@ GROUPS = {
     'acei': '*pril *sartan sacubitril aliskiren', 'insulin': 'insulin',
     'antipsychotic': 'quetiapine olanzapine risperidone paliperidone haloperidol aripiprazole clozapine sulpiride chlorpromazine amisulpride levomepromazine '
                      'ziprasidone cariprazine lurasidone chlorprothixene tiapride perphenazine trifluoperazine zuclopenthixol flupentixol brexpiprazole periciazine thioridazine fluphenazine',
-    'maoi': 'moclobemide phenelzine tranylcypromine selegiline rasagiline safinamide', 'naltrexone': 'naltrexone', 'tamoxifen': 'tamoxifen toremifene', 'raloxifene': 'raloxifene',
+    'maoi': 'moclobemide phenelzine tranylcypromine', 'maoiB': 'selegiline rasagiline safinamide', 'naltrexone': 'naltrexone', 'tamoxifen': 'tamoxifen toremifene', 'raloxifene': 'raloxifene',
     'hrt': 'estradiol estriol tibolone', 'beta': '*olol carvedilol sotalol labetalol', 'ccb': '*dipine verapamil diltiazem',
     'central': 'clonidine methyldopa moxonidine rilmenidine',
     'cardiac': 'digoxin amiodarone propafenone flecainide nitroglycerin glyceryl isosorbide ranolazine ivabradine trimetazidine lappaconitine etacizin ethacizine molsidomine nicorandil',

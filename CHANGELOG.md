@@ -1,5 +1,35 @@
 # Changelog
 
+## `v0.71` (2026-12-27) — One Subject in One Question: A6 and A7 Divided, Annex Is A1–A17
+
+Owner's request.
+
+- **Old A6** is now three questions: `A6` neck movement or mouth opening, `A7` chronic lung disease, inhaler or oxygen at home, `A8` cold or COVID in the last month.
+- **Old A7** is now three questions: `A9` chronic liver disease, `A10` hemodialysis or fistula, `A11` cancer.
+- **`A11` asks whether the patient has or has ever had cancer**, not only about its treatment: a newly found, untreated one was easily answered "არა". It has a new button for past, treated disease. "დიახ" gives the +2 of Caprini (malignancy present or past) even without a detail; the card for the clinician then asks for the detail.
+- **Port-a-Cath** button removed: nothing in the program used it.
+- **Renumbered:** A8–A13 became A12–A17 (allergy, blood thinners, diabetes / weight / steroids, earlier anesthesia, refusal of blood, anemia), on the screen, in the panel, in print and in the report.
+- **Older records** are read without loss: ticked details go to their new questions, what was not asked separately stays open, and a new signature is needed.
+- The printed official form, its 43 questions and the points of the scores are unchanged. Russian and English texts included.
+- **QA:** simulation suite **191/191**.
+
+## `v0.70` (2026-12-26) — Nine Corrections After 100 Fictional Scenarios
+
+All nine points were approved by the owner.
+
+- **ASA (automatic):** an ill patient no longer gets class I. A clotting problem (№43), anemia (A13) and, when nothing else names a disease, a medicine for a long-term disease give at least II. Where only "არ ვიცი" (or "დიახ" without a detail in A4, A6, A7, A10) stands between the patient and class I, the card says "კლასი დასაზუსტებელია" and names the questions.
+- **ASA IV** is now suggested for a stroke or TIA in the last 3 months (examples of the ASA); an older one stays III.
+- **ASA and the stairs (A1):** pain of a leg or joint as the only reason gives II, not III.
+- **ECG** is suggested with known cardiovascular disease (№5, stent or defibrillator, pacemaker, valve, heart failure, stroke) before surgery that is not minor, and with dyspnea in adults (AHA/ACC 2024, class 2a). Age alone is no reason.
+- **Chest pain or dyspnea on exertion only (№1ა, №2ა)** has its own line in "დასაზუსტებელი", unless pain at rest, at night or A1 already says it.
+- **Caprini:** mastectomy without the chip "active" counts as past cancer, +2 (2013 version: malignancy present or past). The clinician's switch now reads "ონკოლოგია, აქტიური ან გადატანილი". Port-a-Cath alone still gives nothing.
+- **A10:** "სხვა აბები" beside a recognised tablet such as metformin no longer gives the red line "კლასი დასაზუსტებელია".
+- **Menopause** written in the field for the last cycle (KA / RU / EN): no pregnancy test is offered and the breast-feeding question goes away.
+- **Medicines:** rasagiline, selegiline and safinamide are to be agreed with the neurologist, not the psychiatrist; "ამლადიპინი" points to amlodipine; "дозы", "помпа", "вдоха", "pump", "puff" are no longer taken for medicines; in Russian and English "Rosuvastatina" is offered as "Rosuvastatin".
+- **Russian and English:** the number of missing answers is worded so that it is right for any number.
+- Questions, the printed official form, RCRI, Apfel, ARISCAT, STOP-Bang, OBESE, DASI and earlier signatures are unchanged.
+- **QA:** simulation suite **190/190**.
+
 ## `v0.69` (2026-12-26) — BNP by the Guidelines, Patients of the Same Name Kept Apart
 
 After a review of 50 fictional scenarios.

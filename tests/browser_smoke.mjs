@@ -455,8 +455,8 @@ for (const engine of engines) {
       const record = (id, sex) => {
         const s = JSON.parse(json);
         Object.assign(s.patient, { fullName: id, personalId: id, age: '40', sex, visitDate: day, visitTime: '10:00' });
-        Object.assign(s.modernAnswers, { m1_mets: 'yes', m5_osa: 'yes', m6_pulm_airway: 'yes' });
-        Object.assign(s.modernChips, { m5_osa: ['cpap'], m6_pulm_airway: ['copd'] });
+        Object.assign(s.modernAnswers, { m1_mets: 'yes', m5_osa: 'yes', m_lung_chronic: 'yes' });
+        Object.assign(s.modernChips, { m5_osa: ['cpap'], m_lung_chronic: ['copd'] });
         s.dasiAnswers = {};
         s.gyn.pregnant = 'yes';
         s.clinician.vteSurgeryBand = 'minor';
@@ -484,7 +484,7 @@ for (const engine of engines) {
       await panel.setViewportSize(size);
       await panel.waitForTimeout(200);
       // The patient's lungs are healthy here, so ARISCAT is in the list too
-      await panel.evaluate(() => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); s.modernAnswers.m6_pulm_airway = 'no'; s.modernChips.m6_pulm_airway = []; s.clinician = a.defaultState().clinician; s.clinicianDasi = {}; a.setState(s); });
+      await panel.evaluate(() => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); s.modernAnswers.m_lung_chronic = 'no'; s.modernChips.m_lung_chronic = []; s.clinician = a.defaultState().clinician; s.clinicianDasi = {}; a.setState(s); });
       const lost = await panel.evaluate(async () => {
         const list = () => [...document.querySelectorAll('[data-toggle-scale]')].filter(b => !b.closest('[id^="calc_"]'));
         const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -782,36 +782,36 @@ for (const engine of engines) {
       await own.close();
     }
 
-    // A9 and A10 follow №34 (v0.68): what is recognised is ticked, only unknown names are asked about
+    // A13 and A14 follow №34 (v0.68): what is recognised is ticked, only unknown names are asked about
     {
       const own = await browser.newContext({ viewport: { width: 375, height: 1400 }, hasTouch: true, locale: 'ka-GE' });
       const p = await own.newPage();
       p.setDefaultTimeout(15000);
-      p.on('pageerror', e => problems.push('JS error (A9 / A10): ' + e.message));
+      p.on('pageerror', e => problems.push('JS error (A13 / A14): ' + e.message));
       await p.goto(url);
       await p.evaluate(() => { const a = window.__TODUA_PREOP_V3__, s = a.getState(); Object.assign(s, { step: 4, medRows: [] }); s.officialAnswers.q34 = 'yes'; s.texts.q34 = 'მოუნჯარო 5 მგ, იარინა'; a.setState(s); });
       const chips = () => p.evaluate(() => (window.__TODUA_PREOP_V3__.getState().modernChips.m10_diabetes_weight || []).join());
       const asked = () => p.locator('#card_m10_diabetes_weight [data-chip-id^="med:"]').allInnerTexts();
       await p.locator('#card_m10_diabetes_weight [data-yn-val="yes"]').click();
-      check('A10: a recognised medicine is ticked and not asked about', await chips() === 'glp1' && (await asked()).length === 0, [await chips(), await asked()]);
-      check('A10: the last dose names the medicine', (await p.locator('#card_m10_diabetes_weight').innerText()).includes('GLP-1 (მოუნჯარო)'));
-      // №34 is changed later: A10 follows, and the cursor stays in the list
+      check('A14: a recognised medicine is ticked and not asked about', await chips() === 'glp1' && (await asked()).length === 0, [await chips(), await asked()]);
+      check('A14: the last dose names the medicine', (await p.locator('#card_m10_diabetes_weight').innerText()).includes('GLP-1 (მოუნჯარო)'));
+      // №34 is changed later: A14 follows, and the cursor stays in the list
       await p.locator('.med-name').nth(2).click();
       await p.keyboard.type('ფორქსიგ');
       await p.locator('.med-option').first().click();
       await p.waitForTimeout(150);
-      check('A10 follows a medicine added later', await chips() === 'glp1,sglt2' && (await p.locator('#card_m10_diabetes_weight').innerText()).includes('SGLT-2 აბები (ფორქსიგა)'), await chips());
+      check('A14 follows a medicine added later', await chips() === 'glp1,sglt2' && (await p.locator('#card_m10_diabetes_weight').innerText()).includes('SGLT-2 აბები (ფორქსიგა)'), await chips());
       check('the cursor stays in №34', await p.locator('.med-dose').nth(2).evaluate(e => e === document.activeElement));
       await p.locator('.med-name').nth(3).click();
       await p.keyboard.type('რაღაცუცი');
       // The press that leaves №34 lands on a button of the card that is drawn anew
       await p.locator('[data-chip-dose-key="m10_diabetes_weight:glp1"][data-dose-val="yesterday"]').click();
       await p.waitForTimeout(150);
-      check('a press in A10 straight after №34 is not lost', await p.evaluate(() => window.__TODUA_PREOP_V3__.getState().modernChipLastDose['m10_diabetes_weight:glp1'] === 'yesterday'));
-      check('A10 asks only about the unknown name', (await asked()).join() === 'რაღაცუცი', await asked());
+      check('a press in A14 straight after №34 is not lost', await p.evaluate(() => window.__TODUA_PREOP_V3__.getState().modernChipLastDose['m10_diabetes_weight:glp1'] === 'yesterday'));
+      check('A14 asks only about the unknown name', (await asked()).join() === 'რაღაცუცი', await asked());
       await p.locator('.med-x').nth(0).click();
       await p.waitForTimeout(150);
-      check('A10: the button leaves with the medicine', await chips() === 'sglt2' && await p.locator('[data-chip-dose-key^="m10_diabetes_weight:glp1"]').count() === 0, await chips());
+      check('A14: the button leaves with the medicine', await chips() === 'sglt2' && await p.locator('[data-chip-dose-key^="m10_diabetes_weight:glp1"]').count() === 0, await chips());
       await p.locator('#card_m10_diabetes_weight [data-chip-id="steroids"]').click();
       check('the new card answers to a press', await chips() === 'sglt2,steroids', await chips());
       await own.close();
