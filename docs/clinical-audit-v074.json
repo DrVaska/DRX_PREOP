@@ -1,0 +1,3674 @@
+{
+  "version": "v0.74",
+  "sha256": "7d01fb89eeed24e0d9b7de26e4df297eecb487954b6b56ed5d747ca8ca4db65c",
+  "groups": {
+    "RCRI": {
+      "cases": 64,
+      "mismatches": 0
+    },
+    "Apfel": {
+      "cases": 16,
+      "mismatches": 0
+    },
+    "STOP-Bang": {
+      "cases": 256,
+      "mismatches": 0
+    },
+    "OBESE": {
+      "cases": 32,
+      "mismatches": 0
+    },
+    "ARISCAT": {
+      "cases": 864,
+      "mismatches": 0
+    },
+    "VTE-local": {
+      "cases": 4608,
+      "mismatches": 0
+    },
+    "DASI": {
+      "cases": 4096,
+      "mismatches": 0
+    },
+    "SNAQ-local": {
+      "cases": 16,
+      "mismatches": 0
+    },
+    "CFS": {
+      "cases": 9,
+      "mismatches": 0
+    },
+    "Mini-Cog": {
+      "cases": 24,
+      "mismatches": 0
+    },
+    "Anthro-local": {
+      "cases": 84,
+      "mismatches": 0
+    },
+    "Triggers": {
+      "cases": 133,
+      "mismatches": 0
+    },
+    "Calendar minimum": {
+      "cases": 133,
+      "mismatches": 0
+    },
+    "Workup-local": {
+      "cases": 200,
+      "mismatches": 0
+    },
+    "Demographic triggers": {
+      "cases": 320,
+      "mismatches": 0
+    },
+    "DASI gate": {
+      "cases": 48,
+      "mismatches": 0
+    },
+    "Manual": {
+      "cases": 24,
+      "mismatches": 0
+    },
+    "ASA-local": {
+      "cases": 29,
+      "mismatches": 0
+    },
+    "Missing": {
+      "cases": 32,
+      "mismatches": 0
+    },
+    "DASI correction": {
+      "cases": 12,
+      "mismatches": 0
+    },
+    "Medication link": {
+      "cases": 3,
+      "mismatches": 0
+    },
+    "Triage-open": {
+      "cases": 7,
+      "mismatches": 0
+    },
+    "Clinician triggers": {
+      "cases": 5,
+      "mismatches": 0
+    },
+    "Pregnancy trigger": {
+      "cases": 1,
+      "mismatches": 0
+    }
+  },
+  "mismatches": [],
+  "triggerMatrix": [
+    {
+      "input": "q1",
+      "active": [
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ტკივილი გულის არეში №1",
+          "არასრული 96%"
+        ],
+        "completion": 96
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "გულის ტკივილი (№1)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q1_a",
+      "active": [
+        "dasi",
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ტკივილი გულის არეში №1",
+          "1 დასაზუსტებელი",
+          "არასრული 97%"
+        ],
+        "completion": 97
+      },
+      "immediate": [],
+      "verify": [
+        "გულის ტკივილი დატვირთვისას (№1ა): განიხილეთ კარდიოპულმონური შეფასება."
+      ],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "გულის ტკივილი (№1)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q1_b",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "სტენოკარდია/ქოშინი",
+          "არასრული 97%"
+        ],
+        "completion": 97
+      },
+      "immediate": [
+        "არასტაბილური კარდიოლოგიური სიმპტომი მოსვენებისას (№1ბ გულის ტკივილი / №2ბ ქოშინი): საჭიროა პრეოპერაციული კარდიოლოგიური შეფასება."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "გულის ტკივილი (№1)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q1_c",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ორთოპნოე / PND",
+          "არასრული 97%"
+        ],
+        "completion": 97
+      },
+      "immediate": [
+        "ღამის სტენოკარდია / ღამის ქოშინი (PND / ორთოპნოე — №1გ / №2გ): დეკომპენსირებული კარდიოლოგიური სტატუსის ნიშანი — გადაამოწმეთ კარდიოლოგიურად."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "გულის ტკივილი (№1)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q2",
+      "active": [
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ქოშინი №2",
+          "არასრული 96%"
+        ],
+        "completion": 96
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ქოშინი (№2)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q2_a",
+      "active": [
+        "dasi",
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ქოშინი №2",
+          "1 დასაზუსტებელი",
+          "არასრული 97%"
+        ],
+        "completion": 97
+      },
+      "immediate": [],
+      "verify": [
+        "ქოშინი კიბეზე ასვლისას (№2ა): განიხილეთ კარდიოპულმონური შეფასება."
+      ],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ქოშინი (№2)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q2_b",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "სტენოკარდია/ქოშინი",
+          "არასრული 97%"
+        ],
+        "completion": 97
+      },
+      "immediate": [
+        "არასტაბილური კარდიოლოგიური სიმპტომი მოსვენებისას (№1ბ გულის ტკივილი / №2ბ ქოშინი): საჭიროა პრეოპერაციული კარდიოლოგიური შეფასება."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ქოშინი (№2)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q2_c",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ორთოპნოე / PND",
+          "არასრული 97%"
+        ],
+        "completion": 97
+      },
+      "immediate": [
+        "ღამის სტენოკარდია / ღამის ქოშინი (PND / ორთოპნოე — №1გ / №2გ): დეკომპენსირებული კარდიოლოგიური სტატუსის ნიშანი — გადაამოწმეთ კარდიოლოგიურად."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ქოშინი (№2)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q3",
+      "active": [
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "არითმია",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "არითმია (№3): გადაამოწმეთ 12-განხრიანი ეკგ, რიტმის კონტროლი და ანტიკოაგულაციის სტატუსი."
+      ],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "არითმია (№3)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q4",
+      "active": [
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "არტერიული ჰიპერტენზია"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q5",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "გულ-სისხლძარღვთა დაავადება №5"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "გულ-სისხლძარღვთა დაავადება (№5); თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        },
+        {
+          "name": "BNP ან NT-proBNP",
+          "reasons": [
+            "გულ-სისხლძარღვთა დაავადება (№5); თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q6",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "არასრული 95%"
+        ],
+        "completion": 95
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q6_a",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "არასრული 96%"
+        ],
+        "completion": 96
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q6_b",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "high",
+        "asa": null,
+        "reasons": [
+          "თავის ტკივილი+ღებინება",
+          "არასრული 96%"
+        ],
+        "completion": 96
+      },
+      "immediate": [
+        "თავის ტკივილი ღებინებით (№6ბ): გამორიცხეთ ინტრაკრანიული წნევის მატება ან მძიმე ჰიპერტენზია."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q6_c",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "არასრული 96%"
+        ],
+        "completion": 96
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q6_d",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "არასრული 96%"
+        ],
+        "completion": 96
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q7",
+      "active": [],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "სინკოპე"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "გონების დაკარგვის ეპიზოდები / სინკოპე (№7): გამორიცხეთ სტრუქტურული/სარქვლოვანი (მაგ. აორტის სტენოზი) ან არითმოგენული მიზეზი."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "გონების დაკარგვა (№7)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q8",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q8_a",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "გლაუკომა (№8ა): გაითვალისწინეთ თვალშიდა წნევის დაცვა და ანტიქოლინერგიკების სიფრთხილე."
+      ],
+      "tests": []
+    },
+    {
+      "input": "q8_b",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q9",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q9_a",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "მერყევი კბილები (№9ა): ლარინგოსკოპიისას კბილის დაზიანების/ასპირაციის რისკი — დააფიქსირეთ დოკუმენტურად."
+      ],
+      "tests": []
+    },
+    {
+      "input": "q9_b",
+      "active": [
+        "obese"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q9_c",
+      "active": [
+        "obese"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q10",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "დისფაგია"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ყლაპვის გაძნელება / დისფაგია (№10): ასპირაციისა და საყლაპავის ობსტრუქციის მაღალი რისკი — განიხილეთ RSI/ასპირაციის პროფილაქტიკა."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q11",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q12",
+      "active": [
+        "ariscat"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "არასრული 97%"
+        ],
+        "completion": 97
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q12_a",
+      "active": [
+        "ariscat"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "ჰემოპტიზი",
+          "არასრული 99%"
+        ],
+        "completion": 99
+      },
+      "immediate": [
+        "სისხლიანი ნახველი / ჰემოპტიზი (№12ა): დააზუსტეთ მიზეზი ოპერაციამდე."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q12_b",
+      "active": [
+        "ariscat"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "high",
+        "asa": null,
+        "reasons": [
+          "ჩირქოვანი ნახველი",
+          "არასრული 99%"
+        ],
+        "completion": 99
+      },
+      "immediate": [
+        "მოყვითალო/ჩირქოვანი ნახველი (№12ბ): აქტიური სასუნთქი გზების ინფექციის ნიშანი — გადაამოწმეთ ბრონქოსპაზმისა და PPC რისკი."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q13",
+      "active": [
+        "ariscat"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ბრონქული ასთმა"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q14",
+      "active": [
+        "ariscat"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q15",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q16",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q17",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "მელენა"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "შავი ფერის განავალი / მელენა (№17): გადაამოწმეთ Hb და GI სისხლდენის სტატუსი."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ჰემოგლობინი",
+          "reasons": [
+            "შავი განავალი (№17)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q18",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "ბოყინი / გულძმარვა / GERD (№18): გადაამოწმეთ სიმძიმე და ასპირაციის პროფილაქტიკის საჭიროება."
+      ],
+      "tests": []
+    },
+    {
+      "input": "q19",
+      "active": [
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "თირკმლის დაავადება"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ჰემოგლობინი",
+          "reasons": [
+            "თირკმლის დაავადება (№19)"
+          ]
+        },
+        {
+          "name": "კრეატინინი",
+          "reasons": [
+            "თირკმლის დაავადება (№19)"
+          ]
+        },
+        {
+          "name": "ელექტროლიტები",
+          "reasons": [
+            "თირკმლის დაავადება (№19)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q20",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q21",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q22",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q23",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q24",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q25",
+      "active": [
+        "vte"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q26",
+      "active": [
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "დიაბეტი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "გლუკოზა, HbA1c",
+          "reasons": [
+            "დიაბეტი (№26)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "q27",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ფარისებური ჯირკვლის დაავადება",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "ფარისებური ჯირკვლის დაავადება (№27): გადაამოწმეთ ეუთირეოიდული სტატუსი (TSH) და სასუნთქ გზებზე ზეწოლა."
+      ],
+      "tests": []
+    },
+    {
+      "input": "q28",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q29",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q30",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q31",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "მედიკამენტური ალერგია"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "მედიკამენტური ალერგია (№31): დასაზუსტებელია პრეპარატი და რეაქციის ტიპი."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q32",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q33",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q34",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q35",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [
+          "№35: Audit"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q36",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "აივ-ინფექცია"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q37",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [
+          "№37: ჰეპატიტი / ტუბერკუ…"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q38",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q39",
+      "active": [
+        "ariscat"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "მწეველი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q40",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ალკოჰოლი №40",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "ალკოჰოლის მოხმარება (№40): შეაფასეთ აბსტინენციისა და ღვიძლის ფუნქციის რისკი."
+      ],
+      "tests": []
+    },
+    {
+      "input": "q41",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "ნარკოტიკ. საშუალებები"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ნარკოტიკული საშუალებების გამოყენება (№41): გადაამოწმეთ ინტოქსიკაციის, აბსტინენციის, ტოლერანტობისა და ვენური წვდომის რისკი."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q42",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "q43",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "სისხლის შედედების პრობლემა №43",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "№43 სისხლის შედედების პრობლემა: დააზუსტეთ სისხლდენისკენ მიდრეკილებაა თუ დადასტურებული თრომბოფილია."
+      ],
+      "tests": [
+        {
+          "name": "INR, aPTT, თრომბოციტები",
+          "reasons": [
+            "შედედების პრობლემა (№43)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A1/no",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "< 4 METs",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დაბალი ფუნქციური სტატუსი (<4 METs, A1): შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A1/no/dyspnea",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "<4 METs",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "დაბალი ფუნქციური სტატუსი (<4 METs, A1) გულმკერდის ტკივილის ან ქოშინის გამო: საჭიროა პრეოპერაციული კარდიოპულმონური შეფასება."
+      ],
+      "verify": [
+        "დაბალი ფუნქციური სტატუსი (<4 METs, A1) — მიზეზი: ქოშინი: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ქოშინი დატვირთვისას (A1)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A1/no/chest_pain",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "<4 METs",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "დაბალი ფუნქციური სტატუსი (<4 METs, A1) გულმკერდის ტკივილის ან ქოშინის გამო: საჭიროა პრეოპერაციული კარდიოპულმონური შეფასება."
+      ],
+      "verify": [
+        "დაბალი ფუნქციური სტატუსი (<4 METs, A1) — მიზეზი: გულმკერდის ტკივილი: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "გულმკერდის ტკივილი დატვირთვისას (A1)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A1/no/joint_leg",
+      "active": [
+        "rcri"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "სართულებს ვერ ადის ფეხის ან სახსრის ტკივილის გამო",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დაბალი ფუნქციური სტატუსი (<4 METs, A1) — მიზეზი: ფეხის ან სახსრის ტკივილი: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A1/no/other_limit",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "< 4 METs",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დაბალი ფუნქციური სტატუსი (<4 METs, A1) — მიზეზი: სხვა მიზეზი: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A1/unknown",
+      "active": [
+        "rcri"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი, A1): შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A1/unknown/dyspnea",
+      "active": [
+        "rcri"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი, A1) — მიზეზი: ქოშინი: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ქოშინი დატვირთვისას (A1)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A1/unknown/chest_pain",
+      "active": [
+        "rcri"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი, A1) — მიზეზი: გულმკერდის ტკივილი: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "გულმკერდის ტკივილი დატვირთვისას (A1)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A1/unknown/joint_leg",
+      "active": [
+        "rcri"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი, A1) — მიზეზი: ფეხის ან სახსრის ტკივილი: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A1/unknown/other_limit",
+      "active": [
+        "rcri"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი, A1) — მიზეზი: სხვა მიზეზი: შეაფასეთ კარდიოპულმონური რეზერვი და RCRI."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A2/yes",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "გულის მოწყობილობა / სტენტი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "გულის მოწყობილობა / სტენტი / სარქველი (A2): დააზუსტეთ ტიპი და კარდიოლოგის დასკვნა."
+      ],
+      "verify": [
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A2): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A2/yes/pacemaker",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "CIED (PM/ICD)"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "გულის ელექტრონული მოწყობილობა (CIED — PM/ICD, A2): გადაამოწმეთ ბოლო ინტეროგაცია, მაგნიტის რეჟმი და ბიპოლარული კოაგულაციის უსაფრთხოება."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "კარდიოსტიმულატორი (A2); თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A2/yes/icd",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "CIED (PM/ICD)"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "გულის ელექტრონული მოწყობილობა (CIED — PM/ICD, A2): გადაამოწმეთ ბოლო ინტეროგაცია, მაგნიტის რეჟმი და ბიპოლარული კოაგულაციის უსაფრთხოება."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "იშემიური დაავადება; თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        },
+        {
+          "name": "BNP ან NT-proBNP",
+          "reasons": [
+            "იშემიური დაავადება; თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A2/yes/stent",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "სტენტი / DAPT"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "კორონარული სტენტი (A2): დააზუსტეთ ჩადგმის თარიღი/ტიპი და DAPT შეწყვეტის თრომბოზის რისკი."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "იშემიური დაავადება; თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        },
+        {
+          "name": "BNP ან NT-proBNP",
+          "reasons": [
+            "იშემიური დაავადება; თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A2/yes/valve",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ხელოვნური სარქველი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ხელოვნური გულის სარქველი (A2): გადაამოწმეთ ანტიკოაგულაციური ბრიჯინგი და ენდოკარდიტის პროფილაქტიკა."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ხელოვნური სარქველი (A2); თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        },
+        {
+          "name": "BNP ან NT-proBNP",
+          "reasons": [
+            "ხელოვნური სარქველი (A2); თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A2/unknown",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A2: გაქვთ თუ არა გულის მოწყობილობა (კარდიოსტიმულატორი, დეფიბრილატორი), კორონარული სტენტი ან ხელოვნური სარქველი?"
+      ],
+      "tests": []
+    },
+    {
+      "input": "A3/yes",
+      "active": [
+        "vte"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "DVT / PE ანამნეზი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "DVT / PE ანამნეზი (A3): დააზუსტეთ ეპიზოდის თარიღი და მიმდინარე ანტიკოაგულაცია."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A3/unknown",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A3: გქონიათ თუ არა ღრმა ვენების თრომბოზი (DVT) ან ფილტვის არტერიის თრომბოემბოლია (PE)?"
+      ],
+      "tests": []
+    },
+    {
+      "input": "A4/yes",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A4): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A4/yes/stroke_tia",
+      "active": [
+        "miniCog",
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ინსულტი / TIA"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ინსულტი / TIA; თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        },
+        {
+          "name": "BNP ან NT-proBNP",
+          "reasons": [
+            "ინსულტი / TIA; თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A4/yes/stroke_recent",
+      "active": [
+        "miniCog",
+        "rcri"
+      ],
+      "asa": "IV",
+      "calendar": {
+        "level": "high",
+        "asa": "IV",
+        "reasons": [
+          "ინსულტი < 3 თვე"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ინსულტი / TIA ბოლო 3 თვეში (A4): გეგმიური ოპერაცია სტანდარტით სულ მცირე 90 დღით გადაიდება. დააზუსტეთ თარიღი."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ეკგ",
+          "reasons": [
+            "ინსულტი / TIA; თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        },
+        {
+          "name": "BNP ან NT-proBNP",
+          "reasons": [
+            "ინსულტი / TIA; თუ ოპერაცია საშუალო ან მაღალი რისკისაა"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A4/yes/epilepsy",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ეპილეფსია"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A4/yes/neuromuscular",
+      "active": [],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ნეიროკუნთოვანი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ნეიროკუნთოვანი დაავადება / მიასთენია (A4): გაითვალისწინეთ მიორელაქსანტებისადმი მაღალი მგრძნობელობა და NMT მონიტორინგი."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A4/unknown",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A4: გქონიათ თუ არა ინსულტი, გარდამავალი იშემიური შეტევა (TIA), ეპილეფსია ან კუნთების სისუსტის დაავადება (მაგ. მიასთენია)?"
+      ],
+      "tests": []
+    },
+    {
+      "input": "A5/yes",
+      "active": [
+        "stopBang"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "OSA / ძილის აპნოე",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A5): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A5/yes/snore",
+      "active": [
+        "obese",
+        "stopBang"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "OSA / ძილის აპნოე"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A5/yes/tired",
+      "active": [
+        "stopBang"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "OSA / ძილის აპნოე"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A5/yes/observed_apnea",
+      "active": [
+        "stopBang"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "OSA / ძილის აპნოე"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A5/yes/cpap",
+      "active": [
+        "stopBang"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "OSA (CPAP)",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "დადასტურებული OSA / CPAP (A5): გააფრთხილეთ პაციენტი CPAP აპარატის მოტანაზე და დაგეგმეთ პოსტოპ. SpO2/EtCO2 მონიტორინგი."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A5/unknown",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A5: გაწუხებთ თუ არა ძილში სუნთქვის პრობლემები (ხმამაღალი ხვრინვა, დღის ძილიანობა, სუნთქვის შეჩერება ძილში ან CPAP აპარატი)?"
+      ],
+      "tests": []
+    },
+    {
+      "input": "A6/yes",
+      "active": [
+        "obese"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "კისრის/პირის შეზღ."
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "კისრის ან პირის გაღების შეზღუდვა (A6): რთული სასუნთქი გზების ნიშანი — გადაამოწმეთ სასუნთქი გზების გეგმა."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A7/yes",
+      "active": [
+        "ariscat"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A7): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A7/yes/copd",
+      "active": [
+        "ariscat",
+        "vte"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ფქოდ / COPD"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A7/yes/inhaler",
+      "active": [
+        "ariscat"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A7/yes/home_o2",
+      "active": [
+        "ariscat"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "O2 სახლში"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ჟანგბადოთერაპია სახლში (A7): გადაამოწმეთ საბაზისო SpO2, რესპირატორული სტატუსი და პოსტოპერაციული მონიტორინგი."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A8/yes",
+      "active": [
+        "ariscat"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "რესპ. ინფექცია"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "რესპირატორული ინფექცია ბოლო 4 კვირაში (A8): დააზუსტეთ მიმდინარე სიმპტომები, ცხელება და ARISCAT რისკი."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A9/yes",
+      "active": [],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ღვიძლის ქრონიკული დაავადება / ციროზი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "ღვიძლის ქრონიკული დაავადება / ციროზი (A9): გადაამოწმეთ INR, თრომბოციტები და მედიკამენტების მეტაბოლიზმი."
+      ],
+      "tests": [
+        {
+          "name": "INR, aPTT, თრომბოციტები",
+          "reasons": [
+            "ღვიძლის დაავადება (A9)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A10/yes",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "დიალიზი / AV ფისტულა"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ჰემოდიალიზი / AV ფისტულა (A10): დააზუსტეთ ფისტულის მხარე (მანჟეტის/IV აკრძალვა), ბოლო დიალიზის დრო და პრეოპერაციული K+ / მოცულობის სტატუსი."
+      ],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ჰემოგლობინი",
+          "reasons": [
+            "ჰემოდიალიზი (A10)"
+          ]
+        },
+        {
+          "name": "კრეატინინი",
+          "reasons": [
+            "ჰემოდიალიზი (A10)"
+          ]
+        },
+        {
+          "name": "ელექტროლიტები",
+          "reasons": [
+            "ჰემოდიალიზი (A10)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A11/yes",
+      "active": [
+        "vte"
+      ],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A11): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A11/yes/active_cancer",
+      "active": [
+        "vte"
+      ],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "აქტიური ონკოლოგია"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ჰემოგლობინი",
+          "reasons": [
+            "აქტიური ონკოლოგია (A11)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A11/yes/past_cancer",
+      "active": [
+        "vte"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A11/yes/mastectomy",
+      "active": [
+        "vte"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "მასტექტომია"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "მასტექტომია / ლიმფოდისექცია (A11): დააზუსტეთ მხარე მანჟეტისა და IV წვდომის შეზღუდვისთვის."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A12/yes",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "ალერგია: ლატექსი/იოდი/კონტრასტი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ლატექსი/იოდი/კონტრასტი (A12): გადაამოწმეთ პროტოკოლი (დასაზუსტებელია)."
+      ],
+      "verify": [
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A12): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A12/yes/latex",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "ალერგია: ლატექსი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ლატექსი/იოდი/კონტრასტი (A12): გადაამოწმეთ პროტოკოლი (ლატექსი)."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A12/yes/iodine",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "ალერგია: იოდი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ლატექსი/იოდი/კონტრასტი (A12): გადაამოწმეთ პროტოკოლი (იოდი)."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A12/yes/contrast",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "ალერგია: საკონტრასტო ნივთიერება"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ლატექსი/იოდი/კონტრასტი (A12): გადაამოწმეთ პროტოკოლი (საკონტრასტო ნივთიერება)."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A12/unknown",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A12: გაქვთ თუ არა ალერგია ლატექსზე, იოდზე ან საკონტრასტო ნივთიერებაზე?"
+      ],
+      "tests": []
+    },
+    {
+      "input": "A13/yes",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "ანტიკოაგულანტი",
+          "2 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ანტიკოაგულანტი/ანტიაგრეგანტი (A13): გადაამოწმეთ ბოლო დოზის ფანჯარა (ბოლო მიღება უცნობია) და ნეიროაქსიალური ბლოკის უსაფრთხოება."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები.",
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A13): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A13/yes/aspirin",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "ანტიკოაგულანტი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ანტიკოაგულანტი/ანტიაგრეგანტი (A13: ასპირინი / კარდიომაგნილი): გადაამოწმეთ ბოლო დოზის ფანჯარა (ბოლო მიღება უცნობია) და ნეიროაქსიალური ბლოკის უსაფრთხოება."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A13/yes/clopidogrel",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "ანტიკოაგულანტი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ანტიკოაგულანტი/ანტიაგრეგანტი (A13: პლავიქსი / ბრილინტა): გადაამოწმეთ ბოლო დოზის ფანჯარა (ბოლო მიღება უცნობია) და ნეიროაქსიალური ბლოკის უსაფრთხოება."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A13/yes/doac",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "ანტიკოაგულანტი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ანტიკოაგულანტი/ანტიაგრეგანტი (A13: ქსარელტო / ელიქვისი / პრადაქსა): გადაამოწმეთ ბოლო დოზის ფანჯარა (ბოლო მიღება უცნობია) და ნეიროაქსიალური ბლოკის უსაფრთხოება."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": [
+        {
+          "name": "კრეატინინი",
+          "reasons": [
+            "ქსარელტო / ელიქვისი / პრადაქსა (A13)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A13/yes/warfarin",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "ანტიკოაგულანტი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ანტიკოაგულანტი/ანტიაგრეგანტი (A13: ვარფარინი): გადაამოწმეთ ბოლო დოზის ფანჯარა (ბოლო მიღება უცნობია) და ნეიროაქსიალური ბლოკის უსაფრთხოება."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": [
+        {
+          "name": "INR, aPTT, თრომბოციტები",
+          "reasons": [
+            "ვარფარინი (A13)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A13/yes/lmwh",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "ანტიკოაგულანტი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ანტიკოაგულანტი/ანტიაგრეგანტი (A13: კლექსანი / ფრაქსიპარინი): გადაამოწმეთ ბოლო დოზის ფანჯარა (ბოლო მიღება უცნობია) და ნეიროაქსიალური ბლოკის უსაფრთხოება."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A13/unknown",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A13: იღებთ თუ არა სისხლის გამათხელებელ პრეპარატებს (ასპირინი, კარდიომაგნილი, პლავიქსი, ქსარელტო, ელიქვისი, ვარფარინი)?"
+      ],
+      "tests": []
+    },
+    {
+      "input": "A14/yes",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "2 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები.",
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A14): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A14/yes/insulin",
+      "active": [
+        "rcri"
+      ],
+      "asa": "III",
+      "calendar": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ინსულინი",
+          "2 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "ინსულინოთერაპია (A14): გადაამოწმეთ ბოლო მიღება (ბოლო მიღება უცნობია) და პერიოპერაციული გლიკემიის გეგმა."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A14-ში მონიშნულია ინსულინი.",
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": [
+        {
+          "name": "გლუკოზა, HbA1c",
+          "reasons": [
+            "ინსულინი (A14)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A14/yes/glp1",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "GLP-1",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "GLP-1 აგონისტი (A14 — მათ შორის პერორალური ფორმა): გადაამოწმეთ ბოლო მიღების თარიღი (ბოლო მიღება უცნობია) და ასპირაციის რისკის შეფასება."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A14/yes/sglt2",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "high",
+        "asa": "II",
+        "reasons": [
+          "SGLT-2",
+          "2 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "SGLT-2 ინჰიბიტორი (A14): გადაამოწმეთ ბოლო მიღების თარიღი (ბოლო მიღება უცნობია) და კეტოაციდოზის რისკი."
+      ],
+      "verify": [
+        "დასაზუსტებელია SGLT-2 ჩვენება (№26 დიაბეტი = „არა“): მიღებულია გულის უკმარისობის/CKD-სთვის თუ დიაბეტისთვის?",
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A14/yes/steroids",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "სტეროიდი A14",
+          "2 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები.",
+        "ქრონიკული სტეროიდები ბოლო 3 თვეში (A14): გადაამოწმეთ დოზა/ხანგრძლივობა და ადრენალური სტრეს-დოზის საჭიროება."
+      ],
+      "tests": [
+        {
+          "name": "გლუკოზა",
+          "reasons": [
+            "სტეროიდები (A14)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A14/yes/other_pills",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "დიაბეტის პრეპარატი",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A14 — სხვა აბები / სახელი არ ახსოვს): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (ბოლო მიღება უცნობია)."
+      ],
+      "verify": [
+        "წინააღმდეგობა: №34 მედიკამენტები = „არა“, მაგრამ A13/A14-ში მონიშნულია მაღალი რისკის პრეპარატები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A14/unknown",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A14: იღებთ თუ არა ინსულინს, დიაბეტის ან წონის კლების პრეპარატებს (ოზემპიკი, მოუნჯარო, ვეგოვი, რიბელსუსი, ფორქსიგა, ჯარდიანსი) ან სტეროიდებს?"
+      ],
+      "tests": []
+    },
+    {
+      "input": "A15/yes",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A15): დააზუსტეთ დეტალები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A15/yes/ponv",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A15/yes/motion_sickness",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A15/yes/difficult_intubation",
+      "active": [
+        "obese"
+      ],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "რთული ინტუბაცია"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "წინა ანესთეზიის კრიტიკული გართულება (A15 — რთული ინტუბაცია): დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A15/yes/prolonged_wake",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "გახანგრძლივებული გამოღვიძება ანესთეზიის შემდეგ, პირადი ან ოჯახში (A15): დააზუსტეთ შესაძლო მიზეზები."
+      ],
+      "tests": []
+    },
+    {
+      "input": "A15/yes/mh_history",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "MH"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "წინა ანესთეზიის კრიტიკული გართულება (A15 — ავთვისებიანი ჰიპერთერმია (MH)): დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A15/unknown",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A15: გქონიათ თუ არა თქვენ ან თქვენს სისხლით ნათესავს ანესთეზიის გართულება? ასევე, გქონიათ თუ არა ძლიერი გულისრევა ან ღებინება ოპერაციის შემდეგ ან მგზავრობისას?"
+      ],
+      "tests": []
+    },
+    {
+      "input": "A16/yes",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "სისხლზე უარი"
+        ],
+        "completion": 100
+      },
+      "immediate": [
+        "სისხლის გადასხმაზე უარი (A16): გადაამოწმეთ წერილობითი ინფორმირებული უარი და PBM გეგმა."
+      ],
+      "verify": [],
+      "tests": []
+    },
+    {
+      "input": "A17/yes",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ანემია A17",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (A17): დააზუსტეთ დეტალები."
+      ],
+      "tests": [
+        {
+          "name": "ჰემოგლობინი",
+          "reasons": [
+            "ანემია ან სისხლის გადასხმა (A17)"
+          ]
+        },
+        {
+          "name": "სისხლის ჯგუფი და ანტისხეულები",
+          "reasons": [
+            "ანემია ან სისხლის გადასხმა (A17)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A17/yes/anemia",
+      "active": [],
+      "asa": "II",
+      "calendar": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ანემია A17"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "ჰემოგლობინი",
+          "reasons": [
+            "ანემია (A17)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A17/yes/transfusion",
+      "active": [],
+      "asa": "I",
+      "calendar": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [],
+      "tests": [
+        {
+          "name": "სისხლის ჯგუფი და ანტისხეულები",
+          "reasons": [
+            "წინა გადასხმა (A17)"
+          ]
+        }
+      ]
+    },
+    {
+      "input": "A17/unknown",
+      "active": [],
+      "asa": null,
+      "calendar": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "immediate": [],
+      "verify": [
+        "პაციენტმა მონიშნა „არ ვიცი“ — A17: გქონიათ თუ არა ანემია (სისხლნაკლებობა) ან გადაუსხამთ თუ არა თქვენთვის სისხლი?"
+      ],
+      "tests": []
+    }
+  ],
+  "observations": {
+    "close_ariscat": {
+      "before": {
+        "triage": {
+          "level": "moderate",
+          "asa": "I",
+          "reasons": [
+            "ARISCAT 58"
+          ],
+          "completion": 100
+        },
+        "emr": true,
+        "annex": true,
+        "scoreRow": true
+      },
+      "after": {
+        "triage": {
+          "level": "low",
+          "asa": "I",
+          "reasons": [],
+          "completion": 100
+        },
+        "emr": false,
+        "annex": false,
+        "scoreRow": false
+      }
+    },
+    "close_miniCog": {
+      "before": {
+        "triage": {
+          "level": "moderate",
+          "asa": "I",
+          "reasons": [
+            "Mini-Cog 0/5"
+          ],
+          "completion": 100
+        },
+        "emr": true,
+        "annex": true,
+        "scoreRow": true
+      },
+      "after": {
+        "triage": {
+          "level": "low",
+          "asa": "I",
+          "reasons": [],
+          "completion": 100
+        },
+        "emr": false,
+        "annex": false,
+        "scoreRow": false
+      }
+    },
+    "close_vte": {
+      "before": {
+        "triage": {
+          "level": "moderate",
+          "asa": "I",
+          "reasons": [
+            "Caprini 5"
+          ],
+          "completion": 100
+        },
+        "emr": true,
+        "annex": true,
+        "scoreRow": true
+      },
+      "after": {
+        "triage": {
+          "level": "low",
+          "asa": "I",
+          "reasons": [],
+          "completion": 100
+        },
+        "emr": false,
+        "annex": false,
+        "scoreRow": false
+      }
+    },
+    "close_rcri": {
+      "before": {
+        "triage": {
+          "level": "high",
+          "asa": "III",
+          "reasons": [
+            "გულის უკმარისობა",
+            "RCRI 2/6"
+          ],
+          "completion": 100
+        },
+        "emr": true,
+        "annex": true,
+        "scoreRow": true
+      },
+      "after": {
+        "triage": {
+          "level": "high",
+          "asa": "III",
+          "reasons": [
+            "გულის უკმარისობა"
+          ],
+          "completion": 100
+        },
+        "emr": false,
+        "annex": false,
+        "scoreRow": false
+      }
+    },
+    "close_dasi": {
+      "before": {
+        "triage": {
+          "level": "moderate",
+          "asa": "II",
+          "reasons": [
+            "DASI 0"
+          ],
+          "completion": 100
+        },
+        "emr": true,
+        "annex": true,
+        "scoreRow": true
+      },
+      "after": {
+        "triage": {
+          "level": "low",
+          "asa": "I",
+          "reasons": [],
+          "completion": 100
+        },
+        "emr": false,
+        "annex": true,
+        "scoreRow": false
+      }
+    },
+    "close_cfs": {
+      "before": {
+        "triage": {
+          "level": "high",
+          "asa": "III",
+          "reasons": [
+            "CFS 6/9"
+          ],
+          "completion": 100
+        },
+        "emr": true,
+        "annex": true,
+        "scoreRow": true
+      },
+      "after": {
+        "triage": {
+          "level": "high",
+          "asa": "III",
+          "reasons": [
+            "CFS 6"
+          ],
+          "completion": 100
+        },
+        "emr": false,
+        "annex": false,
+        "scoreRow": false
+      }
+    },
+    "close_obese": {
+      "before": {
+        "triage": {
+          "level": "moderate",
+          "asa": "I",
+          "reasons": [
+            "OBESE 2/5"
+          ],
+          "completion": 100
+        },
+        "emr": true,
+        "annex": true,
+        "scoreRow": true
+      },
+      "after": {
+        "triage": {
+          "level": "low",
+          "asa": "I",
+          "reasons": [],
+          "completion": 100
+        },
+        "emr": false,
+        "annex": false,
+        "scoreRow": false
+      }
+    },
+    "close_stopBang": {
+      "before": {
+        "triage": {
+          "level": "low",
+          "asa": "I",
+          "reasons": [],
+          "completion": 100
+        },
+        "emr": true,
+        "annex": true,
+        "scoreRow": true
+      },
+      "after": {
+        "triage": {
+          "level": "low",
+          "asa": "I",
+          "reasons": [],
+          "completion": 100
+        },
+        "emr": false,
+        "annex": false,
+        "scoreRow": false
+      }
+    },
+    "icd": [
+      [
+        "complete",
+        2,
+        "high",
+        "2 / 6 — საშუალო-მაღალი (~6.6%)"
+      ],
+      [
+        "complete",
+        1,
+        "moderate",
+        "1 / 6 — დაბალი-საშუალო (~0.9%)"
+      ]
+    ],
+    "stent": [
+      [
+        "complete",
+        2,
+        "high",
+        "2 / 6 — საშუალო-მაღალი (~6.6%)"
+      ],
+      [
+        "complete",
+        1,
+        "moderate",
+        "1 / 6 — დაბალი-საშუალო (~0.9%)"
+      ]
+    ],
+    "pacemaker": [
+      [
+        "incomplete",
+        null,
+        null,
+        "არასრულია (1 დადასტურებული ფაქტორი)"
+      ],
+      [
+        "complete",
+        1,
+        "moderate",
+        "1 / 6 — დაბალი-საშუალო (~0.9%)"
+      ]
+    ],
+    "valve": [
+      [
+        "incomplete",
+        null,
+        null,
+        "არასრულია (1 დადასტურებული ფაქტორი)"
+      ],
+      [
+        "complete",
+        1,
+        "moderate",
+        "1 / 6 — დაბალი-საშუალო (~0.9%)"
+      ]
+    ],
+    "height_110": {
+      "anthropometry": {
+        "model": "IBW / LBW / VT",
+        "version": "Devine + Janmahasatian",
+        "status": "complete",
+        "score": 16.5,
+        "bmi": 16.5,
+        "bmiExact": 16.528926,
+        "underweight": false,
+        "ibw": 45.5,
+        "lbw": 14.5,
+        "adjbw": null,
+        "vtRange": "273–364 მლ",
+        "ibwNote": "სიმაღლე < 152 სმ — Devine IBW ქვედა ზღვარია, გადაამოწმეთ VT კლინიკურად",
+        "missingFields": []
+      },
+      "apfel": [
+        "complete",
+        3,
+        "high",
+        "3 / 4 — PONV რისკი ~61%"
+      ],
+      "triage": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      }
+    },
+    "height_140": {
+      "anthropometry": {
+        "model": "IBW / LBW / VT",
+        "version": "Devine + Janmahasatian",
+        "status": "complete",
+        "score": 23,
+        "bmi": 23,
+        "bmiExact": 22.959184,
+        "underweight": false,
+        "ibw": 45.5,
+        "lbw": 29,
+        "adjbw": null,
+        "vtRange": "273–364 მლ",
+        "ibwNote": "სიმაღლე < 152 სმ — Devine IBW ქვედა ზღვარია, გადაამოწმეთ VT კლინიკურად",
+        "missingFields": []
+      },
+      "apfel": [
+        "complete",
+        3,
+        "high",
+        "3 / 4 — PONV რისკი ~61%"
+      ],
+      "triage": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      }
+    },
+    "underweight": {
+      "model": "IBW / LBW / VT",
+      "version": "Devine + Janmahasatian",
+      "status": "complete",
+      "score": 10,
+      "bmi": 10,
+      "bmiExact": 10,
+      "underweight": true,
+      "ibw": 93.1,
+      "lbw": 41.9,
+      "adjbw": null,
+      "vtRange": "559–745 მლ",
+      "ibwNote": "BMI < 16 (მძიმე წონის დეფიციტი/კახექსია) — გადაამოწმეთ მედიკამენტების დოზირება, ელექტროლიტები და VT კლინიკურად",
+      "missingFields": []
+    },
+    "cpap": [
+      "complete",
+      1,
+      "moderate",
+      "1 / 8 — OSA უკვე დადგენილია (CPAP)"
+    ],
+    "neckMissing": [
+      "auto",
+      4,
+      "high",
+      "4 / 7 (ავტო — კისრის გარეშე) — მაღალი OSA რისკი (≥2 STOP + სქესი / BMI / კისერი)"
+    ],
+    "neckUnknown": [
+      "auto",
+      3,
+      "moderate",
+      "3 / 7 (ავტო — კისრის გარეშე) — საშუალო OSA რისკი"
+    ],
+    "neckLow": [
+      "auto",
+      2,
+      "low",
+      "2 / 7 (ავტო — კისრის გარეშე) — დაბალი OSA რისკი"
+    ],
+    "neckYes": [
+      "complete",
+      3,
+      "moderate",
+      "3 / 8 — საშუალო OSA რისკი"
+    ],
+    "snoreOnly": {
+      "active": [],
+      "asa": "II"
+    },
+    "caprini": {
+      "score": [
+        "complete",
+        3,
+        "moderate",
+        "3 ქულა — საშუალო VTE რისკი (3–4)"
+      ],
+      "fields": [
+        "ასაკი 41–60 (+1)",
+        "დიდი ოპერაცია >45 წთ (+2)"
+      ]
+    },
+    "deniedStroke": {
+      "triggers": [
+        "dasi",
+        "rcri"
+      ],
+      "triage": {
+        "level": "high",
+        "asa": null,
+        "reasons": [
+          "ინსულტი < 3 თვე",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "rcri": [],
+      "alert": [
+        "ინსულტი / TIA ბოლო 3 თვეში (A4): გეგმიური ოპერაცია სტანდარტით სულ მცირე 90 დღით გადაიდება. დააზუსტეთ თარიღი."
+      ]
+    },
+    "confirmedStroke": {
+      "active": [
+        "miniCog",
+        "rcri"
+      ],
+      "dasi": false
+    },
+    "pregnantOverride": {
+      "asa": "II",
+      "tests": [
+        "ორსულობის ტესტი"
+      ]
+    },
+    "exertion": {
+      "active": [
+        "rcri"
+      ],
+      "triage": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "<4 METs",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      }
+    },
+    "exertionUnknown": {
+      "active": [
+        "rcri"
+      ],
+      "triage": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      }
+    },
+    "minor_10": {
+      "rcri": [
+        "complete",
+        2,
+        "high",
+        "2 / 6 — საშუალო-მაღალი (~6.6%)"
+      ],
+      "dasi": 0,
+      "tests": [
+        {
+          "name": "BNP ან ტროპონინი",
+          "reasons": [
+            "RCRI 2 და DASI 0"
+          ]
+        }
+      ]
+    },
+    "minor_60": {
+      "rcri": [
+        "complete",
+        2,
+        "high",
+        "2 / 6 — საშუალო-მაღალი (~6.6%)"
+      ],
+      "dasi": 0,
+      "tests": [
+        {
+          "name": "BNP ან ტროპონინი",
+          "reasons": [
+            "RCRI 2 და DASI 0"
+          ]
+        }
+      ]
+    },
+    "hormone": {
+      "active": [
+        "vte"
+      ],
+      "found": [
+        "ჰორმონული პრეპარატი: Yasmin (+1)"
+      ]
+    },
+    "partialNutrition": {
+      "snaq": {
+        "status": "incomplete",
+        "score": null,
+        "provisional": 3,
+        "ageNote": "",
+        "label": "არასრულია (3/4)"
+      },
+      "active": [
+        "vte"
+      ],
+      "triage": {
+        "level": "moderate",
+        "asa": "I",
+        "reasons": [
+          "არასრული 99%"
+        ],
+        "completion": 99
+      }
+    },
+    "unknownDiabetes": {
+      "asa": [
+        "incomplete",
+        null,
+        null,
+        "კლასი დასაზუსტებელია: A14"
+      ],
+      "triage": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      }
+    },
+    "partialARISCAT": {
+      "result": {
+        "model": "ARISCAT",
+        "version": "Canet 2010",
+        "status": "incomplete",
+        "score": null,
+        "level": null,
+        "rec": "",
+        "provisionalCount": 47,
+        "usedFactors": [
+          "SpO2 ≤90% (+24)",
+          "ხანგრძლივობა >3 სთ (+23)"
+        ],
+        "missingFields": [
+          "პრეოპ. Hb ≤ 10 გ/დლ (ექიმი)",
+          "ქირურგიული განაკვეთის ზონა (ექიმი)",
+          "გეგმიური vs გადაუდებელი (ექიმი)"
+        ],
+        "label": "არასრულია (მიმდინარე 47 ქულა)"
+      },
+      "triage": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ბრონქული ასთმა"
+        ],
+        "completion": 100
+      }
+    },
+    "cold": [
+      "complete",
+      28,
+      "moderate",
+      "28 ქულა — საშუალო PPC რისკი (~13%)"
+    ],
+    "apfelAuto": [
+      "auto",
+      3,
+      "high",
+      "3 / 4 (ავტო: ~61%; ოპიოიდით: 4/4 ~79%)"
+    ],
+    "varicose": {
+      "trigger": [
+        "№25 ვარიკოზული ვენები (+1)"
+      ],
+      "used": [
+        "მცირე ოპერაცია (+1)"
+      ]
+    },
+    "recentStrokeVTE": [
+      "complete",
+      2,
+      "low",
+      "2 ქულა — დაბალი VTE რისკი (0–2 — შემოკლებული სკრინი; ყველა Caprini ფაქტორი არ არის შეფასებული)"
+    ],
+    "partialIsolated": {
+      "r": {
+        "model": "ARISCAT",
+        "version": "Canet 2010",
+        "status": "incomplete",
+        "score": null,
+        "level": null,
+        "rec": "",
+        "provisionalCount": 47,
+        "usedFactors": [
+          "SpO2 ≤90% (+24)",
+          "ხანგრძლივობა >3 სთ (+23)"
+        ],
+        "missingFields": [
+          "პრეოპ. Hb ≤ 10 გ/დლ (ექიმი)",
+          "ქირურგიული განაკვეთის ზონა (ექიმი)",
+          "გეგმიური vs გადაუდებელი (ექიმი)"
+        ],
+        "label": "არასრულია (მიმდინარე 47 ქულა)"
+      },
+      "triage": {
+        "level": "low",
+        "asa": "I",
+        "reasons": [],
+        "completion": 100
+      }
+    },
+    "vtePartial": {
+      "score": 5,
+      "triage": {
+        "level": "moderate",
+        "asa": null,
+        "reasons": [
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      }
+    },
+    "sharedSnore": [
+      "rcri",
+      "stopBang"
+    ],
+    "medConflict": {
+      "rcri": [
+        "complete",
+        0,
+        "low",
+        "0 / 6 — დაბალი (~0.4%)"
+      ],
+      "immediate": [
+        "№34-ში ამოიცნო ინსულინი (A14): Lantus (წინააღმდეგობა: A14 = „არა“) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა."
+      ],
+      "verify": []
+    },
+    "cvaOverride": {
+      "active": [
+        "dasi",
+        "rcri"
+      ],
+      "rcri": []
+    },
+    "q1": {
+      "before": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ტკივილი გულის არეში №1",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "after": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ორთოპნოე / PND"
+        ],
+        "completion": 100
+      }
+    },
+    "q2": {
+      "before": {
+        "level": "moderate",
+        "asa": "II",
+        "reasons": [
+          "ქოშინი №2",
+          "1 დასაზუსტებელი"
+        ],
+        "completion": 100
+      },
+      "after": {
+        "level": "high",
+        "asa": "III",
+        "reasons": [
+          "ორთოპნოე / PND"
+        ],
+        "completion": 100
+      }
+    },
+    "pregnancyOpen": {
+      "tests": [
+        "ორსულობის ტესტი"
+      ],
+      "asa": "II",
+      "alerts": []
+    },
+    "ASAoverride": {
+      "asa": [
+        "complete",
+        "I",
+        "low",
+        "ASA I (დადასტურებული)"
+      ],
+      "triage": {
+        "level": "high",
+        "asa": "I",
+        "reasons": [
+          "დიალიზი / AV ფისტულა"
+        ],
+        "completion": 100
+      }
+    },
+    "onlyNightChestPain": {
+      "level": "high",
+      "asa": "III",
+      "reasons": [
+        "ორთოპნოე / PND"
+      ],
+      "completion": 100
+    },
+    "stopThreshold": {
+      "unknown": [
+        "auto",
+        2,
+        "low",
+        "2 / 7 (ავტო — კისრის გარეშე) — დაბალი OSA რისკი"
+      ],
+      "yes": [
+        "complete",
+        3,
+        "high",
+        "3 / 8 — მაღალი OSA რისკი (≥2 STOP + სქესი / BMI / კისერი)"
+      ]
+    },
+    "autoOpioids": [
+      "auto",
+      2,
+      "moderate",
+      "2 / 4 (ავტო: ~39%; ოპიოიდით: 3/4 ~61%)"
+    ],
+    "vteUnknown": [
+      "complete",
+      2,
+      "low",
+      "2 ქულა — დაბალი VTE რისკი (0–2 — შემოკლებული სკრინი; ყველა Caprini ფაქტორი არ არის შეფასებული)"
+    ],
+    "unmappedDrug": [
+      "complete",
+      1,
+      "low",
+      "1 ქულა — დაბალი VTE რისკი (0–2 — შემოკლებული სკრინი; ყველა Caprini ფაქტორი არ არის შეფასებული)"
+    ],
+    "ageMissing": [
+      "auto",
+      "I",
+      "low",
+      "ASA I (ავტო)"
+    ],
+    "unidentifiedPills": {
+      "asa": [
+        "auto",
+        "I",
+        "low",
+        "ASA I (ავტო)"
+      ],
+      "rcri": [
+        "დადასტურებული იშემიური დაავადება (IHD)",
+        "დადასტურებული გულის უკმარისობა (HF)",
+        "ინსულინის სტატუსი",
+        "კრეატინინი > 2.0 მგ/დლ",
+        "მაღალი რისკის ოპერაცია"
+      ]
+    },
+    "deniedPregnancy": {
+      "asa": [
+        "auto",
+        "I",
+        "low",
+        "ASA I (ავტო)"
+      ],
+      "alerts": [
+        "ორსულობა (გინეკოლოგია): დააზუსტეთ გესტაციის ვადა, მეან-გინეკოლოგის შეფასება და ანესთეზიის უსაფრთხოება."
+      ],
+      "tests": []
+    },
+    "import": {
+      "accepted": {
+        "ok": true,
+        "version": 3,
+        "reason": ""
+      },
+      "asa": [
+        "complete",
+        "XYZ",
+        "low",
+        "ASA XYZ (დადასტურებული)"
+      ],
+      "ariscat": [
+        "complete",
+        0,
+        "low",
+        "0 ქულა — დაბალი PPC რისკი (~1.6%)"
+      ],
+      "vte": [
+        "complete",
+        0,
+        "low",
+        "0 ქულა — დაბალი VTE რისკი (0–2 — შემოკლებული სკრინი; ყველა Caprini ფაქტორი არ არის შეფასებული)"
+      ],
+      "cfs": [
+        "complete",
+        12,
+        "critical",
+        "CFS 12 / 9 — ფრაილტი (≥5) — დელირიუმისა და გართულებების მაღალი რისკი"
+      ],
+      "rcri": [
+        "complete",
+        0,
+        "low",
+        "0 / 6 — დაბალი (~0.4%)"
+      ],
+      "anthro": "complete",
+      "snaq": {
+        "status": "complete",
+        "score": 0,
+        "ageNote": "",
+        "label": "0 ქულა — დაბალი რისკი (0–1)"
+      },
+      "apfel": [
+        "complete",
+        1,
+        "low",
+        "1 / 4 — PONV რისკი ~21%"
+      ]
+    }
+  },
+  "total": 11016,
+  "failed": 0
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 192-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.72
+ * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.75
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -21,7 +21,7 @@ const makeEl = (id) => ({
   style: {}, classList: { add(){}, remove(){}, toggle(){} },
   getAttribute(){ return ''; }, setAttribute(){},
   getBoundingClientRect(){ return { width: 320, height: 144, left: 0, top: 0 }; },
-  getContext(){ return { scale(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){}, clearRect(){}, drawImage(){} }; },
+  getContext(){ return { scale(){}, setTransform(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){}, clearRect(){}, drawImage(){} }; },
   toDataURL(){ return 'data:image/png;base64,AAA'; },
   focus(){}, select(){}, scrollIntoView(){}, remove(){}
 });
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.72') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.75') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -573,7 +573,7 @@ addCase(82, 'S11 nocturnal dyspnea (q2_c) & nocturnal angina (q1_c) trigger Grou
   s.officialAnswers.q2 = 'yes'; s.officialAnswers.q2_b = 'no'; s.officialAnswers.q2_c = 'yes';
   return s;
 }, (s, t, r, sum, issues) => {
-  if (!sum.immediate.some(x => x.includes('PND'))) issues.push('Nocturnal dyspnea/angina missing from Group 1');
+  if (!sum.immediate.some(x => x.startsWith('ღამის ტკივილი გულის არეში (№1გ), ღამის ქოშინი (№2გ)'))) issues.push('Nocturnal dyspnea/angina missing from Group 1');
 });
 
 addCase(83, 'S12 headache with vomiting (q6_b) triggers Group 1', () => {
@@ -828,7 +828,7 @@ addCase(102, 'v0.35 completed scales emit level + non-prescriptive rec; incomple
   });
 });
 
-addCase(103, 'v0.35/v0.39 clinician dashboard renders metrics strip, vent strip, risk grid & icon alerts', () => {
+addCase(103, 'v0.35/v0.39 clinician dashboard renders metrics strip, weights strip, risk grid & icon alerts', () => {
   const s = baseHealthy(66, 'female', 82, 162, 'P103');
   s.officialAnswers.q31 = 'yes'; s.texts.q31 = 'პენიცილინი';
   s.modernAnswers.m3_vte = 'unknown';
@@ -836,7 +836,7 @@ addCase(103, 'v0.35/v0.39 clinician dashboard renders metrics strip, vent strip,
 }, (s, t, r, sum, issues) => {
   const dHtml = api.renderClinicianDashboard();
   if (!dHtml.includes('id="clinCoreMetrics"') || !dHtml.includes('ფუნქციური METs')) issues.push('Core metrics strip missing');
-  if (!dHtml.includes('id="clinVentStrip"') || !dHtml.includes('class="strip grid') || !dHtml.includes('data-lucide="wind"')) issues.push('Ventilation strip missing');
+  if (!dHtml.includes('id="clinWeightStrip"') || !dHtml.includes('class="strip grid')) issues.push('Dosing weights strip missing');
   if (!dHtml.includes('id="clinRiskGrid"')) issues.push('3-column risk summary grid missing');
   if (!dHtml.includes('data-lucide="alert-octagon"') || !dHtml.includes('data-lucide="alert-triangle"')) issues.push('Icon-badged Group 1/2 alert cards missing');
 });
@@ -860,7 +860,7 @@ addCase(104, 'v0.35 patient Step 0, Step 5 & Step 6 visual upgrades stay calm & 
   if ((s6.match(/class="food-card"/g) || []).length !== 4 || (s6.match(/class="when">≥ /g) || []).length !== 3) issues.push('Step 8 needs 4 fasting rows, 3 of them with "≥"');
 });
 
-addCase(105, 'v0.35 full Annex print renders 3-column summary table with IBW/VT & recommendations', () => {
+addCase(105, 'v0.35 full Annex print renders 3-column summary table with IBW & recommendations', () => {
   const s = baseHealthy(50, 'female', 64, 165, 'P105');
   s.clinician.asaConfirmed = 'II';
   s.clinician.postopOpioids = true;
@@ -871,8 +871,8 @@ addCase(105, 'v0.35 full Annex print renders 3-column summary table with IBW/VT 
   if (!pHtml.includes('შკალა / პარამეტრი') || !pHtml.includes('ფაქტორები და კლინიკური მითითება')) {
     issues.push('Annex 3-column header missing');
   }
-  if (!pHtml.includes('IBW / LBW / AdjBW / VT') || !pHtml.includes('მითითება:')) {
-    issues.push('Annex 3-column IBW/VT row or recommendations missing');
+  if (!pHtml.includes('IBW / LBW / AdjBW</strong>') || !pHtml.includes('მითითება:')) {
+    issues.push('Annex 3-column IBW row or recommendations missing');
   }
 });
 
@@ -981,7 +981,7 @@ addCase(111, 'F4a: Caprini stays incomplete when patient items are unanswered (m
   if (!fMf.includes('№34') || mf.includes('№34')) issues.push(`Hormones are asked about in women only: ${mf} / ${fMf}`);
 });
 
-addCase(112, 'F4b: Clinician overrides complete Caprini & low-risk label notes abbreviated screen', () => {
+addCase(112, 'F4b: Clinician overrides complete Caprini', () => {
   const s = api.defaultState();
   s.patient.age = '45'; s.patient.sex = 'female'; s.patient.weight = '60'; s.patient.height = '165';
   s.clinician.vteSurgeryBand = 'minor';
@@ -995,9 +995,6 @@ addCase(112, 'F4b: Clinician overrides complete Caprini & low-risk label notes a
 }, (s, t, r, sum, issues) => {
   if (r.vte.status !== 'complete' || r.vte.score !== 2) {
     issues.push(`Expected complete Caprini=2 after overrides, got ${r.vte.status}/${r.vte.score}`);
-  }
-  if (!r.vte.label.includes('ყველა Caprini ფაქტორი არ არის შეფასებული')) {
-    issues.push(`Low-risk abbreviated Caprini label missing caveat: ${r.vte.label}`);
   }
 });
 
@@ -1082,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.72') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.75') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.72') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.75') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1149,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.72')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.72"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.75')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.75"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1161,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.72')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.75')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1320,7 +1317,7 @@ addCase(126, 'v0.41 BMI thresholds use the unrounded value', () => baseHealthy(5
   at(86.7, 170); if (api.calcASA().score !== 'II') issues.push('BMI exactly 30 must be ASA II');
 });
 
-addCase(127, 'v0.49 clinician data keeps STOP-Bang / OBESE open; a card closed with ✕ does not affect the calendar', () => {
+addCase(127, 'v0.49 clinician data keeps STOP-Bang / OBESE open; ✕ only folds the card (v0.75)', () => {
   const s = baseHealthy(55, 'male', 75, 178, 'P127');
   Object.assign(s.clinician, { confirmedSnore: true, confirmedTired: true, confirmedApnea: true, neckOver40: true, beard: true, edentulous: true });
   return s;
@@ -1329,9 +1326,9 @@ addCase(127, 'v0.49 clinician data keeps STOP-Bang / OBESE open; a card closed w
   if (!api.computeTriageSummary(s).reasons.some(x => x.includes('STOP-Bang 6/8'))) issues.push('Shown STOP-Bang missing from calendar');
   s.clinician.manualScales = { stopBang: false, obese: false };
   const trig = api.getScaleTriggers();
-  if (trig.stopBang.active || trig.obese.active) issues.push('✕ must close the card');
+  if (trig.stopBang.open || trig.obese.open) issues.push('✕ must close the card');
   const closed = api.computeTriageSummary(s);
-  if (closed.reasons.some(x => /STOP-Bang|OBESE/.test(x))) issues.push('Closed card still in calendar: ' + closed.reasons.join());
+  if (!closed.reasons.some(x => x.includes('STOP-Bang 6/8'))) issues.push('✕ took the score out of the calendar: ' + closed.reasons.join());
   s.modernAnswers.m5_osa = 'yes';
   const open = api.computeTriageSummary(s);
   if (open.level !== 'high' || !open.reasons.some(x => x.includes('STOP-Bang 6/8'))) issues.push('Open STOP-Bang missing from calendar');
@@ -1348,13 +1345,15 @@ addCase(128, 'v0.42 F11: same name on the same day stays two patients when perso
   };
   const cards = () => api.getQueueRecords().map(x => x.data.patient.cardNumber).sort().join();
   api.setQueueRecords([]);
-  finish('111', 'A'); finish('222', 'B');
+  const first = finish('111', 'A'); finish('222', 'B');
   if (cards() !== 'A,B') issues.push('Different IDs merged: ' + cards());
-  finish(' 111 ', 'A2');
-  if (cards() !== 'A2,B') issues.push('Same ID must update its own record: ' + cards());
+  const reopened = JSON.parse(JSON.stringify(api.getQueueRecords().find(x => x.id === first).data));
+  Object.assign(reopened.patient, { personalId: ' 111 ', cardNumber: 'A2' });
+  api.setState(reopened); api.upsertCurrentPatientIntoQueue();
+  if (cards() !== 'A2,B') issues.push('Reopened visit must update its own record: ' + cards());
   api.setQueueRecords([]);
   finish('', 'C'); finish('333', 'C2');
-  if (cards() !== 'C2') issues.push('Missing ID must still match on name + date: ' + cards());
+  if (cards() !== 'C,C2') issues.push('A new visit must not match on name + date: ' + cards());
   // No visit date given: the calendar shows today, the signed data stays as signed
   api.setQueueRecords([]); api.resetSession();
   const u = baseHealthy(40, 'male', 80, 178, 'უთარიღო პაციენტი');
@@ -1434,7 +1433,7 @@ addCase(131, 'v0.45 card no., ward and department: staff fill them in, the signa
   if (s.signature.valid) issues.push('Patient data edit must still cancel the signature');
 });
 
-addCase(132, 'v0.45 visit time is hidden only when the link gives both date and time', () => baseHealthy(40, 'male', 80, 178, 'P132'), (s, t, r, sum, issues) => {
+addCase(132, 'v0.45 visit time is hidden only when the link gives both date and time', () => api.defaultState(), (s, t, r, sum, issues) => {
   const shown = search => {
     s.patient.visitDate = ''; s.patient.visitTime = '';
     sandbox.window.location = { search };
@@ -1776,10 +1775,11 @@ addCase(149, 'v0.49 a calculator with entered clinician data stays open when its
     x.clinician[field] = val;
     if (!api.getScaleTriggers()[key].active) issues.push(key + ': entered data hidden');
     x.clinician.manualScales[key] = false;
-    if (api.getScaleTriggers()[key].active) issues.push(key + ': ✕ does not close it');
+    const shut = api.getScaleTriggers()[key];
+    if (shut.open || !shut.active) issues.push(key + ': ✕ must fold the card and keep the data');
   });
   s.officialAnswers.q4 = 'yes'; s.clinician.manualScales.rcri = false; api.setState(s);
-  if (!api.getScaleTriggers().rcri.active) issues.push('A new reason must open the card again');
+  if (!api.getScaleTriggers().rcri.open) issues.push('A new reason must open the card again');
 });
 
 addCase(150, 'v0.49 calendar records: second visit, mistyped ID, reviewed mark', () => baseHealthy(40, 'male', 80, 178, 'P150'), (s, t, r, sum, issues) => {
@@ -1798,14 +1798,22 @@ addCase(150, 'v0.49 calendar records: second visit, mistyped ID, reviewed mark',
   if (list() !== 'გიორგი ბერიძე/2026-12-21,გიორგი ბერიძე/2027-01-15') issues.push('Second visit replaced the first: ' + list());
   finish('ნინო კაპანაძე', '2026-12-21');
   if (api.getQueueRecords().length !== 3) issues.push('Another name with the same ID replaced a patient: ' + list());
-  finish(' გიორგი  ბერიძე ', '2026-12-21');
+  const updateVisit = (day, change) => {
+    const record = api.getQueueRecords().find(x => x.data.patient.visitDate === day && x.data.patient.fullName === 'გიორგი ბერიძე');
+    const next = JSON.parse(JSON.stringify(record.data));
+    change(next);
+    next.signature.signedPayloadHash = api.computePayloadHash(next);
+    api.setState(next);
+    if (api.upsertCurrentPatientIntoQueue() !== record.id) issues.push('Lost the link to the reopened visit');
+  };
+  updateVisit('2026-12-21', p => { p.patient.fullName = ' გიორგი  ბერიძე '; });
   if (api.getQueueRecords().length !== 3) issues.push('Same visit was duplicated: ' + list());
   // Reviewed belongs to the reviewed answers
   const rec = () => api.getQueueRecords().find(x => x.data.patient.visitDate === '2027-01-15');
   rec().reviewStatus = 'reviewed';
-  finish('გიორგი ბერიძე', '2027-01-15', p => { p.patient.date = rec().data.patient.date; });
+  updateVisit('2027-01-15', p => { p.patient.wardNumber = 'W2'; });
   if (rec().reviewStatus !== 'reviewed') issues.push('Unchanged answers lost the reviewed mark');
-  finish('გიორგი ბერიძე', '2027-01-15', p => { p.officialAnswers.q31 = 'yes'; });
+  updateVisit('2027-01-15', p => { p.officialAnswers.q31 = 'yes'; });
   if (rec().reviewStatus !== 'new') issues.push('Changed answers still marked reviewed');
   api.setQueueRecords([]); api.resetSession();
 });
@@ -1915,7 +1923,7 @@ addCase(155, 'v0.50 the clinician can refute every scored patient answer in its 
   });
   caseOf(y => { y.clinician.vteSurgeryBand = 'minor'; y.clinician.manualScales.stopBang = true; });
   const clean = api.renderClinicianDashboard();
-  rows.forEach(([field]) => { if (clean.includes(`data-clin-bool="${field}"`)) issues.push(field + ': extra button when the patient said no'); });
+  rows.forEach(([field]) => { if (clean.includes(`data-clin-bool="${field}" data-val="false"`)) issues.push(field + ': extra button when the patient said no'); });
 });
 
 addCase(156, 'v0.50 STOP-Bang two-step rule and known OSA (CPAP)', () => baseHealthy(40, 'male', 80, 180, 'P156'), (s, t, r, sum, issues) => {
@@ -1970,7 +1978,7 @@ addCase(158, 'v0.50 high calculator results are named in the calendar and make t
     if (x.level !== 'moderate' || !x.reasons.some(y => label.startsWith('DASI') ? /^DASI \d/.test(y) : y === label)) issues.push(`${label}: ${x.level} / ${x.reasons.join(' | ')}`);
   });
   const closed = row(x => { x.clinician.miniCogWords = 1; x.clinician.miniCogClock = 0; x.clinician.manualScales.miniCog = false; });
-  if (closed.level !== 'low' || closed.reasons.length) issues.push('Closed card in the calendar: ' + closed.reasons.join());
+  if (closed.level !== 'moderate' || closed.reasons.join() !== 'Mini-Cog 1/5') issues.push('✕ took the result out of the calendar: ' + closed.reasons.join());
   const both = row((x, c) => { c('m_lung_chronic', 'copd'); x.clinician.vteSurgeryBand = 'arthroplasty'; });
   if (both.level !== 'high' || !both.reasons[0].startsWith('ფქოდ') || both.reasons[1] !== 'Caprini 6') issues.push('A red row must first name its ASA III cause: ' + both.reasons.join(' | '));
   const good = row(x => { x.clinician.vteSurgeryBand = 'major45'; x.clinician.cfsConfirmed = 4; });
@@ -2615,6 +2623,7 @@ addCase(175, 'v0.62 recent stroke scores as any stroke in RCRI; A15 asks about r
   });
   api.setLang('ka');
   // The hint is for the screen; the official form keeps its text
+  s.signature.signedPayloadHash = api.computePayloadHash(s); // Sign the final set of stroke answers.
   api.buildPrintArea('official');
   if (els.printArea.innerHTML.includes('იბუპროფენი')) issues.push('The hint is in the official form');
   if (api.getMissingItems().length) issues.push('Unanswered: ' + JSON.stringify(api.getMissingItems()));
@@ -2862,8 +2871,8 @@ addCase(187, 'v0.69 the same name on the same day without a personal ID: age and
   expect('other age, no ID', 'A,B', [['', 'A', '40', 'male'], ['', 'B', '71', 'male']]);
   expect('other age, one ID', 'A,B', [['111', 'A', '40', 'male'], ['', 'B', '71', 'male']]);
   expect('other sex', 'A,B', [['', 'A', '40', 'male'], ['222', 'B', '40', 'female']]);
-  expect('filled again', 'B', [['', 'A', '40', 'male'], ['333', 'B', '40', 'male']]);
-  expect('age was empty', 'B', [['', 'A', '', 'male'], ['', 'B', '40', 'male']]);
+  expect('new visit with identical demographics', 'A,B', [['', 'A', '40', 'male'], ['333', 'B', '40', 'male']]);
+  expect('age was empty', 'A,B', [['', 'A', '', 'male'], ['', 'B', '40', 'male']]);
   api.setQueueRecords([]); api.resetSession();
   const heavy = baseHealthy(40, 'male', 100, 178, 'მძიმე პაციენტი');
   api.setState(heavy); api.upsertCurrentPatientIntoQueue();
@@ -3030,6 +3039,374 @@ addCase(192, 'v0.72 hemodialysis (A10) opens RCRI and DASI as №19 does, withou
   if (cards('', 'yes')) issues.push('Opened without a kidney disease');
   cards('A10', 'yes');
   if (!api.getScaleTriggers().rcri.reasons.includes('A10 ჰემოდიალიზი') || api.calcRCRI().provisionalCount !== 0) issues.push('Reason or points: ' + JSON.stringify(api.calcRCRI()));
+});
+
+// Every run starts like a new tab, or a reload if the same session storage is supplied.
+function visitTab(saved = {}) {
+  let now = 10000;
+  const elements = {};
+  const tab = {
+    ...sandbox, window: { scrollTo(){}, devicePixelRatio: 1 },
+    document: { ...sandbox.document, getElementById: id => elements[id] ||= makeEl(id) },
+    Date: class extends Date { static now() { return now += 1000; } },
+    sessionStorage: {
+      getItem: k => saved[k] || null,
+      setItem(k, v) { if (k === this.blocked) throw new Error('QuotaExceededError'); saved[k] = v; },
+      removeItem: k => { delete saved[k]; }
+    }
+  };
+  vm.runInNewContext(scriptMatch[1], tab);
+  return { app: tab.window.__TODUA_PREOP_V3__, elements, store: tab.sessionStorage, saved };
+}
+
+addCase(193, 'New patient and PIN cannot overwrite a signed namesake, even with an identical or missing ID', () => baseHealthy(40, 'male', 72, 170, 'P193'), (s, t, r, sum, issues) => {
+  const { app, elements, saved } = visitTab();
+  app.setQueueRecords([]);
+  s.patient.personalId = 'TEST193';
+  s.signature.signedPayloadHash = app.computePayloadHash(s);
+  app.setState(s);
+  const first = app.upsertCurrentPatientIntoQueue();
+  for (const pid of ['', 'TEST193']) {
+    app.resetSession();
+    const other = app.defaultState();
+    Object.assign(other.patient, { fullName: 'P193', personalId: pid, age: '40', sex: 'male', weight: '95', height: '180' });
+    app.setState(other);
+    elements.pinInput.value = '1234';
+    elements.confirmPin.onclick();
+  }
+  const rows = app.loadQueue();
+  const original = rows.find(x => x.id === first)?.data;
+  if (new Set(rows.map(x => x.id)).size !== 3 || !original?.signature.valid || original.patient.weight !== '72') issues.push('A new draft replaced a visit');
+  const reloaded = visitTab(saved).app;
+  reloaded.getState().patient.weight = '96';
+  reloaded.upsertCurrentPatientIntoQueue();
+  if (reloaded.loadQueue().length !== 3 || reloaded.loadQueue()[0].data.patient.weight !== '96') issues.push('Reload lost the active visit');
+});
+
+addCase(194, 'Failed signing or final save stays retryable, without a completed session or calendar row', () => baseHealthy(40, 'male', 72, 170, 'P194'), (s, t, r, sum, issues) => {
+  for (const key of ['todua_preop_iv300_7a_v3', 'todua_preop_queue_v1']) {
+    const { app, elements, store, saved } = visitTab();
+    app.setQueueRecords([]);
+    const draft = JSON.parse(JSON.stringify(s));
+    draft.step = 7;
+    draft.patient.npoAcknowledged = false;
+    Object.assign(draft.signature, { valid: false, signedPayloadHash: '', signedAt: '' });
+    app.setState(draft);
+    store.blocked = key;
+    elements.btnNext.onclick();
+    if (draft.step !== 7 || !draft.signature.dataUrl || app.loadQueue().length || !elements.visitSaveError.textContent) issues.push(key + ': signing advanced or lost the drawing');
+    store.blocked = null;
+    elements.btnNext.onclick();
+    if (draft.step !== 8 || !draft.signature.valid || app.loadQueue().length !== 1 || elements.visitSaveError.textContent) issues.push(key + ': signing retry failed');
+    elements.chkNpo.checked = true;
+    elements.chkNpo.onchange();
+    store.blocked = key;
+    elements.btnNext.onclick();
+    const current = app.getState();
+    if (current.patientCompleted || !current.signature.valid || current.step !== 8 || elements.stepContainer.innerHTML.includes('btnBackToEdit')) issues.push(key + ': false success or lost signature');
+    const back = visitTab({ ...saved }).app;
+    if (back.getState().patientCompleted || back.loadQueue().length !== 1 || back.loadQueue().some(x => x.data.patientCompleted || !x.data.signature.valid)) issues.push(key + ': incomplete save changed the signed record');
+    store.blocked = null;
+    elements.btnNext.onclick();
+    const after = visitTab(saved).app;
+    if (!after.getState().patientCompleted || after.loadQueue().length !== 1 || !after.loadQueue()[0].data.patientCompleted) issues.push(key + ': retry did not persist both copies exactly once');
+  }
+});
+
+addCase(195, 'Visit links only prefill a fresh form, language remains independent', () => baseHealthy(40, 'male', 72, 170, 'P195'), (s, t, r, sum, issues) => {
+  sandbox.window.location = { search: '?visit=2030-05-06T10:30&lang=en' };
+  try {
+    s.patientCompleted = true;
+    const draft = api.defaultState();
+    draft.patient.fullName = 'P195 draft';
+    for (const record of [s, draft]) {
+      api.setState(record);
+      const before = api.computePayloadHash(record);
+      api.applyUrlParams();
+      if (record.lang !== 'en' || api.computePayloadHash(record) !== before || record.patient.visitDate || record.patient.visitTime) issues.push('Link changed existing form: ' + record.patient.fullName);
+    }
+    api.setState(api.defaultState());
+    api.applyUrlParams();
+    if (api.getState().patient.visitTime !== '10:30') issues.push('New form lost visit prefill');
+  } finally { delete sandbox.window.location; }
+});
+
+addCase(196, 'Stale signed data cannot print as valid, complete or reopen as completed', () => baseHealthy(40, 'male', 72, 170, 'P196'), (s, t, r, sum, issues) => {
+  s.patientCompleted = true;
+  s.patient.visitTime = '10:30';
+  const copy = () => JSON.parse(JSON.stringify(s));
+  const imported = api.migrateV2toV3(copy());
+  if (imported.signature.valid || imported.patientCompleted) issues.push('Invalid signature kept completion on load');
+  api.setQueueRecords([{ id: 'old', data: copy() }]);
+  const queued = api.loadQueue()[0].data;
+  if (queued.signature.valid || queued.patientCompleted) issues.push('Calendar trusted stale signature');
+  for (const mode of ['official', 'full']) {
+    api.setState(copy());
+    api.buildPrintArea(mode);
+    if (els.printArea.innerHTML.includes('alt="ხელმოწერა"') || els.printArea.innerHTML.includes('ვალიდური (')) issues.push(mode + ': printed stale signature');
+  }
+  const { app, elements } = visitTab();
+  app.setState({ ...copy(), step: 8, patientCompleted: false });
+  elements.btnNext.onclick();
+  if (app.getState().patientCompleted || app.getState().signature.valid) issues.push('Completed a stale signature');
+});
+
+addCase(197, 'Whole-field demographic validation, including comma decimals and translated errors', () => baseHealthy(45, 'male', 72, 170, 'P197'), (s, t, r, sum, issues) => {
+  const bad = {
+    age: ['45.5', '45,0', '65years', '7e1', '-45', '+45', '4 5', 'abc', [65], true],
+    weight: ['72.5.8', '72,5.8', '-72', '72kg', '72.', '.72', '72,', '1e2', '7 2', '72 5', 'NaN', [72]],
+    height: ['1.75', '170.1.5', '170cm', '1e2', '-170', '170,', '+170', '1 70', 'Infinity']
+  };
+  for (const [field, values] of Object.entries(bad)) {
+    for (const value of values) {
+      const v = api.validateDemographics({ [field]: value });
+      if (v[field] !== null || v[field + 'Valid'] || !v[field + 'Error']) issues.push(field + ' accepted ' + JSON.stringify(value));
+    }
+    const messages = ['ka', 'ru', 'en'].map(lang => api.validateDemographics({ [field]: 'abc' }, lang)[field + 'Error']);
+    if (new Set(messages).size !== 3 || messages.some(m => !m)) issues.push('Missing translated error: ' + field);
+    const blank = api.validateDemographics({ [field]: '' });
+    if (blank[field + 'Valid'] || blank[field + 'Error']) issues.push('Blank must remain missing: ' + field);
+  }
+  const ok = api.validateDemographics({ age: 45, weight: '72,5', height: '170.5' });
+  if (ok.age !== 45 || ok.weight !== 72.5 || ok.height !== 170.5) issues.push('Valid numeric or decimal input lost');
+});
+
+addCase(198, 'Malformed values do not score, advance, sign or complete', () => baseHealthy(45, 'male', 72, 170, 'P198'), (s, t, r, sum, issues) => {
+  const { app, elements } = visitTab();
+  Object.assign(s.patient, { age: '80.5', weight: '72.5.8', height: '170cm' });
+  s.signature.signedPayloadHash = app.computePayloadHash(s);
+  app.setState(s);
+  if (app.calcAnthropometrics().bmi != null || app.calcVTEScreen().provisionalCount || app.getScaleTriggers().cfs.active) issues.push('Invalid input scored');
+  if (app.getMissingItems(0).length !== 3 || app.computeCompletion().pct === 100) issues.push('Malformed fields counted as filled');
+  elements.btnNext.onclick();
+  if (app.getState().step !== 0) issues.push('Next ignored bad fields');
+  s.step = 8;
+  elements.btnNext.onclick();
+  if (s.patientCompleted || s.step !== 0) issues.push('Finish ignored bad fields');
+  s.signature.valid = false;
+  if (app.confirmSignature()) issues.push('Signed malformed input');
+  const legacy = baseHealthy(45, 'male', 72, 170, 'old');
+  legacy.patient.weight = '72.5.8';
+  legacy.signature.signedPayloadHash = app.computePayloadHash(legacy);
+  legacy.patientCompleted = true;
+  const back = app.migrateV2toV3(legacy);
+  if (back.patientCompleted || back.signature.valid) issues.push('Restored malformed form as complete');
+});
+
+addCase(199, 'Invalid v2/v3 imports leave the current form and calendar untouched', () => baseHealthy(45, 'male', 72, 170, 'P199'), (s, t, r, sum, issues) => {
+  const { app } = visitTab();
+  app.setState(s);
+  app.setQueueRecords([]);
+  for (const data of [{ answers: {} }, { schemaVersion: 3, officialAnswers: {} }]) {
+    const good = { ...data, patient: { age: 42, weight: '75,5', height: '171.5' } };
+    if (!app.validateImportedPayload(good).ok) issues.push('Valid import rejected');
+    for (const patient of [{ age: '60.5' }, { weight: '-72' }, { weight: 0 }, { height: '171 cm' }, { age: [70] }]) {
+      const file = { ...data, patient };
+      const result = app.validateImportedPayload(file);
+      if (result.ok || !result.reason) issues.push('Accepted ' + JSON.stringify(patient));
+      app.applyImportedPayload(file);
+    }
+  }
+  if (app.getState() !== s || app.getQueueRecords().length) issues.push('Bad import changed a visit');
+});
+
+function deletionTab() {
+  const tab = visitTab();
+  const { app, elements } = tab;
+  app.setQueueRecords([]);
+  for (const name of ['Keep', 'Remove']) {
+    app.resetSession();
+    const data = baseHealthy(45, 'male', 72, 170, name);
+    data.clinician.notes = name + ' note';
+    app.setState(data);
+    app.upsertCurrentPatientIntoQueue();
+  }
+  elements.btnOpenClinicianFromDone.onclick();
+  elements.pinInput.value = '1234';
+  elements.confirmPin.onclick();
+  app.buildPrintArea('official');
+  return tab;
+}
+
+addCase(200, 'New patient clears the active form only and explains calendar retention in all languages', () => api.defaultState(), (s, t, r, sum, issues) => {
+  const { app, elements, store, saved } = deletionTab();
+  elements.btnReturnPatient.onclick();
+  for (const [lang, word] of [['ka', 'კალენდარ'], ['ru', 'календар'], ['en', 'calendar']]) {
+    app.setLang(lang);
+    elements.btnNewPatient.onclick();
+    if (!elements.resetText.textContent.toLowerCase().includes(word)) issues.push(lang + ': calendar retention missing');
+    elements.cancelReset.onclick();
+  }
+  if (!app.getState().signature.valid) issues.push('Cancel changed the form');
+  elements.btnNewPatient.onclick();
+  store.blocked = 'todua_preop_iv300_7a_v3';
+  elements.confirmReset.onclick();
+  if (!app.getState().signature.valid) issues.push('Failed reset discarded current form');
+  store.blocked = null;
+  elements.confirmReset.onclick();
+  const back = visitTab(saved).app;
+  if (back.getState().patient.fullName || back.getState().encounterId || back.getQueueRecords().length !== 2 || elements.printArea.innerHTML) issues.push('Reset did not preserve only the calendar');
+});
+
+addCase(201, 'Confirmed clinician deletion removes only the selected visit, including local copies', () => api.defaultState(), (s, t, r, sum, issues) => {
+  const { app, elements, store, saved } = deletionTab();
+  if (!elements.btnDeleteVisit?.onclick || !app.renderClinicianDashboard().includes('id="btnDeleteVisit"')) return issues.push('Missing visit deletion');
+  const id = app.getState().encounterId;
+  elements.btnDeleteVisit.onclick();
+  if (!elements.resetText.textContent.includes('Remove')) issues.push('Visit not identified');
+  elements.cancelReset.onclick();
+  if (app.getQueueRecords().length !== 2 || app.getState().encounterId !== id) issues.push('Cancel deleted a visit');
+  elements.btnDeleteVisit.onclick();
+  store.blocked = 'todua_preop_queue_v1';
+  elements.confirmReset.onclick();
+  if (app.loadQueue().length !== 2 || app.getState().encounterId !== id || !elements.resetError.textContent) issues.push('Delete error ignored');
+  store.blocked = null;
+  elements.confirmReset.onclick();
+  const back = visitTab(saved).app;
+  const records = back.getQueueRecords();
+  if (records.length !== 1 || records[0].data.patient.fullName !== 'Keep' || !records[0].data.signature.valid) issues.push('Wrong record deleted');
+  if (back.getState().encounterId || elements.printArea.innerHTML || elements.resetText.textContent.includes('Remove') || JSON.stringify(saved).includes('Remove')) issues.push('Deleted data survived');
+});
+
+addCase(202, 'Clear session removes all visits, preserves unrelated storage and returns to patient mode', () => api.defaultState(), (s, t, r, sum, issues) => {
+  const { app, elements, store, saved } = deletionTab();
+  elements.btnOpenQueue.onclick();
+  if (!elements.btnClearSession?.onclick || !app.renderClinicianQueue().includes('id="btnClearSession"')) return issues.push('Missing session deletion');
+  saved.unrelated = 'untouched';
+  elements.btnClearSession.onclick();
+  elements.cancelReset.onclick();
+  if (app.getQueueRecords().length !== 2) issues.push('Cancel erased the calendar');
+  elements.btnClearSession.onclick();
+  store.blocked = 'todua_preop_iv300_7a_v3';
+  elements.confirmReset.onclick();
+  if (app.loadQueue().length !== 2 || app.getState().patient.fullName !== 'Remove' || !elements.resetError.textContent) issues.push('Failed wipe discarded data');
+  store.blocked = null;
+  elements.confirmReset.onclick();
+  const back = visitTab(saved).app;
+  if (saved.unrelated !== 'untouched' || back.getQueueRecords().length || back.getState().mode !== 'patient' || elements.printArea.innerHTML || /Keep|Remove/.test(JSON.stringify(saved))) issues.push('Wipe incomplete or affected another app');
+});
+
+// ==================== v0.75 AFTER THE v0.74 CLINICAL AUDIT (203–208) ====================
+addCase(203, 'v0.75 ✕ folds a card: score, ASA, calendar, EMR and print stay the same, also after a reload', () => baseHealthy(35, 'male', 70, 175, 'P203'), (s, t, r, sum, issues) => {
+  const cases = {
+    ariscat: c => Object.assign(c, { spo2Band: 'le90', preopHbUnder10: true, surgeryDuration: 'gt3h', incisionSite: 'peripheral', emergency: false, respInfection30d: false }),
+    miniCog: c => Object.assign(c, { miniCogWords: 0, miniCogClock: 0 }),
+    vte: c => Object.assign(c, { vteSurgeryBand: 'arthroplasty' }),
+    obese: c => Object.assign(c, { beard: true, edentulous: true }),
+    rcri: c => Object.assign(c, { confirmedHF: true, highRiskSurgery: true, confirmedIHD: false, creatinineOver2: false }),
+    cfs: c => Object.assign(c, { cfsConfirmed: 6 }),
+    stopBang: c => Object.assign(c, { neckOver40: true }),
+    dasi: (c, x) => { for (let i = 1; i <= 12; i++) x.clinicianDasi['dasi' + i] = 'no'; }
+  };
+  const seen = x => {
+    api.setState(x);
+    const row = api.computeTriageSummary(x);
+    api.buildPrintArea('full');
+    return JSON.stringify([row.level, row.reasons, row.asaLabel, api.buildPlainTextReport(), els.printArea.innerHTML]);
+  };
+  Object.entries(cases).forEach(([key, fill]) => {
+    const x = baseHealthy(35, 'male', 70, 175, 'P203');
+    x.clinician.manualScales[key] = true;
+    fill(x.clinician, x);
+    const before = seen(x);
+    if (!api.renderClinicianDashboard().includes(`id="calc_${key}"`)) issues.push(key + ': card not shown');
+    x.clinician.manualScales[key] = false;
+    if (seen(x) !== before) issues.push(key + ': ✕ changed the results');
+    const panel = api.renderClinicianDashboard();
+    if (panel.includes(`id="calc_${key}"`) || !panel.includes(`data-toggle-scale="${key}"`)) issues.push(key + ': not folded, or no "+" to open it');
+    if (seen(api.migrateV2toV3(JSON.parse(JSON.stringify(x)))) !== before) issues.push(key + ': changed after a reload');
+  });
+  const empty = baseHealthy(35, 'male', 70, 175, 'P203');
+  empty.clinician.manualScales.ariscat = false; api.setState(empty);
+  if (api.getScaleTriggers().ariscat.active) issues.push('A card without data must leave the results when closed');
+});
+
+addCase(204, 'v0.75 no tidal volume anywhere', () => baseHealthy(35, 'female', 45, 140, 'P204'), (s, t, r, sum, issues) => {
+  Object.assign(s.clinician, { spo2Band: 'le90', preopHbUnder10: true, surgeryDuration: 'gt3h', incisionSite: 'peripheral', emergency: false });
+  api.buildPrintArea('full');
+  const all = [api.renderClinicianDashboard(), api.buildPlainTextReport(), els.printArea.innerHTML, JSON.stringify(api.calcAnthropometrics()), api.calcARISCAT().rec].join('\n');
+  if (/(^|[^A-Z])VT([^A-Z]|$)|vtRange|მლ\/კგ/m.test(all)) issues.push('Tidal volume is still shown');
+  if (r.anthro.ibw !== 45.5 || !all.includes('IBW 45.5')) issues.push('IBW must stay');
+});
+
+addCase(205, 'v0.75 Caprini 2005 in full: every factor adds its own points', () => baseHealthy(30, 'female', 60, 165, 'P205'), (s, t, r, sum, issues) => {
+  const points = {
+    capPriorSurgery: 1, capSwollenLegs: 1, capIbd: 1, capMi: 1, capChf: 1, capSepsis: 1, capLung: 1, capBedrest: 1, capPostpartum: 1, capObstetric: 1,
+    confirmedVaricose: 1, confirmedCopd: 1, confirmedPregnant: 1, confirmedEstrogen: 1,
+    capBed72: 2, capCast: 2, capCentralLine: 2, activeCancerConfirmed: 2,
+    capFamily: 3, capFvl: 3, capProthrombin: 3, capLupus: 3, capCardiolipin: 3, capHomocysteine: 3, capHit: 3, thrombophiliaConfirmed: 3, confirmedDvtPe: 3,
+    capStroke: 5, capFracture: 5, capTrauma: 5, capSpinal: 5
+  };
+  const score = (fields, sex = 'female', band = 'minor') => {
+    const x = baseHealthy(30, sex, 60, 165, 'P205');
+    x.clinician.vteSurgeryBand = band;
+    fields.forEach(f => { x.clinician[f] = true; });
+    api.setState(x);
+    return api.calcVTEScreen().score;
+  };
+  if (score([]) !== 1 || score([], 'female', 'major45') !== 2 || score([], 'female', 'arthroplasty') !== 5) issues.push('Points of the surgery');
+  Object.entries(points).forEach(([f, p]) => { if (score([f]) !== 1 + p) issues.push(`${f}: ${score([f])}, expected ${1 + p}`); });
+  if (score(['capPostpartum', 'capObstetric'], 'male') !== 1) issues.push('Obstetric factors counted in a man');
+  if (score(['capBedrest', 'capBed72']) !== 3) issues.push('Bed rest counted twice');
+  if (score(['confirmedPregnant', 'capPostpartum']) !== 2) issues.push('Pregnancy and birth counted twice');
+  if (score(['capFracture'], 'female', 'major45') !== 7) issues.push('A fracture and its operation are two factors');
+  const shown = sex => { const x = baseHealthy(30, sex, 60, 165, 'P205'); x.clinician.manualScales.vte = true; api.setState(x); return api.renderClinicianDashboard(); };
+  const [woman, man] = [shown('female'), shown('male')];
+  Object.keys(points).forEach(f => { if (!woman.includes(`data-clin-bool="${f}"`) && !['confirmedPregnant', 'confirmedEstrogen'].includes(f)) issues.push(f + ': no button'); });
+  if (man.includes('capPostpartum') || man.includes('capObstetric')) issues.push('Obstetric buttons shown for a man');
+  // An answer of the patient is never asked twice
+  const hist = baseHealthy(30, 'female', 60, 165, 'P205'); hist.modernAnswers.m3_vte = 'yes'; api.setState(hist);
+  if ((api.renderClinicianDashboard().match(/data-clin-bool="confirmedDvtPe" data-val="true"/g) || []).length !== 1) issues.push('DVT/PE asked twice');
+  const old = api.migrateV2toV3({ schemaVersion: 3, patient: {}, officialAnswers: {}, clinician: { thrombophiliaConfirmed: true, vteSurgeryBand: 'arthroplasty' } });
+  if (old.clinician.capFvl !== null || old.clinician.thrombophiliaConfirmed !== true) issues.push('An older record lost or gained factors');
+});
+
+addCase(206, 'v0.75 stroke in A4: Caprini asks if it was within a month; the clinician\'s "no" clears the alerts', () => baseHealthy(50, 'female', 64, 165, 'P206'), (s, t, r, sum, issues) => {
+  const x = caseOf((y, c) => { c('m4_neuro', 'stroke_recent'); y.clinician.vteSurgeryBand = 'minor'; });
+  let v = api.calcVTEScreen();
+  if (v.score !== null || !v.missingFields.some(m => m.startsWith('ინსულტი ბოლო 1 თვეში'))) issues.push('The time of the stroke must be asked');
+  x.clinician.capStroke = false; if (api.calcVTEScreen().score === null) issues.push('"No" must complete the score');
+  const without = api.calcVTEScreen().score;
+  x.clinician.capStroke = true; if (api.calcVTEScreen().score !== without + 5) issues.push('"Yes" must add 5');
+  const alert = () => api.buildClinicianSummary().immediate.some(m => m.startsWith('ინსულტი'));
+  if (!alert()) issues.push('Stroke alert missing');
+  x.clinician.capStroke = null; x.clinician.confirmedCVA = false;
+  if (alert() || api.computeTriageSummary(x).level === 'high' || api.calcVTEScreen().score === null) issues.push('A refuted stroke still raises alerts');
+  const preg = caseOf(y => { y.gyn.pregnant = 'yes'; y.clinician.confirmedPregnant = false; });
+  if (api.buildClinicianSummary().immediate.some(m => m.startsWith('ორსულობა')) || api.computeTriageSummary(preg).level === 'high') issues.push('A refuted pregnancy still raises alerts');
+  caseOf(y => { y.gyn.pregnant = ''; y.clinician.confirmedPregnant = true; });
+  if (!api.buildClinicianSummary().immediate.some(m => m.startsWith('ორსულობა')) || api.suggestedTests().some(m => m.name === 'ორსულობის ტესტი')) issues.push('A pregnancy confirmed by the clinician is not in the alerts');
+});
+
+addCase(207, 'v0.75 calendar names the symptom and the group of the medicine as they are', () => baseHealthy(50, 'female', 64, 165, 'P207'), (s, t, r, sum, issues) => {
+  const first = change => api.computeTriageSummary(caseOf(change)).reasons[0];
+  const o = (...ids) => x => ids.forEach(id => { x.officialAnswers[id] = 'yes'; });
+  [
+    ['night pain', 'ღამის ტკივილი', o('q1', 'q1_c')], ['night dyspnea', 'ღამის ქოშინი', o('q2', 'q2_c')], ['both at night', 'ღამის ტკივილი/ქოშინი', o('q1', 'q1_c', 'q2', 'q2_c')],
+    ['pain at rest', 'ტკივილი მოსვენებისას', o('q1', 'q1_b')], ['dyspnea at rest', 'ქოშინი მოსვენებისას', o('q2', 'q2_b')],
+    ['aspirin', 'ანტიაგრეგანტი', (x, c) => c('m9_anticoag', 'aspirin')], ['clopidogrel', 'ანტიაგრეგანტი', (x, c) => c('m9_anticoag', 'clopidogrel')],
+    ['aspirin and warfarin', 'ანტიკოაგულანტი', (x, c) => c('m9_anticoag', 'aspirin', 'warfarin')], ['no name', 'სისხლის გამათხელებელი', (x, c) => c('m9_anticoag')],
+    ['aspirin in №34 only', 'ანტიაგრეგანტი', x => { x.officialAnswers.q34 = 'yes'; x.texts.q34 = 'კარდიომაგნილი'; }],
+    ['Xarelto in №34 only', 'ანტიკოაგულანტი', x => { x.officialAnswers.q34 = 'yes'; x.texts.q34 = 'ქსარელტო'; }]
+  ].forEach(([label, want, change]) => { const got = first(change); if (got !== want) issues.push(`${label}: ${got}`); });
+  const asa = chip => { caseOf((x, c) => c('m5_osa', chip)); return api.calcASA().usedFactors.join(); };
+  if (asa('snore').includes('OSA') || !asa('cpap').includes('OSA')) issues.push('Snoring alone is not OSA');
+});
+
+addCase(208, 'v0.75 a known high minimum is in the calendar, no BNP before minor surgery, insulin of №34 is settled by the clinician', () => baseHealthy(40, 'female', 64, 165, 'P208'), (s, t, r, sum, issues) => {
+  const row = change => api.computeTriageSummary(caseOf(change));
+  const part = row(x => Object.assign(x.clinician, { spo2Band: 'le90', surgeryDuration: 'gt3h' }));
+  if (part.level !== 'moderate' || part.reasons.join() !== 'ARISCAT ≥47') issues.push('Partial ARISCAT: ' + part.level + part.reasons.join());
+  if (api.calcARISCAT().score !== null || !api.calcARISCAT().label.includes('მინიმუმ 47')) issues.push('An unfinished score must stay unfinished');
+  const cap = row(x => { x.clinician.capFracture = true; });
+  if (!cap.reasons.includes('Caprini ≥5')) issues.push('Partial Caprini: ' + cap.reasons.join());
+  if (row(x => { x.clinician.spo2Band = '91_95'; }).level !== 'low') issues.push('A small partial score must not colour the row');
+  const bnp = (band, age) => { caseOf(x => { lowDasi(x); x.clinician.vteSurgeryBand = band; Object.assign(x.clinician, { creatinineOver2: true, confirmedInsulin: true }); }, { age }); return api.suggestedTests().some(x => x.name.startsWith('BNP')); };
+  if (bnp('minor', 60) || bnp('major45', 10) || !bnp('major45', 60)) issues.push('BNP: ' + [bnp('minor', 60), bnp('major45', 10), bnp('major45', 60)]);
+  const x = caseOf(y => { y.officialAnswers.q34 = 'yes'; y.texts.q34 = 'ლანტუსი'; Object.assign(y.clinician, { confirmedIHD: false, confirmedHF: false, creatinineOver2: false, highRiskSurgery: false }); });
+  if (api.calcRCRI().score !== null || !api.renderClinicianDashboard().includes('data-clin-bool="confirmedInsulin"')) issues.push('Insulin of №34 counted as "no" in RCRI');
+  x.clinician.confirmedInsulin = true; if (api.calcRCRI().score !== 1) issues.push('Confirmed insulin');
+  x.clinician.confirmedInsulin = false; if (api.calcRCRI().score !== 0) issues.push('Refuted insulin');
 });
 
 let passed = 0;

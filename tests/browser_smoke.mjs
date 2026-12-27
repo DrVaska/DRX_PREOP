@@ -80,6 +80,10 @@ for (const engine of engines) {
     await page.reload();
     const linked = (await getState(page)).patient;
     check('visit from the link', linked.visitDate === '2030-05-06' && linked.visitTime === '10:30' && await page.locator('#p_visitDate').count() === 0, linked);
+    await page.click('#btnNewPatient');
+    await page.click('#confirmReset');
+    await page.reload();
+    check('new patient cannot inherit a linked time on reload', !(await getState(page)).patient.visitDate && await page.isVisible('#p_visitDate'));
     await page.evaluate(() => sessionStorage.clear());
     await page.goto(url);
     const weights = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'loaded').map(f => f.weight).join(); });
@@ -89,12 +93,26 @@ for (const engine of engines) {
     // Step 1: demographics, weight typed with a comma
     await page.fill('#p_fullName', NAME);
     await page.fill('#p_personalId', '01000000099');
+    check('no calendar deletion controls for patients', await page.locator('#btnDeleteVisit,#btnClearSession').count() === 0);
+    for (const [field, bad] of [['age', '45.5'], ['height', '170.5cm'], ['weight', '-72'], ['weight', '72.5.8']]) {
+      const input = page.locator('#p_' + field);
+      await input.fill(bad);
+      check('preserves invalid ' + bad, await input.inputValue() === bad && await input.getAttribute('aria-invalid') === 'true' &&
+        await page.isVisible('#err_' + field) && (await getState(page)).patient[field] === bad);
+    }
+    await page.click('#btnNext');
+    await page.waitForTimeout(150);
+    check('focus first invalid number', (await getState(page)).step === 0 && await page.evaluate(() => document.activeElement.id === 'p_age'));
+    await page.click('[data-goto-step="7"]');
+    check('step pills respect bad input', (await getState(page)).step === 0);
     await page.fill('#p_age', '45');
     await page.click('[data-sex="female"]');
+    await page.fill('#p_weight', '');
     await page.click('#p_weight');
     await page.keyboard.type('72,5');
     await page.fill('#p_height', '168');
     check('weight 72,5', (await getState(page)).patient.weight === '72.5', (await getState(page)).patient.weight);
+    check('valid measurements clear the errors', await page.locator('[aria-invalid="true"]').count() === 0);
 
     // A double tap on "next" moves one step (tablet width: the button stays under the finger)
     await page.setViewportSize({ width: 810, height: 1080 });
@@ -253,12 +271,43 @@ for (const engine of engines) {
     await page.waitForTimeout(200);
     await page.check('#chkNpo');
     check('the tick keeps the signature', (await getState(page)).signature.valid);
+    // Each storage key can fail independently. Both copies must remain unfinished until retry.
+    const visitId = (await getState(page)).encounterId;
+    for (const key of ['todua_preop_queue_v1', 'todua_preop_iv300_7a_v3']) {
+      await page.evaluate(blocked => {
+        const set = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === blocked) throw new DOMException('Test quota', 'QuotaExceededError');
+          return set.call(this, k, v);
+        };
+      }, key);
+      await page.waitForTimeout(400);
+      await page.click('#btnNext');
+      const pending = await getState(page);
+      check(key + ': can retry', !pending.patientCompleted && pending.signature.valid && pending.step === 8 &&
+        await page.isVisible('#visitSaveError') && await page.isVisible('#btnNext'));
+      await page.reload(); // Also restores the native storage method.
+      const draft = await getState(page);
+      check(key + ': no partial completion', !draft.patientCompleted && draft.signature.valid && draft.encounterId === visitId &&
+        await page.evaluate(() => window.__TODUA_PREOP_V3__.getQueueRecords().every(r => r.isDemoRecord || !r.data.patientCompleted)));
+    }
     await page.waitForTimeout(400);
     await page.click('#btnNext');
     await page.waitForSelector('#btnOpenClinicianFromDone');
     await page.setViewportSize({ width: 375, height: 667 });
     const signed = await getState(page);
     check('completed and signed', signed.patientCompleted && signed.signature.valid);
+    await page.goto(url + '?visit=2030-05-06T10:30');
+    const linkedSigned = await getState(page);
+    check('a new link preserves the signed visit', visitId && linkedSigned.encounterId === visitId &&
+      !linkedSigned.patient.visitDate && !linkedSigned.patient.visitTime && linkedSigned.patientCompleted &&
+      linkedSigned.signature.valid && await page.evaluate(() => {
+        const a = window.__TODUA_PREOP_V3__, s = a.getState();
+        window.dispatchEvent(new Event('beforeprint'));
+        return a.computePayloadHash(s) === s.signature.signedPayloadHash &&
+          !!document.querySelector('#printArea img[alt="ხელმოწერა"]');
+      }));
+    await page.goto(url);
 
     // Clinician: PIN → detail → calendar → detail
     await page.click('#btnOpenClinicianFromDone');
@@ -329,12 +378,13 @@ for (const engine of engines) {
     const scaleKey = await page.evaluate(() => Object.values(window.__TODUA_PREOP_V3__.getScaleTriggers()).filter(x => !x.active).map(x => x.key));
     check('closed calculators for this patient', scaleKey.includes('stopBang'), scaleKey);
     const toggle = key => page.evaluate(k => document.querySelector(`[data-toggle-scale="${k}"]`).click(), key);
-    const stop = () => page.evaluate(() => { const a = window.__TODUA_PREOP_V3__; return [a.getScaleTriggers().stopBang.active, a.getState().clinician.neckOver40]; });
+    const stop = () => page.evaluate(() => { const a = window.__TODUA_PREOP_V3__; return [a.getScaleTriggers().stopBang.open, a.getState().clinician.neckOver40]; });
     await toggle('stopBang');
     await page.click('[data-clin-bool="neckOver40"][data-val="true"]');
     check('calculator opened by hand', JSON.stringify(await stop()) === '[true,true]', await stop());
     await page.click('[data-toggle-scale="stopBang"][title="დამალვა"]');
     check('✕ closes a calculator with data', JSON.stringify(await stop()) === '[false,true]' && await page.locator('[data-clin-bool="neckOver40"]').count() === 0, await stop());
+    check('✕ keeps the score', await page.evaluate(() => { const a = window.__TODUA_PREOP_V3__; return a.getScaleTriggers().stopBang.active && a.buildPlainTextReport().includes('STOP-Bang'); }));
     await toggle('stopBang');
     check('"+" opens it with the same data', JSON.stringify(await stop()) === '[true,true]' && await page.locator('[data-clin-bool="neckOver40"]').count() === 2, await stop());
     await page.click('#btnOpenQueue');
@@ -366,6 +416,7 @@ for (const engine of engines) {
         return { text: area.textContent.length, staff: area.textContent.includes('77-A') && area.textContent.includes('512'), cog: area.textContent.includes('Mini-Cog 3 / 5'), dasi: area.textContent.includes('DASI 12.75 / 58.2'), over: [...area.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > right + 1).length };
       });
       check(`${id}: printed form`, print.text > 3000 && print.staff && print.over === 0 && print.cog === (id === '#btnPrintFull') && print.dasi === print.cog, print);
+      check(id + ': edited answers cannot print the previous signature', await page.locator('#printArea img[alt="ხელმოწერა"]').count() === 0);
       await page.emulateMedia({ media: 'screen' });
       await page.setViewportSize({ width: 375, height: 667 });
     }
@@ -391,6 +442,50 @@ for (const engine of engines) {
       return { kept, cleared: area.innerHTML.length === 0 };
     });
     check('print area after printing', afterPrint.kept && afterPrint.cleared, afterPrint);
+
+    // A fresh, unsigned namesake with no ID must not overwrite the signed record on PIN entry.
+    await page.click('#btnNewPatient');
+    await page.click('#confirmReset');
+    await page.fill('#p_fullName', NAME);
+    await page.fill('#p_age', signed.patient.age);
+    await page.click('[data-sex="female"]');
+    await page.fill('#p_weight', '95');
+    await page.fill('#p_height', '180');
+    await page.click('#btnModeSwitch');
+    await page.fill('#pinInput', '1234');
+    await page.click('#confirmPin');
+    const visits = await page.evaluate(() => window.__TODUA_PREOP_V3__.loadQueue().filter(r => !r.isDemoRecord));
+    check('namesake has a separate draft', visits.length === 2 &&
+      visits.some(r => r.id === visitId && r.data.signature.valid && r.data.patient.personalId === signed.patient.personalId) &&
+      visits.some(r => r.id !== visitId && !r.data.signature.valid && r.data.patient.weight === '95'));
+
+    const draftId = (await getState(page)).encounterId;
+    const badFile = { name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+      schemaVersion: 3, patient: { fullName: 'Rejected', weight: '72.5.8' }, officialAnswers: {}
+    })) };
+    await page.setInputFiles('#inputImportJsonQueue', badFile);
+    await page.waitForFunction(() => document.getElementById('toastMsg').textContent.includes('20–300'));
+    check('bad import did not add a visit', await page.evaluate(() => window.__TODUA_PREOP_V3__.getQueueRecords().filter(r => !r.isDemoRecord).length === 2));
+    await page.click(`[data-open-queue-id="${draftId}"]`);
+    await page.click('#btnDeleteVisit');
+    check('delete dialog identifies the visit', (await page.textContent('#resetText')).includes(NAME));
+    await page.click('#cancelReset');
+    check('cancel keeps the draft', (await getState(page)).encounterId === draftId);
+    await page.click('#btnDeleteVisit');
+    await page.click('#confirmReset');
+    await page.reload();
+    check('only the signed visit remains', await page.evaluate(id => {
+      const a = window.__TODUA_PREOP_V3__, real = a.getQueueRecords().filter(r => !r.isDemoRecord);
+      return real.length === 1 && real[0].id === id && real[0].data.signature.valid && !a.getState().encounterId;
+    }, visitId));
+    await page.click('#btnClearSession');
+    await page.keyboard.press('Escape');
+    check('escape preserves the session', await page.isHidden('#resetModal') && await page.isVisible('#btnClearSession'));
+    await page.click('#btnClearSession');
+    await page.click('#confirmReset');
+    await page.reload();
+    check('clear session also clears demos and exits clinician mode', await page.isVisible('#p_fullName') &&
+      await page.evaluate(() => window.__TODUA_PREOP_V3__.getQueueRecords().length === 0));
 
     // 200 signed patients fit into browser storage
     const stored = await page.evaluate(signedJson => {

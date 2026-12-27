@@ -1,9 +1,11 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.72)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.75)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.72` (`schemaVersion: 3`, 192/192 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.75` (`schemaVersion: 3`, 208/208 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
+
+**v0.74 clinical audit:** what was fixed in `v0.75` and what the owner left as it is, see [the table](#clinical-audit-v074).
 
 ---
 
@@ -38,7 +40,7 @@
    - **Zero `"ყველა არა"` (All-No) button** — replaced with `"დარჩა N"` jump-to-first-missing navigation.
    - **ASA/ESAIC 8–6–2 Fasting Card:** Informational only (no last-food/last-drink time inputs), using the 4 custom minimalist white-background 3D illustrations (`app/assets/fasting_*.jpg`) + acknowledgment checkbox. Since `v0.47` it is the last screen, opened after the signature is confirmed (owner's decision); the checkbox is therefore not bound to the signature.
    - **Rules to take home (`v0.56`):** `renderPrepRules()` is shared by step 8 and by the page `#prep` (`isPrepPage()`), which shows the rules alone. `PREP_QR` holds one QR code per language (`#prep`, `#prep-ru`, `#prep-en`); if an address changes or a language is added, make a new code (test 164 reads every code back). The code shows from 600 px screen width (`.big-screen`), a phone gets only the picture button. `paintPrepPicture()` draws the picture on a canvas from the same `PREP_*` texts; `savePrepPicture()` opens the share menu on iPhone and downloads elsewhere. No patient data in the code, the page or the picture.
-   - **Take back / fill in again (`v0.56`):** `answerTap()` handles every yes/no button: a second tap takes the answer back, a double tap within 600 ms counts as one, the details below come back with the same answer. `restartAnswers()` clears the answers and the signature and keeps the first page and the clinician's entries; `resetSession()` still clears everything.
+   - **Take back / fill in again (`v0.56`)** — `answerTap()` handles every yes/no button. A second tap takes the answer back, a double tap within 600 ms counts as one, and the details below come back with the same answer. `restartAnswers()` retains the first page, clinician entries and visit link. `resetSession()` starts a separate blank form and keeps the calendar.
    - **Fasting pictures (`v0.55`):** size follows the screen (`.food-grid`, `.food-card`, `.food-pic`, `.food-txt`): beside the text on a phone, above it with large text, on a tablet (two by two) and on a desktop (four in a row). The picture files are cut to 3:2 (960×640) without empty margins and with a pure white edge; a new picture needs the same shape.
    - **Preparation rules and patient sheet (`v0.54`):** step 8 also holds the updated text of the clinic's old leaflet. `PREP_FASTING*` and `PREP_SECTIONS` are the only place of this text: `renderNpoStep()` shows it, `buildPatientSheet()` prints it (`buildPrintArea('sheet')`, button `#btnPrintSheet`). Fasting times are counted back from the arrival at the clinic (owner's decision); the old "no food from 21:00" rule was dropped, do not bring it back. The sheet must stay on one A4 page and must not print medical answers or `visitDate` (that is the visit to the anesthesiologist, not the day of surgery).
    - **No clinical scores or Red Flags shown to the patient.** After stroke-validated, hash-bound signing, the patient sees a calm completion screen.
@@ -66,7 +68,7 @@
      - **Menopause (`v0.70`):** `menopauseReported()` reads the field for the last cycle; it removes the pregnancy test and the breast-feeding question (`lactationAsked()`).
      - **`maoiB` (`v0.70`)** is a group of its own only because of the word "ნევროლოგთან"; the times are those of `maoi`.
      - **Child's BMI (`v0.69`):** `calcAnthropometrics().underweight` (BMI < 16) is for adults only; use it, not `bmiExact < 16`.
-     - **Same name, same day (`v0.69`):** without a personal ID on one side, `findQueueIndexForPatient()` also needs the same age and sex (an empty one fits).
+     - **Visit identity (`v0.73`):** only an explicit local `encounterId` links a form to an existing record. Never merge on name, personal ID, age, sex or date. Reopening a calendar row, reloading the tab and restarting answers keep the link. A new patient or JSON import gets a fresh link. A legacy form without a link creates a separate record on its next save.
      - **Contraceptives (`v0.68`):** `contraceptive` (with estrogen; UpToDate, Miller) and `progestogen` (without; US MEC 2024, CDC: surgery is category 1) are separate groups. Do not merge them: the advice about stopping is only for estrogen.
      - `suggestedTests()` lists tests only with a reason from the answers. It adds no input fields and changes no score.
    - **Recent stroke (`v0.62`):** the A4 chip `stroke_recent` counts as a stroke in every score (in ASA it gives IV, `v0.70`); use `strokeReported()`, not the chip.
@@ -74,23 +76,26 @@
      - **ASA-PS (automatic suggestion, rule approved by the owner in `v0.49`):** №5 = at least III; №1, №2, №36 and epilepsy = at least II; №35 and №37 set no class but are named on the card instead of "no systemic illness". The clinician's yes / no (stroke, insulin, COPD, DVT/PE, cancer, pregnancy, sleep symptoms) replaces the patient's answer; confirmed IHD / HF = III, creatinine > 2 = II. ASA I is given only when all health questions (official, `A1`–`A17`, pregnancy) are answered. `asaConfirmed` always wins. Since `v0.50` (owner's decision) also at least II: №10, №12a, №17, №40, №41, steroids, GLP-1, SGLT-2 (`A14`), CFS 5, DASI ≤ 34.
      - **ASA-PS, additions approved by the owner in `v0.70`:** №43, A17 anemia and a medicine for a long-term disease (`longTermMeds()`, used only when no other factor is found) = at least II; `stroke_recent` = at least IV; A1 "no" with only `joint_leg` = II; when the class would be I but A1–A5, A13, A14 or A17 is "არ ვიცი", or A4, A7, A11, A14 is "yes" without a chip, the class is `incomplete` ("კლასი დასაზუსტებელია"). A new substance for a long-term disease without advice goes into `LONG_TERM_SUBSTANCES`.
      - **Clinician's correction:** every patient answer that is scored and has a `confirmed…` field shows its yes / no buttons in the card when the patient said yes or left it unclear.
+     - **Stroke, pregnancy (`v0.75`):** where the clinician's word matters use `strokeNow()`, `recentStrokeOpen()`, `pregnantNow()`: a "no" of the clinician clears the alert too.
      - **Pregnancy:** the gynecology part is shown only when the chosen sex is female (owner's decision, `v0.51`). Use `pregnancyReported()` / `lactationAnswer()`; older records can hold these answers without a sex, so only "male" excludes them.
-     - **Calendar row:** RCRI ≥ 2, ARISCAT ≥ 45, Caprini ≥ 5, CFS ≥ 5, Mini-Cog ≤ 2 and DASI ≤ 34 are named in the row and make it at least yellow. By themselves they do not make it red (owner's decision: Caprini ≥ 5 is too common).
+     - **Calendar row:** RCRI ≥ 2, ARISCAT ≥ 45, Caprini ≥ 5, CFS ≥ 5, Mini-Cog ≤ 2 and DASI ≤ 34 are named in the row and make it at least yellow. By themselves they do not make it red (owner's decision: Caprini ≥ 5 is too common). Since `v0.75` an unfinished RCRI, ARISCAT or Caprini whose known points already reach that limit is named too ("ARISCAT ≥47"); the score itself stays `null`. Short reasons name what was ticked: night pain and night dyspnea apart, "ანტიაგრეგანტი" for aspirin / clopidogrel (`bloodThinnerLabel()`).
      - **RCRI / DASI cards:** `A10` hemodialysis is a reason to open them like №19 (`v0.72`); it adds no point, creatinine > 2 is the clinician's.
      - **`A7` chips:** `copd` is COPD only; `inhaler` is separate, opens ARISCAT and gives no points.
-     - **Open cards:** a trigger-driven card is shown if it has a reason, was opened by hand, or holds data entered by the clinician. `manualScales[key]`: `true` = opened with "+", `false` = closed with ✕, absent = automatic.
+     - **Open cards (`v0.75`):** `active` = the scale counts (score, ASA, calendar, EMR, print): it has a reason, was added by hand or holds data entered by the clinician. `open` = its card is on the screen. ✕ (`manualScales[key] = false`) only folds the card; entered data keep counting. Results are never tied to `open`.
      - **RCRI:** Epilepsy ≠ CVA/TIA; GLP-1/SGLT-2 ≠ insulin; patient symptoms (e.g. chest pain) trigger RCRI but require clinician confirmation of IHD/HF/Cr>2. A stent or ICD in A2 counts as IHD (`ihdReported()`, owner's rule, `v0.64`); the clinician's no replaces it. Pacemaker and valve do not count.
      - **Apfel PONV:** Difficult intubation does NOT add a point; PONV + motion sickness combined = max `+1`.
-     - **Caprini / VTE:** `q43` bleeding ≠ thrombophilia (`+3`); A11 "yes" is `+2` with or without a chip (`v0.71`: malignancy present or past). `pastCancerReported()` = the chip `past_cancer` or `mastectomy` without `active_cancer`. For ASA and tests only `activeCancer()`.
+     - **Caprini (`v0.75`, owner's request): the full 2005 version**, the one validated in surgical patients (doi 10.1097/PRS.0b013e3182589e49); the extra factors of the 2013 version (smoking, insulin, BMI > 40, chemotherapy, transfusion, > 2 h) were not tested in validation studies (doi 10.1177/1076029619838052) and are left out on purpose. What the questionnaire does not ask is ticked by the clinician: `CAPRINI_EXTRA` (one place for field, points, label). Not ticked = absent, as on the paper form. After `stroke_recent` (3 months) the card asks whether it was within a month (`capStroke`, +5).
+     - **Caprini, patient items:** `q43` bleeding ≠ thrombophilia (`+3`); A11 "yes" is `+2` with or without a chip (`v0.71`: malignancy present or past). `pastCancerReported()` = the chip `past_cancer` or `mastectomy` without `active_cancer`. For ASA and tests only `activeCancer()`.
      - **STOP-Bang:** Requires all 8 items including clinician neck circumference (`>40 cm`) to mark `complete`. `stopBangRisk()`: 5–8 = high; 3–4 = high with ≥ 2 STOP items plus male sex, BMI > 35 or neck > 40 cm (Chung 2014, 2016), otherwise moderate. CPAP ticked by the patient = "OSA უკვე დადგენილია", never "low", unless the clinician answers "no" to apnea / CPAP.
      - **OBESE (BMV):** Partial denture (`q9_b`/`q9_c`) triggers clinician check but NEVER auto-marks `edentulous`.
      - **CFS (1–9):** Never auto-filled from age; clinician taps one of nine picture tiles (a second tap clears it). Texts are our own short Georgian wording and pictures are original drawings from `scripts/cfs_figures.mjs`; neither is the official chart. Dalhousie University's permission for CFS use and translation has not been obtained yet.
      - **Mini-Cog (0–5):** `calcMiniCog()` = recalled words `miniCogWords` (0–3) + clock `miniCogClock` (0 or 2); 0–2 = higher likelihood of cognitive impairment. Recommended at age ≥ 70, or under 70 with CFS ≥ 5 or stroke/TIA (`A4` chip, or `confirmedCVA`, which overrides the chip); otherwise opened by hand. It does not change any other score, the summary or the signature.
      - **DASI (0–58.2):** `DASI_ITEMS` is the clinic's own Georgian version (item 10 is a family gathering, 5.25); do not reword it or change the points. The patient gets the questions as a separate step `6+` (`STEP_DASI`, before the signature) only with a cardiac risk marker (age ≥ 65, №1–5, №19, №26, №39, `A2`, stroke/TIA, insulin) **and** `A1` = no / could not try; since `v0.48` also with chest pain on exertion (№1) or dyspnea on stairs (№2), whatever the answer to `A1`. It is optional ("შემდეგი" goes on without answers; the owner wants the text to end with "შევსება სასურველია", without "not mandatory"): never add it to `getMissingItems()`, `computeCompletion()` or the signing conditions, and never show the score to the patient. `calcDASI()` gives a score only when all 12 are answered; ≤ 34 = reduced. Above 34 the text must not say "low risk". `dasiAnswers` (patient) is in the signature hash only when not empty, so older signatures stay valid; `clinicianDasi` (clinician's corrections) and `dasiStatus` are not in the hash. The DASI licence question is still open.
-     - **IBW / LBW / AdjBW / VT:** Devine IBW + Janmahasatian LBW; displays clinical caution note when height `< 152.4 cm`.
+     - **IBW / LBW / AdjBW:** tidal volume was removed in `v0.75` (owner's decision), do not add it back. Devine IBW + Janmahasatian LBW; displays clinical caution note when height `< 152.4 cm`.
 
 4. **Privacy, Persistence & Signature Integrity:**
-   - Uses `sessionStorage` (`todua_preop_iv300_7a_v3`) with explicit **"ახალი პაციენტი"** full wipe (never `localStorage`) and surfaces storage write errors via toast.
+   - Uses `sessionStorage` for the active form (`todua_preop_iv300_7a_v3`) and calendar (`todua_preop_queue_v1`). **"ახალი პაციენტი"** clears the active form and its link while retaining the calendar. Signing and finishing require both writes to succeed before advancing. A failed save leaves the form open for retry.
+   - Apply visit parameters only to a blank, unlinked form. Check the signature against the payload on reload, import, calendar load, completion and print. An invalid signature also clears completion.
    - Demo mode is isolated (`isDemo: true`) inside Clinician Mode (prototype PIN: `1234`) with a red/amber banner and `DEMO` print watermark.
    - JSON export filename (`todua_preop_v3_YYYYMMDD_HHMM.json`) **never** contains `personalId` or `fullName`.
    - Signature requires real stroke length (`>= 45 px`, `>= 10` points), is confirmed by the footer button `"დადასტურება"` on step 7, which also saves the patient to the calendar and opens the fasting rules, validates PNG data URLs on print, and binds to canonicalized `signedPayloadHash` (including `patient.date` and `modernChipLastDose`; `cardNumber`, `wardNumber` and `department` are not bound, because staff fill them in after signing; the fasting tick is not bound either: the hash holds a constant `npoAcknowledged: true`, which keeps older signatures valid); any subsequent patient edit or tampered import automatically invalidates the signature (`signature.valid = false`).
@@ -111,7 +116,7 @@
     2. *Preop Verification & Conflicts* (`"არ ვიცი"`/`"ვერ ვცდი"` answers, `legacyUnverified`, contradictions `q26` vs insulin/SGLT-2, `q34` vs anticoag/A14, `q9` vs denture, `q43`, `DVT/PE`, `<4 METs` with reason, chronic steroids, prolonged wake, cirrhosis/liver, `"yes"` without chips).
     3. *Patient Positives, Meds & SNAQ* (mandatory and scored across all ages, with explicit `65+` / missing-age applicability note).
     4. *Two-Tier Inline Calculators (with clinician override toggles for `"არ ვიცი"` & false-positive patient entries):*
-       - **Always On:** `IBW/LBW/VT` (0 clicks), `ASA-PS` (1 click), `Apfel PONV` (3/4 auto-filled, 1 click).
+       - **Always On:** `IBW/LBW/AdjBW` (0 clicks), `ASA-PS` (1 click), `Apfel PONV` (3/4 auto-filled, 1 click).
        - **Trigger-Driven:** `RCRI`, `ARISCAT`, `Caprini / VTE` (`age >= 61`, requires BMI & resolves `A3 unknown`), `STOP-Bang`, `OBESE`, `CFS` (handles `SNAQ >= 3` & manual override) — each opens automatically only when triggered, displays *"რატომ გაიხსნა"*, and embeds only the remaining clinician controls directly inside the card.
        - **Collapsed Drawer (`+` buttons):** 1-click surgical override for any non-triggered calculator.
 - **Dual Print Output:**
@@ -142,7 +147,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 164-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 208-case automated clinical, integrity, offline & print suite
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
 
@@ -151,7 +156,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 164-case clinical, integrity, offline & print simulation suite
+# 2. Run the 208-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)
@@ -160,7 +165,58 @@ npm run test:browser
 
 ---
 
-## 4. Code Review Findings & Status (F1–F7, F9 & F11–F13 FIXED)
+## 4. Code Review Findings & Status
+
+### Clinical audit v0.74
+
+**Status after `v0.75` (cases 203–208):**
+
+| ID | Status |
+|---|---|
+| P0 01 | FIXED: ✕ folds the card, results stay |
+| P0 02 | FIXED: tidal volume removed. IBW, LBW and adult Apfel in children unchanged; the panel says that adult scales are not valid under 18 |
+| P1 03 | FIXED for RCRI, ARISCAT and Caprini. Partial SNAQ unchanged: such a form is incomplete and at least yellow already |
+| P1 04 | OPEN: needs a hand-edited JSON file |
+| P1 05 | ICD and stent = IHD is the owner's rule (`v0.64`), do not change. Insulin of №34 against A14: FIXED |
+| P1 06 | FIXED: full Caprini 2005 |
+| P1 07 | Owner's decision: leave as it is. The card, EMR and print already say that the neck is missing |
+| P1 08 | FIXED for stroke and pregnancy. Open: snoring confirmed in one card does not open the other; the opening reason "№25 (+1)" stays after the clinician's "no" |
+| P1 09 | FIXED |
+| P1 10 | FIXED |
+
+The numbers match the [clinical audit report in Georgian](docs/clinical-audit-v074.md), independently of the historical F-series below. The [baseline JSON](docs/clinical-audit-v074.json) records the audited v0.74 build, 133 trigger scenarios and 55 observations. All cases use synthetic data. On `v0.75` the audit script reports 84 differences, all of them the removed tidal volume.
+
+| ID | Reproduction or problem | Expected outcome and regression coverage |
+|---|---|---|
+| P0 01 | On a completed 35-year-old male record with no automatic ARISCAT trigger, open the card manually. Select SpO₂ ≤90%, Hb ≤10, >3 h, peripheral incision, elective surgery and no infection. Close with ✕. ARISCAT 58 disappears, triage changes from moderate to low and stays low after reload. Closing DASI 0 also changes automatic ASA II to I. | Separate visibility from assessment state. Across all eight conditional cards, preserve clinical results, ASA, calendar priority and reasons, EMR and full annex through collapse, reload, reopen and removal of an automatic trigger when entered data remain. Test explicit assessment removal separately if introduced. |
+| P0 02 | A 5-year-old girl at 110 cm / 20 kg and a 35-year-old woman at 140 cm / 45 kg both receive IBW 45.5 kg and VT 273–364 mL. A 200 cm / 40 kg man gets LBW 41.9 kg. | Suppress unsupported automatic VT for unknown age, children and out-of-range inputs across screen, EMR and print. Flag LBW above actual weight. Review adult Apfel probabilities in children. Document the clinical method and population before introducing any replacement formula. |
+| P1 03 | SpO₂ ≤90% and duration >3 h already imply ARISCAT ≥47, yet missing inputs allow low triage. Also reproduce partial VTE ≥5 and partial SNAQ ≥3. | Keep the final score null. Show a known lower bound only when remaining inputs cannot reduce it. Preserve the review signal and test downstream triage and CFS activation. |
+| P1 04 | Import accepts ASA XYZ, CFS 12/9, invalid codes and string booleans. Some malformed scales appear complete at zero. F17 only covered demographics. | Validate clinical types, enums and ranges before import. Name invalid fields. Treat malformed saved values as unresolved on restore, including queue, signature handling and reports. Preserve signed answers. |
+| P1 05 | ICD alone implies IHD in RCRI. Lantus in №34 with A14 and №26 negative can yield a complete RCRI of 0 despite a conflict. | Reconcile the documented ICD rule with the clinical owner. Separate a reason to review from a confirmed diagnosis. Test ICD and stent separately. Allow clinician resolution of conflicting insulin information. |
+| P1 06 | A 45-year-old smoker on insulin undergoing surgery >45 min scores 3 on the local VTE subset. Some outputs imply a full Caprini assessment. | Identify the abbreviated screen consistently in triage, EMR and print. Document omitted factors and route to full assessment when needed. Do not infer uncollected time windows or silently add points. |
+| P1 07 | Fatigue and hypertension in a 35-year-old woman give STOP-Bang 2/7 low with unknown neck size, then 3/8 high with neck >40 cm. | Show uncertainty when the missing factor changes category. Cover unknown, exactly 40 and >40 cm. Review CPAP, witnessed apnea and known OSA as separate inputs. |
+| P1 08 | Clinician corrections diverge across triggers, scales, immediate alerts and suggested tests. See report 08 for both directions of stroke and pregnancy conflicts, shared snoring and denied varicose veins. | Use consistent resolved facts across modules. Keep conflicting patient reports visible for review without editing the signed payload or presenting disputed facts as confirmed. |
+| P1 09 | With a minor procedure, RCRI 2 and DASI 0, both 10- and 60-year-old cases get a BNP or troponin suggestion through `poorReserve`. | Apply eligibility checks to every biomarker path in `suggestedTests()`. Test provisional RCRI too. Distinguish cardiac procedural risk from VTE bands and document the agreed biomarker criteria. |
+| P1 10 | Isolated nocturnal chest pain (№1 and №1გ yes, №2 no) becomes orthopnea/PND. Aspirin or clopidogrel alone becomes an anticoagulant. Snoring alone appears as OSA. | Derive calendar labels from the selected facts. Test symptom, diagnosis and medication class separately against the full clinician summary. |
+
+**P2 review.** The report covers all 12 calculation functions. Track local adaptations and unresolved thresholds separately, including DASI item 10, SNAQ item 4, ARISCAT infection and 120-minute boundary, CFS applicability, ASA minima and Apfel with unknown opioids. Section 1 describes current owner decisions. Document any agreed clinical changes there and preserve the official form.
+
+**How to verify the fixes**
+
+1. Reproduce the baseline with `node tests/clinical_audit_v074.cjs` and [the Chrome reproduction](tests/clinical_audit_browser_v074.cjs) via `node tests/clinical_audit_browser_v074.cjs`. Omit `--write` to preserve the v0.74 JSON. The [audit script](tests/clinical_audit_v074.cjs) matched 11,016 local expectations. Its observations and browser output are diagnostic and do not fail the run when these defects occur.
+2. Add failing assertions to the regular regression suites before fixing each issue. Include real browser checks for 01 through reload. Rebuild the standalone HTML before testing changes. Keep the historical audit snapshot intact and explain any differences from old local rules.
+3. Run `npm run build`, `npm test`, `npm run test:browser` and both audit scripts. Record the version, regression IDs, results and any untested browsers for each resolved item. The original audit reproduced 01 in Chrome only. Clinical validation on real patients remains outside this audit.
+
+### Fixed in v0.74
+
+- **F17. FIXED (cases 197–199).** Validate the entire age, weight and height field. Age takes whole years only. Weight and height allow a single decimal comma or point. Malformed values block progression, signing, completion and JSON import. Empty fields follow the existing incomplete-form flow.
+- **F18. FIXED (cases 200–202).** The new-patient dialog explains calendar retention. Only the clinician detail view offers confirmed deletion of a specific visit. The calendar offers a separate confirmed session reset. Persist an empty queue to avoid seeding demo records on reload. Cancel or failed writes must preserve the current form and records.
+
+### Fixed in v0.73
+
+- **F14. FIXED (case 193).** A new unsigned form could replace a signed namesake on PIN entry. Explicit visit links supersede the demographic matching rules in the older F11 notes below.
+- **F15. FIXED (case 194).** A failed calendar or session write could show success. Both failure paths and a successful retry are covered.
+- **F16. FIXED (cases 195–196).** A visit link could alter signed data. Only a new form accepts the link, and stale signatures cannot be printed or keep a record marked complete.
 
 **Status: F1–F7 and F9 are FIXED in `v0.36` (115/115 tests passing).** F8 (prototype PIN) remains deferred. F10 (browser smoke test) is done in `v0.43`.
 Evidence: **[run]** = reproduced by executing the standalone script in the Node test sandbox; **[read]** = found by reading the code, not executed. Nothing was checked in a real browser.
@@ -180,7 +236,7 @@ Line numbers refer to `app/todua_preop_questionnaire_source.html` at commit `4ff
 ### Important
 
 **F4. FIXED (`v0.36`, Cases 111–112) — Caprini reports `complete` with unanswered patient items [run]** — `calcVTEScreen()`
-- Marks abbreviated Caprini `incomplete` (`score: null`) when `№25`, `A6 (COPD)`, `A3 (DVT/PE)`, `A7 (cancer)`, or female `pregnancy` are unanswered/unresolved, adds clinician overrides (`confirmedVaricose`, `confirmedCopd`, `confirmedPregnant`), and notes the abbreviated caveat on low-risk labels.
+- Marks abbreviated Caprini `incomplete` (`score: null`) when `№25`, `A6 (COPD)`, `A3 (DVT/PE)`, `A7 (cancer)`, or female `pregnancy` are unanswered/unresolved, adds clinician overrides (`confirmedVaricose`, `confirmedCopd`, `confirmedPregnant`), and notes the abbreviated caveat on low-risk labels (gone since the full version of `v0.75`).
 
 **F5. FIXED (`v0.36`, Case 113) — Full Package print omits Group 2 [read]** — `buildPrintArea('full')`
 - Prints `summary.verify` as its own amber block in the Anesthesiology Annex only (never on Official Form №IV-300-7/ა).
@@ -242,7 +298,7 @@ Verified all three findings (`F11–F13`) directly against `app/todua_preop_ques
 
 ### Working rules for these fixes
 1. Edit the **source** HTML only, then run `python scripts/build_standalone.py`; never hand-edit the standalone file.
-2. Fix open findings in order (none open now), with at least one new regression test per finding. Confirm the test fails before the fix. Do not weaken existing tests.
+2. Start with the [open clinical audit](#open-clinical-audit-v074), P0 before P1, with at least one new regression test per finding. Confirm the test fails before the fix. Do not weaken existing tests.
 3. All Section 1 constraints still apply, especially the official form wording.
 4. Mark each finding `FIXED (version, test number)` here and update `CHANGELOG.md`.
 

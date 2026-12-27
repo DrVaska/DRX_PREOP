@@ -1,5 +1,31 @@
 # Changelog
 
+## `v0.75` (2026-12-27) — After the Clinical Audit of v0.74
+
+- **✕ only folds a calculator card.** Before, closing a card added by hand took an already calculated score out of the calendar, ASA, EMR text and print (ARISCAT 58 became "low risk").
+- **Tidal volume removed** everywhere (owner's decision): below 152 cm and in children the numbers were wrong.
+- **Caprini in full, 2005 version** instead of the abbreviated screen, which was never validated. 24 factors the questionnaire does not ask about are ticked by the clinician in the card.
+- An unfinished RCRI, ARISCAT or Caprini that is already high is named in the calendar as a minimum ("ARISCAT ≥47").
+- The clinician's "no" to a stroke or pregnancy also clears the alert; a pregnancy confirmed by the clinician appears in the alerts.
+- No "BNP or troponin" before minor surgery or under 18 when RCRI ≥ 2 and DASI ≤ 34.
+- Insulin written in №34 but not said in A14 is asked about in RCRI instead of counting as "no".
+- Calendar wording: night chest pain is no longer called orthopnea / PND, aspirin and clopidogrel are antiplatelets, snoring alone is not called OSA.
+- STOP-Bang unchanged (owner's decision): the missing neck size is already written in the card, EMR text and print.
+- Regression cases 203–208.
+
+## `v0.74` (2026-12-27) — Demographic validation and record deletion
+
+- Check complete age, weight and height entries in the patient form and v2/v3 imports. Display the first invalid field in the patient’s language and keep malformed values out of calculations.
+- Starting a new form preserves calendar records and clears visit parameters from the link. Clinicians can delete an individual visit or clear this tab’s entire calendar, each with its own confirmation.
+- Added regression cases 197–202 and browser coverage for invalid input, JSON import, cancellation, deletion and reload.
+
+## `v0.73` (2026-12-27) — Visit identity, save failures and signatures
+
+- Each new patient starts a separate visit. An explicit calendar ID survives reloads and edits. Importing a form creates a new local ID.
+- Signing and finishing advance only after saving the calendar and current form. A failed write leaves the signature available for retry and displays a persistent warning in the patient's language.
+- Visit links prefill blank forms only. Loading, printing and finishing recheck the signed data. A stale signature clears the completion flag.
+- Regression cases 193–196 cover namesakes, both storage failures, retry, visit links and stale signatures. The browser suite also exercises the new flows.
+
 ## `v0.72` (2026-12-27) — Hemodialysis Opens RCRI
 
 Owner's request, after every question was checked against the calculators it opens.
