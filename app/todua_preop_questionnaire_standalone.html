@@ -949,7 +949,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.71</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.72</span></span>
     </div>
   </main>
   </div>
@@ -1041,7 +1041,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.71';
+  const APP_VERSION = 'v0.72';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -4116,6 +4116,7 @@
     if (o.q4 === 'yes') cardiacReasons.push('№4 ჰიპერტენზია');
     if (o.q5 === 'yes') cardiacReasons.push('№5 გულ-სისხლძარღვთა ანამნეზი');
     if (o.q19 === 'yes') cardiacReasons.push('№19 თირკმლის დაავადება');
+    if (m.m_hemodialysis === 'yes') cardiacReasons.push('A10 ჰემოდიალიზი');
     if (o.q26 === 'yes') cardiacReasons.push('№26 დიაბეტი');
     const stairsReasons = [];
     if (m.m1_mets === 'no' || m.m1_mets === 'unknown') stairsReasons.push(m.m1_mets === 'unknown' ? 'A1 დატვირთვის ამტანობა დასაზუსტებელია (ვერ ვცდი)' : 'A1 დატვირთვის ამტანობა <4 METs');

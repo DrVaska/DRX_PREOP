@@ -1,5 +1,13 @@
 # Changelog
 
+## `v0.72` (2026-12-27) — Hemodialysis Opens RCRI
+
+Owner's request, after every question was checked against the calculators it opens.
+
+- **`A10` hemodialysis** now opens RCRI, and DASI when the stairs (A1) are "არა" or "ვერ ვცდი", just as №19 does. Before, a patient on dialysis who answered "არა" to №19 had no RCRI card. It gives no point by itself: creatinine > 2 is still marked by the clinician.
+- All other questions open the same cards as before.
+- **QA:** simulation suite **192/192**.
+
 ## `v0.71` (2026-12-27) — One Subject in One Question: A6 and A7 Divided, Annex Is A1–A17
 
 Owner's request.

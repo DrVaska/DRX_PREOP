@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.71)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.72)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.71` (`schemaVersion: 3`, 191/191 automated clinical, integrity, offline & print tests passing)  
+**Current Version:** `v0.72` (`schemaVersion: 3`, 192/192 automated clinical, integrity, offline & print tests passing)  
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 ---
@@ -76,6 +76,7 @@
      - **Clinician's correction:** every patient answer that is scored and has a `confirmed…` field shows its yes / no buttons in the card when the patient said yes or left it unclear.
      - **Pregnancy:** the gynecology part is shown only when the chosen sex is female (owner's decision, `v0.51`). Use `pregnancyReported()` / `lactationAnswer()`; older records can hold these answers without a sex, so only "male" excludes them.
      - **Calendar row:** RCRI ≥ 2, ARISCAT ≥ 45, Caprini ≥ 5, CFS ≥ 5, Mini-Cog ≤ 2 and DASI ≤ 34 are named in the row and make it at least yellow. By themselves they do not make it red (owner's decision: Caprini ≥ 5 is too common).
+     - **RCRI / DASI cards:** `A10` hemodialysis is a reason to open them like №19 (`v0.72`); it adds no point, creatinine > 2 is the clinician's.
      - **`A7` chips:** `copd` is COPD only; `inhaler` is separate, opens ARISCAT and gives no points.
      - **Open cards:** a trigger-driven card is shown if it has a reason, was opened by hand, or holds data entered by the clinician. `manualScales[key]`: `true` = opened with "+", `false` = closed with ✕, absent = automatic.
      - **RCRI:** Epilepsy ≠ CVA/TIA; GLP-1/SGLT-2 ≠ insulin; patient symptoms (e.g. chest pain) trigger RCRI but require clinician confirmation of IHD/HF/Cr>2. A stent or ICD in A2 counts as IHD (`ihdReported()`, owner's rule, `v0.64`); the clinician's no replaces it. Pacemaker and valve do not count.
