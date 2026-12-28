@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.75</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.76</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.75';
+  const APP_VERSION = 'v0.76';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -4197,11 +4197,12 @@
     const rcriReasons = [...cardiacReasons, ...stairsReasons, ...cardiacReasons2];
 
     // DASI: recommended when there is a cardiac risk marker (or smoking) and the patient cannot, or did not try to, climb two floors;
-    // also with chest pain on exertion or dyspnea on stairs, whatever the answer to A1
+    // also with chest pain on exertion, dyspnea on stairs, a coronary stent or a defibrillator (IHD), whatever the answer to A1
     const dasiRisk = [...cardiacReasons, ...cardiacReasons2, ...(o.q39 === 'yes' ? ['№39 თამბაქოს მოწევა'] : [])];
     const exertionReasons = [];
     if (o.q1 === 'yes' && o.q1_a === 'yes') exertionReasons.push('№1 გულის ტკივილი დატვირთვის დროს');
     if (o.q2 === 'yes' && o.q2_a === 'yes') exertionReasons.push('№2 ქოშინი კიბეზე ასვლისას');
+    if (ihdReported()) exertionReasons.push(`A2 ${[activeChip('m2_cied', 'stent') ? 'კორონარული სტენტი' : '', activeChip('m2_cied', 'icd') ? 'დეფიბრილატორი' : ''].filter(Boolean).join(', ')}`);
     const exertionNums = exertionReasons.map(r => r.split(' ')[0]);
     const dasiReasons = exertionReasons.length || (stairsReasons.length && dasiRisk.length)
       ? [...stairsReasons, ...exertionReasons, ...dasiRisk.filter(r => !exertionNums.includes(r.split(' ')[0]))]
@@ -4863,7 +4864,7 @@
   function calcDASI() {
     const base = { model: 'DASI', version: 'ფიზიკური ამტანობა, კლინიკის ვერსია', score: null, level: null, rec: '', usedFactors: [], missingFields: [] };
     if (!getScaleTriggers().dasi.active) {
-      return Object.assign(base, { status: 'not_indicated', label: 'რეკომენდებულია, თუ გულის რისკია და დატვირთვა უჭირს' });
+      return Object.assign(base, { status: 'not_indicated', label: 'რეკომენდებულია, თუ სტენტი ან დეფიბრილატორი აქვს, ან გულის რისკია და დატვირთვა უჭირს' });
     }
     const answered = DASI_ITEMS.filter(i => dasiAnswer(i.id)).length;
     if (answered < DASI_ITEMS.length) {

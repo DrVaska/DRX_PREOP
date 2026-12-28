@@ -1,5 +1,10 @@
 # Changelog
 
+## `v0.76` (2026-12-28) — Coronary Stent or Defibrillator Opens DASI
+
+- A coronary stent or a defibrillator in A2 now offers DASI whatever the answer to A1 (owner's rule: both mean ischemic heart disease). Before, they did so only when climbing two floors was hard or untried. RCRI already counted both as IHD; that is unchanged.
+- Regression case 209.
+
 ## `v0.75` (2026-12-27) — After the Clinical Audit of v0.74
 
 - **✕ only folds a calculator card.** Before, closing a card added by hand took an already calculated score out of the calendar, ASA, EMR text and print (ARISCAT 58 became "low risk").

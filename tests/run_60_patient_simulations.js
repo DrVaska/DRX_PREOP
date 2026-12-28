@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.75
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.76
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.75') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.76') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.75') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.76') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.75') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.76') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.75')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.75"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.76')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.76"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.75')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.76')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -3407,6 +3407,21 @@ addCase(208, 'v0.75 a known high minimum is in the calendar, no BNP before minor
   if (api.calcRCRI().score !== null || !api.renderClinicianDashboard().includes('data-clin-bool="confirmedInsulin"')) issues.push('Insulin of №34 counted as "no" in RCRI');
   x.clinician.confirmedInsulin = true; if (api.calcRCRI().score !== 1) issues.push('Confirmed insulin');
   x.clinician.confirmedInsulin = false; if (api.calcRCRI().score !== 0) issues.push('Refuted insulin');
+});
+
+// ==================== v0.76 STENT OR DEFIBRILLATOR OPENS DASI (209) ====================
+addCase(209, 'v0.76 a coronary stent or a defibrillator (A2) is IHD in RCRI and offers DASI whatever the answer to A1', () => baseHealthy(50, 'female', 64, 165, 'P209'), (s, t, r, sum, issues) => {
+  [[['stent'], 'A2 კორონარული სტენტი'], [['icd'], 'A2 დეფიბრილატორი'], [['stent', 'icd'], 'A2 კორონარული სტენტი, დეფიბრილატორი']].forEach(([chips, reason]) => ['yes', 'no', 'unknown'].forEach(a1 => {
+    dasiState(50, {}, x => { x.modernAnswers.m1_mets = a1; x.modernAnswers.m2_cied = 'yes'; x.modernChips.m2_cied = chips; });
+    const trig = api.getScaleTriggers();
+    if (!offered() || !trig.dasi.open) issues.push(`A1 ${a1}: DASI is not offered`);
+    if (trig.dasi.reasons.filter(x => x.startsWith('A2')).join() !== reason) issues.push(`A1 ${a1}: ${trig.dasi.reasons.join(' | ')}`);
+    if (!trig.rcri.open || !api.calcRCRI().usedFactors.some(x => x.includes('IHD'))) issues.push(`${chips} A1 ${a1}: RCRI`);
+  }));
+  [['yes', []], ['yes', ['pacemaker']], ['yes', ['valve']], ['no', ['stent']]].forEach(([a2, chips]) => {
+    dasiState(50, {}, x => { x.modernAnswers.m1_mets = 'yes'; x.modernAnswers.m2_cied = a2; x.modernChips.m2_cied = chips; });
+    if (offered()) issues.push(`A2 ${a2} ${chips}: DASI must not be offered`);
+  });
 });
 
 let passed = 0;
