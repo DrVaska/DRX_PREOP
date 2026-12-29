@@ -1,13 +1,15 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.77)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.78)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.77` (`schemaVersion: 3`, 215/215 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.78` (`schemaVersion: 3`, 221/221 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 **v0.74 clinical audit:** what was fixed in `v0.75` and what the owner left as it is, see [the table](#clinical-audit-v074).
 
 **Codex audit of 100 invented patients (v0.76, 2026-12-29):** eight of its 16 findings are fixed in `v0.77` (see `CHANGELOG.md`). Left as they are, do not raise again: STOP-Bang without the neck size, the clinic's DASI version, fasting counted from the arrival, calendar colours, CPAP as the O point of STOP-Bang, SGLT-2 "72–96 სთ", general source line, GLP-1 wording (the owner's).
+
+**Second audit of 100 invented patients (v0.76–v0.77, 2026-12-29):** seven points are done in `v0.78` (see `CHANGELOG.md`). Left as they are by the owner's decision, do not raise again: creatinine for apixaban / rivaroxaban, ACE inhibitors, sartans and diuretics; ECG by ESC 2022 and for methadone (everyone in Georgia has an ECG); troponin; ASA rules; RCRI percentages; phentermine and Reduxin (not registered). Wrong in the audit: lithium (UpToDate says continue), aspirin 7 days (ESC 2022: at least 3), arthroscopy missing in Caprini, `html lang`. Open: fondaparinux time, advice for Parkinson and rheumatology medicines.
 
 ---
 
@@ -56,7 +58,7 @@
    - **Drug advice only in one place (owner's decision, `v0.62`):** the clinician's table "წამლები ოპერაციამდე" says what the standard advises (continue / skip in the morning / stop earlier / clinician decides). Everywhere else use non-prescriptive verification language. No doses anywhere, and the patient never sees the table.
      - Data: `MED_GUIDE` (one entry per group: action, label, text, `stems` in Georgian, Latin and Russian) and `MED_COMBOS` (one pill, several groups). `ANTICOAG_GROUPS` and `HIGH_RISK_Q34_DRUGS` are reused, so a brand added there is known here too. Sources: UpToDate "Perioperative medication management" (2026) and Miller's Anesthesia, 10th ed., ch. 28; where they differ, UpToDate. Do not add a group or a time that is not in these sources. Since `v0.77` (owner's decision): with a stent in A2 aspirin shows only "გაგრძელდეს" (`medicationSections()`), and Pradaxa with eGFR < 30 says that a neuraxial block is not recommended (ASRA).
      - **One format for times (owner's decision):** "შეწყდეს 24 სთ-ით ადრე". Hours up to 96, days from 5 on, never weeks or "last dose on day 2". `text` is a list of lines: the usual case first, then "condition: შეწყდეს 72 სთ-ით ადრე". Drugs with different times are separate groups, so each shows only its own. Test 172 checks this.
-     - **GLP-1 (owner's wording):** weekly forms "განიხილეთ შეჩერება 7 დღით ადრე"; daily forms are left out on the morning; every form: 24 h of liquids only and a gastric ultrasound. Source: multisociety guidance 2024 (ASA, AGA, ASMBS, ISPCOP, SAGES), doi 10.1007/s00464-024-11263-2.
+     - **GLP-1 (owner's wording):** weekly forms "განიხილეთ შეჩერება 7 დღით ადრე"; daily forms are left out on the morning; every form: 24 h of liquids only and a gastric ultrasound (also at low risk, owner's decision). Since `v0.78` weekly forms begin with who may go on with it (`GLP1_LOW_RISK`). Source: multisociety guidance 2024 (ASA, AGA, ASMBS, ISPCOP, SAGES), doi 10.1007/s00464-024-11263-2.
      - `recognizeMeds()` reads the whole №34 text; close Georgian consonants (ქ/კ/ყ, თ/ტ, ფ/პ, წ/ც, ჭ/ჩ) count as one letter. Nothing the patient wrote is dropped: unknown names are listed in one line. A new name must match only its own group; test 172 compares the whole dictionary with itself.
      - **Registered medicines (`v0.65`):** `app/assets/meds_ge.tsv`, one line for each substance: groups, substance in Latin and Georgian, then the names. Never edit it by hand: `scripts/make_meds.py` makes it from the national register's Excel files (how to download them is written at the top of the script; the files themselves stay out of the repository). The group comes from the active substance and the form, not from the sound of the name. To correct a group change `GROUPS`, an everyday name goes to `ALIASES`, a medicine the register lacks to `EXTRA`. The build puts the list into `MEDS_RAW`.
      - `recognizeMeds()`: a whole registered name decides its groups. `MED_GUIDE` / `MED_COMBOS` answer for everything else, and also when the register knows no group or fewer groups than they do. `soundKey()` gives one spelling for Georgian, Latin and Cyrillic; if two medicines of different groups sound the same, nothing is guessed.
@@ -119,7 +121,7 @@
     3. *Patient Positives, Meds & SNAQ* (mandatory and scored across all ages, with explicit `65+` / missing-age applicability note).
     4. *Two-Tier Inline Calculators (with clinician override toggles for `"არ ვიცი"` & false-positive patient entries):*
        - **Always On:** `IBW/LBW/AdjBW` (0 clicks), `ASA-PS` (1 click), `Apfel PONV` (3/4 auto-filled, 1 click).
-       - **Trigger-Driven:** `RCRI`, `ARISCAT`, `Caprini / VTE` (`age >= 61`, requires BMI & resolves `A3 unknown`), `STOP-Bang`, `OBESE`, `CFS` (65+; under 65 only by hand, a high SNAQ asks for the nutritional status instead, `v0.77`) — each opens automatically only when triggered, displays *"რატომ გაიხსნა"*, and embeds only the remaining clinician controls directly inside the card.
+       - **Trigger-Driven:** `RCRI`, `ARISCAT`, `Caprini / VTE` (`age >= 61` or a surgery type chosen by the clinician at the top of the panel, `renderSurgerySelect()`, `v0.78`; requires BMI & resolves `A3 unknown`), `STOP-Bang`, `OBESE`, `CFS` (65+; under 65 only by hand, a high SNAQ asks for the nutritional status instead, `v0.77`) — each opens automatically only when triggered, displays *"რატომ გაიხსნა"*, and embeds only the remaining clinician controls directly inside the card.
        - **Collapsed Drawer (`+` buttons):** 1-click surgical override for any non-triggered calculator.
 - **Dual Print Output:**
   1. *Official Form №IV-300-7/ა Only* (includes exact PDF warning & confidentiality notice, wrapped `q35` with no duplication, male gynecology hidden, PNG signature validated).

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.77
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.78
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.77') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.78') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.77') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.78') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.77') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.78') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.77')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.77"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.78')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.78"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.77')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.78')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2539,7 +2539,7 @@ addCase(173, 'v0.62 medicines table: panel, text report and annex; the patient d
     ['ბრილინტა', 'შეწყდეს 72 სთ-ით ადრე; ნეიროაქსიალური ბლოკი: შეწყდეს 5–7 დღით ადრე; სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'],
     ['დაბალმოლეკულური ჰეპარინი', 'პროფილაქტიკური დოზა: შეწყდეს 12 სთ-ით ადრე; სამკურნალო დოზა: შეწყდეს 24 სთ-ით ადრე'],
     ['ჰეპარინი', 'შეწყდეს 6 სთ-ით ადრე'],
-    ['ოზემპიკი', 'განიხილეთ შეჩერება 7 დღით ადრე; დიაბეტი: ენდოკრინოლოგთან შეთანხმებით; ბოლო 24 სთ: მხოლოდ თხევადი დიეტა; კუჭის ულტრაბგერითი შეფასება'],
+    ['ოზემპიკი', 'დაბალი რისკი (დოზა სტაბილურია; არ აქვს გულისრევა, ღებინება, შებერილობა, გასტროპარეზი): შეიძლება გაგრძელდეს; განიხილეთ შეჩერება 7 დღით ადრე; დიაბეტი: ენდოკრინოლოგთან შეთანხმებით; ბოლო 24 სთ: მხოლოდ თხევადი დიეტა; კუჭის ულტრაბგერითი შეფასება'],
     ['ვიქტოზა', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა; კუჭის ულტრაბგერითი შეფასება']].forEach(([drug, want]) => { if (lines(drug) !== want) issues.push(`${drug}: ${lines(drug)}`); });
   s.modernAnswers.m9_anticoag = 'yes'; s.modernChips.m9_anticoag = ['clopidogrel'];
   if (!lines('კონკორი').includes('პლავიქსი: შეწყდეს 5 დღით ადრე; ბრილინტა: შეწყდეს 72 სთ-ით ადრე') || rows().length !== 2 || lines('ბრილინტა').includes('პლავიქსი')) issues.push('The chip of A13: ' + rows().join('|'));
@@ -3441,7 +3441,7 @@ addCase(211, 'v0.77 aspirin with a stent says only "continue"; Pradaxa with eGFR
   const withStent = caseOf((y, c) => { c('m2_cied', 'stent'); c('m9_anticoag', 'aspirin'); });
   if (!guideText().includes('სტენტი (A2): გაგრძელდეს') || guideText().includes('72 სთ')) issues.push('Chip only: ' + guideText());
   listMeds(withStent, ['კარდიომაგნილი', '75 მგ'], ['პლავიქსი', '75 მგ']);
-  if (!guideText().includes('კარდიომაგნილი 75 მგ: სტენტი (A2): გაგრძელდეს |') || !guideText().includes('პლავიქსი 75 მგ: შეწყდეს 5 დღით ადრე')) issues.push('Stent: ' + guideText());
+  if (!guideText().includes('კარდიომაგნილი 75 მგ: სტენტი (A2): გაგრძელდეს |') || !guideText().includes('პლავიქსი 75 მგ: სტენტი: არ შეწყდეს კარდიოლოგის გარეშე; შეწყდეს 5 დღით ადრე')) issues.push('Stent: ' + guideText());
   if (!api.buildPlainTextReport().includes('სტენტი (A2): გაგრძელდეს')) issues.push('Text report');
   listMeds(caseOf(() => {}), ['კარდიომაგნილი', '75 მგ']);
   if (!guideText().includes('შეწყდეს 72 სთ-ით ადრე')) issues.push('No stent: ' + guideText());
@@ -3498,6 +3498,78 @@ addCase(215, 'v0.77 under 18 no IBW / LBW / AdjBW; under 65 SNAQ does not open C
   if (asa('no', 'yes') !== 'II' || asa('no', 'no') !== 'I' || asa('yes', 'no') !== 'II') issues.push('ASA with sputum: ' + [asa('no', 'yes'), asa('no', 'no'), asa('yes', 'no')]);
   caseOf(x => { x.modernAnswers.m_resp_infection = 'yes'; });
   if (api.calcASA().score !== 'I') issues.push('A cold within a month sets no class');
+});
+
+// ==================== v0.78 AFTER THE SECOND AUDIT OF 100 INVENTED PATIENTS (216–221) ====================
+const redList = () => api.buildClinicianSummary().immediate.filter(x => !x.startsWith('ხელმოწერა'));
+
+addCase(216, 'v0.78 surgery type at the top of the panel opens Caprini; without a choice nothing changes', () => baseHealthy(39, 'male', 80, 178, 'P216'), (s, t, r, sum, issues) => {
+  const x = caseOf(() => {}, { age: 39, sex: 'male' });
+  const selects = () => (api.renderClinicianDashboard().match(/data-clin-select="vteSurgeryBand"/g) || []).length;
+  if (selects() !== 1 || !api.renderClinicianDashboard().includes('id="clinSurgeryBand"') || api.getScaleTriggers().vte.open) issues.push('Before the choice: ' + selects());
+  x.clinician.vteSurgeryBand = 'major45';
+  if (!api.getScaleTriggers().vte.open || selects() !== 2) issues.push('The choice must open Caprini');
+  if ((api.renderClinicianDashboard().match(/value="major45" selected/g) || []).length !== 2) issues.push('Both fields must show the same choice');
+  Object.assign(x.clinician, { capFracture: true, capCast: true });
+  const vte = api.calcVTEScreen();
+  if ((vte.score ?? vte.provisionalCount) !== 9) issues.push('Fracture: ' + JSON.stringify(api.calcVTEScreen()));
+  caseOf(() => {}, { age: 12, sex: 'male', w: 40, h: 150 });
+  if (selects()) issues.push('Under 18 there is no such field');
+});
+
+addCase(217, 'v0.78 a misspelled blood thinner is in the red list, a misspelled other medicine is not', () => baseHealthy(70, 'male', 80, 178, 'P217'), (s, t, r, sum, issues) => {
+  const red = (name, change = () => {}) => { const x = caseOf(change, { age: 70, sex: 'male' }); listMeds(x, [name, '5 მგ']); return [redList(), api.computeTriageSummary(x), api.calcASA().score]; };
+  [['ვარფრინი', 'ვარფარინი'], ['ელიქვსი', 'ელიქვისი'], ['პლავქსი', 'პლავიქსი'], ['კარდიომანგილი', 'კარდიომაგნილი']].forEach(([typed, real]) => {
+    const [list, row, asa] = red(typed);
+    if (list.length !== 1 || !list[0].includes(`„${typed} 5 მგ“, შესაძლოა ${real} (`)) issues.push(`${typed}: ${list.join(' | ')}`);
+    if (row.level !== 'high' || row.reasons[0] !== `შესაძლოა ${real}`) issues.push(`${typed}, calendar: ${row.level} ${row.reasons.join()}`);
+    if (asa !== 'I') issues.push(`${typed}: the class must not change, ${asa}`);
+  });
+  if (red('ვარფრინი', (x, c) => c('m9_anticoag', 'warfarin'))[0].some(x => x.includes('შესაძლოა'))) issues.push('Already ticked in A13');
+  if (!red('ვარფრინი', (x, c) => c('m9_anticoag', 'aspirin'))[0].some(x => x.includes('შესაძლოა ვარფარინი'))) issues.push('Another medicine is ticked in A13');
+  ['ჯეს პლიუსი', 'აბრაკადაბრინი', 'ამლადიპინი', 'ვარფარინი'].forEach(name => { if (red(name)[0].some(x => x.includes('შესაძლოა'))) issues.push('Not expected for ' + name); });
+});
+
+addCase(218, 'v0.78 stent: both waiting times; what concerns the stent is first for P2Y12 medicines', () => baseHealthy(64, 'male', 80, 178, 'P218'), (s, t, r, sum, issues) => {
+  const x = caseOf((y, c) => c('m2_cied', 'stent'), { age: 64, sex: 'male' });
+  if (!redList().some(y => /6 თვის.*1 თვე.*12 თვის.*3 თვე/.test(y)) || api.computeTriageSummary(x).reasons[0] !== 'სტენტი / DAPT') issues.push('Alert: ' + redList().join(' | '));
+  listMeds(x, ['ბრილინტა', '90 მგ'], ['ეფიენტი', '10 მგ']);
+  api.medicationSections().sections[0].rows.forEach(y => { if (!y.text[0].startsWith('სტენტი:') || y.text.length !== 3) issues.push(`${y.drug}: ${y.text.join('; ')}`); });
+  listMeds(caseOf(() => {}), ['ბრილინტა', '90 მგ']);
+  if (!guideText().startsWith('ბრილინტა 90 მგ: შეწყდეს 72 სთ-ით ადრე')) issues.push('No stent: ' + guideText());
+  caseOf((y, c) => c('m2_cied', 'icd'));
+  if (redList().some(y => y.includes('6 თვის'))) issues.push('A defibrillator is not a stent');
+});
+
+addCase(219, 'v0.78 stenosis of a heart valve in the text of №5', () => baseHealthy(55, 'female', 70, 165, 'P219'), (s, t, r, sum, issues) => {
+  const red = (text, answer = 'yes') => { const x = caseOf(y => { y.officialAnswers.q5 = answer; y.texts.q5 = text; }, { age: 55 }); return redList().some(y => y.startsWith('სარქვლის სტენოზი (№5)')) && api.computeTriageSummary(x).reasons.includes('სარქვლის სტენოზი'); };
+  ['აორტული სარქვლის მძიმე სტენოზი, ჩივილები არ მაქვს', 'აორტის სტენოზი', 'მიტრალური სტენოზი', 'სტენოზი აორტული სარქვლის', 'Стеноз аортального клапана', 'Severe aortic stenosis', 'ჰიპერტენზია; მიტრალური სარქვლის სტენოზი']
+    .forEach(x => { if (!red(x)) issues.push('Missed: ' + x); });
+  ['საძილე არტერიის სტენოზი', 'კორონარული სტენოზი', 'აორტოკორონარული შუნტირება სტენოზის გამო', 'აორტული სტენოზი არ მაქვს', 'აორტის ანევრიზმა', 'თირკმლის არტერიის სტენოზი', 'სარქვლის პროთეზი', 'стеноз сонной артерии', 'coronary stenosis']
+    .forEach(x => { if (red(x)) issues.push('Not a valve: ' + x); });
+  if (red('აორტული სტენოზი', 'no')) issues.push('№5 = no');
+});
+
+addCase(220, 'v0.78 GLP-1: who may go on is said first; the daily forms are as before', () => baseHealthy(50, 'female', 90, 165, 'P220'), (s, t, r, sum, issues) => {
+  const text = name => { listMeds(caseOf(() => {}), [name]); return api.medicationSections().sections[0].rows[0].text; };
+  ['ოზემპიკი', 'მოუნჯარო', 'semaglutide'].forEach(x => { const y = text(x); if (!/^დაბალი რისკი \(დოზა სტაბილურია.*შეიძლება გაგრძელდეს$/.test(y[0]) || !/7 დღით/.test(y[1]) || !y.includes('ბოლო 24 სთ: მხოლოდ თხევადი დიეტა')) issues.push(`${x}: ${y.join('; ')}`); });
+  if (text('ვიქტოზა').some(x => x.includes('დაბალი რისკი'))) issues.push('Victoza is taken daily');
+});
+
+addCase(221, 'v0.78 Medrol, Fiasp, Subutex, Contrave, levodopa are known; a visit without a time stays without it', () => baseHealthy(50, 'male', 80, 178, 'P221'), (s, t, r, sum, issues) => {
+  [['მედროლ', 'მედროლი'], ['medrol', 'მედროლი'], ['ფიასპ', 'ფიასპი']].forEach(([typed, want]) => { if (api.suggestMeds(typed)[0]?.ka !== want) issues.push(`${typed}: ${api.suggestMeds(typed).map(x => x.ka).join()}`); });
+  [['სუბუტექსი', 'opioid'], ['Subutex', 'opioid'], ['კონტრავი', 'naltrexone'], ['Contrave', 'naltrexone'], ['მედროლი', 'steroids'], ['ფიასპი', 'insulin'], ['მედროლგინი', 'nsaid']].forEach(([name, group]) => {
+    listMeds(caseOf(() => {}), [name, '8 მგ']);
+    if (!api.medicationGuide().rows.some(x => x.group === group) || api.medicationSections().unknown.length) issues.push(`${name}: ${JSON.stringify(api.medicationGuide())}`);
+  });
+  listMeds(caseOf(() => {}), ['ლევოდოპა', '100 მგ']);
+  if (api.medicationSections().others !== 'ლევოდოპა 100 მგ' || api.medicationSections().unknown.length) issues.push('Levodopa: ' + api.medicationSections().others);
+  api.setQueueRecords([]);
+  caseOf(x => { x.patient.visitDate = ''; x.patient.visitTime = ''; });
+  api.upsertCurrentPatientIntoQueue();
+  const saved = api.getQueueRecords()[0];
+  if (!saved || api.recordVisit(saved).visitTime !== '' || !api.recordVisit(saved).visitDate) issues.push('Visit without a time: ' + JSON.stringify(saved && api.recordVisit(saved)));
+  if (/<title>[^<]*v\d/.test(html)) issues.push('The page title must not hold a version');
 });
 
 let passed = 0;

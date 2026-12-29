@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა v0.60)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.77</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.78</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.77';
+  const APP_VERSION = 'v0.78';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3193,6 +3193,9 @@
   const isGlp1Daily = x => /^(რიბელსუს|rybelsus|рибелсус|საქსენდ|საკსენდ|saxenda|саксенд|ვიქტოზ|victoza|виктоз|ლირაგლუტიდ|liraglutide|лираглутид|ბიეტ|byetta|баета|байет)/.test(x);
   const isGlp1Either = x => /^(სემაგლუტიდ|semaglutide|семаглутид|ექსენატიდ|exenatide|эксенатид)/.test(x);
 
+  // Multisociety guidance 2024: who may go on with it
+  const GLP1_LOW_RISK = 'დაბალი რისკი (დოზა სტაბილურია; არ აქვს გულისრევა, ღებინება, შებერილობა, გასტროპარეზი): შეიძლება გაგრძელდეს';
+
   const MED_GUIDE = {
     // --- blood thinners
     aspirin: { action: 'blood', label: 'ასპირინი', text: ['შეწყდეს 72 სთ-ით ადრე', 'სტენტი, გიდ-ის მძიმე ფორმა ან ცერებროვასკულური დაავადება: გაგრძელდეს'],
@@ -3227,9 +3230,9 @@
       დექსკეტოპროფენ dexketoprofen декскетопрофен დექსალგინ dexalgin дексалгин აცეკლოფენაკ aceclofenac ацеклофенак აერტალ airtal aertal аэртал ინდომეტაცინ indomethacin индометацин`) },
     sglt2: { action: 'before', label: 'SGLT-2 ინჰიბიტორი', text: ['შეწყდეს 72–96 სთ-ით ადრე (კეტოაციდოზის რისკი)'], stems: HIGH_RISK_Q34_DRUGS.sglt2.patterns },
     // GLP-1: the owner's wording. The liquid diet and the ultrasound are for the whole class, the 7 days for weekly forms only
-    glp1Weekly: { action: 'before', label: 'GLP-1, ყოველკვირეული', text: ['განიხილეთ შეჩერება 7 დღით ადრე', 'დიაბეტი: ენდოკრინოლოგთან შეთანხმებით', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა', 'კუჭის ულტრაბგერითი შეფასება'],
+    glp1Weekly: { action: 'before', label: 'GLP-1, ყოველკვირეული', text: [GLP1_LOW_RISK, 'განიხილეთ შეჩერება 7 დღით ადრე', 'დიაბეტი: ენდოკრინოლოგთან შეთანხმებით', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა', 'კუჭის ულტრაბგერითი შეფასება'],
       stems: HIGH_RISK_Q34_DRUGS.glp1.patterns.filter(x => !isGlp1Daily(x) && !isGlp1Either(x)) },
-    glp1: { action: 'before', label: 'GLP-1', text: ['ყოველკვირეული: განიხილეთ შეჩერება 7 დღით ადრე', 'ყოველდღიური: გამოტოვოს ოპერაციის დღეს', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა', 'კუჭის ულტრაბგერითი შეფასება'], stems: HIGH_RISK_Q34_DRUGS.glp1.patterns.filter(isGlp1Either) },
+    glp1: { action: 'before', label: 'GLP-1', text: [GLP1_LOW_RISK, 'ყოველკვირეული: განიხილეთ შეჩერება 7 დღით ადრე', 'ყოველდღიური: გამოტოვოს ოპერაციის დღეს', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა', 'კუჭის ულტრაბგერითი შეფასება'], stems: HIGH_RISK_Q34_DRUGS.glp1.patterns.filter(isGlp1Either) },
     valerian: { action: 'before', label: 'მცენარეული (ვალერიანა)', text: ['თანდათან შემცირდეს და შეწყდეს რამდენიმე კვირით ადრე'], stems: stemList('ვალერიან valerian валериан პერსენ persen персен ნოვოპასიტ novopassit novo-passit новопассит') },
     herbal: { action: 'before', label: 'მცენარეული / დანამატი', text: ['შეწყდეს 7 დღით ადრე'], stems: stemList(`მცენარეულ herbal травян растительн საკვები_დანამატ ბიოდანამატ supplement бады биодобавк გინკგო გინგკო ginkgo гинкго ბილობილ bilobil билобил ტანაკან tanakan танакан მემოპლანტ memoplant мемоплант
       ჟენშენ ginseng женьшень ნიორ garlic чеснок კრაზანა hypericum зверобой st_john დეპრიმ deprim деприм ექინაცეა ეხინაცეა echinacea эхинаце იმუნალ immunal иммунал ეფედრა ephedra эфедра კავა_კავა kava кава_кава კურკუმ curcum turmeric куркум ჯანჯაფილ ginger имбир`) },
@@ -3609,6 +3612,15 @@
     return { rows, other: listed.other, unknown };
   }
 
+  // With a stent in A2 what concerns the stent comes first; aspirin then has no other line
+  function medText(r) {
+    const { text } = MED_GUIDE[r.group];
+    if (!activeChip('m2_cied', 'stent') || r.painkiller) return text;
+    if (r.group === 'aspirin') return ['სტენტი (A2): გაგრძელდეს'];
+    const first = text.filter(x => x.startsWith('სტენტი:'));
+    return first.length ? [...first, ...text.filter(x => !first.includes(x))] : text;
+  }
+
   // The same lists for the panel, the text report and the annex
   function medicationSections() {
     const guide = medicationGuide();
@@ -3622,7 +3634,7 @@
       rows: rows.filter(r => MED_GUIDE[r.group].action === a.id).map(r => ({
         drug: r.drug,
         label: MED_GUIDE[r.group].label + (r.combo ? ', კომბინირებული აბი' : ''),
-        text: r.group === 'aspirin' && !r.painkiller && activeChip('m2_cied', 'stent') ? ['სტენტი (A2): გაგრძელდეს'] : MED_GUIDE[r.group].text
+        text: medText(r)
       }))
     })).filter(a => a.rows.length);
     // Registered medicines without advice in the standard: only the substance is named
@@ -3710,6 +3722,17 @@
   // so it opens RCRI and DASI and the clinician answers about IHD
   function ihdReported() {
     return activeChip('m2_cied', 'stent');
+  }
+
+  // №5, free text: stenosis of a heart valve. Not of a carotid or coronary artery, and not "სტენოზი არ მაქვს"
+  function valveStenosisReported() {
+    if (state.officialAnswers.q5 !== 'yes') return false;
+    const valve = '(?:სარქვ|აორტ(?!ოკორონ)|მიტრალ|ტრიკუსპ|клапан|аорт(?!окорон)|митрал|valv|aort(?!ocoron)|mitral)';
+    const stenosis = '(?:სტენოზ|стеноз|stenos)';
+    const near = new RegExp(`${valve}[^,;.\\n]{0,40}?${stenosis}\\p{L}*|${stenosis}[^,;.\\n]{0,40}?${valve}\\p{L}*`, 'giu');
+    const text = String(state.texts.q5 || '');
+    return [...text.matchAll(near)].some(m => !/საძილე|კოროტიდ|კაროტიდ|კორონარ|сонн|коронар|carotid|coronar/i.test(m[0]) &&
+      !/^\s*(?:არ|არა|არასდროს|нет|не|no|not)(?!\p{L})/iu.test(text.slice(m.index + m[0].length)));
   }
 
   // A4: a stroke in the last 3 months counts in the scores as any other stroke
@@ -5326,6 +5349,13 @@
       if (openAnticoag.length) {
         immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${openAnticoag.join(', ')} (${describeMismatch(anticoagAns, 'A13')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
       }
+      // A name that is not recognised but looks like a blood thinner ("ვარფრინი")
+      medicationGuide().unknown.forEach(name => {
+        const near = nearestMed(name);
+        if (!near || near.sub.painkiller || !near.sub.groups.some(g => REGISTERED_HIGH_RISK.anticoag[g])) return;
+        if (anticoagAns === 'yes' && anticoagCoveredInA9(near.ka)) return;
+        immediate.push(`№34: „${name}“, შესაძლოა ${near.ka} (${near.sub.groups.map(g => MED_GUIDE[g].label).join(', ')}): გადაამოწმეთ სახელი და ბოლო მიღების დრო.`);
+      });
       ['glp1', 'sglt2', 'insulin', 'steroids'].forEach(cls => {
         if (detected[cls].length && !activeChip('m10_diabetes_weight', cls)) {
           immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${detected[cls].join(', ')} (${describeMismatch(diabetesAns, 'A14')}) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
@@ -5341,7 +5371,7 @@
         immediate.push(`გულის ელექტრონული მოწყობილობა (CIED — PM/ICD, A2)${ciedNote}: გადაამოწმეთ ბოლო ინტეროგაცია, მაგნიტის რეჟმი და ბიპოლარული კოაგულაციის უსაფრთხოება.`);
       }
       if (hasStent) {
-        immediate.push(`კორონარული სტენტი (A2)${ciedNote}: დააზუსტეთ ჩადგმის თარიღი/ტიპი და DAPT შეწყვეტის თრომბოზის რისკი.`);
+        immediate.push(`კორონარული სტენტი (A2)${ciedNote}: დააზუსტეთ ჩადგმის თარიღი/ტიპი და DAPT შეწყვეტის თრომბოზის რისკი. გეგმიური სტენტი: ოპერაცია 6 თვის შემდეგ (თუ ვერ იცდის, მინიმუმ 1 თვე). ინფარქტის სტენტი: 12 თვის შემდეგ (თუ ვერ იცდის, მინიმუმ 3 თვე). ESC 2022.`);
       }
       if (hasValve) {
         immediate.push(`ხელოვნური გულის სარქველი (A2)${ciedNote}: გადაამოწმეთ ანტიკოაგულაციური ბრიჯინგი და ენდოკარდიტის პროფილაქტიკა.`);
@@ -5351,6 +5381,9 @@
       }
     }
     const paNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
+    if (valveStenosisReported()) {
+      immediate.push('სარქვლის სტენოზი (№5): ექოკარდიოგრაფია და კარდიოლოგის შეფასება ოპერაციამდე.');
+    }
     if (activeChip('m11_prev_anesth', 'mh_history')) {
       immediate.push(`ავთვისებიანი ჰიპერთერმია (MH), პირადი ან ოჯახში (A15)${paNote}: ანესთეზია ტრიგერების გარეშე (სუქცინილქოლინი და აქროლადი ანესთეტიკები გამოირიცხოს), დანტროლენი მზად იყოს.`);
     }
@@ -6489,6 +6522,19 @@
     `;
   }
 
+  // Chosen by the clinician at the top of the panel or in the Caprini card: one field in two places. A choice opens Caprini
+  function renderSurgerySelect(id = '') {
+    const c = state.clinician;
+    return `
+      <select ${id ? `id="${id}" ` : ''}data-clin-select="vteSurgeryBand" class="w-full px-2.5 py-1.5 text-[13px] rounded-lg border border-edge bg-white">
+        <option value="">— აირჩიეთ ოპერაციის ტიპი —</option>
+        <option value="minor" ${c.vteSurgeryBand === 'minor' ? 'selected' : ''}>მცირე ოპერაცია (+1)</option>
+        <option value="major45" ${c.vteSurgeryBand === 'major45' ? 'selected' : ''}>დიდი >45 წთ ან ართროსკოპია (+2)</option>
+        <option value="arthroplasty" ${c.vteSurgeryBand === 'arthroplasty' ? 'selected' : ''}>ბარძაყის / მუხლის ართროპლასტიკა (+5)</option>
+      </select>
+    `;
+  }
+
   // Factors ticked only when present, under their points
   function renderCapriniExtra(items) {
     return `
@@ -6719,12 +6765,7 @@
       cards.push(wrapCard(triggers.vte, results.vte, `
         <div class="py-1">
           <label class="block text-xs font-semibold text-muted mb-1">ოპერაციის VTE კატეგორია (სავალდებულო):</label>
-          <select data-clin-select="vteSurgeryBand" class="w-full px-2.5 py-1.5 text-[13px] rounded-lg border border-edge bg-white">
-            <option value="">— აირჩიეთ ოპერაციის ტიპი —</option>
-            <option value="minor" ${c.vteSurgeryBand === 'minor' ? 'selected' : ''}>მცირე ოპერაცია (+1)</option>
-            <option value="major45" ${c.vteSurgeryBand === 'major45' ? 'selected' : ''}>დიდი >45 წთ ან ართროსკოპია (+2)</option>
-            <option value="arthroplasty" ${c.vteSurgeryBand === 'arthroplasty' ? 'selected' : ''}>ბარძაყის / მუხლის ართროპლასტიკა (+5)</option>
-          </select>
+          ${renderSurgerySelect()}
         </div>
         ${askVaricose ? renderClinToggle('confirmedVaricose', 'ვარიკოზული ვენები (№25, +1)') : ''}
         ${askCopd ? renderClinToggle('confirmedCopd', 'ფქოდ / COPD (A7, +1)') : ''}
@@ -6889,6 +6930,9 @@
     }
     if (raw.startsWith('ინსულტი / TIA')) return 'ინსულტი < 3 თვე';
     if (raw.startsWith('ავთვისებიანი ჰიპერთერმია')) return 'MH';
+    if (raw.startsWith('სარქვლის სტენოზი')) return 'სარქვლის სტენოზი';
+    const maybe = raw.match(/^№34: „.*“, (შესაძლოა .+?) \(/);
+    if (maybe) return maybe[1];
     if (raw.startsWith('წინა ანესთეზიის კრიტიკული გართულება')) return 'რთული ინტუბაცია';
     if (raw.includes('კლასი დასაზუსტებელია')) return 'დიაბეტის პრეპარატი';
     if (raw.includes('ანტიკოაგულანტი') || raw.includes('ანტიაგრეგანტი')) return bloodThinnerLabel();
@@ -7223,7 +7267,7 @@
       reviewStatus: 'new',
       isDemoRecord: Boolean(data.isDemo),
       visitDate: fallbackDate || formatLocalDate(0),
-      visitTime: '09:00',
+      visitTime: '',
       data
     };
   }
@@ -7759,6 +7803,13 @@
               <div class="text-base font-bold ${metsValCls}">${metsValTxt}</div>
             </div>
           </div>
+
+          ${anthro.child ? '' : `
+            <div id="clinSurgery">
+              <label for="clinSurgeryBand" class="block text-xs font-semibold text-muted mb-1">ოპერაციის ტიპი (ირჩევს ექიმი, ხსნის Caprini-ს):</label>
+              ${renderSurgerySelect('clinSurgeryBand')}
+            </div>
+          `}
 
           <div id="clinWeightStrip" class="pt-3 border-t border-row space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -9727,6 +9778,7 @@
     VISIT_TIME_SLOTS,
     buildDemoQueue,
     upsertCurrentPatientIntoQueue,
+    recordVisit,
     loadDemoPatient,
     sanitizeV3State,
     loadQueue,

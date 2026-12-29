@@ -333,7 +333,7 @@ hrt	Estriol	ესტრიოლი	ესტრიოლი|Estriol	ოვე�
 ibuprofen	Ibuprofen	იბუპროფენი	ადვილ ლიქვი-გელი|Advil Liqui-Gels	ადიბუქსინი|Adibuxin	ბებიტი|Bebit	ბეფრონი|Befron	ბლოკმაქსი საბავშვო|BlokMAX for kids	ბლოკმაქსი ფორტე ბავშვებისთვის|BlokMAX Forte for kids	დოსოფენი|Dosofen	იბუ-ბეიბი|IBU-Baby	იბუ-ფორტე|IBU-Fort	იბუაკუტი|IbuAkut	იბულეკი საბავშვო|Ibulek children	იბუმ ექსპრეს ფორტე|Ibum Express Forte	იბუნორი|IbuNor	იბუპროფენი|Ibuprofeno	იბუფენი|Ibufen	ინტრაფენი|intrafen	ინფორინი|Inforin	კაფეტინ ლედი|caffetin Lady	კაფეტინი რაპიდი|Caffetin Rapid	მიგ|MIG	მიგოფენი|Migofen	ნოვექსი იბუპროფენი|Novex Ibuprofen	ნუროფენ ექსპრეს ფორტე|Nurofen Express Forte	ნუროფენ ექსპრესი|Nurofen Express	ნუროფენ ფორტე|Nurofen Forte	ნუროფენი|Nurofen	ნუროფენი ბავშვებისთვის|Nurofen FOR Children	ნუროფენი საბავშვო|Nurofen FOR Children	პერუფენი|Perufen	სიაფენი|Syafen	ფასპიკი|Faspic
 ibuprofen	Ibuprofen, paracetamol	იბუპროფენი, პარაცეტამოლი	დოლოვილი დუო|dolowill DUO	კაფეტინი დუო|Caffetin Duo	ნუროდუალი|NuroDual
 ibuprofen	Ibuprofen, phenylephrine	იბუპროფენი, ფენილეფრინი	ფენილექსი|FenyLex	ფენილექსი ჯუნიორი|FenyLex Junior
-insulin	Insulin aspart	ინსულინი ასპარტი	ნოვოლოგი|Novolog	ნოვომიქსი|NovoMix	ნოვორაპიდი|NovoRapid
+insulin	Insulin aspart	ინსულინი ასპარტი	ნოვოლოგი|Novolog	ნოვომიქსი|NovoMix	ნოვორაპიდი|NovoRapid	ფიასპი|Fiasp
 insulin	Insulin aspart, insulin degludec	ინსულინი ასპარტი, ინსულინი დეგლუდეკი	რიზოდეგი|Ryzodeg
 insulin	Insulin degludec	ინსულინი დეგლუდეკი	ტრესიბა|Tresiba
 insulin	Insulin detemir	ინსულინი დეტემირი	ლევემირი|Levemir
@@ -349,7 +349,7 @@ lmwh	Nadroparin	ნადროპარინი	ფრაქსიპარი
 lmwh	Tinzaparin	ტინზაპარინი	ინოჰეპი|Innohep
 maoiB	Rasagiline	რასაგილინი	აზილექტი|Azilect	პარბოლო|Parbolo	რაზალექტი|Razalect
 naltrexone	Naltrexone	ნალტრექსონი	ედტრექსი|Addtrex	ნოკრევი|Nokrev
-naltrexone+antidepressant	Bupropion, naltrexone	ბუპროპიონი, ნალტრექსონი	მისიმბა|Mysimba
+naltrexone+antidepressant	Bupropion, naltrexone	ბუპროპიონი, ნალტრექსონი	კონტრავი|Contrave	მისიმბა|Mysimba
 nsaid	Aceclofenac	აცეკლოფენაკი	აერტალი|Airtal	აცეკლოფენაკი|Aceclofenac	ვაცენაკი|Vacenac
 nsaid	Caffeine, metamizole, thiamine	კოფეინი, მეტამიზოლი, თიამინი (B1)	ბენლეკი|Benlek
 nsaid	Cyanocobalamin, diclofenac, pyridoxine…	ციანოკობალამინი (B12), დიკლოფენაკი, პირიდოქსინი (B6)…	კლოდიფენი ნეირო|Clodifen Neuro	ფამდობილ B|Famdobil B
@@ -375,6 +375,7 @@ nsaid	Piroxicam	პიროქსიკამი	ბრექსინი|Brexi
 nsaid	Tenoxicam	ტენოქსიკამი	ავეტექსი|Avetex	არტოქსანი|Artoxan	ნეო-ენდუსიქსი|Neo-endusix	ოქსიტენი|Oxiten	ტენიკამი|Tenikam	ტენოლიოფი|Tenoliof	ტექსამენ-L|Teksamen-L	ტექსამენი|Teksamen	ტიკოტენი|Ticoten
 nsaid+steroids	Betamethasone, diclofenac, hydroxocobalamin	ბეტამეთაზონი, დიკლოფენაკი, ჰიდროქსოკობალამინი	ადოლორი B12|Adolor B12	ბლოკარტ B|Blokart B	ბლოკიუმი B12 IM|Blokium B12 IM	ბუმანოლი|Bumanol	დიოქსაფლექსი B12|Dioxaflex B12	კლოდიზონი|Clodizon	ნეიროპანი|Neuropan
 nsaid+steroids	Cyanocobalamin, dexamethasone, kebuzone…	ციანოკობალამინი (B12), დექსამეტაზონი, კებუზონი…	როიმესერი|Rheumesser
+opioid	Buprenorphine	ბუპრენორფინი	სუბუტექსი|Subutex
 opioid	Buprenorphine, naloxone	ბუპრენორფინი, ნალოქსონი	ბულნექსო|Bulnexo	ბუპენსან დუო|Bupensan Duo	ბუპრენორფინი/ნალოქსონი|Buprenorphine/Naloxone	ბუპრექსონი-ZN|Buprexone-ZN	ბუპრექსონი-ზნ|Buprexone-ZN	ედნოკი-N|Addnok-N	ლიბროქსარი|Libroxar	სუბოქსონი|Suboxone
 opioid	Caffeine, codeine, paracetamol…	კოფეინი, კოდეინი, პარაცეტამოლი…	კაფეტინი|caffetin
 opioid	Methadone	მეთადონი	მეთადონი|Methadone	მეტადონი|Metadon
@@ -413,7 +414,7 @@ steroids	Deflazacort	დეფლაზაკორტი	დეფალი|Def
 steroids	Dexamethasone	დექსამეტაზონი	დეკადრონი|Decadron	დეკორტი|Dekort	დექსალცექსი|Dexalcex	დექსამეტაზონი|Dexamethasone	დექსამეტაზონი კრკა|Deksametazon Krka	დექსამინეზონი|Dexaminezone	კორდექსა|Kordexa	პაბი-დექსამეტაზონი|Pabi-Dexamethason
 steroids	Fludrocortisone	ფლუდროკორტიზონი	ასტონინ-H|Astonin-H	კორტინეფი|Cortineff	ფლორინეფი|Florinef
 steroids	Hydrocortisone	ჰიდროკორტიზონი	გენკორტი|Genkort	ჰიდროკორტიზონი|Hydrocortisone
-steroids	Methylprednisolone	მეთილპრედნიზოლონი	კორტიპოლი|Cortipol	მეთილდროლი|Metildrol	მეთილპრედნიზოლონი|Methylprednisolone	მეტიპრედი|Metipred	პროვისტი|Provist	სლიდერონი|Slideron	ურბაზონი|Urbason
+steroids	Methylprednisolone	მეთილპრედნიზოლონი	კორტიპოლი|Cortipol	მედროლი|Medrol	მეთილდროლი|Metildrol	მეთილპრედნიზოლონი|Methylprednisolone	მეტიპრედი|Metipred	პროვისტი|Provist	სლიდერონი|Slideron	ურბაზონი|Urbason
 steroids	Prednisolone	პრედნიზოლონი	ადელკორტი|Adelcort	დელტაკორტრილი|Deltacortril	კორლტო|Corlto	პაიდოკორტი|Paidocort	პრედნიზოლონი|Prednisolone
 steroids	Prednisone	პრედნიზონი	დეკორტინი|Decortin	პრედნიდელტი|Prednidelt
 steroids	Triamcinolone	ტრიამცინოლონი	კენალოგი|Kenalog	პოლკორტოლონი|Polcortolon	პროქტოსტეროიდი|Proctosteroid	ტრიამ-დენკ|Triam-Denk
@@ -960,6 +961,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Leuprorelin	ლეუპრორელინი	ელიგარდი|Eligard	ლექტრუმი|Lectrum
 	Levocarnitine	ლევოკარნიტინი	L-კადეტინი|L-Cadetin	ალმიბა|Almiba	ინესტომი|Inestom	ინესტომი პედიატრიული|Inestom Pediatric	ინტელექტა|Intelecta	კარდიტონი|Carditon	კარნილევ კიდსი|Karnilev Kids	კარნილევი|Karnilev	კარტანი|Cartan	მეტაკარტინი|Metacartin
 	Levocetirizine	ლევოცეტირიზინი	კრებროსი|Crebros	კსივოზანი|Ksivozan	ლევოცეტირიზინი|Levocetirizina	ლევცეტინი ODS|Levcethin ODS	ლეტრანი|Letran	პოლეზინი|Pollezin	ქსალერგანი|Xallergan	ცეზერა|Cezera	ცსინობროლი|Csinobrol
+	Levodopa	ლევოდოპა	ლევოდოპა|Levodopa
 	Levodropropizine	ლევოდროპროპიზინი	ბროვინი|Brovin	ლაპაზინი CR|Lapazin CR Tab	ლევოდრილი|LevoDril	ლევოდროპინი|Levodropin	რაპიტუსი|Rapitus	სოლვეტუსანი|Solvetusan
 	Levofloxacin	ლევოფლოქსაცინი	ადიფლოქსი|Adiflox	ვალმოქსი|Valmox	ილფლოქსი|Ilflox	კაპოქსინი|Kapoxin	კაპრიფლოქსი|Capriflox	კლოქსაცინი|Clocsacin	ლევიტა|Levita	ლევნიბიოტი|Levnibiot	ლევო-დენკ|Levo-Denk	ლევომაკი|Levomac	ლევორენჯი|Levoreng	ლევოსტარი|Levostar	ლევოტექსი|Levotex	ლევოფლოქსაცინი|Levofloxacin	ლევოქსიმედი|Levoximed	ლეფზინი|Lefzin	ლეფლოგარდი|Leflogard	მარლეოქსი|Marleox	მეფლოციდი|Meflocid	სოლუფლოქსი|Soluflox	სოლუფლოქსი-NPG|Soluflox-NPG	ფლაქსიდელი|Flaxidel	ფლოქსილევო|Floxilevo
 	Levomenthol	ეთერზეთი	პერსკინდოლი ქულ გელი|Perskindol Cool GEL

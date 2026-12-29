@@ -647,7 +647,7 @@ for (const engine of engines) {
     await pc.click('#btnResetDemoQueue');
     const beside = (a, b) => pc.evaluate(([a, b]) => { const x = document.querySelector(a).getBoundingClientRect(), y = document.querySelector(b).getBoundingClientRect(); return x.right <= y.left && Math.abs(x.top - y.top) < 2; }, [a, b]);
     check('desktop: calendar beside the list', await beside('#clinCalendarCard', '#clinQueueList'));
-    await pc.locator('[data-open-queue-id]').nth(1).click();
+    await pc.locator('[data-open-queue-id]').first().click(); // the first demo patient has a long page; a visit without a time is the last of its day
     check('desktop: summary beside the calculators', await beside('#clinLeft', '#clinLeft + div'));
     await pc.evaluate(() => window.scrollTo(0, 2500));
     const left = await pc.evaluate(() => { const r = document.getElementById('clinLeft').getBoundingClientRect(); return Math.round(window.innerHeight - r.bottom); });

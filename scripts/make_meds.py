@@ -411,6 +411,11 @@ KA = {
 ALIASES = {'ასპირინი კარდიო': 'კარდიოასპირინი', 'ფორქსიგა': 'ფორსიგა', 'მოუნჯარო': 'მაუნჯარო'}
 # Known names whose registration has ended or that are brought from abroad: name|Latin name|substances|groups (empty: by the table)
 EXTRA = [(*x.split('|'), '')[:4] for x in """
+მედროლი|Medrol|methylprednisolone
+ფიასპი|Fiasp|insulin aspart
+სუბუტექსი|Subutex|buprenorphine
+კონტრავი|Contrave|bupropion+naltrexone
+ლევოდოპა|Levodopa|levodopa
 კლოპიგამა|Clopigamma|clopidogrel
 კარდოგრელი|Cardogrel|clopidogrel
 დილოქსოლი|Diloxol|clopidogrel

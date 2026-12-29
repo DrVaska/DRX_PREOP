@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.78` (2026-12-29) — After the Second Audit of 100 Invented Patients
+
+- **Surgery type at the top of the clinician's panel.** It was only inside the Caprini card, so a patient without a listed risk factor (39 years, ankle fracture, Caprini 9) never saw the scale. A choice opens Caprini; without one nothing changes. Not shown under 18.
+- **A misspelled blood thinner** ("ვარფრინი") is now also in the red list as "შესაძლოა ვარფარინი", unless that group is ticked in A13. Scores and the ASA class do not change.
+- **Stent:** the alert says how long surgery waits (ESC 2022): 6 months after an elective stent, 12 after an infarction; if it cannot wait, at least 1 and 3 months. For clopidogrel, ticagrelor and prasugrel "სტენტი: არ შეწყდეს კარდიოლოგის გარეშე" comes first.
+- **Stenosis of a heart valve** written in №5 is in the red list: echocardiography and a cardiologist.
+- **GLP-1, weekly forms:** begins with who may go on with it. The rest of the owner's wording is unchanged.
+- **Medicine names:** Medrol and Fiasp are suggested while typing (before, "მედროლი" offered only Medrolgin, ketorolac); Subutex, Contrave and levodopa are recognised.
+- The page title no longer holds an old version; a visit without a time shows "—" in the calendar instead of 09:00.
+- Regression cases 216–221.
+
 ## `v0.77` (2026-12-29) — After the Audit of 100 Invented Patients
 
 - **A defibrillator is no longer counted as ischemic heart disease** (owner's decision): it is also implanted in nonischemic cardiomyopathy. It still opens RCRI and DASI, and is named as the reason for ECG and BNP; the clinician answers about IHD. A stent stays IHD.
