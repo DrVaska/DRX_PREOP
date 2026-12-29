@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.78</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.79</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.78';
+  const APP_VERSION = 'v0.79';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3294,6 +3294,8 @@
     benzo: { action: 'keep', label: 'ბენზოდიაზეპინი / ანქსიოლიტიკი', text: [], stems: stemList(`დიაზეპამ diazepam диазепам რელანიუმ relanium реланиум სიბაზონ sibazon сибазон ალპრაზოლამ alprazolam алпразолам ქსანაქს xanax ксанакс კლონაზეპამ clonazepam клоназепам რივოტრილ rivotril ривотрил ლორაზეპამ lorazepam лоразепам ბრომაზეპამ bromazepam бромазепам ფენაზეპამ phenazepam феназепам
       ტოფიზოპამ tofisopam тофизопам გრანდაქსინ grandaxin грандаксин ბუსპირონ buspirone буспирон`) },
     lithium: { action: 'keep', label: 'ლითიუმი', text: ['შემოწმდეს ელექტროლიტები და კრეატინინი'], stems: stemList('ლითიუმ lithium литий лития სედალიტ sedalit седалит') },
+    // Not in UpToDate or Miller. Little risk of bleeding: doi 10.1007/s00101-019-00637-0, 10.1111/papr.12467
+    metamizole: { action: 'keep', label: 'მეტამიზოლი', text: ['შეწყვეტა საჭირო არ არის'], stems: stemList('ანალგინ analgin анальгин მეტამიზოლ metamizole метамизол სპაზმალგონ spasmalgon спазмалгон ბარალგინ baralgin баралгин ტემპალგინ tempalgin темпалгин') },
     opioid: { action: 'keep', label: 'ოპიოიდი', text: ['გაითვალისწინეთ ტკივილის გეგმაში'], stems: stemList('ტრამადოლ tramadol трамадол ტრამალ tramal трамал ზალდიარ zaldiar залдиар მორფინ morphine морфин ფენტანილ fentanyl фентанил დუროგეზიკ durogesic дюрогезик ოქსიკოდონ oxycodone оксикодон ტაპენტადოლ tapentadol тапентадол კოდეინ codeine кодеин მეთადონ methadone метадон ბუპრენორფინ buprenorphine бупренорфин სუბოქსონ suboxone субоксон') },
     steroids: { action: 'keep', label: 'სტეროიდი', text: ['განიხილეთ სტრეს-დოზის საჭიროება'], stems: HIGH_RISK_Q34_DRUGS.steroids.patterns },
     gout: { action: 'keep', label: 'პოდაგრის წამალი', text: [], stems: stemList('ალოპურინოლ allopurinol аллопуринол') },
@@ -3621,6 +3623,43 @@
     return first.length ? [...first, ...text.filter(x => !first.includes(x))] : text;
   }
 
+  // A combined pill is taken or left out as a whole, so it has one advice (rule approved by the owner, v0.79). It is worked out from
+  // the substances: an ACE inhibitor or a sartan is left out, a beta blocker is never missed, one missed dose of the others is harmless
+  function wholePill(parts) {
+    const has = (...groups) => parts.some(x => groups.includes(x.group));
+    const weigh = 'გულის უკმარისობა ან ცუდად კონტროლირებადი წნევა: გადაწყვიტოს ექიმმა';
+    if (has('aspirin') && has('acei', 'statin', 'beta', 'ccb')) {
+      return { action: 'blood', text: ['ექიმმა შეცვალოს ცალკე აბებით', ...medText(parts.find(x => x.group === 'aspirin')).map(x => 'ასპირინი: ' + x)] };
+    }
+    if (parts.some(x => !['acei', 'beta', 'ccb', 'diuretic', 'statin', 'fibrate'].includes(x.group))) return null;
+    if (has('beta') && has('acei')) return { action: 'decide', text: ['აბი დილით გამოტოვოს, ბეტა-ბლოკერი დაინიშნოს ცალკე აბად'] };
+    if (has('beta')) return { action: 'keep', text: ['მთლიანად, უეცრად არ შეწყდეს'] };
+    if (has('acei', 'diuretic')) return { action: 'morning', text: ['მთლიანად', weigh] };
+    return { action: has('fibrate') ? 'morning' : 'keep', text: ['მთლიანად'] };
+  }
+
+  function combinedPills(rows) {
+    const done = new Set();
+    const actionOf = x => MED_GUIDE[x.group].action;
+    return rows.flatMap(r => {
+      const { action, label } = MED_GUIDE[r.group];
+      if (!r.combo) return [{ drug: r.drug, action, label, text: medText(r) }];
+      if (done.has(r.drug)) return [];
+      const parts = rows.filter(x => x.combo && x.drug === r.drug);
+      const whole = parts.length > 1 && wholePill(parts);
+      if (whole) {
+        done.add(r.drug);
+        return [{ drug: r.drug, label: 'კომბინირებული აბი', ...whole }];
+      }
+      if (new Set(parts.map(actionOf)).size === 1) return [{ drug: r.drug, action, label: label + ', კომბინირებული აბი', text: medText(r) }];
+      // The rest (Contrave, insulin with GLP-1): the strictest list, without the substance that could be continued
+      done.add(r.drug);
+      const strict = ['blood', 'before', 'decide', 'morning'].find(x => parts.some(y => actionOf(y) === x));
+      const main = parts.filter(x => actionOf(x) !== 'keep');
+      return [{ drug: r.drug, action: strict, label: main.map(x => MED_GUIDE[x.group].label).join(' + ') + ', კომბინირებული აბი', text: [...new Set(main.flatMap(medText))] }];
+    });
+  }
+
   // The same lists for the panel, the text report and the annex
   function medicationSections() {
     const guide = medicationGuide();
@@ -3631,11 +3670,7 @@
     const unknown = guide.unknown.map(unknownMedText);
     const sections = MED_ACTIONS.map(a => ({
       ...a,
-      rows: rows.filter(r => MED_GUIDE[r.group].action === a.id).map(r => ({
-        drug: r.drug,
-        label: MED_GUIDE[r.group].label + (r.combo ? ', კომბინირებული აბი' : ''),
-        text: medText(r)
-      }))
+      rows: combinedPills(rows).filter(r => r.action === a.id).map(({ drug, label, text }) => ({ drug, label, text }))
     })).filter(a => a.rows.length);
     // Registered medicines without advice in the standard: only the substance is named
     const others = other.map(x => x.drug + (soundKey(x.drug).includes(soundStem(soundKey(x.substance))) ? '' : ` (${x.substance})`)).join(', ');
@@ -3760,7 +3795,7 @@
 
   // Medicines that are not taken without a long-term disease. Left out: painkillers, stomach and eye medicines, hormones
   // for women, herbs, vitamins, antibiotics
-  const NOT_LONG_TERM = ['ibuprofen', 'nsaid', 'cox2', 'gastric', 'eye', 'contraceptive', 'progestogen', 'hrt', 'valerian', 'herbal', 'pde5'];
+  const NOT_LONG_TERM = ['ibuprofen', 'nsaid', 'metamizole', 'cox2', 'gastric', 'eye', 'contraceptive', 'progestogen', 'hrt', 'valerian', 'herbal', 'pde5'];
   const LONG_TERM_SUBSTANCES = new RegExp('levodopa|(?:mab|cept|nib|ciclib)( pegol)?$|^(?:' + `amantadine apomorphine pramipexole ropinirole rotigotine trihexyphenidyl biperiden riluzole
     donepezil memantine galantamine rivastigmine pyridostigmine neostigmine glatiramer fingolimod teriflunomide interferon peginterferon
     methotrexate azathioprine mercaptopurine mycophenol tacrolimus sirolimus everolimus ciclosporin leflunomide hydroxychloroquine sulfasalazine mesalazine penicillamine
@@ -5193,7 +5228,7 @@
     add('ჰემოგლობინი', anemiaOpen || (activeChip('m14_anemia', 'anemia') ? 'ანემია (A17)' : ''), yes('q17', 'შავი განავალი'), ...kidney,
       activeCancer() ? 'აქტიური ონკოლოგია (A11)' : '', bigSurgery, older);
     add('კრეატინინი', ...kidney, lithium, med('dabigatran', 'doac'), older); // the time of Pradaxa depends on eGFR
-    add('ელექტროლიტები', ...kidney, med('diuretic', 'acei'), lithium);
+    add('ელექტროლიტები', ...kidney, med('diuretic', 'acei'), lithium, anthro.underweight ? `BMI ${anthro.bmi}` : '');
     add(diabetic ? 'გლუკოზა, HbA1c' : 'გლუკოზა', diabetic, med('steroids'),
       anthro.status === 'complete' && anthro.bmiExact >= 40 ? `BMI ${anthro.bmi}` : '');
     add('INR, aPTT, თრომბოციტები', med('warfarin'), saysYes('m_liver_chronic') ? 'ღვიძლის დაავადება (A9)' : '', yes('q43', 'შედედების პრობლემა'));

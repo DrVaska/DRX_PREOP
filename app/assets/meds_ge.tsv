@@ -323,7 +323,7 @@ gout	Febuxostat	ფებუქსოსტატი	ადენურიკი
 heparin	Heparin	ჰეპარინი	ვასპარინი|Vasparin	პოლიპარინი|Poliparin	ფარეპა|Pharepa	ჰეპარინი|Heparin	ჰექსაცენტი|Hexacent
 herbal	Alfalfa extract, ginseng	მცენარეული, ჟენშენი	ალფაგინი|Alfagin
 herbal	Asiatic pennywort extract, ginkgo	მცენარეული, გინკო	ინტელანი|Intellan
-herbal	Ginkgo	გინკო	ბილობილი|Bilobil	ვობილონი|Vobilon	ტანაკანი|Tanakan
+herbal	Ginkgo	გინკო	ბილობილი|Bilobil	გინკგო ბილობა|Ginkgo Biloba	ვობილონი|Vobilon	ტანაკანი|Tanakan
 herbal	Ginkgo, heptaminol, troxerutin	გინკო, ჰეპტამინოლი, ტროქსერუტინი	გინკორ|Ginkor
 hrt	Drospirenone, estradiol	დროსპირენონი, ესტრადიოლი	ანგელიქი|Angeliq
 hrt	Dydrogesterone, estradiol	დიდროგესტერონი, ესტრადიოლი	ფემოსტონი|Femoston
@@ -348,10 +348,13 @@ lmwh	Enoxaparin	ენოქსაპარინი	ენოქსაპარ
 lmwh	Nadroparin	ნადროპარინი	ფრაქსიპარინი|Fraxiparine
 lmwh	Tinzaparin	ტინზაპარინი	ინოჰეპი|Innohep
 maoiB	Rasagiline	რასაგილინი	აზილექტი|Azilect	პარბოლო|Parbolo	რაზალექტი|Razalect
+metamizole	Caffeine, metamizole, thiamine	კოფეინი, მეტამიზოლი, თიამინი (B1)	ბენლეკი|Benlek
+metamizole	Fenpiverinium, metamizole, pitofenone	ფენპივერინიუმი, მეტამიზოლი, პიტოფენონი	სპაზმალგონი|Spasmalgon	სპაზმოფარმი|Spasmopharm
+metamizole	Metamizole	მეტამიზოლი	ანალგინი|Analgin	ანალგინი მაქსი|Analgin MAX	დევალჯინი|Devaljin	მეტამიზოლ|Metamizol	ომალგინი|Omalgin	ონპირონი|Onpyron
+metamizole	Metamizole	მეტამიზოლი	ტემპალგინი|Tempalgin
 naltrexone	Naltrexone	ნალტრექსონი	ედტრექსი|Addtrex	ნოკრევი|Nokrev
 naltrexone+antidepressant	Bupropion, naltrexone	ბუპროპიონი, ნალტრექსონი	კონტრავი|Contrave	მისიმბა|Mysimba
 nsaid	Aceclofenac	აცეკლოფენაკი	აერტალი|Airtal	აცეკლოფენაკი|Aceclofenac	ვაცენაკი|Vacenac
-nsaid	Caffeine, metamizole, thiamine	კოფეინი, მეტამიზოლი, თიამინი (B1)	ბენლეკი|Benlek
 nsaid	Cyanocobalamin, diclofenac, pyridoxine…	ციანოკობალამინი (B12), დიკლოფენაკი, პირიდოქსინი (B6)…	კლოდიფენი ნეირო|Clodifen Neuro	ფამდობილ B|Famdobil B
 nsaid	Dexketoprofen	დექსკეტოპროფენი	არექსი|Arex	აუქსილენი|Auxilen	გროტი|Grot	დეკო|Deko	დენრეკი|Denrek	დესფაროლი|Desfarol	დექსალგინი|Dexalgin	დექსალგინი ექსტრა|Dexalgin Extra	დექსალგინი ინექტი|Dexalgin inject	დექსალგინი საშეტი|Dexalgin sachet	დექსაპეინი|Dexapain	დექსკეტონორი|DexketoNor	დექსკეტოპროფენი|Dexketoprofeno	დექსტანოლი|Dextanol	ზუმ|Zumm	კეტაველი|Ketavel	მეტადემი|Metadem	როტალფენი|Rotalfen	სერტოფენი|Sertofen	ფამდექსბილი|Famdexbill
 nsaid	Dexketoprofen, thiocolchicoside	დექსკეტოპროფენი, თიოკოლქიკოსიდი	კეტოქსენი|Ketoxen	მუფლექსინი პლუსი|Mufleksin plus
@@ -360,15 +363,12 @@ nsaid	Diclofenac, paracetamol	დიკლოფენაკი, პარაც
 nsaid	Diclofenac, pridinol	დიკლოფენაკი, პრიდინოლი	ბლოკიუმ ფლექსი|Blokium Flex
 nsaid	Etodolac	ეტოდოლაკი	ეტოდინ ფორტი|Etodin Fort	ეტოდინი SR|Etodin SR	ეტოტაკ SR|Etotac SR	ტადოლაკ SR|Tadolak SR	ტადოლაკი ფორტე|Tadolak Fort
 nsaid	Etofenamate	ეტოფენამატი	ეფამატი|Efamat	სანტაფენამატი|Santafenamat	ფლექსო|Flexo
-nsaid	Fenpiverinium, metamizole, pitofenone	ფენპივერინიუმი, მეტამიზოლი, პიტოფენონი	სპაზმალგონი|Spasmalgon	სპაზმოფარმი|Spasmopharm
 nsaid	Flurbiprofen	ფლურბიპროფენი	აქსოფენი|Axofen	აქსოფენი SR|Axofen SR	ზერალგო|Zeralgo	მაჟეზიკი|Majezik	ფეინსტო|Painsto
 nsaid	Indometacin	ინდომეტაცინი	ინდომეტაცინი|Indometacin
 nsaid	Ketoprofen	კეტოპროფენი	ართროკოლი|Artrocol	კეტონალი|Ketonal	კეტონალი დუო|Ketonal DUO	კეტონალი ექსტრა პლუსი|Ketonal Extra Plus	კეტონალი ფორტე|Ketonal forte	კეტოფლექსი|KetoFLEX	ფასტენალი|Fastenal
 nsaid	Ketorolac	კეტოროლაკი	აპო-კეტოროლაკი|PrAPO-Ketorolac	კეტალდინი|Ketaldin	კეტამო|Ketamo	კეტანოვი|Ketanov	კეტზი|Ketzy	კეტოგენი|Ketogen	კეტოროლაკი|Ketorolac	კეტოროლი|Ketorol	მედროლგინი|Medrolgin	ტორადოლი|Toradol	უნეროლაკი|Unerolac
 nsaid	Lornoxicam	ლორნოქსიკამი	ლორნადო|Lornado	ლორნიკუსი|Lornikus	ლორნოლიოფი|LornoLyof	ლოქსიკამი|Loxicam	ქსეფოკამი|Xefocam
 nsaid	Meloxicam	მელოქსიკამი	დენკაპი|Denkap	ენზეკამი|Enzecam	ექსისტენი-სანოველი ფორტე|Existen-sanovel forte	კამელოტი|Camelot	ლოქსიდოლი|Loxidol	მელოქსევინი|Melocsevin	მელოქსი|Melox	მელოქსიკამი|Meloxicam	მელსიკამი|Melsikam	მობიკამი|Mobicam	მოვალისი|Movalis	რეკლინი|Reklin	სოლუკამი|Solucam
-nsaid	Metamizole	მეტამიზოლი	ანალგინი|Analgin	ანალგინი მაქსი|Analgin MAX	დევალჯინი|Devaljin	მეტამიზოლ|Metamizol	ომალგინი|Omalgin	ონპირონი|Onpyron
-nsaid	Metamizole	მეტამიზოლი	ტემპალგინი|Tempalgin
 nsaid	Naproxen	ნაპროქსენი	აპრალჯინ ფორტე|Apraljin Forte	აპრანაქსი|Apranax	აპრანაქსი ფორტე|Apranax Fort	აპრანაქსი ფორტი|Apranax Fort	აქსენ ფორტი|Aksen Fort	ნალგეზინი|Nalgesin	ნალგეზინი ფორტე|Nalgesin forte	ნაპროსინი|Naprosyn	ნაპროფი|Naproff	ნაპროქსენი|Naproxen	პენემა|Penema	ტერალივი|Teraliv
 nsaid	Nimesulide	ნიმესულიდი	აჯინიმი|Aginim	ემერონი|Emeron	ეფრიდოლი|Efridol	მაგენოლი N|Magenol N	ნიმესილი|Nimesil	ნიმესულიდი|Nimesulide	სუარონი|Suaron
 nsaid	Piroxicam	პიროქსიკამი	ბრექსინი|Brexin
@@ -622,7 +622,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Calcifediol	კალციფედიოლი	ჰიდროფეროლი|Hidroferol
 	Calcitriol	კალციტრიოლი	კაჟექსი|Cajex	როკალტროლი|Rocaltrol	ქალივიზი|Qalyviz
 	Calcium acetate	კალციუმის აცეტატი	კალციუმაცეტატ-ნეფრო|Calciumacetat-Nefro	რენაცეტი|Renacet
-	Calcium carbonate, colecalciferol	კალციუმის კარბონატი, ვიტამინი D3	D-კალცინ ფორტე|D-Calcin Forte	კალცი D3-დენკი|Calci D3-Denk	კალცი-D3 ნიკომედი|Calci-D3 Nycomed	კალციდვიტი|CalciDvit	კალციუმი|Calcium	როტავიტ კალციუმ ფორტე|Rotavit Calcium Forte
+	Calcium carbonate, colecalciferol	კალციუმის კარბონატი, ვიტამინი D3	D-კალცინ ფორტე|D-Calcin Forte	კალცი D3|Calcium D3	კალცი D3-დენკი|Calci D3-Denk	კალცი-D3 ნიკომედი|Calci-D3 Nycomed	კალციდვიტი|CalciDvit	კალციუმი|Calcium	როტავიტ კალციუმ ფორტე|Rotavit Calcium Forte
 	Calcium carbonate, colecalciferol, magnesium oxide…	კალციუმის კარბონატი, ვიტამინი D3, მაგნიუმის ოქსიდი…	კალმაცინ ფორტე|Calmazin forte
 	Calcium carbonate, magnesium carbonate	კალციუმის კარბონატი, მაგნიუმის კარბონატი	დევაგასტრი|Devagastr	რენი|Rennie
 	Calcium carbonate, magnesium carbonate heavy	კალციუმის კარბონატი, მაგნიუმი	გასტროგარდი|GastroGuard
@@ -857,6 +857,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Filgrastim	ფილგრასტიმი	აკოფილი|Accofil	ლეუკოსტიმი|Leucostim	ნეუპოსტიმი|Neupostim	ნეუტრომაქსი|Neutromax	ნეუტროფილი|Neutrofil	ტევაგრასტიმი|Tevagrastim
 	Finasteride	ფინასტერიდი	პროსკარი|Proscar
 	Fingolimod	ფინგოლიმოდი	გილენია|Gilenya	ეფ-მოდი|F-MOD	რემოვერა|Removera	ფინგია|Fingya
+	Fish oil	თევზის ქონი	თევზის ქონი|Fish Oil
 	Fluconazole	ფლუკონაზოლი	დიზოლი|Dizolo	დიფლაზონი|Diflazon	დიფლუზოლი|Difluzol	დიფლუკანი|Diflucan	ეფცენი|FCN	ზოლაქსი|Zolax	კანდიმაქსი|Candimax	კანდიფიქსი|Candifix	მედოფლუკონი|Medoflucon	მიკოსისტი|Mycosyst	მიკოფლუ|Micoflu	როფლუზოლი|Rofluzol	ფლუზამედი|Fluzamed	ფლუკაზი|Flucaz	ფლუკანი|Flucan	ფლუკონაზოლი|Fluconazol	ფლუკონაზოლო|Fluconazolo	ფლუკონი|Flucon	ფლუნოლი|Flunol	ფლურანგი|Flurung	ფლუქსოგარდი|Fluxogard	ფლუქსოგარდი-RM|Fluxogard-RM	ფობოსი|Fobos	ფუნზოლი|Funzol
 	Fludrocortisone, lidocaine, polymyxin b	ფლუდროკორტიზონი, ლიდოკაინი, პოლიმიქსინი B	პაროტიცინი|Paroticin
 	Fluid extract of ivy leavs	მცენარეული	ბრონქიპრეტი სიროფი TE|Bronchipret Syrup TE
@@ -1028,6 +1029,7 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Motherwort herb	მცენარეული	შავბალახას|Motherwort
 	Moxifloxacin	მოქსიფლოქსაცინი	აველოქსი|Avelox	დემოქსიფი|Demoxif	დომინალი|Dominal	მოქსიკუმი|Moxicum	მოქსინი|Moxin	მოქსირალი|Moxiral	მოქსიფლოქსაცინი|Moxifloxacin	მოქსიქოლი|Moxiqol	ფლოქსაფე|Floxsafe	ჰელიომოქსი|Heliomox
 	Mucaltin (dry extract of marshmallow)	მცენარეული	მუკალტინი|Mucaltin
+	Multivitamins	მულტივიტამინი	ვიტრუმი|Vitrum	ცენტრუმი|Centrum
 	Mupirocin	მუპიროცინი	ბაკმირპი|Bacmirpi %2 Merhem	ბაქტრობანი|Bactroban	მუპიროცინა|Mupirocina	მუპობელი|Mupobel
 	Mycophenolate	მიკოფენოლატი	მაირეპტი|Myrept	მიკოფენოლატი|Mycophenolate
 	Mycophenolic acid	მიკოფენოლის მჟავა	მარელიმი|Marelim	მიკოტუ|Mikotu	მიკოფენოლატი მოფეტილი|Micofenolato de Mofetil	მიკოფენოლის მჟავა|Mycophenolic acid	მიკოფიტი|Mycofit	მიფორტიკი|myfortic	ცელლცეპტი|Cellcept
@@ -1062,7 +1064,8 @@ xa	Rivaroxaban	რივაროქსაბანი	ვაქსატო|Vax
 	Olaparib	ოლაპარიბი	ლინპარზა|Lynparza
 	Olopatadine	ოლოპატადინი	ოლოპატადინი|Olopatadine	პალადა-NS|Pallada-NS
 	Omalizumab	ომალიზუმაბი	ქსოლარი|Xolair	ქსოლეარი|Xolair
-	Omega, fish oil	ომეგა, ეთერზეთი	კრილომაქსი|KriloMax
+	Omega, fish oil	ომეგა, თევზის ქონი	კრილომაქსი|KriloMax
+	Omega-3	ომეგა-3	ომეგა-3|Omega-3
 	Ondansetron	ონდანსეტრონი	ზონდარონი|Zondaron	ზოფრან ZYDIS|Zofran Zydis	იუნორმი|Yunorm	კრუზაფენი|Cruzafen	ნაუზექსი|Nauzex	ონ.სეტრონ-დენკი|On.setron-Denk	ონდანიქე|Ondaniqe	ონდანსეტრონი|Ondansetron	ონდარენი|Ondaren	ოტობროლი|Otobrol
 	Orlistat	ორლისტატი	ორლიპი|Orlip	ორლოსი|orlos	ქსენიკალი|Xenical
 	Ornidazole	ორნიდაზოლი	გერალი|Geral	ენფექსოლი|Enfexol	ორნიდი|Ornid	სინერალი|Sineral	ტიბერალი|Tiberal

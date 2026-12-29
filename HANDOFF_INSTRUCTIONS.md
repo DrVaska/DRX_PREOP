@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.78)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.79)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.78` (`schemaVersion: 3`, 221/221 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.79` (`schemaVersion: 3`, 224/224 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 **v0.74 clinical audit:** what was fixed in `v0.75` and what the owner left as it is, see [the table](#clinical-audit-v074).
@@ -10,6 +10,8 @@
 **Codex audit of 100 invented patients (v0.76, 2026-12-29):** eight of its 16 findings are fixed in `v0.77` (see `CHANGELOG.md`). Left as they are, do not raise again: STOP-Bang without the neck size, the clinic's DASI version, fasting counted from the arrival, calendar colours, CPAP as the O point of STOP-Bang, SGLT-2 "72–96 სთ", general source line, GLP-1 wording (the owner's).
 
 **Second audit of 100 invented patients (v0.76–v0.77, 2026-12-29):** seven points are done in `v0.78` (see `CHANGELOG.md`). Left as they are by the owner's decision, do not raise again: creatinine for apixaban / rivaroxaban, ACE inhibitors, sartans and diuretics; ECG by ESC 2022 and for methadone (everyone in Georgia has an ECG); troponin; ASA rules; RCRI percentages; phentermine and Reduxin (not registered). Wrong in the audit: lithium (UpToDate says continue), aspirin 7 days (ESC 2022: at least 3), arthroscopy missing in Caprini, `html lang`. Open: fondaparinux time, advice for Parkinson and rheumatology medicines.
+
+**Gemini's audit of 100 invented patients (v0.76, 18 of them again on v0.78, 2026-12-29):** four points are done in `v0.79` (see `CHANGELOG.md`). Do not raise again: creatinine for apixaban / rivaroxaban (owner), aspirin 5–7 days, lithium, pentoxifylline (UpToDate: last dose on the morning of surgery), a low-risk line for daily GLP-1. Open: pyridostigmine and fondaparinux (not in the owner's sources), fasting of infants.
 
 ---
 
@@ -56,7 +58,7 @@
    - **All clinician inputs default to `null`** (never pre-filled `postopOpioids: true`, `vteSurgeryBand: 'major45'`, `spo2Band: 'ge96'`, etc.).
    - **Incomplete scales return `{ status: 'incomplete', score: null, missingFields: [...] }`** — never assign `ASA I` or `"no critical risk found"` on an empty/incomplete form. `buildClinicianSummary().unanswered` lists the open questions; the panel, the text report and the annex print name them in one line.
    - **Drug advice only in one place (owner's decision, `v0.62`):** the clinician's table "წამლები ოპერაციამდე" says what the standard advises (continue / skip in the morning / stop earlier / clinician decides). Everywhere else use non-prescriptive verification language. No doses anywhere, and the patient never sees the table.
-     - Data: `MED_GUIDE` (one entry per group: action, label, text, `stems` in Georgian, Latin and Russian) and `MED_COMBOS` (one pill, several groups). `ANTICOAG_GROUPS` and `HIGH_RISK_Q34_DRUGS` are reused, so a brand added there is known here too. Sources: UpToDate "Perioperative medication management" (2026) and Miller's Anesthesia, 10th ed., ch. 28; where they differ, UpToDate. Do not add a group or a time that is not in these sources. Since `v0.77` (owner's decision): with a stent in A2 aspirin shows only "გაგრძელდეს" (`medicationSections()`), and Pradaxa with eGFR < 30 says that a neuraxial block is not recommended (ASRA).
+     - Data: `MED_GUIDE` (one entry per group: action, label, text, `stems` in Georgian, Latin and Russian) and `MED_COMBOS` (one pill, several groups). `ANTICOAG_GROUPS` and `HIGH_RISK_Q34_DRUGS` are reused, so a brand added there is known here too. Sources: UpToDate "Perioperative medication management" (2026) and Miller's Anesthesia, 10th ed., ch. 28; where they differ, UpToDate. Do not add a group or a time that is not in these sources. Since `v0.77` (owner's decision): with a stent in A2 aspirin shows only "გაგრძელდეს" (`medicationSections()`), and Pradaxa with eGFR < 30 says that a neuraxial block is not recommended (ASRA). Since `v0.79` (owner's decision) metamizole has its own group: need not be stopped. A combined pill gets one row with one advice for the whole pill (`wholePill()`, `combinedPills()`; rule approved by the owner, worked out from the substances, not in UpToDate): never list what to do with its substances, the patient cannot divide it.
      - **One format for times (owner's decision):** "შეწყდეს 24 სთ-ით ადრე". Hours up to 96, days from 5 on, never weeks or "last dose on day 2". `text` is a list of lines: the usual case first, then "condition: შეწყდეს 72 სთ-ით ადრე". Drugs with different times are separate groups, so each shows only its own. Test 172 checks this.
      - **GLP-1 (owner's wording):** weekly forms "განიხილეთ შეჩერება 7 დღით ადრე"; daily forms are left out on the morning; every form: 24 h of liquids only and a gastric ultrasound (also at low risk, owner's decision). Since `v0.78` weekly forms begin with who may go on with it (`GLP1_LOW_RISK`). Source: multisociety guidance 2024 (ASA, AGA, ASMBS, ISPCOP, SAGES), doi 10.1007/s00464-024-11263-2.
      - `recognizeMeds()` reads the whole №34 text; close Georgian consonants (ქ/კ/ყ, თ/ტ, ფ/პ, წ/ც, ჭ/ჩ) count as one letter. Nothing the patient wrote is dropped: unknown names are listed in one line. A new name must match only its own group; test 172 compares the whole dictionary with itself.

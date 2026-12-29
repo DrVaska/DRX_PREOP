@@ -27,7 +27,8 @@ GROUPS = {
     'cilostazol': 'cilostazol', 'ticlopidine': 'ticlopidine', 'antithrombotic': 'sulodexide triflusal', 'dipyridamole': 'dipyridamole', 'pentoxifylline': 'pentoxifylline',
     'ibuprofen': 'ibuprofen dexibuprofen',
     'nsaid': 'diclofenac kebuzone ketorolac nimesulide meloxicam lornoxicam tenoxicam piroxicam naproxen ketoprofen dexketoprofen flurbiprofen aceclofenac '
-             'indomet etodolac mefenamic tolfenamic niflumic phenylbutazone metamizole nabumetone tiaprofenic etofenamate',
+             'indomet etodolac mefenamic tolfenamic niflumic phenylbutazone nabumetone tiaprofenic etofenamate',
+    'metamizole': 'metamizole',
     'cox2': 'celecoxib etoricoxib parecoxib', 'sglt2': '*gliflozin', 'glp1': 'exenatide semaglutide', 'glp1Daily': 'liraglutide lixisenatide',
     'glp1Weekly': 'dulaglutide tirzepatide albiglutide',
     'valerian': 'valerian', 'herbal': 'ginkgo ginseng hypericum echinacea',
@@ -402,7 +403,7 @@ KA = {
     'iron sucrose': 'რკინა', 'ferric hydroxide polymaltose complex': 'რკინა', 'iron - hydroxide polymaltose complex': 'რკინა', 'iron - hydroxide sucrose complex': 'რკინა', 'ferrous sulfate': 'რკინის სულფატი', 'ferrous sulphate': 'რკინის სულფატი',
     'benzoyl peroxide': 'ბენზოილის პეროქსიდი', 'benzoyl peroxide hydrous': 'ბენზოილის პეროქსიდი', 'bismuth subsalicylate': 'ბისმუტი', 'bismuth subcitrate': 'ბისმუტი', 'polymyxin b': 'პოლიმიქსინი B', 'dimethyl sulfoxide': 'დიმეთილსულფოქსიდი',
     'methyl salicylate': 'მეთილსალიცილატი', 'choline salicylate': 'ქოლინის სალიცილატი', 'choline alfoscerate': 'ქოლინის ალფოსცერატი', 'povidone-iodine': 'პოვიდონ-იოდი', '2,4-dichlorobenzyl alcohol': 'დიქლორბენზილის სპირტი',
-    'ethyl alcohol': 'სპირტი', 'sodium valproate': 'ვალპროატი', 'valproate': 'ვალპროატი', 'heparin': 'ჰეპარინი', 'insulin glargine': 'ინსულინი გლარგინი', 'insulin lispro': 'ინსულინი ლისპრო', 'insulin aspart': 'ინსულინი ასპარტი',
+    'ethyl alcohol': 'სპირტი', 'multivitamins': 'მულტივიტამინი', 'fish oil': 'თევზის ქონი', 'sodium valproate': 'ვალპროატი', 'valproate': 'ვალპროატი', 'heparin': 'ჰეპარინი', 'insulin glargine': 'ინსულინი გლარგინი', 'insulin lispro': 'ინსულინი ლისპრო', 'insulin aspart': 'ინსულინი ასპარტი',
     'insulin degludec': 'ინსულინი დეგლუდეკი', 'insulin glulisine': 'ინსულინი გლულიზინი', 'insulin detemir': 'ინსულინი დეტემირი', 'insulin human': 'ადამიანის ინსულინი', 'glyceryl trinitrate': 'ნიტროგლიცერინი', 'ethinyl estradiol': 'ეთინილესტრადიოლი',
     'ethinylestradiol': 'ეთინილესტრადიოლი', 'isosorbide dinitrate': 'იზოსორბიდის დინიტრატი', 'isosorbide mononitrate': 'იზოსორბიდის მონონიტრატი', 'levothyroxine': 'ლევოთიროქსინი', 'amoxicillin': 'ამოქსიცილინი',
     'diclofenac': 'დიკლოფენაკი', 'pyridoxine': 'პირიდოქსინი (B6)', 'thiamine': 'თიამინი (B1)', 'cyanocobalamin': 'ციანოკობალამინი (B12)', 'colecalciferol': 'ვიტამინი D3', 'benfotiamine': 'ბენფოტიამინი (B1)', 'paracetamol': 'პარაცეტამოლი',
@@ -416,6 +417,12 @@ EXTRA = [(*x.split('|'), '')[:4] for x in """
 სუბუტექსი|Subutex|buprenorphine
 კონტრავი|Contrave|bupropion+naltrexone
 ლევოდოპა|Levodopa|levodopa
+გინკგო ბილობა|Ginkgo Biloba|ginkgo
+ომეგა-3|Omega-3|omega+fish oil
+თევზის ქონი|Fish Oil|omega+fish oil
+კალცი D3|Calcium D3|calcium carbonate+colecalciferol
+ვიტრუმი|Vitrum|multivitamins
+ცენტრუმი|Centrum|multivitamins
 კლოპიგამა|Clopigamma|clopidogrel
 კარდოგრელი|Cardogrel|clopidogrel
 დილოქსოლი|Diloxol|clopidogrel

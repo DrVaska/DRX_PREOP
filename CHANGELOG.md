@@ -1,5 +1,13 @@
 # Changelog
 
+## `v0.79` (2026-12-29) — After Gemini's Audit
+
+- **A combined pill has one advice, for the whole pill** (rule approved by the owner). Exforge stood both under "leave out in the morning" and "take in the morning", but a pill cannot be divided. ACE inhibitor or sartan with a calcium blocker, diuretic or statin, and calcium blocker with a diuretic: left out as a whole; heart failure or poorly controlled pressure: the clinician decides. Beta blocker with a diuretic or calcium blocker: taken as a whole. Beta blocker with an ACE inhibitor: left out, the beta blocker is prescribed separately. Ezetimibe with a statin: left out. Aspirin with a statin and an ACE inhibitor: replaced by separate tablets.
+- **Metamizole** (Analgin, Spasmalgon, Baralgin) is apart from NSAIDs: need not be stopped (doi 10.1007/s00101-019-00637-0, 10.1111/papr.12467).
+- **Names:** Ginkgo Biloba no longer leaves "ბილობა" as an unknown medicine; omega-3, fish oil, Calcium D3, Vitrum and Centrum are known.
+- **Electrolytes** are suggested for adults with BMI < 16.
+- Regression cases 222–224.
+
 ## `v0.78` (2026-12-29) — After the Second Audit of 100 Invented Patients
 
 - **Surgery type at the top of the clinician's panel.** It was only inside the Caprini card, so a patient without a listed risk factor (39 years, ankle fracture, Caprini 9) never saw the scale. A choice opens Caprini; without one nothing changes. Not shown under 18.

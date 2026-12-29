@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.78
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.79
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.78') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.79') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.78') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.79') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.78') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.79') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.78')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.78"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.79')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.79"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.78')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.79')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -3570,6 +3570,48 @@ addCase(221, 'v0.78 Medrol, Fiasp, Subutex, Contrave, levodopa are known; a visi
   const saved = api.getQueueRecords()[0];
   if (!saved || api.recordVisit(saved).visitTime !== '' || !api.recordVisit(saved).visitDate) issues.push('Visit without a time: ' + JSON.stringify(saved && api.recordVisit(saved)));
   if (/<title>[^<]*v\d/.test(html)) issues.push('The page title must not hold a version');
+});
+
+// ==================== v0.79 AFTER GEMINI'S AUDIT (222–224) ====================
+addCase(222, 'v0.79 a combined pill is taken or left out as a whole: one row, one advice', () => baseHealthy(60, 'male', 80, 178, 'P222'), (s, t, r, sum, issues) => {
+  const rows = name => { listMeds(caseOf(() => {}), [name, '1 აბი']); return api.medicationSections().sections.flatMap(x => x.rows.map(y => ({ section: x.id, ...y }))); };
+  const weigh = '; გულის უკმარისობა ან ცუდად კონტროლირებადი წნევა: გადაწყვიტოს ექიმმა';
+  [
+    ['ექსფორჟი', 'morning', 'მთლიანად' + weigh], ['კო-პრენესა', 'morning', 'მთლიანად' + weigh], ['ნოლიპრელი', 'morning', 'მთლიანად' + weigh], ['ტრიპლიქსამი', 'morning', 'მთლიანად' + weigh],
+    ['ეკვამერი', 'morning', 'მთლიანად' + weigh], ['რავალსიო', 'morning', 'მთლიანად' + weigh], ['არიფამი', 'morning', 'მთლიანად' + weigh], ['ეზევასტინი', 'morning', 'მთლიანად'],
+    ['ლოდოზი', 'keep', 'მთლიანად, უეცრად არ შეწყდეს'], ['ნებილეტი პლუსი', 'keep', 'მთლიანად, უეცრად არ შეწყდეს'], ['კონკორ AM', 'keep', 'მთლიანად, უეცრად არ შეწყდეს'],
+    ['პრესტილოლი', 'decide', 'აბი დილით გამოტოვოს, ბეტა-ბლოკერი დაინიშნოს ცალკე აბად'],
+    ['კონტრავი', 'decide', 'შეწყდეს 48–72 სთ-ით ადრე; დაიგეგმოს მულტიმოდალური ანალგეზია'],
+    ['ტრინომია', 'blood', 'ექიმმა შეცვალოს ცალკე აბებით; ასპირინი: შეწყდეს 72 სთ-ით ადრე; ასპირინი: სტენტი, გიდ-ის მძიმე ფორმა ან ცერებროვასკულური დაავადება: გაგრძელდეს']
+  ].forEach(([name, section, want]) => {
+    const x = rows(name);
+    if (x.length !== 1 || x[0].section !== section || x[0].text.join('; ') !== want) issues.push(`${name}: ${JSON.stringify(x)}`);
+  });
+  listMeds(caseOf((y, c) => c('m2_cied', 'stent')), ['ტრინომია', '1 აბი']);
+  if (!guideText().includes('ექიმმა შეცვალოს ცალკე აბებით; ასპირინი: სტენტი (A2): გაგრძელდეს') || guideText().includes('72 სთ')) issues.push('Trinomia with a stent: ' + guideText());
+  if (rows('გლიდაპ-M').map(x => x.section).join() !== 'before') issues.push('SGLT-2 with metformin');
+  if (rows('ლოზაპი').map(x => x.section + x.text.length).join() !== 'decide2') issues.push('A pill of one substance');
+  // No registered pill stands in two lists; a blood thinner stays among the blood thinners
+  fs.readFileSync(path.join(__dirname, '../app/assets/meds_ge.tsv'), 'utf8').replace(/\r/g, '').trim().split('\n').map(l => l.split('\t')).filter(l => l[0].includes('+')).forEach(l => {
+    const name = l[3].split('|')[0], x = rows(name);
+    if (new Set(x.map(y => y.section)).size !== 1) issues.push(`${name}: ${x.map(y => y.section).join()}`);
+    if (/aspirin(?!!)|clopidogrel/.test(l[0]) && x[0].section !== 'blood') issues.push(`${name} is not among the blood thinners`);
+  });
+});
+
+addCase(223, 'v0.79 metamizole need not be stopped; NSAIDs as before; supplements are known by name', () => baseHealthy(50, 'female', 64, 165, 'P223'), (s, t, r, sum, issues) => {
+  const see = name => { listMeds(caseOf(() => {}), [name]); return api.medicationSections(); };
+  ['ანალგინი', 'სპაზმალგონი', 'Baralgin', 'анальгин'].forEach(x => { const y = see(x).sections; if (y.length !== 1 || y[0].id !== 'keep' || y[0].rows[0].text.join() !== 'შეწყვეტა საჭირო არ არის') issues.push(`${x}: ${JSON.stringify(y)}`); if (api.calcASA().score !== 'I') issues.push(x + ' raises the class'); });
+  if (!see('დიკლოფენაკი').sections[0].rows[0].text.join().includes('72 სთ')) issues.push('Diclofenac');
+  const ginkgo = see('გინკგო ბილობა');
+  if (ginkgo.unknown.length || ginkgo.sections[0].id !== 'before') issues.push('Ginkgo: ' + JSON.stringify(ginkgo));
+  ['ომეგა-3', 'ომეგა 3', 'Omega-3', 'თევზის ქონი', 'კალცი D3', 'ვიტრუმი', 'ცენტრუმი'].forEach(x => { const y = see(x); if (y.unknown.length || y.sections.length || !y.others.startsWith(x)) issues.push(`${x}: ${JSON.stringify(y)}`); });
+});
+
+addCase(224, 'v0.79 electrolytes with BMI < 16 in adults only', () => baseHealthy(42, 'female', 38, 161, 'P224'), (s, t, r, sum, issues) => {
+  const asked = p => { caseOf(() => {}, p); return api.suggestedTests().find(x => x.name === 'ელექტროლიტები'); };
+  if (asked({ age: 42, w: 38, h: 161 })?.reasons.join() !== 'BMI 14.7') issues.push('BMI 14.7');
+  if (asked({ age: 42, w: 45, h: 161 }) || asked({ age: 8, w: 22, h: 125 })) issues.push('Not expected at BMI 17 or in a child');
 });
 
 let passed = 0;
