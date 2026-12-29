@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.80)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.81)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.80` (`schemaVersion: 3`, 225/225 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.81` (`schemaVersion: 3`, 228/228 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 **v0.74 clinical audit:** what was fixed in `v0.75` and what the owner left as it is, see [the table](#clinical-audit-v074).
@@ -12,6 +12,8 @@
 **Second audit of 100 invented patients (v0.76–v0.77, 2026-12-29):** seven points are done in `v0.78` (see `CHANGELOG.md`). Left as they are by the owner's decision, do not raise again: creatinine for apixaban / rivaroxaban, ACE inhibitors, sartans and diuretics; ECG by ESC 2022 and for methadone (everyone in Georgia has an ECG); troponin; ASA rules; RCRI percentages; phentermine and Reduxin (not registered). Wrong in the audit: lithium (UpToDate says continue), aspirin 7 days (ESC 2022: at least 3), arthroscopy missing in Caprini, `html lang`. Open: fondaparinux time, advice for Parkinson and rheumatology medicines.
 
 **Gemini's audit of 100 invented patients (v0.76, 18 of them again on v0.78, 2026-12-29):** four points are done in `v0.79` (see `CHANGELOG.md`). Do not raise again: creatinine for apixaban / rivaroxaban (owner), aspirin 5–7 days, lithium, pentoxifylline (UpToDate: last dose on the morning of surgery), a low-risk line for daily GLP-1. Open: pyridostigmine and fondaparinux (not in the owner's sources), fasting of infants.
+
+**Audit of 150 invented patients (v0.80, ASA II / III / IV, 2026-12-29):** all scores were right; its five findings and two of ours are done in `v0.81` (see `CHANGELOG.md`). ASA IV that is written only in free text (EF 25%, severe stenosis, stent < 3 months, decompensated cirrhosis, irregular dialysis) and COPD on home oxygen stay III automatically: the clinician confirms the class. The rule "ASA rules unchanged" is lifted only for the additions named under ASA-PS, `v0.81`.
 
 ---
 
@@ -81,6 +83,7 @@
    - **Exact clinical formula guardrails:**
      - **ASA-PS (automatic suggestion, rule approved by the owner in `v0.49`):** №5 = at least III; №1, №2, №36 and epilepsy = at least II; №35 and №37 set no class but are named on the card instead of "no systemic illness". The clinician's yes / no (stroke, insulin, COPD, DVT/PE, cancer, pregnancy, sleep symptoms) replaces the patient's answer; confirmed IHD / HF = III, creatinine > 2 = II. ASA I is given only when all health questions (official, `A1`–`A17`, pregnancy) are answered. `asaConfirmed` always wins. Since `v0.50` (owner's decision) also at least II: №10, №12a, №17, №40, №41, steroids, GLP-1, SGLT-2 (`A14`), CFS 5, DASI ≤ 34. Since `v0.77` also №12b (purulent sputum); `A8` sets no class.
      - **ASA-PS, additions approved by the owner in `v0.70`:** №43, A17 anemia and a medicine for a long-term disease (`longTermMeds()`, used only when no other factor is found) = at least II; `stroke_recent` = at least IV; A1 "no" with only `joint_leg` = II; when the class would be I but A1–A5, A13, A14 or A17 is "არ ვიცი", or A4, A7, A11, A14 is "yes" without a chip, the class is `incomplete` ("კლასი დასაზუსტებელია"). A new substance for a long-term disease without advice goes into `LONG_TERM_SUBSTANCES`.
+     - **ASA-PS, additions approved by the owner in `v0.81`:** at least IV with heart pain at rest (№1b) and ischemic heart disease (`ihdNow()`: the clinician's yes or a stent in A2); pain at rest without it stays III. At least IV also when the clinician ticks sepsis, infarction or stroke (< 1 month) in the Caprini card; sepsis is in the red list too.
      - **Clinician's correction:** every patient answer that is scored and has a `confirmed…` field shows its yes / no buttons in the card when the patient said yes or left it unclear.
      - **Stroke, pregnancy (`v0.75`):** where the clinician's word matters use `strokeNow()`, `recentStrokeOpen()`, `pregnantNow()`: a "no" of the clinician clears the alert too.
      - **Pregnancy:** the gynecology part is shown only when the chosen sex is female (owner's decision, `v0.51`). Use `pregnancyReported()` / `lactationAnswer()`; older records can hold these answers without a sex, so only "male" excludes them.
@@ -123,7 +126,7 @@
     3. *Patient Positives, Meds & SNAQ* (mandatory and scored across all ages, with explicit `65+` / missing-age applicability note).
     4. *Two-Tier Inline Calculators (with clinician override toggles for `"არ ვიცი"` & false-positive patient entries):*
        - **Always On:** `IBW/LBW/AdjBW` (0 clicks), `ASA-PS` (1 click), `Apfel PONV` (3/4 auto-filled, 1 click).
-       - **Trigger-Driven:** `RCRI`, `ARISCAT`, `Caprini / VTE` (`age >= 61` or a surgery type chosen by the clinician at the top of the panel, `renderSurgerySelect()`, `v0.78`; requires BMI & resolves `A3 unknown`), `STOP-Bang`, `OBESE`, `CFS` (65+; under 65 only by hand, a high SNAQ asks for the nutritional status instead, `v0.77`) — each opens automatically only when triggered, displays *"რატომ გაიხსნა"*, and embeds only the remaining clinician controls directly inside the card.
+       - **Trigger-Driven:** `RCRI`, `ARISCAT`, `Caprini / VTE` (`age >= 61` or a surgery type chosen by the clinician at the top of the panel, `renderSurgerySelect()`, `v0.78`; since `v0.81` a major operation or arthroplasty there opens `ARISCAT` too, a minor one does not; requires BMI & resolves `A3 unknown`), `STOP-Bang`, `OBESE`, `CFS` (65+; under 65 only by hand, a high SNAQ asks for the nutritional status instead, `v0.77`) — each opens automatically only when triggered, displays *"რატომ გაიხსნა"*, and embeds only the remaining clinician controls directly inside the card.
        - **Collapsed Drawer (`+` buttons):** 1-click surgical override for any non-triggered calculator.
 - **Dual Print Output:**
   1. *Official Form №IV-300-7/ა Only* (includes exact PDF warning & confidentiality notice, wrapped `q35` with no duplication, male gynecology hidden, PNG signature validated).

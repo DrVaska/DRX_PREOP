@@ -1,5 +1,14 @@
 # Changelog
 
+## `v0.81` (2026-12-29) — After the Audit of 150 Invented Patients
+
+- **ARISCAT opens when the clinician chooses a major operation** (> 45 min or hip / knee arthroplasty) at the top of the panel. In the audit it stayed closed in 96 such patients, 41 of them with a moderate or high score. A minor operation or age alone does not open it; the choice adds no ARISCAT point.
+- **ASA IV** (approved by the owner): heart pain at rest (№1b) with ischemic heart disease (confirmed, or a stent in A2); sepsis, infarction or stroke (< 1 month) ticked by the clinician in the Caprini card. Pain at rest alone stays III. The class confirmed by the clinician wins as before.
+- **Sepsis** ticked in the Caprini card is in the red list and in the calendar.
+- **Names:** vitamin D and D3 in Latin and Cyrillic letters; "Nycomed" is a maker, not a second medicine.
+- Spelling: "მაგნიტის რეჟიმი" in the pacemaker / ICD alert.
+- Regression cases 226–228.
+
 ## `v0.80` (2026-12-29) — One Time for Aspirin Combinations
 
 - Aspirin with clopidogrel in one pill (Aseklor, DuoPlavin) had two times, 72 hours and 5 days. It now follows clopidogrel; with a stent "არ შეწყდეს კარდიოლოგის გარეშე" comes first.

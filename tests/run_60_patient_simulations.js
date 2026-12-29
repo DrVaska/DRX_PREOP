@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.80
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.81
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.80') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.81') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -689,7 +689,7 @@ addCase(94, 'A2 splits PM/ICD, stent (+text), and valve alerts specifically', ()
   s.texts.m2_cied = '2 თვის წინ';
   return s;
 }, (s, t, r, sum, issues) => {
-  if (!sum.immediate.some(x => x.includes('მაგნიტის რეჟმი'))) issues.push('PM/ICD magnet alert missing');
+  if (!sum.immediate.some(x => x.includes('მაგნიტის რეჟიმი'))) issues.push('PM/ICD magnet alert missing');
   if (!sum.immediate.some(x => x.includes('DAPT') && x.includes('2 თვის წინ'))) issues.push('Stent DAPT+text alert missing');
   if (!sum.immediate.some(x => x.includes('ენდოკარდიტის'))) issues.push('Valve bridging/endocarditis alert missing');
 });
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.80') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.81') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.80') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.81') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.80')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.80"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.81')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.81"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.80')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.81')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -3627,6 +3627,41 @@ addCase(225, 'v0.80 aspirin with clopidogrel or dipyridamole in one pill: one ti
   // Every registered combined pill has one row
   fs.readFileSync(path.join(__dirname, '../app/assets/meds_ge.tsv'), 'utf8').replace(/\r/g, '').trim().split('\n').map(l => l.split('\t')).filter(l => l[0].includes('+'))
     .forEach(l => l.slice(3).forEach(x => { const name = x.split('|')[0]; if (see([name]).length !== 1) issues.push(`${name}: ${see([name]).join(' | ')}`); }));
+});
+
+addCase(226, 'v0.81 a major operation opens ARISCAT, a minor one or age alone does not', () => baseHealthy(69, 'male', 70, 178, 'P226'), (s, t, r, sum, issues) => {
+  const open = (band, age = 69) => { const x = baseHealthy(age, 'male', 70, 178, 'P226a'); x.clinician.vteSurgeryBand = band; api.setState(x); const y = api.getScaleTriggers().ariscat; return { open: y.open, why: y.reasons.join(), label: api.calcARISCAT() }; };
+  if (open(null).open || open('minor').open) issues.push('Opened without a major operation');
+  if (!open('major45', 30).open || open('major45').why !== 'დიდი ოპერაცია >45 წთ') issues.push('major45: ' + open('major45').why);
+  if (!open('arthroplasty').open || open('arthroplasty').why !== 'ბარძაყის / მუხლის ართროპლასტიკა') issues.push('arthroplasty: ' + open('arthroplasty').why);
+  if (open('major45').label.status !== 'incomplete' || open('major45').label.provisionalCount !== 3) issues.push('The surgery type adds no ARISCAT point');
+});
+
+addCase(227, 'v0.81 ASA IV: pain at rest with ischemic heart disease; sepsis, infarction and stroke ticked in Caprini', () => baseHealthy(50, 'male', 75, 178, 'P227'), (s, t, r, sum, issues) => {
+  const make = f => { const x = baseHealthy(50, 'male', 75, 178, 'P227a'); f(x); api.setState(x); return { asa: api.calcASA(), red: api.buildClinicianSummary().immediate.join(' | '), x }; };
+  const pain = (sub, f = () => {}) => make(x => { x.officialAnswers.q1 = 'yes'; ['a', 'b', 'c'].forEach(y => { x.officialAnswers['q1_' + y] = y === sub ? 'yes' : 'no'; }); f(x); }).asa.score;
+  const stent = x => { x.modernAnswers.m2_cied = 'yes'; x.modernChips.m2_cied = ['stent']; };
+  const said = {
+    alone: pain('b'), ihd: pain('b', x => { x.clinician.confirmedIHD = true; }), stent: pain('b', stent),
+    stentNo: pain('b', x => { stent(x); x.clinician.confirmedIHD = false; }), effort: pain('a', x => { x.clinician.confirmedIHD = true; }), night: pain('c', x => { x.clinician.confirmedIHD = true; })
+  };
+  if (JSON.stringify(said) !== JSON.stringify({ alone: 'III', ihd: 'IV', stent: 'IV', stentNo: 'III', effort: 'III', night: 'III' })) issues.push(JSON.stringify(said));
+  [['capSepsis', 'სეფსისი'], ['capMi', 'ინფარქტი'], ['capStroke', 'ინსულტი']].forEach(([f, name]) => {
+    const y = make(x => { x.clinician[f] = true; });
+    if (y.asa.score !== 'IV' || !y.asa.usedFactors[0].startsWith(name)) issues.push(`${f}: ${y.asa.label} ${y.asa.usedFactors}`);
+    if (make(x => { x.clinician[f] = false; }).asa.score !== 'I') issues.push(`${f} = no`);
+    if (make(x => { x.clinician[f] = true; x.clinician.asaConfirmed = 'III'; }).asa.score !== 'III') issues.push(`${f}: the class confirmed by the clinician wins`);
+  });
+  if (!make(x => { x.clinician.capSepsis = true; }).red.includes('სეფსისი <1 თვე') || make(() => {}).red.includes('სეფსისი')) issues.push('Red list: sepsis');
+  if (make(x => { x.clinician.capFracture = true; }).asa.score !== 'I') issues.push('Another Caprini factor changes no class');
+});
+
+addCase(228, 'v0.81 vitamin D in three languages, Nycomed is a maker; spelling of the magnet mode', () => baseHealthy(50, 'female', 64, 165, 'P228'), (s, t, r, sum, issues) => {
+  ['Vitamin D3', 'Vitamin D', 'Витамин Д3', 'Витамин Д', 'ვიტამინი D', 'ვიტამინი D3', 'Calcium D3 Nycomed', 'Кальций Д3 Никомед', 'კალცი D3 ნიკომედი'].forEach(x => {
+    const y = api.recognizeMeds(x);
+    if (y.unknown.length || y.found.length || y.other.length !== 1 || !y.other[0].substance.includes('ვიტამინი D3')) issues.push(`${x}: ${JSON.stringify(y)}`);
+  });
+  if (!fs.readFileSync(htmlPath, 'utf8').includes('მაგნიტის რეჟიმი')) issues.push('Magnet mode');
 });
 
 let passed = 0;

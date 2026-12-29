@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.80</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.81</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.80';
+  const APP_VERSION = 'v0.81';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3509,7 +3509,7 @@
       ნორმონ სტადა შტადა სოფარმა რომფარმ აკორდ დენკ გრინდექს სლავია ბიოგარან ფარმოზ ბერლინ ჰემი ალკალოიდ აურობინდო ფარმა ბენე გენერის ჯენერის არისტო ბიოინდუსტრია ფარმი ალდო უნიონ ნორმოგენ კალცექს ორიონ აუროვიტას ოლფა ოლაინფარმ გობენს პენტაფარმა ნიკომედ როვი რიხტერ გედეონ ტევა სანდოზ რატიოფარმ ზენტივა კრკა პფაიზერ ბაიერ ნოვარტის სერვიე აბდი ავერს ჯეპეი ჯიემპი ვეგაფარმ დარნიცა ზდოროვ არტერიუმ ბორისოვ ფარმაკ აპო მილან კოცაკ ქართულ თურქულ გერმანულ რუსულ უკრაინულ ფრანგულ
       доз помп вдох таб капс капл раств сироп порош суспенз мазь мази гель крем спрей свеч пластыр ампул инъек укол шприц ручк ингал форте ретард утр веч ноч день дня дней днем недел месяц раз два три один одну одна пол полов четверт кажд иногда редко часто постоян натощак еды едой сейчас только потом после перед при для мг мкг мл ед принима пью пил назнач врач доктор давлен серд сахар диабет кров холестер желуд боли болей щитовид нерв сна аллерг астм почек печен сустав голов натрия калия кальция магния гидрохлорид кислот витамин
       pump puff dose unit tab caps solut syrup powder susp inject pen drop oint cream spray patch inhal film coat oral retard forte mono morning evening night noon daily day dail week month once twice three times every each half quarter sometimes needed before after with without food take taking took took stopped since from blood pressure heart sugar diabet cholest stomach pain thyroid sleep allerg asthma hydrochlor sodium potassium calcium magnes sulfat phosphat acid vitamin
-      normon stada sopharma rompharm denk accord grindeks biogaran slavia farmoz berlin chemie alkaloid aurobindo pharma generis aristo teva sandoz ratiopharm zentiva krka pfizer bayer novartis servier mylan richter gedeon actavis`).map(foldMed);
+      normon stada sopharma rompharm denk accord grindeks biogaran slavia farmoz berlin chemie alkaloid aurobindo pharma generis aristo teva sandoz ratiopharm zentiva krka pfizer bayer novartis servier mylan richter gedeon actavis nycomed никомед`).map(foldMed);
 
   // Names in a recognised row that nothing is known about: "კონკორი და კუმადინი"
   function leftNames(token, folded, taken) {
@@ -3763,6 +3763,11 @@
   // so it opens RCRI and DASI and the clinician answers about IHD
   function ihdReported() {
     return activeChip('m2_cied', 'stent');
+  }
+  // The clinician's yes / no comes before the patient's answer
+  function ihdNow() {
+    const c = state.clinician.confirmedIHD;
+    return typeof c === 'boolean' ? c : ihdReported();
   }
 
   // №5, free text: stenosis of a heart valve. Not of a carotid or coronary artery, and not "სტენოზი არ მაქვს"
@@ -4226,7 +4231,7 @@
     const c = state.clinician;
     const manual = c.manualScales || {};
 
-    // ARISCAT: Pulmonary symptoms/history/smoking/airway infection (NOT age alone!)
+    // ARISCAT: Pulmonary symptoms/history/smoking/airway infection, or a major operation chosen by the clinician (NOT age alone!)
     const ariscatReasons = [];
     if (o.q12 === 'yes') ariscatReasons.push('№12 ხველა');
     if (o.q13 === 'yes') ariscatReasons.push('№13 ბრონქული ასთმა');
@@ -4242,6 +4247,8 @@
     if (c.incisionSite === 'upper_abd' || c.incisionSite === 'intrathoracic') {
       ariscatReasons.push('ზედა აბდომინალური / თორაკალური განაკვეთი');
     }
+    if (c.vteSurgeryBand === 'major45') ariscatReasons.push('დიდი ოპერაცია >45 წთ');
+    if (c.vteSurgeryBand === 'arthroplasty') ariscatReasons.push('ბარძაყის / მუხლის ართროპლასტიკა');
 
     // VTE / Caprini
     const vteReasons = [];
@@ -5059,6 +5066,12 @@
     if ((yes('q1') && (yes('q1_b') || yes('q1_c'))) || (yes('q2') && (yes('q2_b') || yes('q2_c')))) {
       hints3.push('არასტაბილური სიმპტომი მოსვენებისას / ღამით (≥ ASA III)');
     }
+    // Pain at rest alone is often not from the heart; with known ischemic heart disease it is ongoing ischemia
+    if (yes('q1') && yes('q1_b') && ihdNow()) hints4.push('გულის ტკივილი მოსვენებისას, იშემიური დაავადებით (≥ ASA IV)');
+    // Ticked by the clinician in the Caprini card
+    if (c.capSepsis === true) hints4.push('სეფსისი <1 თვე (≥ ASA IV)');
+    if (c.capMi === true) hints4.push('ინფარქტი <1 თვე (≥ ASA IV)');
+    if (c.capStroke === true) hints4.push('ინსულტი <1 თვე (≥ ASA IV)');
     if (yes('q7')) hints3.push('სინკოპე / გონების დაკარგვა (≥ ASA III)');
     if (m.m2_cied === 'yes') hints3.push('CIED / სტენტი / სარქველი (≥ ASA III)');
     if (checked('confirmedCVA', strokeReported())) {
@@ -5409,7 +5422,7 @@
       const hasStent = activeChip('m2_cied', 'stent');
       const hasValve = activeChip('m2_cied', 'valve');
       if (hasPmIcd) {
-        immediate.push(`გულის ელექტრონული მოწყობილობა (CIED — PM/ICD, A2)${ciedNote}: გადაამოწმეთ ბოლო ინტეროგაცია, მაგნიტის რეჟმი და ბიპოლარული კოაგულაციის უსაფრთხოება.`);
+        immediate.push(`გულის ელექტრონული მოწყობილობა (CIED — PM/ICD, A2)${ciedNote}: გადაამოწმეთ ბოლო ინტეროგაცია, მაგნიტის რეჟიმი და ბიპოლარული კოაგულაციის უსაფრთხოება.`);
       }
       if (hasStent) {
         immediate.push(`კორონარული სტენტი (A2)${ciedNote}: დააზუსტეთ ჩადგმის თარიღი/ტიპი და DAPT შეწყვეტის თრომბოზის რისკი. გეგმიური სტენტი: ოპერაცია 6 თვის შემდეგ (თუ ვერ იცდის, მინიმუმ 1 თვე). ინფარქტის სტენტი: 12 თვის შემდეგ (თუ ვერ იცდის, მინიმუმ 3 თვე). ESC 2022.`);
@@ -5420,6 +5433,9 @@
       if (!hasPmIcd && !hasStent && !hasValve) {
         immediate.push(`გულის მოწყობილობა / სტენტი / სარქველი (A2)${ciedNote}: დააზუსტეთ ტიპი და კარდიოლოგის დასკვნა.`);
       }
+    }
+    if (state.clinician.capSepsis === true) {
+      immediate.push('სეფსისი <1 თვე (მონიშნა ექიმმა, Caprini): შეაფასეთ ჰემოდინამიკა, ლაქტატი და ინფექციის კერა.');
     }
     const paNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
     if (valveStenosisReported()) {
@@ -6563,7 +6579,7 @@
     `;
   }
 
-  // Chosen by the clinician at the top of the panel or in the Caprini card: one field in two places. A choice opens Caprini
+  // Chosen by the clinician at the top of the panel or in the Caprini card: one field in two places. A choice opens Caprini, a major operation also ARISCAT
   function renderSurgerySelect(id = '') {
     const c = state.clinician;
     return `
@@ -6971,6 +6987,7 @@
     }
     if (raw.startsWith('ინსულტი / TIA')) return 'ინსულტი < 3 თვე';
     if (raw.startsWith('ავთვისებიანი ჰიპერთერმია')) return 'MH';
+    if (raw.startsWith('სეფსისი')) return 'სეფსისი';
     if (raw.startsWith('სარქვლის სტენოზი')) return 'სარქვლის სტენოზი';
     const maybe = raw.match(/^№34: „.*“, (შესაძლოა .+?) \(/);
     if (maybe) return maybe[1];
@@ -7847,7 +7864,7 @@
 
           ${anthro.child ? '' : `
             <div id="clinSurgery">
-              <label for="clinSurgeryBand" class="block text-xs font-semibold text-muted mb-1">ოპერაციის ტიპი (ირჩევს ექიმი, ხსნის Caprini-ს):</label>
+              <label for="clinSurgeryBand" class="block text-xs font-semibold text-muted mb-1">ოპერაციის ტიპი (ირჩევს ექიმი, ხსნის Caprini-ს, დიდი ოპერაცია ARISCAT-საც):</label>
               ${renderSurgerySelect('clinSurgeryBand')}
             </div>
           `}

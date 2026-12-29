@@ -421,6 +421,8 @@ EXTRA = [(*x.split('|'), '')[:4] for x in """
 ომეგა-3|Omega-3|omega+fish oil
 თევზის ქონი|Fish Oil|omega+fish oil
 კალცი D3|Calcium D3|calcium carbonate+colecalciferol
+ვიტამინი D3|Vitamin D3|colecalciferol
+ვიტამინი D|Vitamin D|colecalciferol
 ვიტრუმი|Vitrum|multivitamins
 ცენტრუმი|Centrum|multivitamins
 კლოპიგამა|Clopigamma|clopidogrel
