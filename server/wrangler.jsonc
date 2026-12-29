@@ -1,0 +1,15 @@
+{
+  // Test server of preop.drx.ge. Deploy: cd server && wrangler deploy
+  "name": "drx-preop-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-25",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "preop-api.drx.ge", "custom_domain": true }],
+  "vars": { "SITE": "https://preop.drx.ge" },
+  "d1_databases": [{ "binding": "DB", "database_name": "drx-preop-test", "database_id": "33f6d17a-358b-4db0-bf96-a25d43696a89" }],
+  "ratelimits": [
+    { "name": "LOGINS", "namespace_id": "8301", "simple": { "limit": 60, "period": 60 } },
+    { "name": "SAVES", "namespace_id": "8302", "simple": { "limit": 30, "period": 60 } }
+  ]
+}

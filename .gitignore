@@ -32,3 +32,7 @@ exports/
 
 # The clinic's sign: not public until the clinic agrees
 clinic_sign.svg
+
+# Cloudflare tool: local files and local secrets
+.wrangler/
+.dev.vars

@@ -1,5 +1,11 @@
 # Changelog
 
+## `v0.84` (2026-12-29) — Test Server
+
+- **preop.drx.ge only:** when a tester finishes the form, it is saved on a small test server (`server/`, Cloudflare Worker and D1 in the EU). The last screen says whether it was sent; without internet there is a button to send it again. A corrected form replaces the first one.
+- **Clinician:** the secret code of the server, typed in the same PIN window, opens the calendar with the testers' forms. "სერვერიდან განახლება" loads new ones, "ვიზიტის წაშლა" removes the form from the server too. The clinician's own entries (scores, answers, card and ward number, "reviewed") are saved on the server too, apart from the form: a corrected form does not erase them. The panel says "შენახულია სერვერზე". `1234` opens the demo calendar as before.
+- The file on a computer and the tests send nothing. Fictional patients only.
+
 ## `v0.83` (2026-12-29) — After 200 Edge Cases of Codex
 
 - **A gel and tablets of one medicine in one row** ("Prednisolone drops and Prednisolone tablets"): the tablets have their advice again (lost in `v0.82`).
