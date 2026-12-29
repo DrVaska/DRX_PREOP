@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.82</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.83</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.82';
+  const APP_VERSION = 'v0.83';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3084,8 +3084,9 @@
   const LOCAL_FORM = /(^|[^\p{L}])(მალამო|კრემ|გელ|წვეთ|სპრეი|ლოსიონ|ემულგელ|ემულსი|პასტა|лосьон|мазь|мази|крем|гел|капл|спрей|ointment|cream|gel|emulgel|lotion|drops|spray)/iu;
 
   const isLocalForm = med => LOCAL_FORM.test(med) && !/(?<!\p{L})(?:caps(?!a)|капс|კაფს|liqui|ликви|ლიქვი)/iu.test(med); // a gel capsule is swallowed
-  // "დიკლოფენაკი (გელი)": the form in brackets belongs to the name. The length stays the same
-  const formBeside = text => text.replace(/\((\s*\p{L}+\s*)\)/gu, (all, word) => LOCAL_FORM.test(word) ? ` ${word} ` : all);
+  // "დიკლოფენაკი (გელი)", "Dexamethasone (eye drops)", "(1% gel)": only words about the form in brackets, they belong to the name. The length stays the same
+  const formBeside = text => text.replace(/\(([^()]*)\)/g, (all, inside) => LOCAL_FORM.test(inside) && (foldMed(inside).match(/\p{L}+/gu) || [])
+    .every(w => LOCAL_FORM.test(w) || /^(?:for|the|in|on|для|в|на)$/.test(w) || BESIDE_MED.some(b => w.startsWith(b))) ? ` ${inside} ` : all);
 
   // Words and signs that join two medicines written in one row
   const MED_JOIN = /\s(?:და|и|and)\s|\s[-–—]\s|[+&()]|\/(?!\s*\d)/iu;
@@ -3135,9 +3136,9 @@
   };
 
   // №34 for the question A13 or A14. A recognised medicine is not asked about again:
-  //   buttons — buttons known from №34, with the names; drugs — their substances; own — belongs here but has no button; unknown — only these are asked about
+  //   buttons — buttons known from №34, with the names; drugs — their substances; pills — the combined pill each comes from ('' = not combined); own — belongs here but has no button; unknown — only these are asked about
   function q34For(item) {
-    const out = { buttons: {}, drugs: {}, own: [], unknown: [] };
+    const out = { buttons: {}, drugs: {}, pills: {}, own: [], unknown: [] };
     parseQ34Meds().forEach(med => {
       const to = [...new Set(groupsForQuestions(med).map(g => Q34_BELONGS[item.id][g]).filter(Boolean))];
       const buttons = to.filter(id => item.chips.some(ch => ch.id === id));
@@ -3145,12 +3146,34 @@
       recognizeMeds(med).found.forEach(x => {
         const id = Q34_BELONGS[item.id][x.group];
         const registered = registeredMedAt(x.drug);
+        if (buttons.includes(id)) (out.pills[id] = out.pills[id] || []).push(x.combo ? x.drug : '');
         if (buttons.includes(id)) (out.drugs[id] = out.drugs[id] || []).push((registered ? registered.item.sub.lat + ' ' : '') + x.group); // Ozempic and Rybelsus: one substance, a weekly and a daily form
       });
       if (to.length && !buttons.length) out.own.push('med:' + med);
       recognizeMeds(med).unknown.forEach(name => out.unknown.push('med:' + name));
     });
     return out;
+  }
+
+  // Buttons that stand for one combined pill (DuoPlavin: aspirin and clopidogrel). It is taken at one time, so it is asked about once
+  function doseTwins(item, chipId) {
+    const pills = item.reuseQ34 && state.officialAnswers.q34 !== 'no' ? q34For(item).pills : {};
+    const pillOf = c => pills[c] && pills[c].every(x => x === pills[c][0]) ? pills[c][0] : '';
+    return pillOf(chipId) ? item.perChipLastDose.filter(c => hasChip(item.id, c) && pillOf(c) === pillOf(chipId)) : [chipId];
+  }
+  const chipDose = (item, chipId) => doseTwins(item, chipId).map(c => (state.modernChipLastDose || {})[`${item.id}:${c}`]).find(Boolean) || '';
+
+  // A second tap on the chosen time clears it
+  function setChipDose(itemId, chipId, val) {
+    const item = MODERN_ITEMS.find(m => m.id === itemId);
+    if (!state.modernChipLastDose) state.modernChipLastDose = {};
+    const value = chipDose(item, chipId) === val ? '' : val;
+    doseTwins(item, chipId).forEach(c => { state.modernChipLastDose[`${itemId}:${c}`] = value; });
+    // Mirror single anticoag dose to modernLastDose for backward compatibility
+    if (itemId === 'm9_anticoag') {
+      const antChips = (state.modernChips.m9_anticoag || []).filter(c => !c.startsWith('med:'));
+      if (antChips.length === 1) state.modernLastDose.m9_anticoag = value;
+    }
   }
 
   // The time of the last dose goes with the medicine; for one drug of A13 it is also kept as the time of the question
@@ -3185,9 +3208,9 @@
         changed = true;
       });
       state.q34Ticked[item.id] = seen;
-      // Another substance under the same button (Eliquis, then Pradaxa): the old time is not its time
+      // A new substance under the same button (Eliquis, then Pradaxa or also Xarelto): the old time is not its time, it is asked again
       const before = state.q34Drugs[item.id] || {};
-      Object.keys(before).filter(c => known.drugs[c] && !known.drugs[c].some(d => before[c].includes(d))).forEach(c => {
+      Object.keys(before).filter(c => known.drugs[c] && known.drugs[c].some(d => !before[c].includes(d))).forEach(c => {
         if ((state.modernChipLastDose || {})[`${item.id}:${c}`]) changed = true;
         forgetDose(item.id, c);
       });
@@ -3537,7 +3560,7 @@
       ნორმონ სტადა შტადა სოფარმა რომფარმ აკორდ დენკ გრინდექს სლავია ბიოგარან ფარმოზ ბერლინ ჰემი ალკალოიდ აურობინდო ფარმა ბენე გენერის ჯენერის არისტო ბიოინდუსტრია ფარმი ალდო უნიონ ნორმოგენ კალცექს ორიონ აუროვიტას ოლფა ოლაინფარმ გობენს პენტაფარმა ნიკომედ როვი რიხტერ გედეონ ტევა სანდოზ რატიოფარმ ზენტივა კრკა პფაიზერ ბაიერ ნოვარტის სერვიე აბდი ავერს ჯეპეი ჯიემპი ვეგაფარმ დარნიცა ზდოროვ არტერიუმ ბორისოვ ფარმაკ აპო მილან კოცაკ ქართულ თურქულ გერმანულ რუსულ უკრაინულ ფრანგულ
       доз помп вдох таб капс капл раств сироп порош суспенз мазь мази гель крем спрей свеч пластыр ампул инъек укол шприц ручк ингал форте ретард утр веч ноч день дня дней днем недел месяц раз два три один одну одна пол полов четверт кажд иногда редко часто постоян натощак еды едой сейчас только потом после перед при для мг мкг мл ед принима пью пил назнач врач доктор давлен серд сахар диабет кров холестер желуд боли болей щитовид нерв сна аллерг астм почек печен сустав голов натрия калия кальция магния гидрохлорид кислот витамин
       pump puff dose unit tab caps solut syrup powder susp inject pen drop oint cream spray patch inhal film coat oral retard forte mono morning evening night noon daily day dail week month once twice three times every each half quarter sometimes needed before after with without food take taking took took stopped since from blood pressure heart sugar diabet cholest stomach pain thyroid sleep allerg asthma hydrochlor sodium potassium calcium magnes sulfat phosphat acid vitamin
-      normon stada sopharma rompharm denk accord grindeks biogaran slavia farmoz berlin chemie alkaloid aurobindo pharma generis aristo teva sandoz ratiopharm zentiva krka pfizer bayer novartis servier mylan richter gedeon actavis nycomed никомед`).map(foldMed);
+      normon stada sopharma rompharm denk accord grindeks biogaran slavia farmoz berlin chemie alkaloid aurobindo pharma generis aristo teva sandoz ratiopharm zentiva krka pfizer bayer novartis servier mylan richter gedeon actavis nycomed никомед topical ophthalm офтальм местн наружн ადგილობრივ გარეგან ოფთალმ`).map(foldMed);
 
   // Names in a recognised row that nothing is known about: "კონკორი და კუმადინი"
   function leftNames(token, folded, taken) {
@@ -3554,15 +3577,19 @@
 
   // Groups whose advice is for the whole body: a gel, an ointment or drops of them get none (A13 / A14 leave them out too)
   const LOCAL_WITHOUT_ADVICE = ['heparin', 'nsaid', 'ibuprofen', 'steroids'];
-  function quietLocalForms(token, hits) {
-    if (!isLocalForm(formBeside(token))) return hits;
-    let at = 0;
-    const parts = formBeside(token).split(MED_JOIN).map(text => {
-      const from = formBeside(token).indexOf(text, at);
-      at = from + text.length;
-      return { from, to: at, local: isLocalForm(text) };
+  // Each joined name with its own form: "Heparin gel and Heparin IV", "ჰეპარინის გელი და ომეპრაზოლის კაფსულები"
+  function joinedParts(token) {
+    const text = formBeside(token);
+    let to = 0;
+    const parts = text.split(MED_JOIN).map(part => {
+      const from = text.indexOf(part, to);
+      to = from + part.length;
+      return { from, to, local: isLocalForm(part) };
     });
-    const partOf = h => parts.find(p => h.at >= p.from && h.at < p.to);
+    return at => parts.find(p => at >= p.from && at < p.to);
+  }
+  function quietLocalForms(hits, partAt) {
+    const partOf = h => partAt(h.at);
     return hits.map(h => {
       const groups = (partOf(h) || {}).local ? h.groups.filter(g => !LOCAL_WITHOUT_ADVICE.includes(g)) : h.groups;
       return groups.length === h.groups.length ? h : { ...h, groups, combo: groups.length > 1 };
@@ -3583,6 +3610,8 @@
     const noName = new Set(foldMed('დილით დილას საღამოს ღამით დღეში დღე ერთხელ ორჯერ სამჯერ ჯერ აბი აბები ტაბ მგ მკგ მლ утром вечером раз раза в день таб мг мкг morning evening daily once twice a day tab tablet mg mcg ml').split(' '));
     String(rawText || '').split(/[;\n+]|,(?!\d)/).map(x => x.trim()).filter(Boolean).forEach(token => {
       const folded = foldMed(token);
+      const partAt = joinedParts(token);
+      const localAt = at => Boolean((partAt(at) || {}).local);
       let hits = [];
       const taken = []; // [from, to] of what is recognised
       for (let i = 0; i < folded.length; i++) {
@@ -3606,9 +3635,9 @@
         const second = suffix && (suffix[1] ? 'diuretic' : 'ccb');
         const withSecond = second && groups.length === 1 && (groups[0] === 'acei' || groups[0] === 'beta');
         if (withSecond) groups.push(second);
-        // "ინსულინი ლანტუსი" is one entry
+        // "ინსულინი ლანტუსი" is one entry; a gel and tablets of one group are two
         const last = hits[hits.length - 1];
-        if (!last || !groups.length || last.groups.join() !== groups.join()) hits.push({ at: i, groups, combo: groups.length > 1, sub: reg && reg.item.sub });
+        if (!last || !groups.length || last.groups.join() !== groups.join() || localAt(last.at) !== localAt(i)) hits.push({ at: i, groups, combo: groups.length > 1, sub: reg && reg.item.sub });
         taken.push([i, i + length + (withSecond ? suffix[0].length : 0)]);
         i = taken[taken.length - 1][1] - 1;
       }
@@ -3618,7 +3647,7 @@
         return;
       }
       unknown.push(...leftNames(token, folded, taken));
-      hits = quietLocalForms(token, hits);
+      hits = quietLocalForms(hits, partAt);
       hits.forEach((h, n) => {
         const drug = token.slice(n ? h.at : 0, hits[n + 1] ? hits[n + 1].at : token.length).replace(/^[\s.,/()-]+|(?:[\s.,/(-]|\s(?:და|и|and)(?=\s*$))+$/g, '');
         h.groups.forEach(group => found.push(Object.assign({ drug, group, combo: h.combo }, h.sub && h.sub.painkiller ? { painkiller: true } : {})));
@@ -3827,13 +3856,21 @@
   }
 
   // Ticked in the Caprini card, a recent infarction, heart failure or stroke answers the same question of RCRI.
-  // The clinician's last word counts: the tick takes away an earlier "no" there, a later "no" stays
+  // The clinician's last word counts in both cards: the tick takes away an earlier "no" in RCRI, a later "no" takes away the tick.
+  // A "no" pressed by mistake and taken back returns the tick
   const CAPRINI_IN_RCRI = { capMi: 'confirmedIHD', capChf: 'confirmedHF', capStroke: 'confirmedCVA' };
+  const ticksTakenAway = new WeakMap(); // clinician's answers -> ticks a "no" has taken away
   function setClinicianBool(field, value) {
     const c = state.clinician;
+    if (!ticksTakenAway.has(c)) ticksTakenAway.set(c, new Set());
+    const taken = ticksTakenAway.get(c);
     c[field] = c[field] === value ? null : value;
+    taken.delete(field);
     const same = CAPRINI_IN_RCRI[field];
     if (same && c[field] === true && c[same] === false) c[same] = null;
+    const tick = Object.keys(CAPRINI_IN_RCRI).find(x => CAPRINI_IN_RCRI[x] === field);
+    if (tick && c[field] === false && c[tick] === true) { c[tick] = null; taken.add(tick); }
+    else if (tick && c[field] !== false && taken.delete(tick)) c[tick] = true;
   }
 
   // №5, free text: stenosis of a heart valve. Not of a carotid or coronary artery, and not "სტენოზი არ მაქვს"
@@ -3843,14 +3880,20 @@
     const stenosis = '(?:სტენოზ|стеноз|stenos)';
     const near = new RegExp(`${valve}[^,;.\\n]{0,40}?${stenosis}\\p{L}*|${stenosis}[^,;.\\n]{0,40}?${valve}\\p{L}*`, 'giu');
     const text = String(state.texts.q5 || '');
-    // Denied beside the name, before or after it. A doubt ("not excluded") or words between them ("no severe stenosis") deny nothing
-    const excluded = '(?:გამოირიცხა|გამორიცხულია|გამორიცხული|უარყოფილია|исключ[её]н[ао]?|отсутствует|excluded|ruled out|absent)(?!\\p{L})';
-    const deniedBefore = new RegExp('(?:(?<!\\p{L})(?:არ|არა|არასდროს|не|нет|без|no|not|without)(?:\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|აღენიშნება|было|выявлен[ао]?|обнаружен[ао]?|evidence of|signs of|history of))?|' +
+    // Only the diagnosis itself may be denied, beside its name, before or after it. A doubt ("not excluded"), other words between them
+    // ("no severe stenosis") and what is said of its treatment or symptoms ("not treated") deny nothing: then the line is shown
+    const excluded = '(?:denied|გამოირიცხა|გამორიცხულია|გამორიცხული|უარყოფილია|исключ[её]н[ао]?|отсутствует|excluded|ruled out|absent)(?!\\p{L})';
+    const deniedBefore = new RegExp('(?:(?<!\\p{L})(?:არ|არა|არასდროს|не|нет|без|no|not|without)(?:\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|აღენიშნება|было|выявлен[ао]?|обнаружен[ао]?|evidence of|signs? of|history of|признаков|данных за))?|' +
       '(?<!(?<!\\p{L})(?:არ|არ არის|не|not)\\s+)(?<!\\p{L})' + excluded + ')\\s*$', 'iu');
-    const deniedAfter = new RegExp('^\\s*(?:(?:არ|არა|არასდროს|нет|не|no|not)(?!\\p{L})(?!\\s+(?:არის\\s+)?(?:გამო|ნაოპერ|მაწუხ|სიმპტ|მძიმე|მნიშვნელ|исключ|опер|симпт|тяж|значим|exclud|ruled|operat|symptom|sever|signific))|(?:არის |is |was |has been )?' + excluded + '|გარეშე(?!\\p{L}))', 'iu');
+    const verdict = '(?:დადასტურ|დაუდასტურ|გამოვლინდ|გამოუვლინდ|გამოვლენილ|დადგინდ|დადგენილ|აღმოჩნდ|აღმოაჩნდ|აღმოჩენილ|დაფიქსირდ|ფიქსირდ|აღენიშნ|ჩანს|found|confirm|detect|identif|diagnos|present|seen|evident|выявл|обнаруж|подтвер|диагност|определя|установ)\\p{L}*(?!\\p{L})(?!\\s+(?:ჯერ|yet|ещ[её]))';
+    const end = '(?=\\s*(?:$|[,;.!?)\\n]|(?:და|and|и)(?!\\p{L})))';
+    const deniedAfter = new RegExp('^\\s*[-–—:]?\\s*(?:(?:is |was |has )?(?:არ|არა|არასდროს|нет|не|no|not)(?!\\p{L})(?:' + end + '|\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|ჰქონდა|ყოფილა|არის|იყო|было|был)' + end +
+      '|\\s+(?:არის |იყო |been |был[ао]? )?' + verdict + ')|(?:არის |is |was |has been )?' + excluded + '|გარეშე(?!\\p{L}))', 'iu');
+    const treated = /^\s*(?:ნამკურ|ნაოპერ|გაკეთებულ|(?:is |was |been )?(?:treated|operated|repaired)|treatment|surgery|repair|operation|лечен|опер)/iu;
     const deniedInside = /(?<!\p{L})(?:no|without|без|нет)\s+(?:stenos|стеноз)/iu;
     return [...text.matchAll(near)].some(m => !/საძილე|კოროტიდ|კაროტიდ|კორონარ|сонн|коронар|carotid|coronar/i.test(m[0]) &&
-      !deniedInside.test(m[0]) && !deniedBefore.test(text.slice(0, m.index)) && !deniedAfter.test(text.slice(m.index + m[0].length)));
+      !deniedInside.test(m[0]) && !deniedAfter.test(text.slice(m.index + m[0].length)) &&
+      !(deniedBefore.test(text.slice(0, m.index)) && !treated.test(text.slice(m.index + m[0].length))));
   }
 
   // A4: a stroke in the last 3 months counts in the scores as any other stroke
@@ -3870,10 +3913,11 @@
     return typeof c === 'boolean' ? c && !pastCancerReported() : activeChip('m_cancer', 'active_cancer');
   }
 
-  // "მენოპაუზა" in the field for the last cycle; "პერიმენოპაუზა" and "არ მაქვს" do not count
+  // "მენოპაუზა" in the field for the last cycle; "პერიმენოპაუზა", "არ მაქვს" and a doubt ("მენოპაუზა?") do not count
   function menopauseReported() {
     const txt = String(state.gyn.lastCycle || '').toLowerCase();
     return state.patient.sex !== 'male' && !/(^|[^\p{L}])(არა?|no|not|нет|не)(?!\p{L})/u.test(txt) &&
+      !/\?|possibl|probabl|maybe|perhaps|uncertain|unsure|suspect|შესაძლ|შეიძლება|ალბათ|სავარაუდ|მგონი|იქნებ|გაურკვ|დაუზუსტ|დასაზუსტ|возможн|вероятн|наверн|может|неясн|кажется/u.test(txt) &&
       /(?<!(?:პერი|პრე|peri|pre|пери|пре|пред)[\s\u2010-\u2015-]*)(მენოპაუ|კლიმაქს|menopaus|менопауз|климакс)/u.test(txt);
   }
 
@@ -3983,22 +4027,33 @@
   }
 
   // A13 is ticked from №34 by the group (Arixtra under "კლექსანი / ფრაქსიპარინი"): the clinician reads the names from №34
-  function chipText(item, cid) {
-    const names = item.id === 'm9_anticoag' && !String(cid).startsWith('med:') && state.officialAnswers.q34 !== 'no' ? q34For(item).buttons[cid] : null;
-    return names ? names.join(', ') : formatChipLabel(item, cid);
+  // written — also the names in the free text of A13, for the red list (the other lists show that text as it is)
+  function chipText(item, cid, written = {}) {
+    if (item.id !== 'm9_anticoag' || String(cid).startsWith('med:')) return formatChipLabel(item, cid);
+    const listed = (state.officialAnswers.q34 !== 'no' && q34For(item).buttons[cid]) || [];
+    const what = name => (registeredMedAt(name) || { item: { sub: soundKey(name) } }).item.sub; // "ელიქვისი" is the Eliquis of №34
+    return [...listed, ...(written[cid] || []).filter(x => !listed.some(y => what(y) === what(x)))].join(', ') || formatChipLabel(item, cid);
+  }
+  function writtenInA13() {
+    const out = {};
+    splitMeds(state.texts.m9_anticoag).forEach(med => anticoagGroupsIn(med).forEach(id => { (out[id] = out[id] || []).push(medRowFromText(med).name); }));
+    return out;
   }
 
   // One pill of two groups (DuoPlavin) is named once
-  const chipTexts = item => [...new Set((state.modernChips[item.id] || []).map(cid => chipText(item, cid)))];
+  const chipTexts = (item, written = {}) => {
+    const chips = state.modernChips[item.id] || [];
+    return [...new Set([...chips.map(cid => chipText(item, cid, written)), ...Object.keys(written).filter(id => !chips.includes(id)).flatMap(id => written[id])])];
+  };
 
-  function getEffectiveLastDoseText(item) {
+  function getEffectiveLastDoseText(item, written = {}) {
     const map = state.modernChipLastDose || {};
     const parts = [];
     if (Array.isArray(item.perChipLastDose)) {
       item.perChipLastDose.forEach(cid => {
         const key = `${item.id}:${cid}`;
         if (hasChip(item.id, cid) && map[key]) {
-          const shortLbl = chipText(item, cid).split('(')[0].trim();
+          const shortLbl = chipText(item, cid, written).split('(')[0].trim();
           parts.push(`${shortLbl}: ${getDoseLabel(map[key])}`);
         }
       });
@@ -5443,8 +5498,9 @@
     }
     if (state.modernAnswers.m9_anticoag === 'yes') {
       const mAnt = mById('m9_anticoag');
-      const selected = chipTexts(mAnt).join(', ');
-      const dose = getEffectiveLastDoseText(mAnt) || 'ბოლო მიღება უცნობია';
+      const written = writtenInA13();
+      const selected = chipTexts(mAnt, written).join(', ');
+      const dose = getEffectiveLastDoseText(mAnt, written) || 'ბოლო მიღება უცნობია';
       immediate.push(`ანტიკოაგულანტი/ანტიაგრეგანტი (A13${selected ? ': ' + selected : ''}): გადაამოწმეთ ბოლო დოზის ფანჯარა (${dose}) და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
     }
     if (state.modernAnswers.m10_diabetes_weight === 'yes') {
@@ -5992,13 +6048,7 @@
       btn.onclick = () => {
         const key = btn.getAttribute('data-chip-dose-key');
         const val = btn.getAttribute('data-dose-val');
-        if (!state.modernChipLastDose) state.modernChipLastDose = {};
-        state.modernChipLastDose[key] = state.modernChipLastDose[key] === val ? '' : val;
-        // Mirror single anticoag dose to modernLastDose for backward compatibility
-        if (key.startsWith('m9_anticoag:')) {
-          const antChips = (state.modernChips.m9_anticoag || []).filter(c => !c.startsWith('med:'));
-          if (antChips.length === 1) state.modernLastDose.m9_anticoag = state.modernChipLastDose[key];
-        }
+        setChipDose(...key.split(':'), val);
         invalidateSignatureIfEdited();
         saveState();
         render(false);
@@ -6088,9 +6138,8 @@
     const q34Meds = known ? parseQ34Meds().filter(med => hasChip(item.id, 'med:' + med) || known.own.includes('med:' + med) || known.unknown.includes('med:' + med)) : [];
     const expanded = item.chipsOnNoOrUnknown ? (val === 'no' || val === 'unknown') : (val === 'yes');
     const selectedDoseChips = Array.isArray(item.perChipLastDose)
-      ? item.perChipLastDose.filter(cid => hasChip(item.id, cid))
+      ? item.perChipLastDose.filter(cid => hasChip(item.id, cid) && doseTwins(item, cid)[0] === cid)
       : [];
-    const doseMap = state.modernChipLastDose || {};
 
     return `
       <div id="card_${item.id}" class="q-item">
@@ -6125,13 +6174,13 @@
             ${item.hasLastDose ? (selectedDoseChips.length > 0 ? selectedDoseChips.map(cid => {
               const rawLbl = (tMod.chips && tMod.chips[cid]) || formatChipLabel(item, cid);
               const names = known && known.buttons[cid] ? ` (${known.buttons[cid].join(', ')})` : '';
-              const shortLbl = rawLbl.split('(')[0].trim() + names;
+              const shortLbl = doseTwins(item, cid).length > 1 ? known.buttons[cid][0] : rawLbl.split('(')[0].trim() + names;
               const key = `${item.id}:${cid}`;
               return `
               <div>
                 <p class="q-ask">${esc(tr('lastDoseFor', 'ბოლო მიღება — '))}${esc(shortLbl)}:</p>
                 <div class="flex flex-wrap gap-1.5">
-                  ${LAST_DOSE_OPTIONS.map(opt => renderChip(`data-chip-dose-key="${esc(key)}" data-dose-val="${opt.id}"`, (doseMap[key] || '') === opt.id, tLastDose(opt))).join('')}
+                  ${LAST_DOSE_OPTIONS.map(opt => renderChip(`data-chip-dose-key="${esc(key)}" data-dose-val="${opt.id}"`, chipDose(item, cid) === opt.id, tLastDose(opt))).join('')}
                 </div>
               </div>`;
             }).join('') : `
@@ -9903,6 +9952,9 @@
     tModern,
     strokeReported,
     setClinicianBool,
+    setChipDose,
+    menopauseReported,
+    modernItem: id => MODERN_ITEMS.find(m => m.id === id),
     ihdReported,
     MED_GUIDE,
     MED_COMBOS,

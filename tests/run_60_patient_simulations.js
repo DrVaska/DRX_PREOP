@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.82
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.83
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.82') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.83') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.82') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.83') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.82') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.83') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.82')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.82"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.83')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.83"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.82')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.83')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -3674,13 +3674,20 @@ addCase(229, 'v0.82 infarction, heart failure and stroke ticked in Caprini count
     let x = capTick(fresh(), cap);
     if (!see().open || see().rcri.provisionalCount !== 1 || see().asa !== asa) issues.push(`${cap}: ${see().rcri.label} ${see().asa}`);
     if (see().red.includes('ინსულტი <1 თვე') !== (cap === 'capStroke')) issues.push(`${cap} red: ${see().red}`);
-    // An earlier "no" gives way to the tick, a later "no" stays
+    // The last word counts in both cards: a tick takes away an earlier "no", a later "no" takes away the tick (owner's rule, v0.83)
     x = fresh(); no.forEach(f => { x.clinician[f] = false; }); x.clinician[same] = false;
     if (api.setState(x), see().rcri.score !== 0) issues.push(`${cap}: all denied`);
     x = capTick(x, cap);
     if (x.clinician[same] !== null || see().rcri.score !== 1) issues.push(`${cap} after no: ${see().rcri.label}`);
     x = capTick(x, same, false);
-    if (x.clinician[cap] !== true || see().rcri.score !== 0) issues.push(`${cap}, then no: ${see().rcri.label}`);
+    if (x.clinician[cap] !== null || see().rcri.score !== 0 || see().asa !== 'I' || /ინფარქტი|უკმარისობა|ინსულტი/.test(api.calcVTEScreen().usedFactors) || see().red.includes('ინსულტი')) issues.push(`${cap}, then no: ${see().rcri.label}`);
+    // A "no" taken back, or changed to "yes", returns the tick; a tick the clinician took off stays off
+    api.setClinicianBool(same, false);
+    if (x.clinician[cap] !== true || see().rcri.usedFactors.length !== 1) issues.push(`${cap}: "no" taken back`);
+    api.setClinicianBool(same, false); api.setClinicianBool(same, true);
+    if (x.clinician[cap] !== true || see().rcri.score !== 1) issues.push(`${cap}: "no" changed to "yes"`);
+    api.setClinicianBool(cap, true); api.setClinicianBool(same, false); api.setClinicianBool(same, false);
+    if (x.clinician[cap] !== null) issues.push(`${cap}: came back by itself`);
     // Never twice
     x = fresh(); no.forEach(f => { x.clinician[f] = false; }); x.clinician[same] = true;
     if (capTick(x, cap), see().rcri.score !== 1) issues.push(`${cap} counted twice`);
@@ -3772,6 +3779,72 @@ addCase(234, 'v0.82 "peri-menopause" with a hyphen or a space; a denied valve st
     'აორტის სტენოზი უარყოფილია', 'გამორიცხულია მიტრალური სტენოზი', 'სარქვლის სტენოზის გარეშე', 'митральный стеноз исключен', 'нет аортального стеноза', 'аортального стеноза нет'].forEach(x => { if (stenosis(x)) issues.push('Denied: ' + x); });
   ['aortic stenosis', 'no severe aortic stenosis', 'moderate aortic stenosis, no symptoms', 'aortic stenosis no symptoms', 'aortic stenosis not excluded', 'აორტის სტენოზი არ არის გამორიცხული', 'არ არის გამორიცხული აორტის სტენოზი', 'არ მახსოვს, აორტის სტენოზი', 'აორტის სტენოზი არ მაწუხებს',
     'აორტის სტენოზი გამოირიცხოს', 'ინფარქტი არ მქონია, აორტის სტენოზი', 'аортальный стеноз не исключен', 'аортальный стеноз не оперирован', 'არ მაქვს დიაბეტი; აორტის სტენოზი'].forEach(x => { if (!stenosis(x)) issues.push('Missed: ' + x); });
+});
+
+const A13_ITEM = api.modernItem('m9_anticoag');
+const q34Patient = (id, q34, item) => { const x = baseHealthy(60, 'male', 75, 178, id); x.officialAnswers.q34 = 'yes'; x.texts.q34 = q34; if (item) { x.modernAnswers[item] = 'yes'; x.modernChips[item] = []; } api.setState(x); if (item) api.syncQ34Chips(); return x; };
+
+addCase(235, 'v0.83 a medicine added under the same button: the time of the last dose is asked again', () => baseHealthy(60, 'male', 75, 178, 'P235'), (s, t, r, sum, issues) => {
+  const kept = (item, chip, from, to) => { const x = q34Patient('P235a', from, item); api.setChipDose(item, chip, 'yesterday'); x.texts.q34 = to; api.syncQ34Chips(); return api.buildClinicianSummary().immediate.some(y => y.includes('გუშინ')); };
+  [['m9_anticoag', 'doac', 'Eliquis', 'Eliquis, Xarelto'], ['m10_diabetes_weight', 'insulin', 'Lantus', 'Lantus, NovoRapid'], ['m10_diabetes_weight', 'insulin', 'Lantus, NovoRapid', 'Lantus, Humalog']].forEach(a => { if (kept(...a)) issues.push('Old time: ' + a.slice(2)); });
+  [['m9_anticoag', 'doac', 'Eliquis', 'Eliquis, ომეპრაზოლი'], ['m9_anticoag', 'doac', 'Eliquis', 'ელიქვისი 5 მგ'], ['m10_diabetes_weight', 'insulin', 'Lantus, NovoRapid', 'Lantus']].forEach(a => { if (!kept(...a)) issues.push('Time lost: ' + a.slice(2)); });
+});
+
+addCase(236, 'v0.83 one combined pill has one question and one time of the last dose', () => baseHealthy(60, 'male', 75, 178, 'P236'), (s, t, r, sum, issues) => {
+  const card = () => api.renderModernCard(A13_ITEM);
+  const asked = () => new Set((card().match(/data-chip-dose-key="[^"]+"/g) || [])).size;
+  ['DuoPlavin', 'CoPlavix', 'დუოპლავინი', 'Aseklor'].forEach(n => {
+    const x = q34Patient('P236a', n, 'm9_anticoag');
+    if (asked() !== 1 || !card().includes(`ბოლო მიღება — ${n}:`)) issues.push(`${n}: ${asked()} questions`);
+    api.setChipDose('m9_anticoag', 'aspirin', 'today');
+    if (x.modernChipLastDose['m9_anticoag:aspirin'] !== 'today' || x.modernChipLastDose['m9_anticoag:clopidogrel'] !== 'today') issues.push(n + ': ' + JSON.stringify(x.modernChipLastDose));
+    if ((api.buildClinicianSummary().immediate.join().match(/დღეს/g) || []).length !== 1) issues.push(n + ': the time is not said once');
+    api.setChipDose('m9_anticoag', 'aspirin', 'today');
+    if (Object.values(x.modernChipLastDose).some(Boolean)) issues.push(n + ': a second tap does not clear it');
+  });
+  ['Aspirin, Plavix', 'Aspirin and Plavix', 'DuoPlavin, Aspirin'].forEach(n => {
+    const x = q34Patient('P236b', n, 'm9_anticoag');
+    api.setChipDose('m9_anticoag', 'aspirin', 'today'); api.setChipDose('m9_anticoag', 'clopidogrel', 'yesterday');
+    if (asked() !== 2 || x.modernChipLastDose['m9_anticoag:aspirin'] !== 'today' || x.modernChipLastDose['m9_anticoag:clopidogrel'] !== 'yesterday') issues.push(`${n}: ${asked()} ${JSON.stringify(x.modernChipLastDose)}`);
+  });
+});
+
+addCase(237, 'v0.83 a gel and tablets in one row; the form in brackets; capsules of another medicine', () => baseHealthy(50, 'male', 75, 178, 'P237'), (s, t, r, sum, issues) => {
+  const groups = n => { const y = api.recognizeMeds(n); if (y.unknown.length) issues.push(`${n}: unknown ${y.unknown}`); return y.found.filter(x => x.group !== 'eye').map(x => x.group).join(); };
+  const want = {
+    'Prednisolone drops and Prednisolone tablets': 'steroids', 'Prednisolone tablets and Prednisolone drops': 'steroids', 'Heparin gel and Heparin IV': 'heparin', 'Diclofenac gel and Diclofenac tablets': 'nsaid',
+    'დექსამეთაზონის წვეთები და მედროლი': 'steroids', 'ინსულინი ლანტუსი': 'insulin',
+    'Dexamethasone (eye drops)': '', 'დექსამეთაზონი (თვალის წვეთები)': '', 'Дексаметазон (глазные капли)': '', 'Heparin (topical gel)': '', 'Diclofenac (1% gel)': '', 'Prednisolone ophthalmic drops': '',
+    'Heparin gel and Gabapentin capsules': 'antiepileptic', 'Omeprazole capsules და ჰეპარინის გელი': 'gastric', 'Diclofenac gel and Omeprazole capsules': 'gastric', 'Ibuprofen gel capsules': 'ibuprofen'
+  };
+  Object.entries(want).forEach(([n, g]) => { const got = groups(n); if (g === 'antiepileptic' ? /heparin/.test(got) : got !== g) issues.push(`${n}: ${got || '-'}`); });
+  q34Patient('P237a', 'Prednisolone drops and Prednisolone tablets');
+  const m = api.medicationSections();
+  if (m.sections.flatMap(a => a.rows).map(x => x.drug).join() !== 'Prednisolone tablets' || !m.others.includes('Prednisolone drops')) issues.push('Rows: ' + JSON.stringify(m));
+});
+
+addCase(238, 'v0.83 valve stenosis that is not treated, operated or felt is still a stenosis', () => baseHealthy(60, 'male', 75, 178, 'P238'), (s, t, r, sum, issues) => {
+  const stenosis = text => { const x = baseHealthy(60, 'male', 75, 178, 'P238a'); x.officialAnswers.q5 = 'yes'; x.texts.q5 = text; api.setState(x); return api.buildClinicianSummary().immediate.some(y => y.startsWith('სარქვლის სტენოზი')); };
+  ['Severe aortic stenosis not treated', 'aortic stenosis not yet operated', 'mitral stenosis not corrected', 'aortic stenosis not causing symptoms', 'aortic stenosis no intervention yet', 'აორტის მძიმე სტენოზი არ არის ნამკურნალები', 'აორტის სტენოზი არ მკურნალობს',
+    'მიტრალური სტენოზი არ არის ოპერირებული', 'აორტის სტენოზი არ მაქვს ნამკურნალები', 'არ მაქვს აორტის სტენოზი ნამკურნალები', 'аортальный стеноз не лечили', 'митральный стеноз не устранён', 'no aortic stenosis, moderate mitral stenosis', 'aortic stenosis not confirmed yet'].forEach(x => { if (!stenosis(x)) issues.push('Missed: ' + x); });
+  ['აორტის სტენოზი არ მაქვს', 'აორტის სტენოზი არ მაქვს, წნევა მაქვს', 'აორტის სტენოზი არ არის', 'აორტის სტენოზი არ არის დადასტურებული', 'აორტის სტენოზი არ აღენიშნება', 'aortic stenosis: no', 'aortic stenosis not found', 'aortic stenosis was not confirmed', 'aortic stenosis denied', 'No signs of aortic stenosis',
+    'aortic valve without stenosis', 'аортальный стеноз не выявлен', 'аортальный стеноз - нет', 'нет признаков аортального стеноза'].forEach(x => { if (stenosis(x)) issues.push('Denied: ' + x); });
+});
+
+addCase(239, 'v0.83 a name written only in the text of A13 is in the red list', () => baseHealthy(60, 'male', 75, 178, 'P239'), (s, t, r, sum, issues) => {
+  const red = (chips, text, q34) => { const x = baseHealthy(60, 'male', 75, 178, 'P239a'); if (q34) { x.officialAnswers.q34 = 'yes'; x.texts.q34 = q34; } x.modernAnswers.m9_anticoag = 'yes'; x.modernChips.m9_anticoag = chips; x.texts.m9_anticoag = text; chips.forEach(c => { x.modernChipLastDose['m9_anticoag:' + c] = 'today'; }); api.setState(x);
+    return api.buildClinicianSummary().immediate.find(y => y.includes('(A13')); };
+  [[['lmwh'], 'Arixtra', undefined, '(A13: Arixtra)', '(Arixtra: დღეს)'], [['clopidogrel'], 'Prasugrel', undefined, '(A13: Prasugrel)', '(Prasugrel: დღეს)'], [['doac'], 'ელიქვისი', 'Eliquis', '(A13: Eliquis)', '(Eliquis: დღეს)'],
+    [[], 'Eliquis', undefined, '(A13: Eliquis)', 'უცნობია'], [['lmwh'], 'არ მახსოვს', undefined, '(A13: კლექსანი / ფრაქსიპარინი)', 'დღეს']].forEach(([chips, text, q34, ...want]) => {
+    const y = red(chips, text, q34);
+    if (want.some(w => !y.includes(w))) issues.push(`${text}: ${y}`);
+  });
+});
+
+addCase(240, 'v0.83 a doubtful menopause is not menopause', () => baseHealthy(46, 'female', 64, 165, 'P240'), (s, t, r, sum, issues) => {
+  const said = cycle => { const x = baseHealthy(46, 'female', 64, 165, 'P240a'); x.gyn.lastCycle = cycle; api.setState(x); return api.menopauseReported(); };
+  ['possible menopause', 'მენოპაუზა?', 'менопауза?', 'menopause uncertain', 'ალბათ მენოპაუზა', 'მგონი მენოპაუზა მაქვს', 'возможно менопауза', 'მენოპაუზა ჯერ არა'].forEach(x => { if (said(x)) issues.push('Taken for certain: ' + x); });
+  ['მენოპაუზა', 'მენოპაუზა 2 წელია', 'menopause since 2020', 'постменопауза', 'კლიმაქსი'].forEach(x => { if (!said(x)) issues.push('Not read: ' + x); });
 });
 
 let passed = 0;

@@ -1,5 +1,15 @@
 # Changelog
 
+## `v0.83` (2026-12-29) — After 200 Edge Cases of Codex
+
+- **A gel and tablets of one medicine in one row** ("Prednisolone drops and Prednisolone tablets"): the tablets have their advice again (lost in `v0.82`).
+- **Valve stenosis (№5):** "not treated", "not operated", "no symptoms" no longer deny the stenosis. Only a denied diagnosis does.
+- **Last dose:** when a medicine is added under the same button (Eliquis, then also Xarelto), the time is asked again. A combined pill (DuoPlavin) is asked about once.
+- **Form in brackets** of several words: "(eye drops)", "(თვალის წვეთები)", "(1% gel)". Capsules of another medicine in the row do not change a gel.
+- **Caprini and RCRI:** a later "no" in RCRI takes away the tick of infarction, heart failure or stroke in Caprini too, so ASA, Caprini and RCRI agree.
+- **A13:** a name written only in its text is in the red list instead of the label of the button.
+- **Menopause** with a question mark or a word of doubt is not taken for menopause: the pregnancy test is offered and breast-feeding is asked about.
+
 ## `v0.82` (2026-12-29) — After the Codex Audit of 150 Invented Patients
 
 - **Caprini and RCRI agree:** infarction, heart failure or stroke (< 1 month) ticked in Caprini opens RCRI and counts there once. Heart failure gives at least ASA III. The stroke is in the red list and the calendar. The tick takes away an earlier "no" in RCRI; a later "no" stays.
