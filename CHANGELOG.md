@@ -1,5 +1,18 @@
 # Changelog
 
+## `v0.77` (2026-12-29) — After the Audit of 100 Invented Patients
+
+- **A defibrillator is no longer counted as ischemic heart disease** (owner's decision): it is also implanted in nonischemic cardiomyopathy. It still opens RCRI and DASI, and is named as the reason for ECG and BNP; the clinician answers about IHD. A stent stays IHD.
+- **Aspirin with a stent in A2** says only "გაგრძელდეს", without the 72 hours beside it. Pradaxa: no neuraxial block with eGFR < 30.
+- **Malignant hyperthermia** says what to prepare (trigger-free anesthesia, dantrolene) and is a separate line from a difficult intubation.
+- **Apfel 1** is medium risk with two medicines, as in the consensus guidelines.
+- **CFS opens by itself from 65 only** (not validated in younger patients). A high SNAQ asks for the nutritional status.
+- **Notes in the dose field** ("50 მკგ, უზმოზე") are no longer listed as an unrecognised medicine. Unknown and misspelled names still are.
+- **IBW, LBW and AdjBW are not shown under 18.**
+- Purulent sputum (№12ბ) is at least ASA II, as bloody sputum already was.
+- The panel heading no longer mentions protective ventilation, left over from the removed tidal volume.
+- Regression cases 210–215.
+
 ## `v0.76` (2026-12-28) — Coronary Stent or Defibrillator Opens DASI
 
 - A coronary stent or a defibrillator in A2 now offers DASI whatever the answer to A1 (owner's rule: both mean ischemic heart disease). Before, they did so only when climbing two floors was hard or untried. RCRI already counted both as IHD; that is unchanged.

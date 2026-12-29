@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.76
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.77
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -194,7 +194,7 @@ addCase(39, '78F frail + SNAQ 4', () => { const s = baseHealthy(78, 'female', 52
   if (!t.cfs.active || r.cfs.status !== 'incomplete' || r.snaq.score !== 4) issues.push('Frail 78F failed');
 });
 addCase(40, '58M SNAQ 5', () => { const s = baseHealthy(58, 'male', 54, 175, 'P40'); s.snaqAnswers.snaq1 = 'yes'; s.snaqAnswers.snaq2 = 'yes'; return s; }, (s, t, r, sum, issues) => {
-  if (!t.cfs.active || r.cfs.status !== 'incomplete') issues.push('SNAQ >= 3 must trigger CFS with incomplete status');
+  if (t.cfs.active || !r.snaq.label.includes('შეაფასეთ კვებითი სტატუსი')) issues.push('Under 65 a high SNAQ asks for the nutritional status, not for CFS');
 });
 addCase(41, '50M cirrhosis/liver', () => { const s = baseHealthy(50, 'male', 74, 176, 'P41'); s.modernAnswers.m_liver_chronic = 'yes'; return s; }, (s, t, r, sum, issues) => {
   if (!sum.verify.some(x => x.includes('ღვიძლის'))) issues.push('Liver disease must be in Group 2 verify');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.76') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.77') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.76') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.77') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.76') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.77') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.76')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.76"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.77')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.77"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.76')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.77')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2631,14 +2631,14 @@ addCase(175, 'v0.62 recent stroke scores as any stroke in RCRI; A15 asks about r
   if (!JSON.stringify(api.getMissingItems()).includes('A17')) issues.push('An unanswered A17 is not named');
 });
 
-addCase(176, 'v0.64 stent or defibrillator (A2) is IHD in RCRI; the clinician can change it', () => {
+addCase(176, 'v0.77 a stent (A2) is IHD in RCRI, a defibrillator is not; the clinician can change it', () => {
   const s = baseHealthy(77, 'male', 90, 172, 'P176');
   s.modernAnswers.m2_cied = 'yes';
   return s;
 }, (s, t, r, sum, issues) => {
   const yesLit = f => new RegExp(`data-clin-bool="${f}" data-val="true" data-active="true"`).test(api.renderClinicianDashboard());
   const has = () => api.calcRCRI().usedFactors.some(x => x.includes('IHD'));
-  [['stent', true], ['icd', true], ['pacemaker', false], ['valve', false]].forEach(([chip, want]) => {
+  [['stent', true], ['icd', false], ['pacemaker', false], ['valve', false]].forEach(([chip, want]) => {
     s.modernChips.m2_cied = [chip]; s.clinician.confirmedIHD = null;
     if (has() !== want || yesLit('confirmedIHD') !== want) issues.push(`${chip}: ${has()} ${yesLit('confirmedIHD')}`);
     if (api.calcRCRI().missingFields.some(x => x.includes('IHD')) === want) issues.push(`${chip}: missing field`);
@@ -3410,18 +3410,94 @@ addCase(208, 'v0.75 a known high minimum is in the calendar, no BNP before minor
 });
 
 // ==================== v0.76 STENT OR DEFIBRILLATOR OPENS DASI (209) ====================
-addCase(209, 'v0.76 a coronary stent or a defibrillator (A2) is IHD in RCRI and offers DASI whatever the answer to A1', () => baseHealthy(50, 'female', 64, 165, 'P209'), (s, t, r, sum, issues) => {
+addCase(209, 'v0.77 a coronary stent or a defibrillator (A2) opens RCRI and DASI whatever the answer to A1; only the stent is IHD', () => baseHealthy(50, 'female', 64, 165, 'P209'), (s, t, r, sum, issues) => {
   [[['stent'], 'A2 კორონარული სტენტი'], [['icd'], 'A2 დეფიბრილატორი'], [['stent', 'icd'], 'A2 კორონარული სტენტი, დეფიბრილატორი']].forEach(([chips, reason]) => ['yes', 'no', 'unknown'].forEach(a1 => {
     dasiState(50, {}, x => { x.modernAnswers.m1_mets = a1; x.modernAnswers.m2_cied = 'yes'; x.modernChips.m2_cied = chips; });
     const trig = api.getScaleTriggers();
     if (!offered() || !trig.dasi.open) issues.push(`A1 ${a1}: DASI is not offered`);
     if (trig.dasi.reasons.filter(x => x.startsWith('A2')).join() !== reason) issues.push(`A1 ${a1}: ${trig.dasi.reasons.join(' | ')}`);
-    if (!trig.rcri.open || !api.calcRCRI().usedFactors.some(x => x.includes('IHD'))) issues.push(`${chips} A1 ${a1}: RCRI`);
+    if (!trig.rcri.open || api.calcRCRI().usedFactors.some(x => x.includes('IHD')) !== chips.includes('stent')) issues.push(`${chips} A1 ${a1}: RCRI`);
   }));
   [['yes', []], ['yes', ['pacemaker']], ['yes', ['valve']], ['no', ['stent']]].forEach(([a2, chips]) => {
     dasiState(50, {}, x => { x.modernAnswers.m1_mets = 'yes'; x.modernAnswers.m2_cied = a2; x.modernChips.m2_cied = chips; });
     if (offered()) issues.push(`A2 ${a2} ${chips}: DASI must not be offered`);
   });
+});
+
+// ==================== v0.77 AFTER THE AUDIT OF 100 INVENTED PATIENTS (210–215) ====================
+const guideText = () => api.medicationSections().sections.flatMap(x => x.rows.map(r => `${r.drug}: ${r.text.join('; ')}`)).join(' | ');
+const listMeds = (x, ...rows) => { x.officialAnswers.q34 = 'yes'; api.setState(x); api.setMedRows(rows.map(([name, dose]) => ({ name, dose: dose || '' }))); };
+
+addCase(210, 'v0.77 defibrillator: the clinician answers about IHD, ECG and BNP name the device', () => baseHealthy(52, 'male', 80, 178, 'P210'), (s, t, r, sum, issues) => {
+  const x = caseOf((y, c) => c('m2_cied', 'icd'), { age: 52, sex: 'male' });
+  if (!api.calcRCRI().missingFields.some(f => f.includes('IHD'))) issues.push('IHD must wait for the clinician');
+  const tests = () => api.suggestedTests().map(y => `${y.name}: ${y.reasons.join(', ')}`).join(' | ');
+  if (/იშემიური/.test(tests()) || (tests().match(/დეფიბრილატორი \(A2\)/g) || []).length !== 2) issues.push('Tests: ' + tests());
+  x.clinician.confirmedIHD = true;
+  if (!api.calcRCRI().usedFactors.some(f => f.includes('IHD')) || !tests().includes('იშემიური დაავადება')) issues.push('Confirmed IHD is not counted');
+});
+
+addCase(211, 'v0.77 aspirin with a stent says only "continue"; Pradaxa with eGFR < 30: no neuraxial block', () => baseHealthy(61, 'male', 80, 178, 'P211'), (s, t, r, sum, issues) => {
+  const withStent = caseOf((y, c) => { c('m2_cied', 'stent'); c('m9_anticoag', 'aspirin'); });
+  if (!guideText().includes('სტენტი (A2): გაგრძელდეს') || guideText().includes('72 სთ')) issues.push('Chip only: ' + guideText());
+  listMeds(withStent, ['კარდიომაგნილი', '75 მგ'], ['პლავიქსი', '75 მგ']);
+  if (!guideText().includes('კარდიომაგნილი 75 მგ: სტენტი (A2): გაგრძელდეს |') || !guideText().includes('პლავიქსი 75 მგ: შეწყდეს 5 დღით ადრე')) issues.push('Stent: ' + guideText());
+  if (!api.buildPlainTextReport().includes('სტენტი (A2): გაგრძელდეს')) issues.push('Text report');
+  listMeds(caseOf(() => {}), ['კარდიომაგნილი', '75 მგ']);
+  if (!guideText().includes('შეწყდეს 72 სთ-ით ადრე')) issues.push('No stent: ' + guideText());
+  listMeds(caseOf((y, c) => c('m2_cied', 'icd')), ['კარდიომაგნილი', '75 მგ']);
+  if (!guideText().includes('შეწყდეს 72 სთ-ით ადრე')) issues.push('A defibrillator is not a stent: ' + guideText());
+  listMeds(caseOf(() => {}), ['პრადაქსა', '150 მგ']);
+  if (!guideText().includes('eGFR < 30: ნეიროაქსიალური ბლოკი რეკომენდებული არ არის')) issues.push('Pradaxa: ' + guideText());
+  listMeds(caseOf(() => {}), ['ელიქვისი', '5 მგ']);
+  if (guideText().includes('eGFR')) issues.push('Eliquis: ' + guideText());
+});
+
+addCase(212, 'v0.77 malignant hyperthermia says what to prepare and is apart from a difficult intubation', () => baseHealthy(25, 'male', 74, 178, 'P212'), (s, t, r, sum, issues) => {
+  const alerts = (...chips) => { const x = caseOf((y, c) => { c('m11_prev_anesth', ...chips); y.texts.m11_prev_anesth = 'ძმას'; }); return [api.buildClinicianSummary().immediate, api.computeTriageSummary(x)]; };
+  const [mh, mhRow] = alerts('mh_history');
+  if (mh.length !== 1 || !/MH.*\(ძმას\).*სუქცინილქოლინი.*დანტროლენი/.test(mh[0]) || mhRow.reasons[0] !== 'MH' || mhRow.level !== 'high') issues.push('MH: ' + mh.join(' | ') + mhRow.reasons.join());
+  const [both, bothRow] = alerts('mh_history', 'difficult_intubation');
+  if (both.length !== 2 || bothRow.reasons.slice(0, 2).join() !== 'MH,რთული ინტუბაცია') issues.push('Both: ' + bothRow.reasons.join());
+  const [tube] = alerts('difficult_intubation');
+  if (tube.length !== 1 || tube[0].includes('დანტროლენი')) issues.push('Intubation: ' + tube.join());
+});
+
+addCase(213, 'v0.77 Apfel: two medicines from the first risk factor on', () => baseHealthy(40, 'male', 80, 178, 'P213'), (s, t, r, sum, issues) => {
+  [[null, 0], [false, 0], [true, 1]].forEach(([opioids, add]) => [0, 1, 2, 3].forEach(n => {
+    caseOf((x, c) => { x.officialAnswers.q39 = n ? 'no' : 'yes'; if (n > 1) c('m11_prev_anesth', 'ponv'); x.patient.sex = n > 2 ? 'female' : 'male'; x.clinician.postopOpioids = opioids; });
+    const a = api.calcApfel(), want = ['low', 'moderate', 'moderate', 'high', 'high'][n + add];
+    if (a.score !== n + add || a.level !== want || a.rec.includes('2-პრეპარატიანი') !== (want === 'moderate')) issues.push(`${n} opioids ${opioids}: ${a.score} ${a.level} ${a.rec}`);
+  }));
+});
+
+addCase(214, 'v0.77 notes in the dose field are not unknown medicines; an unknown or misspelled name still is', () => baseHealthy(50, 'female', 64, 165, 'P214'), (s, t, r, sum, issues) => {
+  const unknown = (...rows) => { listMeds(caseOf(() => {}, { age: 50 }), ...rows); return api.medicationSections().unknown.join(' | '); };
+  const quiet = unknown(['ეუთიროქსი', '50 მკგ, უზმოზე'], ['ომეპრაზოლი', '20 მგ, ჭამამდე'], ['კონკორი', '5 მგ, დოზა გაზარდეს გასულ კვირას'], ['ოზემპიკი', 'სტაბილური დოზა'], ['semaglutide', 'weekly, recent dose escalation']);
+  if (quiet) issues.push('Notes: ' + quiet);
+  if (!unknown(['აბრაკადაბრინი', '5 მგ უზმოზე']).startsWith('აბრაკადაბრინი')) issues.push('An unknown name must stay');
+  if (!unknown(['კონკორი', '5 მგ და ვარფრინი']).includes('ვარფრინი')) issues.push('A misspelled medicine in the dose field must stay');
+  listMeds(caseOf(() => {}), ['კონკორი', '5 მგ და ელიქვისი']);
+  if (!guideText().includes('ელიქვისი')) issues.push('A medicine in the dose field must be found: ' + guideText());
+  const again = api.migrateV2toV3(JSON.parse(JSON.stringify(caseOf(x => { listMeds(x, ['ეუთიროქსი', '50 მკგ, უზმოზე']); }))));
+  api.setState(again);
+  if (api.medicationSections().unknown.length) issues.push('After loading: ' + api.medicationSections().unknown.join());
+});
+
+addCase(215, 'v0.77 under 18 no IBW / LBW / AdjBW; under 65 SNAQ does not open CFS; purulent sputum is ASA II', () => baseHealthy(12, 'male', 40, 150, 'P215'), (s, t, r, sum, issues) => {
+  const everywhere = () => { api.buildPrintArea('full'); return [api.renderClinicianDashboard(), api.buildPlainTextReport(), els.printArea.innerHTML]; };
+  caseOf(() => {}, { age: 12, sex: 'male', w: 40, h: 150 });
+  if (api.calcAnthropometrics().ibw !== null || api.calcAnthropometrics().bmi !== 17.8) issues.push('Weights of a child');
+  everywhere().forEach((x, n) => { if (/IBW (null|\d)|null კგ|Devine/.test(x) || (n !== 1 && !x.includes('18 წლამდე არ ითვლება'))) issues.push('Child, output ' + n); });
+  caseOf(() => {}, { age: 17, sex: 'male', w: 130, h: 170 });
+  if (api.buildClinicianSummary().immediate.some(x => x.includes('AdjBW'))) issues.push('AdjBW is advised to a child');
+  caseOf(() => {}, { age: 18, sex: 'male', w: 70, h: 175 });
+  if (api.calcAnthropometrics().ibw !== 70.5 || everywhere().some(x => x.includes('18 წლამდე არ ითვლება'))) issues.push('18 is an adult');
+  [[64, false], [65, true]].forEach(([age, open]) => { caseOf(x => { x.snaqAnswers.snaq1 = 'yes'; }, { age }); if (api.getScaleTriggers().cfs.open !== open) issues.push(`CFS at ${age}`); });
+  const asa = (a, b) => { caseOf(x => Object.assign(x.officialAnswers, { q12: 'yes', q12_a: a, q12_b: b })); return api.calcASA().score; };
+  if (asa('no', 'yes') !== 'II' || asa('no', 'no') !== 'I' || asa('yes', 'no') !== 'II') issues.push('ASA with sputum: ' + [asa('no', 'yes'), asa('no', 'no'), asa('yes', 'no')]);
+  caseOf(x => { x.modernAnswers.m_resp_infection = 'yes'; });
+  if (api.calcASA().score !== 'I') issues.push('A cold within a month sets no class');
 });
 
 let passed = 0;

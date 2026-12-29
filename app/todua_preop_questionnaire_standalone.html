@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.76</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.77</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.76';
+  const APP_VERSION = 'v0.77';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3204,8 +3204,8 @@
     // Only the chip "პლავიქსი / ბრილინტა" is ticked, no name is written
     p2y12: { action: 'blood', label: 'P2Y12-ინჰიბიტორი', text: ['პლავიქსი: შეწყდეს 5 დღით ადრე', 'ბრილინტა: შეწყდეს 72 სთ-ით ადრე', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5–7 დღით ადრე', 'სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'], stems: [] },
     xa: { action: 'blood', label: 'Xa ფაქტორის ინჰიბიტორი', text: ['შეწყდეს 48 სთ-ით ადრე', 'სისხლდენის მაღალი რისკი ან ნეიროაქსიალური ბლოკი: შეწყდეს 72 სთ-ით ადრე'], stems: ANTICOAG_GROUPS.doac.filter(x => !isDabigatran(x)) },
-    dabigatran: { action: 'blood', label: 'თრომბინის ინჰიბიტორი', text: ['შეწყდეს 48 სთ-ით ადრე (eGFR < 50: 72 სთ-ით)', 'სისხლდენის მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე (eGFR < 50: 5 დღით)', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5 დღით ადრე'], stems: ANTICOAG_GROUPS.doac.filter(isDabigatran) },
-    doac: { action: 'blood', label: 'DOAC', text: ['შეწყდეს 48 სთ-ით ადრე (პრადაქსა, eGFR < 50: 72 სთ-ით)', 'სისხლდენის მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე (პრადაქსა, eGFR < 50: 5 დღით)', 'ნეიროაქსიალური ბლოკი: შეწყდეს 72 სთ-ით ადრე (პრადაქსა: 5 დღით)'], stems: [] },
+    dabigatran: { action: 'blood', label: 'თრომბინის ინჰიბიტორი', text: ['შეწყდეს 48 სთ-ით ადრე (eGFR < 50: 72 სთ-ით)', 'სისხლდენის მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე (eGFR < 50: 5 დღით)', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5 დღით ადრე', 'eGFR < 30: ნეიროაქსიალური ბლოკი რეკომენდებული არ არის (ASRA)'], stems: ANTICOAG_GROUPS.doac.filter(isDabigatran) },
+    doac: { action: 'blood', label: 'DOAC', text: ['შეწყდეს 48 სთ-ით ადრე (პრადაქსა, eGFR < 50: 72 სთ-ით)', 'სისხლდენის მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე (პრადაქსა, eGFR < 50: 5 დღით)', 'ნეიროაქსიალური ბლოკი: შეწყდეს 72 სთ-ით ადრე (პრადაქსა: 5 დღით)', 'პრადაქსა, eGFR < 30: ნეიროაქსიალური ბლოკი რეკომენდებული არ არის (ASRA)'], stems: [] },
     warfarin: { action: 'blood', label: 'K ვიტამინის ანტაგონისტი', text: ['შეწყდეს 5 დღით ადრე', 'INR შემოწმდეს ოპერაციის წინა 24 სთ-ში', 'თრომბოემბოლიის მაღალი რისკი: ბრიჯინგი'],
       stems: ANTICOAG_GROUPS.warfarin },
     lmwh: { action: 'blood', label: 'LMWH', text: ['პროფილაქტიკური დოზა: შეწყდეს 12 სთ-ით ადრე', 'სამკურნალო დოზა: შეწყდეს 24 სთ-ით ადრე'],
@@ -3571,6 +3571,14 @@
     return { found, other, unknown };
   }
 
+  // Words of the dose field that name no medicine: "50 მკგ უზმოზე". One that looks like a registered name stays in the list of unknown ones
+  function doseNotes() {
+    return medRows().filter(r => r.name && r.dose).flatMap(r => {
+      const names = recognizeMeds(r.name).unknown;
+      return recognizeMeds(joinMeds([r])).unknown.filter(x => !names.some(n => x.startsWith(n)) && !nearestMed(x));
+    });
+  }
+
   // Medicines from №34 and A13/A14, each with its group; a group ticked in A13/A14 is added only if no such drug is written
   function medicationGuide() {
     const none = { rows: [], other: [], unknown: [] };
@@ -3596,8 +3604,9 @@
     chip('m10_diabetes_weight', 'glp1', 'glp1', ['glp1', 'glp1Weekly', 'glp1Daily']);
     chip('m10_diabetes_weight', 'sglt2', 'sglt2');
     chip('m10_diabetes_weight', 'steroids', 'steroids');
-    if (!rows.length && !listed.other.length && !listed.unknown.length) return none;
-    return { rows, other: listed.other, unknown: listed.unknown };
+    const unknown = listed.unknown.filter(x => !doseNotes().includes(x));
+    if (!rows.length && !listed.other.length && !unknown.length) return none;
+    return { rows, other: listed.other, unknown };
   }
 
   // The same lists for the panel, the text report and the annex
@@ -3613,7 +3622,7 @@
       rows: rows.filter(r => MED_GUIDE[r.group].action === a.id).map(r => ({
         drug: r.drug,
         label: MED_GUIDE[r.group].label + (r.combo ? ', კომბინირებული აბი' : ''),
-        text: MED_GUIDE[r.group].text
+        text: r.group === 'aspirin' && !r.painkiller && activeChip('m2_cied', 'stent') ? ['სტენტი (A2): გაგრძელდეს'] : MED_GUIDE[r.group].text
       }))
     })).filter(a => a.rows.length);
     // Registered medicines without advice in the standard: only the substance is named
@@ -3697,9 +3706,10 @@
     return isModernActiveAnswer(modernId) && hasChip(modernId, chipId);
   }
 
-  // A2: a coronary stent or a defibrillator means ischemic heart disease (owner's rule); a pacemaker or a valve does not
+  // A2: a coronary stent means ischemic heart disease. A defibrillator does not: it is also implanted in nonischemic cardiomyopathy,
+  // so it opens RCRI and DASI and the clinician answers about IHD
   function ihdReported() {
-    return activeChip('m2_cied', 'stent') || activeChip('m2_cied', 'icd');
+    return activeChip('m2_cied', 'stent');
   }
 
   // A4: a stroke in the last 3 months counts in the scores as any other stroke
@@ -4086,6 +4096,7 @@
   }
 
   // ==================== CLINICAL CALCULATORS (v3 STRICT RULES) ====================
+  const CHILD_WEIGHTS = '18 წლამდე არ ითვლება (ფორმულები მოზრდილებისთვისაა)';
   function calcAnthropometrics() {
     const dv = validateDemographics(state.patient);
     const w = dv.weight;
@@ -4113,10 +4124,12 @@
       ? (9270 * w) / (6680 + 216 * bmi)
       : (9270 * w) / (8780 + 244 * bmi);
     const adjbw = Number(bmi.toFixed(6)) >= 30 && w > ibw ? ibw + 0.4 * (w - ibw) : null;
+    // Devine, Janmahasatian and AdjBW are formulas for adults
+    const child = dv.ageValid && dv.age < 18;
     const ibwNotes = [];
-    if (h < 152.4) ibwNotes.push('სიმაღლე < 152 სმ — Devine IBW ქვედა ზღვარია');
+    if (h < 152.4 && !child) ibwNotes.push('სიმაღლე < 152 სმ — Devine IBW ქვედა ზღვარია');
     // The adult limit of 16 says nothing about a child: 15.9 is usual at the age of 8
-    const underweight = bmi < 16 && !(dv.ageValid && dv.age < 18);
+    const underweight = bmi < 16 && !child;
     if (underweight) ibwNotes.push('BMI < 16 (მძიმე წონის დეფიციტი/კახექსია) — გადაამოწმეთ მედიკამენტების დოზირება და ელექტროლიტები');
 
     return {
@@ -4127,9 +4140,10 @@
       bmi: Number(bmi.toFixed(1)),          // display only
       bmiExact: Number(bmi.toFixed(6)),     // compare thresholds against this
       underweight,                          // adults only, BMI < 16
-      ibw: Number(ibw.toFixed(1)),
-      lbw: Number(lbw.toFixed(1)),
-      adjbw: adjbw !== null ? Number(adjbw.toFixed(1)) : null,
+      child,                                // under 18: no IBW, LBW, AdjBW
+      ibw: child ? null : Number(ibw.toFixed(1)),
+      lbw: child ? null : Number(lbw.toFixed(1)),
+      adjbw: child || adjbw === null ? null : Number(adjbw.toFixed(1)),
       ibwNote: ibwNotes.join(' • '),
       missingFields: []
     };
@@ -4197,12 +4211,13 @@
     const rcriReasons = [...cardiacReasons, ...stairsReasons, ...cardiacReasons2];
 
     // DASI: recommended when there is a cardiac risk marker (or smoking) and the patient cannot, or did not try to, climb two floors;
-    // also with chest pain on exertion, dyspnea on stairs, a coronary stent or a defibrillator (IHD), whatever the answer to A1
+    // also with chest pain on exertion, dyspnea on stairs, a coronary stent or a defibrillator, whatever the answer to A1
     const dasiRisk = [...cardiacReasons, ...cardiacReasons2, ...(o.q39 === 'yes' ? ['№39 თამბაქოს მოწევა'] : [])];
     const exertionReasons = [];
     if (o.q1 === 'yes' && o.q1_a === 'yes') exertionReasons.push('№1 გულის ტკივილი დატვირთვის დროს');
     if (o.q2 === 'yes' && o.q2_a === 'yes') exertionReasons.push('№2 ქოშინი კიბეზე ასვლისას');
-    if (ihdReported()) exertionReasons.push(`A2 ${[activeChip('m2_cied', 'stent') ? 'კორონარული სტენტი' : '', activeChip('m2_cied', 'icd') ? 'დეფიბრილატორი' : ''].filter(Boolean).join(', ')}`);
+    const heartDevices = [activeChip('m2_cied', 'stent') ? 'კორონარული სტენტი' : '', activeChip('m2_cied', 'icd') ? 'დეფიბრილატორი' : ''].filter(Boolean);
+    if (heartDevices.length) exertionReasons.push(`A2 ${heartDevices.join(', ')}`);
     const exertionNums = exertionReasons.map(r => r.split(' ')[0]);
     const dasiReasons = exertionReasons.length || (stairsReasons.length && dasiRisk.length)
       ? [...stairsReasons, ...exertionReasons, ...dasiRisk.filter(r => !exertionNums.includes(r.split(' ')[0]))]
@@ -4224,10 +4239,10 @@
     if (m.m_neck_mouth === 'yes') obeseReasons.push('A6 კისრის/პირის შეზღუდვა');
     if (activeChip('m11_prev_anesth', 'difficult_intubation')) obeseReasons.push('A15 წინა რთული ინტუბაცია');
 
-    // CFS
+    // CFS: validated from the age of 65 only, so a high SNAQ alone does not open it in younger patients
     const cfsReasons = [];
     if (age >= 65) cfsReasons.push(`ასაკი ${age} (≥65)`);
-    if (snaq.score !== null && snaq.score >= 3) cfsReasons.push(`SNAQ ${snaq.score} (≥3)`);
+    if (age >= 65 && snaq.score !== null && snaq.score >= 3) cfsReasons.push(`SNAQ ${snaq.score} (≥3)`);
 
     // Mini-Cog: recommended at 70+, or under 70 with CFS >= 5 or a stroke/TIA
     const miniCogReasons = [];
@@ -4321,6 +4336,13 @@
     };
   }
 
+  // Consensus guidelines for PONV (Gan 2020, 2025): two medicines already with one risk factor
+  function apfelAdvice(score) {
+    if (score >= 3) return { level: 'high', rec: 'განიხილეთ 3+ კომპონენტიანი მულტიმოდალური ანტიემეტური პროფილაქტიკა და TIVA' };
+    if (score >= 1) return { level: 'moderate', rec: 'განიხილეთ კომბინირებული 2-პრეპარატიანი ანტიემეტური პროფილაქტიკა' };
+    return { level: 'low', rec: 'დაბალი PONV რისკი — სტანდარტული პროფილაქტიკა ჩვენებით' };
+  }
+
   function calcApfel() {
     const c = state.clinician;
     const patientMissing = [];
@@ -4363,10 +4385,7 @@
       const score = used.length;
       const pctBase = pctMap[score];
       const pctOpioid = pctMap[Math.min(4, score + 1)];
-      const level = score >= 3 ? 'high' : (score === 2 ? 'moderate' : 'low');
-      const rec = score >= 3
-        ? 'განიხილეთ 3+ კომპონენტიანი მულტიმოდალური ანტიემეტური პროფილაქტიკა და TIVA'
-        : (score === 2 ? 'განიხილეთ კომბინირებული 2-პრეპარატიანი ანტიემეტური პროფილაქტიკა' : 'დაბალი PONV რისკი — სტანდარტული პროფილაქტიკა ჩვენებით');
+      const { level, rec } = apfelAdvice(score);
       return {
         model: 'Apfel PONV',
         version: 'Apfel 1999',
@@ -4384,10 +4403,7 @@
 
     if (c.postopOpioids === true) used.push('პოსტოპერაციული ოპიოიდები');
     const score = used.length;
-    const level = score >= 3 ? 'high' : (score === 2 ? 'moderate' : 'low');
-    const rec = score >= 3
-      ? 'განიხილეთ 3+ კომპონენტიანი მულტიმოდალური ანტიემეტური პროფილაქტიკა და TIVA'
-      : (score === 2 ? 'განიხილეთ კომბინირებული 2-პრეპარატიანი ანტიემეტური პროფილაქტიკა' : 'დაბალი PONV რისკი — სტანდარტული პროფილაქტიკა ჩვენებით');
+    const { level, rec } = apfelAdvice(score);
     return {
       model: 'Apfel PONV',
       version: 'Apfel 1999',
@@ -4819,7 +4835,7 @@
         rec: '',
         usedFactors: [],
         missingFields: [],
-        label: 'გაიხსნება 65+ ასაკის, SNAQ ≥3 ან ფრაილტის ნიშნებისას'
+        label: 'გაიხსნება 65+ ასაკში'
       };
     }
     // NEVER auto-fill CFS from age
@@ -5005,6 +5021,7 @@
     if (yes('q41')) hints2.push('ნარკოტიკული საშუალება №41 (≥ ASA II)');
     if (yes('q10')) hints2.push('ყლაპვის გაძნელება №10 (≥ ASA II)');
     if (yes('q12') && yes('q12_a')) hints2.push('სისხლიანი ნახველი №12ა (≥ ASA II)');
+    if (yes('q12') && yes('q12_b')) hints2.push('ჩირქოვანი ნახველი №12ბ (≥ ASA II)');
     if (yes('q17')) hints2.push('შავი განავალი №17 (≥ ASA II)');
     if (activeChip('m10_diabetes_weight', 'steroids')) hints2.push('სტეროიდი A14 (≥ ASA II)');
     if (activeChip('m10_diabetes_weight', 'glp1')) hints2.push('GLP-1 A14 (≥ ASA II)');
@@ -5122,7 +5139,7 @@
     if (answered < SNAQ_ITEMS.length) {
       return { status: 'incomplete', score: null, provisional: score, ageNote, label: `არასრულია (${answered}/4)` };
     }
-    const risk = score >= 3 ? 'მალნუტრიციის მაღალი რისკი (≥3)' : (score === 2 ? 'საშუალო რისკი (2)' : 'დაბალი რისკი (0–1)');
+    const risk = score >= 3 ? 'მალნუტრიციის მაღალი რისკი (≥3): შეაფასეთ კვებითი სტატუსი' : (score === 2 ? 'საშუალო რისკი (2)' : 'დაბალი რისკი (0–1)');
     return { status: 'complete', score, ageNote, label: `${score} ქულა — ${risk}` };
   }
 
@@ -5166,6 +5183,7 @@
       confirmed('confirmedIHD', ihdReported()) ? 'იშემიური დაავადება' : '',
       confirmed('confirmedHF', false) ? 'გულის უკმარისობა' : '',
       activeChip('m2_cied', 'valve') ? 'ხელოვნური სარქველი (A2)' : '',
+      activeChip('m2_cied', 'icd') ? 'დეფიბრილატორი (A2)' : '',
       confirmed('confirmedCVA', strokeReported()) ? 'ინსულტი / TIA' : ''
     ].filter(Boolean);
     const dyspnea = yes('q2', 'ქოშინი') || (activeChip('m1_mets', 'dyspnea') ? 'ქოშინი დატვირთვისას (A1)' : '');
@@ -5332,13 +5350,12 @@
         immediate.push(`გულის მოწყობილობა / სტენტი / სარქველი (A2)${ciedNote}: დააზუსტეთ ტიპი და კარდიოლოგის დასკვნა.`);
       }
     }
-    if (activeChip('m11_prev_anesth', 'mh_history') || activeChip('m11_prev_anesth', 'difficult_intubation')) {
-      const paNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
-      const paKinds = [
-        activeChip('m11_prev_anesth', 'difficult_intubation') ? 'რთული ინტუბაცია' : '',
-        activeChip('m11_prev_anesth', 'mh_history') ? 'ავთვისებიანი ჰიპერთერმია (MH)' : ''
-      ].filter(Boolean).join(', ');
-      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A15 — ${paKinds})${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
+    const paNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
+    if (activeChip('m11_prev_anesth', 'mh_history')) {
+      immediate.push(`ავთვისებიანი ჰიპერთერმია (MH), პირადი ან ოჯახში (A15)${paNote}: ანესთეზია ტრიგერების გარეშე (სუქცინილქოლინი და აქროლადი ანესთეტიკები გამოირიცხოს), დანტროლენი მზად იყოს.`);
+    }
+    if (activeChip('m11_prev_anesth', 'difficult_intubation')) {
+      immediate.push(`წინა ანესთეზიის კრიტიკული გართულება (A15 — რთული ინტუბაცია)${paNote}: დააზუსტეთ დეტალები წინასაოპერაციო გეგმამდე.`);
     }
     if (saysYes('m_hemodialysis')) {
       const dNote = state.texts.m_hemodialysis ? ` (${state.texts.m_hemodialysis})` : '';
@@ -5403,7 +5420,7 @@
     }
     const anthroSum = calcAnthropometrics();
     if (anthroSum.status === 'complete' && anthroSum.bmiExact >= 40) {
-      immediate.push(`მძიმე სიმსუქნე / BMI ≥ 40 (${anthroSum.bmi}): დაგეგმეთ ბარიატრიული მაგიდა, პოზიციონირება (რამპი), რთული სასუნთქი გზები და LBW/AdjBW დოზირება.`);
+      immediate.push(`მძიმე სიმსუქნე / BMI ≥ 40 (${anthroSum.bmi}): დაგეგმეთ ბარიატრიული მაგიდა, პოზიციონირება (რამპი), რთული სასუნთქი გზები${anthroSum.child ? '' : ' და LBW/AdjBW დოზირება'}.`);
     }
     if (anthroSum.underweight) {
       immediate.push(`მძიმე კახექსია / BMI < 16 (${anthroSum.bmi}): მაღალია ჰიპოთერმიის, ელექტროლიტური დარღვევებისა და დოზირების გადაჭარბების რისკი.`);
@@ -5413,7 +5430,7 @@
     const dvSum = validateDemographics(state.patient);
     const ageNum = dvSum.ageValid ? dvSum.age : 0;
     if (ageNum > 0 && ageNum < 18) {
-      verify.push(`პედიატრიული / მოზარდი პაციენტი (ასაკი ${ageNum} წ. < 18): მოზრდილთა შკალები (Devine IBW, RCRI, Caprini, STOP-Bang, adult Apfel) არ არის ვალიდირებული — გამოიყენეთ პედიატრიული პროტოკოლი.`);
+      verify.push(`პედიატრიული / მოზარდი პაციენტი (ასაკი ${ageNum} წ. < 18): მოზრდილთა შკალები (RCRI, Caprini, STOP-Bang, adult Apfel) არ არის ვალიდირებული — გამოიყენეთ პედიატრიული პროტოკოლი.`);
     }
     MODERN_ITEMS.forEach(item => {
       if (item.id !== 'm1_mets' && state.modernAnswers[item.id] === 'unknown') {
@@ -6871,6 +6888,8 @@
       return `ალერგია: ${cut(names || 'ლატექსი/იოდი/კონტრასტი')}`;
     }
     if (raw.startsWith('ინსულტი / TIA')) return 'ინსულტი < 3 თვე';
+    if (raw.startsWith('ავთვისებიანი ჰიპერთერმია')) return 'MH';
+    if (raw.startsWith('წინა ანესთეზიის კრიტიკული გართულება')) return 'რთული ინტუბაცია';
     if (raw.includes('კლასი დასაზუსტებელია')) return 'დიაბეტის პრეპარატი';
     if (raw.includes('ანტიკოაგულანტი') || raw.includes('ანტიაგრეგანტი')) return bloodThinnerLabel();
     if (raw.includes('GLP-1')) return 'GLP-1';
@@ -6880,10 +6899,6 @@
     if (raw.includes('CIED') || raw.includes('PM/ICD')) return 'CIED (PM/ICD)';
     if (raw.includes('კორონარული სტენტი')) return 'სტენტი / DAPT';
     if (raw.includes('ხელოვნური გულის სარქველი')) return 'ხელოვნური სარქველი';
-    if (raw.startsWith('წინა ანესთეზიის კრიტიკული გართულება')) {
-      return [activeChip('m11_prev_anesth', 'difficult_intubation') ? 'რთული ინტუბაცია' : '',
-        activeChip('m11_prev_anesth', 'mh_history') ? 'MH' : ''].filter(Boolean).join(' / ');
-    }
     if (raw.includes('ჰემოდიალიზი') || raw.includes('AV ფისტულა')) return 'დიალიზი / AV ფისტულა';
     if (raw.includes('მასტექტომია')) return 'მასტექტომია';
     if (raw.includes('სისხლის გადასხმაზე უარი')) return 'სისხლზე უარი';
@@ -7721,7 +7736,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-row">
             <div>
               <h2 class="text-sm font-bold text-navy">ანესთეზიოლოგის სწრაფი მიმოხილვა</h2>
-              <p class="text-xs text-muted">საბაზისო სკრინინგული მაჩვენებლები და პროტექტიული ვენტილაცია</p>
+              <p class="text-xs text-muted">საბაზისო სკრინინგული მაჩვენებლები</p>
             </div>
             <span class="text-[13px] font-bold px-2.5 py-1 rounded-lg ${alertBadgeCls}">${alertBadgeTxt}</span>
           </div>
@@ -7752,7 +7767,7 @@
               </span>
               <span class="text-xs font-bold px-2 py-0.5 rounded bg-navy text-white">${esc(asaStripBadge)}</span>
             </div>
-            ${anthro.status === 'complete' ? `
+            ${anthro.child ? `<p class="text-[13px] text-muted">${CHILD_WEIGHTS}</p>` : anthro.status === 'complete' ? `
               <div class="strip grid grid-cols-3 text-[13px]">
                 <div>
                   <div class="text-[11px] text-muted">IBW (იდეალური)</div>
@@ -7887,7 +7902,7 @@
     const visitLblEmr = formatVisitLabel(p);
     if (visitLblEmr) lines.push(`ვიზიტის დრო: ${visitLblEmr}`);
     if (anthro.status === 'complete') {
-      lines.push(`ანთროპომეტრია: წონა ${p.weight} კგ, სიმაღლე ${p.height} სმ | BMI ${anthro.bmi} | IBW ${anthro.ibw} კგ | LBW ${anthro.lbw} კგ${anthro.adjbw ? ' | AdjBW ' + anthro.adjbw + ' კგ' : ''}`);
+      lines.push(`ანთროპომეტრია: წონა ${p.weight} კგ, სიმაღლე ${p.height} სმ | BMI ${anthro.bmi}${anthro.child ? '' : ` | IBW ${anthro.ibw} კგ | LBW ${anthro.lbw} კგ${anthro.adjbw ? ' | AdjBW ' + anthro.adjbw + ' კგ' : ''}`}`);
       if (anthro.ibwNote) lines.push(`  ! ${anthro.ibwNote}`);
     } else {
       lines.push(`ანთროპომეტრია: არასრულია (აკლია: ${anthro.missingFields.join(', ')})`);
@@ -8249,7 +8264,7 @@
             <tr>
               <td><strong>IBW / LBW / AdjBW</strong></td>
               <td>${anthro.status === 'complete' ? `BMI ${anthro.bmi}` : 'არასრულია'}</td>
-              <td>${anthro.status === 'complete'
+              <td>${anthro.child ? CHILD_WEIGHTS : anthro.status === 'complete'
                 ? `IBW ${anthro.ibw} კგ | LBW ${anthro.lbw} კგ${anthro.adjbw !== null ? ' | AdjBW ' + anthro.adjbw + ' კგ' : ''}${anthro.ibwNote ? '<br/><span style="color:#92400e;">' + esc(anthro.ibwNote) + '</span>' : ''}`
                 : esc('აკლია: ' + anthro.missingFields.join(', '))}</td>
             </tr>
