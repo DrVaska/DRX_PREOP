@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.79</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.80</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.79';
+  const APP_VERSION = 'v0.80';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3630,6 +3630,12 @@
     const weigh = 'გულის უკმარისობა ან ცუდად კონტროლირებადი წნევა: გადაწყვიტოს ექიმმა';
     if (has('aspirin') && has('acei', 'statin', 'beta', 'ccb')) {
       return { action: 'blood', text: ['ექიმმა შეცვალოს ცალკე აბებით', ...medText(parts.find(x => x.group === 'aspirin')).map(x => 'ასპირინი: ' + x)] };
+    }
+    // Aspirin with clopidogrel: the longer time is of clopidogrel. Aspirin with dipyridamole (Aggrenox): UpToDate gives its own time
+    const p2y12 = parts.find(x => x.group === 'clopidogrel');
+    if (has('aspirin') && p2y12) return { action: 'blood', text: medText(p2y12) };
+    if (has('aspirin') && has('dipyridamole')) {
+      return { action: 'blood', text: [...(activeChip('m2_cied', 'stent') ? ['სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'] : []), 'შეწყდეს 7–10 დღით ადრე, თუ ექიმი შეწყვეტას გადაწყვეტს'] };
     }
     if (parts.some(x => !['acei', 'beta', 'ccb', 'diuretic', 'statin', 'fibrate'].includes(x.group))) return null;
     if (has('beta') && has('acei')) return { action: 'decide', text: ['აბი დილით გამოტოვოს, ბეტა-ბლოკერი დაინიშნოს ცალკე აბად'] };

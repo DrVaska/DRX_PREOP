@@ -1,5 +1,11 @@
 # Changelog
 
+## `v0.80` (2026-12-29) — One Time for Aspirin Combinations
+
+- Aspirin with clopidogrel in one pill (Aseklor, DuoPlavin) had two times, 72 hours and 5 days. It now follows clopidogrel; with a stent "არ შეწყდეს კარდიოლოგის გარეშე" comes first.
+- Aggrenox: 7–10 days, the time UpToDate gives for the whole pill, instead of 72 and 48 hours.
+- Regression case 225: every registered combined pill has one row.
+
 ## `v0.79` (2026-12-29) — After Gemini's Audit
 
 - **A combined pill has one advice, for the whole pill** (rule approved by the owner). Exforge stood both under "leave out in the morning" and "take in the morning", but a pill cannot be divided. ACE inhibitor or sartan with a calcium blocker, diuretic or statin, and calcium blocker with a diuretic: left out as a whole; heart failure or poorly controlled pressure: the clinician decides. Beta blocker with a diuretic or calcium blocker: taken as a whole. Beta blocker with an ACE inhibitor: left out, the beta blocker is prescribed separately. Ezetimibe with a statin: left out. Aspirin with a statin and an ACE inhibitor: replaced by separate tablets.
