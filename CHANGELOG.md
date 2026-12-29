@@ -1,5 +1,19 @@
 # Changelog
 
+## `v0.82` (2026-12-29) — After the Codex Audit of 150 Invented Patients
+
+- **Caprini and RCRI agree:** infarction, heart failure or stroke (< 1 month) ticked in Caprini opens RCRI and counts there once. Heart failure gives at least ASA III. The stroke is in the red list and the calendar. The tick takes away an earlier "no" in RCRI; a later "no" stays.
+- **A14, free text:** insulin written beside another button keeps RCRI open until the clinician answers; insulin, GLP-1 and SGLT-2 written there are in the red list.
+- **Last dose:** another substance or form under the same button (Eliquis, then Pradaxa) no longer keeps the old time. A corrected spelling or dose keeps it.
+- **A13 for the clinician** shows the name from №34 (heparin, Arixtra, prasugrel) instead of the label of the button, in the panel, the text report and the annex.
+- **Gel, ointment, eye drops** of heparin, NSAID or steroid: no stopping time, stress dose, ASA class or glucose test.
+- **ASA II** for Hb ≤ 10 marked by the clinician. Cancer known only from the clinician's switch is "აქტიური ან გადატანილი", not "აქტიური".
+- **Denied by the clinician:** CPAP / apnea, respiratory infection and DVT / PE leave the warnings too.
+- **BMI of exactly 16** is no longer "< 16" for some heights.
+- **"Peri-menopause"** with a hyphen or a space is not menopause; the breast-feeding question comes back as soon as menopause is replaced by a date.
+- **Valve stenosis (№5):** denied before or after the name in three languages; "not excluded" and "no severe stenosis" are still shown.
+- Unchanged by the owner's decision: the time for unfractionated heparin and for PDE-5 inhibitors.
+
 ## `v0.81` (2026-12-29) — After the Audit of 150 Invented Patients
 
 - **ARISCAT opens when the clinician chooses a major operation** (> 45 min or hip / knee arthroplasty) at the top of the panel. In the audit it stayed closed in 96 such patients, 41 of them with a moderate or high score. A minor operation or age alone does not open it; the choice adds no ARISCAT point.

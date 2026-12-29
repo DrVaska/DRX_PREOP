@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.81)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.82)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.81` (`schemaVersion: 3`, 228/228 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.82` (`schemaVersion: 3`, 234/234 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 **v0.74 clinical audit:** what was fixed in `v0.75` and what the owner left as it is, see [the table](#clinical-audit-v074).
@@ -14,6 +14,12 @@
 **Gemini's audit of 100 invented patients (v0.76, 18 of them again on v0.78, 2026-12-29):** four points are done in `v0.79` (see `CHANGELOG.md`). Do not raise again: creatinine for apixaban / rivaroxaban (owner), aspirin 5–7 days, lithium, pentoxifylline (UpToDate: last dose on the morning of surgery), a low-risk line for daily GLP-1. Open: pyridostigmine and fondaparinux (not in the owner's sources), fasting of infants.
 
 **Audit of 150 invented patients (v0.80, ASA II / III / IV, 2026-12-29):** all scores were right; its five findings and two of ours are done in `v0.81` (see `CHANGELOG.md`). ASA IV that is written only in free text (EF 25%, severe stenosis, stent < 3 months, decompensated cirrhosis, irregular dialysis) and COPD on home oxygen stay III automatically: the clinician confirms the class. The rule "ASA rules unchanged" is lifted only for the additions named under ASA-PS, `v0.81`.
+
+**Codex audit of 150 invented patients (v0.81, 2026-12-29):** 13 of its 15 findings are done in `v0.82` (see `CHANGELOG.md`). Left as they are by the owner's decision, do not raise again: one time (6 h) for unfractionated heparin by any route and dose; PDE-5 inhibitors stopped 24 h before, also in pulmonary hypertension.
+- **Caprini and RCRI (`CAPRINI_IN_RCRI`, `ihdNow()`, `hfNow()`, `strokeNow()`):** infarction, heart failure or stroke (< 1 month) ticked in Caprini is the same fact in RCRI, ASA, the tests and the red list. The clinician's last word counts: the tick takes away an earlier "no" in RCRI (`setClinicianBool()`), a later "no" stays.
+- **`state.q34Drugs`:** substances behind the buttons of A13 / A14, so that the time of the last dose goes away with another substance or form (Eliquis, then Pradaxa), not with a corrected spelling. Not part of the signature.
+- **A13 for the clinician (`chipText()`):** the name from №34 instead of the label of the button; the patient's screen is unchanged.
+- **Local forms (`quietLocalForms()`):** a gel, ointment or drops of heparin, NSAID or steroid go to "other medicines" without advice, ASA class or tests. Other groups are not touched: hormone gels and sprays act on the whole body.
 
 ---
 
