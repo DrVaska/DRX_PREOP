@@ -1,5 +1,10 @@
 # Changelog
 
+## `v0.86` (2026-12-30) — Plain Words for the Operation
+
+- **"ოპერაცია"** at the top of the clinician's panel: "მცირე, 45 წთ-მდე", "დიდი, 45 წთ-ზე მეტი", "ართროსკოპია", "ბარძაყის ან მუხლის ართროპლასტიკა". The points of Caprini are shown only in its card.
+- **An arthroscopy is a choice of its own** (it stood together with major surgery): still +2 in Caprini, but as minor surgery for the heart (cardiologist, echo, BNP, troponin, ECG for a known disease) and for haemoglobin and creatinine by age, and it does not open ARISCAT. The other three choices keep their rules; a form saved with major surgery stays so.
+
 ## `v0.85` (2026-12-30) — The Clinic's Cardiac Algorithm
 
 - **"კონსულტაცია და კვლევები"** in the panel, the text report and the annex now begins with the cardiologist and echocardiography, each with its reason.

@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.85)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.86)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.85` (`schemaVersion: 3`, 246/246 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.86` (`schemaVersion: 3`, 248/248 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 **Test server (`v0.84`, `server/`):** the owner asked for the simplest way: testers finish the form on preop.drx.ge, the server keeps it, the clinician sees it. No links for patients and no e-mail login yet, do not add them unasked. `callServer()` is the only place that uses the network and `SERVER_URL` is empty outside preop.drx.ge. Since `v0.85` `sendUnsent()` sends finished forms that have not arrived (reload, `online`, page visible again). The reading code is the Worker's secret `PANEL_CODE`: never write it into the repository. Before real patients: encryption, own logins, a log, retention and the clinic's consent. Deploy: `cd server && wrangler deploy`.
@@ -141,7 +141,7 @@
     3. *Patient Positives, Meds & SNAQ* (mandatory and scored across all ages, with explicit `65+` / missing-age applicability note).
     4. *Two-Tier Inline Calculators (with clinician override toggles for `"არ ვიცი"` & false-positive patient entries):*
        - **Always On:** `IBW/LBW/AdjBW` (0 clicks), `ASA-PS` (1 click), `Apfel PONV` (3/4 auto-filled, 1 click).
-       - **Trigger-Driven:** `RCRI`, `ARISCAT`, `Caprini / VTE` (`age >= 61` or a surgery type chosen by the clinician at the top of the panel, `renderSurgerySelect()`, `v0.78`; since `v0.81` a major operation or arthroplasty there opens `ARISCAT` too, a minor one does not; requires BMI & resolves `A3 unknown`), `STOP-Bang`, `OBESE`, `CFS` (65+; under 65 only by hand, a high SNAQ asks for the nutritional status instead, `v0.77`) — each opens automatically only when triggered, displays *"რატომ გაიხსნა"*, and embeds only the remaining clinician controls directly inside the card.
+       - **Trigger-Driven:** `RCRI`, `ARISCAT`, `Caprini / VTE` (`age >= 61` or a surgery type chosen by the clinician at the top of the panel, `renderSurgerySelect()`, `v0.78`, plain words since `v0.86`, where `arthroscopy` became a choice of its own: +2 in Caprini, minor for the heart and closed ARISCAT (`minorSurgery()`), by the owner's decision; the owner declined a larger operation block as too complicated; since `v0.81` a major operation or arthroplasty there opens `ARISCAT` too, a minor one does not; requires BMI & resolves `A3 unknown`), `STOP-Bang`, `OBESE`, `CFS` (65+; under 65 only by hand, a high SNAQ asks for the nutritional status instead, `v0.77`) — each opens automatically only when triggered, displays *"რატომ გაიხსნა"*, and embeds only the remaining clinician controls directly inside the card.
        - **Collapsed Drawer (`+` buttons):** 1-click surgical override for any non-triggered calculator.
 - **Dual Print Output:**
   1. *Official Form №IV-300-7/ა Only* (includes exact PDF warning & confidentiality notice, wrapped `q35` with no duplication, male gynecology hidden, PNG signature validated).
@@ -171,7 +171,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 246-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 248-case automated clinical, integrity, offline & print suite
     ├── edge_v082_200.cjs                       # 200 edge cases by Codex, expectations of v0.83. Run: AUDIT_PIN=<panel PIN> node tests/edge_v082_200.cjs --strict
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
@@ -181,7 +181,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 246-case clinical, integrity, offline & print simulation suite
+# 2. Run the 248-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

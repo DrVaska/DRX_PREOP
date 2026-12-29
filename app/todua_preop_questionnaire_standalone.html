@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.85</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.86</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.85';
+  const APP_VERSION = 'v0.86';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -2454,7 +2454,7 @@
         surgeryDuration: null, // 'lt2h' | '2_3h' | 'gt3h' | null
         emergency: null,       // true | false | null
         manualScales: {},      // { ariscat: true, rcri: true, ... }
-        vteSurgeryBand: null,  // 'minor' | 'major45' | 'arthroplasty' | null
+        vteSurgeryBand: null,  // 'minor' | 'major45' | 'arthroscopy' | 'arthroplasty' | null
         activeCancerConfirmed: null,
         thrombophiliaConfirmed: null, // any other than those named in CAPRINI_EXTRA
         ...Object.fromEntries(CAPRINI_EXTRA.map(x => [x.field, null])),
@@ -4500,10 +4500,15 @@
     return scales;
   }
 
+  // An arthroscopy is as minor for the heart, in Caprini it has its own +2
+  function minorSurgery() {
+    return ['minor', 'arthroscopy'].includes(state.clinician.vteSurgeryBand);
+  }
+
   // The clinic's own algorithm (v0.85): RCRI -> DASI and the cardiologist -> BNP. Not before minor surgery, not for a child
   function cardiacAlgorithmApplies() {
     const dv = validateDemographics(state.patient);
-    return state.clinician.vteSurgeryBand !== 'minor' && !(dv.ageValid && dv.age < 18);
+    return !minorSurgery() && !(dv.ageValid && dv.age < 18);
   }
 
   function knownHeartDisease() {
@@ -5040,6 +5045,8 @@
       pts += 5; used.push('ბარძაყის / მუხლის ართროპლასტიკა (+5)');
     } else if (c.vteSurgeryBand === 'major45') {
       pts += 2; used.push('დიდი ოპერაცია >45 წთ (+2)');
+    } else if (c.vteSurgeryBand === 'arthroscopy') {
+      pts += 2; used.push('ართროსკოპია (+2)');
     } else if (c.vteSurgeryBand === 'minor') {
       pts += 1; used.push('მცირე ოპერაცია (+1)');
     }
@@ -5427,7 +5434,7 @@
     };
 
     const bigSurgery = c.highRiskSurgery === true ? 'მაღალი რისკის ოპერაცია' : (c.vteSurgeryBand === 'arthroplasty' ? 'ართროპლასტიკა' : (c.capTrauma === true ? 'მრავლობითი ტრავმა' : ''));
-    const older = age >= 65 && c.vteSurgeryBand !== 'minor' ? `ასაკი ${age}${bigSurgery ? '' : ' (თუ ოპერაცია საშუალო ან მაღალი რისკისაა)'}` : '';
+    const older = age >= 65 && !minorSurgery() ? `ასაკი ${age}${bigSurgery ? '' : ' (თუ ოპერაცია საშუალო ან მაღალი რისკისაა)'}` : '';
     const anemiaOpen = state.modernAnswers.m14_anemia === 'yes' && !(state.modernChips.m14_anemia || []).length ? 'ანემია ან სისხლის გადასხმა (A17)' : '';
     const kidney = [yes('q19', 'თირკმლის დაავადება'), saysYes('m_hemodialysis') ? 'ჰემოდიალიზი (A10)' : ''];
     const lithium = med('lithium');
@@ -5448,10 +5455,10 @@
     const dasi = calcDASI();
     const lowDasi = algorithm && dasi.score !== null && dasi.score <= 34 ? `DASI ${dasi.score}` : '';
     const lowDasiNow = lowDasi && !bigSurgery ? `${lowDasi}; ${ifNotLow}` : lowDasi;
-    const devices = c.vteSurgeryBand === 'minor' || state.modernAnswers.m2_cied !== 'yes' ? [] : [
+    const devices = minorSurgery() || state.modernAnswers.m2_cied !== 'yes' ? [] : [
       ['stent', 'კორონარული სტენტი (A2)'], ['valve', 'ხელოვნური სარქველი (A2)'], ['pacemaker', 'კარდიოსტიმულატორი (A2)'], ['icd', 'დეფიბრილატორი (A2)']
     ].filter(([chip]) => activeChip('m2_cied', chip)).map(x => x[1]);
-    if (c.vteSurgeryBand !== 'minor' && state.modernAnswers.m2_cied === 'yes' && !devices.length) devices.push('გულის მოწყობილობა, სტენტი ან სარქველი (A2)');
+    if (!minorSurgery() && state.modernAnswers.m2_cied === 'yes' && !devices.length) devices.push('გულის მოწყობილობა, სტენტი ან სარქველი (A2)');
     const planned = [step === 'yes' ? rcriPointsLabel(rcri) : '', lowDasi, ...devices].filter(Boolean);
     if (planned.length && !symptoms.length && !stenosis && !bigSurgery) planned[planned.length - 1] += `; ${ifNotLow}`;
     add('კარდიოლოგის კონსულტაცია', ...symptoms, stenosis, ...planned, step === 'ifHighRisk' ? `${rcriPointsLabel(rcri)}, თუ ოპერაცია მაღალი რისკისაა` : '');
@@ -5466,7 +5473,7 @@
       anthro.status === 'complete' && anthro.bmiExact >= 40 ? `BMI ${anthro.bmi}` : '');
     add('INR, aPTT, თრომბოციტები', med('warfarin'), saysYes('m_liver_chronic') ? 'ღვიძლის დაავადება (A9)' : '', yes('q43', 'შედედების პრობლემა'));
     add('სისხლის ჯგუფი და ანტისხეულები', anemiaOpen || (activeChip('m14_anemia', 'transfusion') ? 'წინა გადასხმა (A17)' : ''), bigSurgery);
-    const minor = c.vteSurgeryBand === 'minor';
+    const minor = minorSurgery();
     const child = age > 0 && age < 18;
     const known = knownHeartDisease();
     const dyspnea = yes('q2', 'ქოშინი') || (activeChip('m1_mets', 'dyspnea') ? 'ქოშინი დატვირთვისას (A1)' : '');
@@ -6793,14 +6800,17 @@
   }
 
   // Chosen by the clinician at the top of the panel or in the Caprini card: one field in two places. A choice opens Caprini, a major operation also ARISCAT
+  // The points of Caprini are shown only in its card, first, so that a narrow phone does not cut them off
   function renderSurgerySelect(id = '') {
     const c = state.clinician;
+    const pts = n => id ? '' : `+${n}: `;
     return `
       <select ${id ? `id="${id}" ` : ''}data-clin-select="vteSurgeryBand" class="w-full px-2.5 py-1.5 text-[13px] rounded-lg border border-edge bg-white">
-        <option value="">— აირჩიეთ ოპერაციის ტიპი —</option>
-        <option value="minor" ${c.vteSurgeryBand === 'minor' ? 'selected' : ''}>მცირე ოპერაცია (+1)</option>
-        <option value="major45" ${c.vteSurgeryBand === 'major45' ? 'selected' : ''}>დიდი >45 წთ ან ართროსკოპია (+2)</option>
-        <option value="arthroplasty" ${c.vteSurgeryBand === 'arthroplasty' ? 'selected' : ''}>ბარძაყის / მუხლის ართროპლასტიკა (+5)</option>
+        <option value="">— აირჩიეთ —</option>
+        <option value="minor" ${c.vteSurgeryBand === 'minor' ? 'selected' : ''}>${pts(1)}მცირე, 45 წთ-მდე</option>
+        <option value="major45" ${c.vteSurgeryBand === 'major45' ? 'selected' : ''}>${pts(2)}დიდი, 45 წთ-ზე მეტი</option>
+        <option value="arthroscopy" ${c.vteSurgeryBand === 'arthroscopy' ? 'selected' : ''}>${pts(2)}ართროსკოპია</option>
+        <option value="arthroplasty" ${c.vteSurgeryBand === 'arthroplasty' ? 'selected' : ''}>${pts(5)}ბარძაყის ან მუხლის ართროპლასტიკა</option>
       </select>
     `;
   }
@@ -8302,7 +8312,7 @@
 
           ${anthro.child ? '' : `
             <div id="clinSurgery">
-              <label for="clinSurgeryBand" class="block text-xs font-semibold text-muted mb-1">ოპერაციის ტიპი (ირჩევს ექიმი, ხსნის Caprini-ს, დიდი ოპერაცია ARISCAT-საც):</label>
+              <label for="clinSurgeryBand" class="block text-xs font-semibold text-muted mb-1">ოპერაცია</label>
               ${renderSurgerySelect('clinSurgeryBand')}
             </div>
           `}

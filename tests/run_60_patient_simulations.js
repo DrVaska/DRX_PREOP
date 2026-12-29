@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.85
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.86
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.85') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.86') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.85') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.86') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.85') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.86') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.85')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.85"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.86')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.86"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.85')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.86')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -3945,6 +3945,32 @@ addCase(246, 'v0.85 the same list is on the screen, in the text report and in pr
   const places = { screen: api.renderClinicianDashboard(), text: api.buildPlainTextReport(), print: els.printArea.innerHTML };
   ['კონსულტაცია და კვლევები', 'კარდიოლოგის კონსულტაცია', 'ექოკარდიოგრაფია', 'თუ მაღალია: კარდიოლოგი, ექო', 'ტროპონინი (განიხილეთ)'].forEach(w => Object.entries(places).forEach(([k, v]) => { if (!String(v || '').includes(w)) issues.push(`${k}: ${w}`); }));
   if (!places.screen.includes('ბოლო 12 თვის დასკვნა')) issues.push('No note about 12 months');
+});
+
+addCase(247, 'v0.86 the operation at the top of the panel is in plain words, the points of Caprini only in its card', () => baseHealthy(50, 'male', 75, 178, 'P247'), (s, t, r, sum, issues) => {
+  caseOf(y => { y.clinician.vteSurgeryBand = 'major45'; });
+  const [top, card] = (api.renderClinicianDashboard().match(/<select[^>]*data-clin-select="vteSurgeryBand"[\s\S]*?<\/select>/g) || []);
+  const words = x => [...String(x).matchAll(/<option[^>]*>([^<]*)</g)].map(y => y[1]).join('|');
+  if (words(top) !== '— აირჩიეთ —|მცირე, 45 წთ-მდე|დიდი, 45 წთ-ზე მეტი|ართროსკოპია|ბარძაყის ან მუხლის ართროპლასტიკა') issues.push('Top: ' + words(top));
+  if (words(card) !== '— აირჩიეთ —|+1: მცირე, 45 წთ-მდე|+2: დიდი, 45 წთ-ზე მეტი|+2: ართროსკოპია|+5: ბარძაყის ან მუხლის ართროპლასტიკა') issues.push('Caprini: ' + words(card));
+});
+
+addCase(248, 'v0.86 an arthroscopy is a choice of its own: +2 in Caprini, as minor surgery for the heart, ARISCAT stays closed', () => baseHealthy(50, 'male', 75, 178, 'P248'), (s, t, r, sum, issues) => {
+  const look = (band, f = () => {}, age = 70) => {
+    caseOf((y, c) => { y.patient.age = String(age); y.clinician.vteSurgeryBand = band; f(y, c); });
+    return { tests: api.suggestedTests().map(x => x.name).join('|'), vte: api.calcVTEScreen(), ariscat: api.getScaleTriggers().ariscat.open };
+  };
+  const stent = (y, c) => { c('m2_cied', 'stent'); api.DASI_ITEMS.forEach(q => { y.dasiAnswers[q.id] = 'no'; }); };
+  const a = look('arthroscopy', stent), minor = look('minor', stent), major = look('major45', stent);
+  if (/კარდიოლოგ|ექო|BNP|ტროპონინ|ეკგ/.test(a.tests) || a.tests !== minor.tests) issues.push('Stent, low DASI, 70: ' + a.tests + ' / minor: ' + minor.tests);
+  if (!/კარდიოლოგ.*ექო.*BNP.*ტროპონინ/.test(major.tests)) issues.push('Major: ' + major.tests);
+  if (!a.vte.usedFactors.includes('ართროსკოპია (+2)') || a.vte.usedFactors.some(x => /დიდი ოპერაცია >45|მცირე ოპერაცია/.test(x))) issues.push('Caprini: ' + a.vte.usedFactors);
+  if (a.vte.missingFields.some(x => /ოპერაციის/.test(x))) issues.push('Caprini still asks for the surgery');
+  if (a.ariscat || !major.ariscat) issues.push('ARISCAT: ' + [a.ariscat, major.ariscat]);
+  const dyspnea = look('arthroscopy', y => { y.officialAnswers.q2 = 'yes'; y.officialAnswers.q2_a = 'yes'; }).tests;
+  if (!/კარდიოლოგ/.test(dyspnea) || !/ეკგ/.test(dyspnea)) issues.push('Dyspnea: ' + dyspnea);
+  const back = api.migrateV2toV3(JSON.parse(JSON.stringify(Object.assign(api.defaultState(), { clinician: { ...api.defaultState().clinician, vteSurgeryBand: 'arthroscopy' } }))));
+  if (back.clinician.vteSurgeryBand !== 'arthroscopy') issues.push('Not kept in the saved form');
 });
 
 let passed = 0;
