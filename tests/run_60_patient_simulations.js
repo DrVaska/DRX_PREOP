@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.84
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.85
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.84') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.85') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.84') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.85') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.84') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.85') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.84')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.84"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.85')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.85"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.84')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.85')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2556,7 +2556,7 @@ addCase(174, 'v0.62 tests this patient needs: each with its reason, nothing for 
     api.setState(x);
     if (names() !== want) issues.push(`${what}: ${names() || 'nothing'}, expected ${want || 'nothing'}`);
   };
-  const HB = 'ჰემოგლობინი', CR = 'კრეატინინი', EL = 'ელექტროლიტები', GL = 'გლუკოზა', GLH = 'გლუკოზა, HbA1c', CO = 'INR, aPTT, თრომბოციტები', TS = 'სისხლის ჯგუფი და ანტისხეულები', ECG = 'ეკგ', BNP = 'BNP ან ტროპონინი', PT = 'ორსულობის ტესტი';
+  const HB = 'ჰემოგლობინი', CR = 'კრეატინინი', EL = 'ელექტროლიტები', GL = 'გლუკოზა', GLH = 'გლუკოზა, HbA1c', CO = 'INR, aPTT, თრომბოციტები', TS = 'სისხლის ჯგუფი და ანტისხეულები', ECG = 'ეკგ', CARD = 'კარდიოლოგის კონსულტაცია', ECHO = 'ექოკარდიოგრაფია', TROP = 'ტროპონინი (განიხილეთ)', PT = 'ორსულობის ტესტი';
   const NP = 'BNP ან NT-proBNP';
   const meds = txt => (x, o) => { o.q34 = 'yes'; x.texts.q34 = txt; };
   check('kidney', [HB, CR, EL].join('|'), (x, o) => { o.q19 = 'yes'; });
@@ -2576,7 +2576,7 @@ addCase(174, 'v0.62 tests this patient needs: each with its reason, nothing for 
   check('warfarin', CO, (x, o, m, ch) => { m.m9_anticoag = 'yes'; ch.m9_anticoag = ['warfarin']; });
   check('aspirin', '', (x, o, m, ch) => { m.m9_anticoag = 'yes'; ch.m9_anticoag = ['aspirin']; });
   check('liver', CO, (x, o, m) => { m.m_liver_chronic = 'yes'; });
-  check('arrhythmia', ECG, (x, o) => { o.q3 = 'yes'; });
+  check('arrhythmia', [CARD, ECG].join('|'), (x, o) => { o.q3 = 'yes'; });
   check('tricyclic', ECG, meds('ამიტრიპტილინი'));
   check('hypertension alone', '', (x, o) => { o.q4 = 'yes'; });
   check('woman of 30', PT, () => {}, 30, 'female');
@@ -2584,8 +2584,8 @@ addCase(174, 'v0.62 tests this patient needs: each with its reason, nothing for 
   check('woman of 60', '', () => {}, 60, 'female');
   // BNP: known cardiovascular disease, 65 and older, 45 and older with symptoms; not before minor surgery, not for a child
   check('past cardiovascular disease', [ECG, NP].join('|'), (x, o) => { o.q5 = 'yes'; });
-  check('stent', [ECG, NP].join('|'), (x, o, m, ch) => { m.m2_cied = 'yes'; ch.m2_cied = ['stent']; });
-  check('stent, the clinician says no IHD', '', (x, o, m, ch, c) => { m.m2_cied = 'yes'; ch.m2_cied = ['stent']; c.confirmedIHD = false; });
+  check('stent', [CARD, ECG, NP].join('|'), (x, o, m, ch) => { m.m2_cied = 'yes'; ch.m2_cied = ['stent']; });
+  check('stent, the clinician says no IHD', CARD, (x, o, m, ch, c) => { m.m2_cied = 'yes'; ch.m2_cied = ['stent']; c.confirmedIHD = false; });
   check('confirmed heart failure', [ECG, NP].join('|'), (x, o, m, ch, c) => { c.confirmedHF = true; });
   check('stroke', [ECG, NP].join('|'), (x, o, m, ch) => { m.m4_neuro = 'yes'; ch.m4_neuro = ['stroke_tia']; });
   check('dyspnea at 45', [ECG, NP].join('|'), (x, o) => { o.q2 = 'yes'; }, 45);
@@ -2595,7 +2595,7 @@ addCase(174, 'v0.62 tests this patient needs: each with its reason, nothing for 
   check('hypertension and diabetes at 50', GLH, (x, o) => { o.q4 = 'yes'; o.q26 = 'yes'; }, 50);
   check('Pradaxa', CR, meds('პრადაქსა 150 მგ'));
   check('Eliquis', '', meds('ელიქვისი 5 მგ'));
-  check('RCRI 2 and DASI 34 or less', [ECG, BNP].join('|'), (x, o, m, ch, c) => { Object.assign(c, { confirmedIHD: true, confirmedHF: true }); api.DASI_ITEMS.forEach((i, n) => { x.dasiAnswers[i.id] = n < 3 ? 'yes' : 'no'; }); });
+  check('RCRI 2 and DASI 34 or less', [CARD, ECHO, ECG, NP, TROP].join('|'), (x, o, m, ch, c) => { Object.assign(c, { confirmedIHD: true, confirmedHF: true }); api.DASI_ITEMS.forEach((i, n) => { x.dasiAnswers[i.id] = n < 3 ? 'yes' : 'no'; }); });
   api.setState(api.defaultState());
   if (names() || api.renderClinicianDashboard().includes('კვლევა არ სჭირდება')) issues.push('An empty form must not say that nothing is needed');
 });
@@ -2929,9 +2929,9 @@ addCase(189, 'v0.70 ECG beside BNP, exertional symptoms, past cancer in Caprini,
   make((x, o) => { o.q1 = 'yes'; o.q5 = 'yes'; });
   if (!test('ეკგ').includes('№1') || test('ეკგ').includes(later)) issues.push('Chest pain and heart disease, ECG: ' + test('ეკგ'));
 
-  const line = () => api.buildClinicianSummary().verify.filter(x => x.includes('განიხილეთ კარდიოპულმონური შეფასება')).join('|');
+  const line = () => api.buildClinicianSummary().verify.filter(x => x.includes('კარდიოლოგის კონსულტაცია')).join('|');
   make((x, o) => { Object.assign(o, { q1: 'yes', q1_a: 'yes', q1_b: 'no', q1_c: 'no', q2: 'yes', q2_a: 'yes', q2_b: 'no', q2_c: 'no' }); });
-  if (line() !== 'გულის ტკივილი დატვირთვისას (№1ა), ქოშინი კიბეზე ასვლისას (№2ა): განიხილეთ კარდიოპულმონური შეფასება.') issues.push('Exertion: ' + line());
+  if (line() !== 'გულის ტკივილი დატვირთვისას (№1ა), ქოშინი კიბეზე ასვლისას (№2ა): კარდიოლოგის კონსულტაცია.') issues.push('Exertion: ' + line());
   make((x, o) => { Object.assign(o, { q1: 'yes', q1_a: 'yes', q1_b: 'yes', q1_c: 'no' }); });
   if (line()) issues.push('Pain at rest has its own line: ' + line());
   make((x, o, m, ch) => { Object.assign(o, { q2: 'yes', q2_a: 'yes', q2_b: 'no', q2_c: 'no' }); m.m1_mets = 'no'; ch.m1_mets = ['dyspnea']; });
@@ -3432,7 +3432,7 @@ addCase(210, 'v0.77 defibrillator: the clinician answers about IHD, ECG and BNP 
   const x = caseOf((y, c) => c('m2_cied', 'icd'), { age: 52, sex: 'male' });
   if (!api.calcRCRI().missingFields.some(f => f.includes('IHD'))) issues.push('IHD must wait for the clinician');
   const tests = () => api.suggestedTests().map(y => `${y.name}: ${y.reasons.join(', ')}`).join(' | ');
-  if (/იშემიური/.test(tests()) || (tests().match(/დეფიბრილატორი \(A2\)/g) || []).length !== 2) issues.push('Tests: ' + tests());
+  if (/იშემიური/.test(tests()) || (tests().match(/დეფიბრილატორი \(A2\)/g) || []).length !== 3) issues.push('Tests: ' + tests());
   x.clinician.confirmedIHD = true;
   if (!api.calcRCRI().usedFactors.some(f => f.includes('IHD')) || !tests().includes('იშემიური დაავადება')) issues.push('Confirmed IHD is not counted');
 });
@@ -3852,6 +3852,99 @@ addCase(241, 'v0.84 outside preop.drx.ge a finished form is sent nowhere; the te
   if (!id || api.sendState() !== '') issues.push('Sending outside the site: ' + api.sendState());
   if ((html.match(/\bfetch\(/g) || []).length !== 1 || !html.includes("window.location.hostname === 'preop.drx.ge' ? 'https://preop-api.drx.ge' : ''")) issues.push('Only callServer may use the network, only on the site');
   ['doneThanks', 'sendNow', 'sendDone', 'sendFail', 'sendAgain', 'reviewServer'].forEach(k => { if ((html.match(new RegExp(`^\\s+${k}: '`, 'gm')) || []).length !== 2) issues.push('Not in Russian and English: ' + k); });
+});
+
+// ==================== v0.85 THE CLINIC'S OWN CARDIAC ALGORITHM (242–246) ====================
+const cardiac = () => {
+  const list = api.suggestedTests();
+  const of = name => { const x = list.find(y => y.name.startsWith(name)); return x ? x.reasons.join(', ') : ''; };
+  return { card: of('კარდიოლოგის კონსულტაცია'), echo: of('ექოკარდიოგრაფია'), bnp: of('BNP'), trop: of('ტროპონინი'), then: (list.find(y => y.name.startsWith('BNP')) || {}).then || '' };
+};
+const LATER = 'თუ ოპერაცია საშუალო ან მაღალი რისკისაა';
+const highDasi = s => { for (let i = 1; i <= 12; i++) s.dasiAnswers['dasi' + i] = 'yes'; };
+
+addCase(242, 'v0.85 step 1: RCRI 3; RCRI 2 with a heart disease or from 65; any other RCRI 2 by the risk of surgery', () => baseHealthy(50, 'male', 75, 178, 'P242'), (s, t, r, sum, issues) => {
+  const kidneyInsulin = { creatinineOver2: true, confirmedInsulin: true };
+  const say = (what, p, clinician, want, dasiOpen) => {
+    caseOf(y => { y.modernAnswers.m1_mets = 'yes'; Object.assign(y.clinician, clinician); }, p);
+    const got = cardiac().card;
+    if (got !== want) issues.push(`${what}: ${got || '-'}`);
+    if (api.getScaleTriggers().dasi.triggered !== dasiOpen) issues.push(`${what}: DASI ${api.getScaleTriggers().dasi.reasons}`);
+  };
+  say('RCRI 3', { age: 50 }, { ...kidneyInsulin, highRiskSurgery: true }, 'RCRI 3+', true);
+  say('RCRI 2, IHD', { age: 50 }, { confirmedIHD: true, confirmedInsulin: true }, `RCRI 2+; ${LATER}`, true);
+  say('RCRI 2 at 65', { age: 65 }, kidneyInsulin, `RCRI 2+; ${LATER}`, true);
+  say('RCRI 2 at 64, surgery unknown', { age: 64 }, kidneyInsulin, 'RCRI 2+, თუ ოპერაცია მაღალი რისკისაა', false);
+  say('RCRI 2 at 64, not high risk', { age: 64 }, { ...kidneyInsulin, highRiskSurgery: false }, '', false);
+  say('RCRI 2 with high-risk surgery', { age: 64 }, { confirmedInsulin: true, highRiskSurgery: true }, 'RCRI 2+', true);
+  say('RCRI 1, IHD', { age: 64 }, { confirmedIHD: true }, '', false);
+  say('healthy at 70', { age: 70 }, {}, '', false);
+  say('RCRI 3, minor surgery', { age: 70 }, { ...kidneyInsulin, confirmedIHD: true, vteSurgeryBand: 'minor' }, '', false);
+  say('RCRI 3, a child', { age: 14 }, { ...kidneyInsulin, confirmedIHD: true }, '', false);
+  const none = { confirmedIHD: false, confirmedHF: false, confirmedCVA: false, highRiskSurgery: false };
+  caseOf(y => Object.assign(y.clinician, none, kidneyInsulin), { age: 50 });
+  if (api.calcRCRI().score !== 2 || api.calcRCRI().rec.includes('კარდიოლოგის კონსულტაცია')) issues.push('Card, RCRI 2 outside step 1: ' + api.calcRCRI().rec);
+  caseOf(y => Object.assign(y.clinician, none, kidneyInsulin), { age: 70 });
+  if (!api.calcRCRI().rec.includes('კარდიოლოგის კონსულტაცია და DASI')) issues.push('Card, RCRI 2 at 70: ' + api.calcRCRI().rec);
+});
+
+addCase(243, 'v0.85 low DASI: cardiologist, echo, BNP and troponin whatever RCRI is; an empty DASI is asked for', () => baseHealthy(50, 'male', 75, 178, 'P243'), (s, t, r, sum, issues) => {
+  const at = (p, change) => { caseOf(change, p); return cardiac(); };
+  let x = at({ age: 70 }, lowDasi);
+  if (x.card !== `DASI 4.5; ${LATER}` || x.echo !== x.card || !x.bnp.startsWith('DASI 4.5') || x.trop !== x.card) issues.push('RCRI 0, low DASI: ' + JSON.stringify(x));
+  if (!api.calcDASI().rec.includes('კარდიოლოგის კონსულტაცია, ექო, BNP')) issues.push('DASI card: ' + api.calcDASI().rec);
+  x = at({ age: 40 }, lowDasi);
+  if (!x.card || !x.echo || !x.bnp || !x.trop) issues.push('Low DASI at 40: ' + JSON.stringify(x));
+  x = at({ age: 70 }, highDasi);
+  if (x.card || x.echo || x.trop || !x.bnp) issues.push('High DASI at 70: ' + JSON.stringify(x));
+  const exact = (...ids) => at({ age: 70 }, y => { for (let i = 1; i <= 12; i++) y.dasiAnswers['dasi' + i] = ids.includes(i) ? 'yes' : 'no'; });
+  if (!exact(5, 8, 9, 11, 12).echo || api.calcDASI().score !== 34) issues.push('DASI 34 is low: ' + api.calcDASI().score);
+  if (exact(5, 8, 10, 11, 12).echo || api.calcDASI().score !== 34.75) issues.push('DASI 34.75 is not low: ' + api.calcDASI().score);
+  [y => { y.clinician.vteSurgeryBand = 'minor'; }, y => { y.patient.age = '14'; }].forEach((f, i) => {
+    x = at({ age: 70 }, y => { lowDasi(y); f(y); });
+    if (x.card || x.echo || x.bnp || x.trop || api.calcDASI().rec) issues.push(`Minor surgery / child ${i}: ` + JSON.stringify(x));
+  });
+  const step = y => Object.assign(y.clinician, { confirmedIHD: true, confirmedHF: true, highRiskSurgery: true });
+  x = at({ age: 60 }, step);
+  if (!x.echo.includes('შეავსეთ DASI (RCRI 3+)') || x.trop) issues.push('Empty DASI: ' + JSON.stringify(x));
+  x = at({ age: 60 }, y => { step(y); highDasi(y); });
+  if (x.echo || x.trop || x.card !== 'RCRI 3+') issues.push('RCRI 3, high DASI: ' + JSON.stringify(x));
+  if (!x.then.includes('კარდიოლოგი, ექო, მკურნალობის ოპტიმიზაცია ± ტროპონინი ოპერაციიდან 24 და 48 სთ-ში')) issues.push('High BNP: ' + x.then);
+});
+
+addCase(244, 'v0.85 cardiologist: symptoms and valve stenosis before any surgery, stent, valve and devices not before a minor one', () => baseHealthy(50, 'male', 75, 178, 'P244'), (s, t, r, sum, issues) => {
+  const card = (band, change) => { caseOf((y, c) => { change(y, c, y.officialAnswers); y.clinician.vteSurgeryBand = band; }, { age: 50 }); return cardiac().card; };
+  const symptoms = [
+    ['heart pain', (y, c, o) => { o.q1 = 'yes'; o.q1_a = 'yes'; }, 'გულის ტკივილი (№1)'], ['at night', (y, c, o) => { o.q1 = 'yes'; o.q1_c = 'yes'; }, 'გულის ტკივილი (№1)'],
+    ['dyspnea', (y, c, o) => { o.q2 = 'yes'; o.q2_a = 'yes'; }, 'ქოშინი (№2)'], ['arrhythmia', (y, c, o) => { o.q3 = 'yes'; }, 'არითმია (№3)'],
+    ['A1 pain', y => { y.modernAnswers.m1_mets = 'no'; y.modernChips.m1_mets = ['chest_pain']; }, 'გულმკერდის ტკივილი დატვირთვისას (A1)'],
+    ['stenosis', (y, c, o) => { o.q5 = 'yes'; y.texts.q5 = 'აორტის სტენოზი'; }, 'სარქვლის სტენოზი (№5)']
+  ];
+  symptoms.forEach(([what, f, want]) => [null, 'minor', 'major45'].forEach(band => { const got = card(band, f); if (got !== want) issues.push(`${what}, ${band}: ${got || '-'}`); }));
+  [['stent', 'კორონარული სტენტი (A2)'], ['valve', 'ხელოვნური სარქველი (A2)'], ['pacemaker', 'კარდიოსტიმულატორი (A2)'], ['icd', 'დეფიბრილატორი (A2)']].forEach(([chip, label]) => {
+    const f = (y, c) => c('m2_cied', chip);
+    if (card('minor', f)) issues.push(`${chip}, minor surgery: ${card('minor', f)}`);
+    if (card('major45', f) !== `${label}; ${LATER}` || card('arthroplasty', f) !== label) issues.push(`${chip}: ${card('major45', f)} / ${card('arthroplasty', f)}`);
+  });
+  if (!card(null, (y, c) => c('m2_cied')).startsWith('გულის მოწყობილობა')) issues.push('A2 without a detail');
+  if (card(null, (y, c, o) => { o.q4 = 'yes'; o.q5 = 'yes'; }) || card(null, (y, c, o) => { o.q7 = 'yes'; })) issues.push('Hypertension, №5 or №7 alone must not send to the cardiologist');
+  caseOf((y, c) => { y.officialAnswers.q5 = 'yes'; y.texts.q5 = 'აორტის სტენოზი'; y.clinician.vteSurgeryBand = 'minor'; });
+  if (cardiac().echo !== 'სარქვლის სტენოზი (№5)') issues.push('Stenosis, echo: ' + cardiac().echo);
+});
+
+addCase(245, 'v0.85 the patient is offered DASI when the own answers already give step 1', () => baseHealthy(50, 'male', 75, 178, 'P245'), (s, t, r, sum, issues) => {
+  const see = (age, change) => { dasiState(age, {}, x => { x.modernAnswers.m1_mets = 'yes'; change(x); }); return offered(); };
+  const stroke = x => { x.modernAnswers.m4_neuro = 'yes'; x.modernChips.m4_neuro = ['stroke_tia']; };
+  const insulin = x => { x.modernAnswers.m10_diabetes_weight = 'yes'; x.modernChips.m10_diabetes_weight = ['insulin']; };
+  if (!see(50, x => { stroke(x); insulin(x); }) || see(50, stroke) || see(50, insulin) || see(70, () => {})) issues.push('Offered to the wrong patients');
+});
+
+addCase(246, 'v0.85 the same list is on the screen, in the text report and in print', () => baseHealthy(50, 'male', 75, 178, 'P246'), (s, t, r, sum, issues) => {
+  caseOf(lowDasi, { age: 70 });
+  api.buildPrintArea('full');
+  const places = { screen: api.renderClinicianDashboard(), text: api.buildPlainTextReport(), print: els.printArea.innerHTML };
+  ['კონსულტაცია და კვლევები', 'კარდიოლოგის კონსულტაცია', 'ექოკარდიოგრაფია', 'თუ მაღალია: კარდიოლოგი, ექო', 'ტროპონინი (განიხილეთ)'].forEach(w => Object.entries(places).forEach(([k, v]) => { if (!String(v || '').includes(w)) issues.push(`${k}: ${w}`); }));
+  if (!places.screen.includes('ბოლო 12 თვის დასკვნა')) issues.push('No note about 12 months');
 });
 
 let passed = 0;

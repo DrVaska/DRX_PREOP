@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.84</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.85</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.84';
+  const APP_VERSION = 'v0.85';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -4448,6 +4448,9 @@
     const dasiReasons = exertionReasons.length || (stairsReasons.length && dasiRisk.length)
       ? [...stairsReasons, ...exertionReasons, ...dasiRisk.filter(r => !exertionNums.includes(r.split(' ')[0]))]
       : [];
+    // The clinic's algorithm: DASI follows step 1 of RCRI, even if the patient climbs two floors
+    const rcriNow = calcRCRI();
+    if (!dasiReasons.length && cardiacStep(rcriNow) === 'yes') dasiReasons.push(rcriPointsLabel(rcriNow));
     const dasiAnswered = Object.keys(state.dasiAnswers).length + Object.keys(state.clinicianDasi).length > 0;
 
     // STOP-Bang
@@ -4497,6 +4500,36 @@
     return scales;
   }
 
+  // The clinic's own algorithm (v0.85): RCRI -> DASI and the cardiologist -> BNP. Not before minor surgery, not for a child
+  function cardiacAlgorithmApplies() {
+    const dv = validateDemographics(state.patient);
+    return state.clinician.vteSurgeryBand !== 'minor' && !(dv.ageValid && dv.age < 18);
+  }
+
+  function knownHeartDisease() {
+    return [
+      state.officialAnswers.q5 === 'yes' ? 'გულ-სისხლძარღვთა დაავადება (№5)' : '',
+      ihdNow() ? 'იშემიური დაავადება' : '',
+      hfNow() ? 'გულის უკმარისობა' : '',
+      activeChip('m2_cied', 'valve') ? 'ხელოვნური სარქველი (A2)' : '',
+      activeChip('m2_cied', 'icd') ? 'დეფიბრილატორი (A2)' : '',
+      strokeNow() ? 'ინსულტი / TIA' : ''
+    ].filter(Boolean);
+  }
+
+  // Step 1: RCRI 3 and more; RCRI 2 with a cardiovascular disease or from the age of 65; any other RCRI 2 only before high-risk surgery.
+  // The points known so far count in an unfinished RCRI. Returns 'yes', 'ifHighRisk' (the surgery is not chosen yet) or ''
+  function cardiacStep(rcri = calcRCRI()) {
+    if (!cardiacAlgorithmApplies()) return '';
+    const points = rcri.score === null ? rcri.provisionalCount : rcri.score;
+    if (points !== 2) return points >= 3 ? 'yes' : '';
+    const dv = validateDemographics(state.patient);
+    if (knownHeartDisease().length || (dv.ageValid && dv.age >= 65)) return 'yes';
+    const surgery = state.clinician.highRiskSurgery;
+    return surgery === true ? 'yes' : (surgery === false ? '' : 'ifHighRisk');
+  }
+  const rcriPointsLabel = rcri => `RCRI ${rcri.score === null ? `${rcri.provisionalCount}+` : rcri.score}`;
+
   function calcRCRI() {
     const c = state.clinician;
     const missing = [];
@@ -4545,9 +4578,9 @@
     const score = used.length;
     const riskMap = { 0: 'დაბალი (~0.4%)', 1: 'დაბალი-საშუალო (~0.9%)', 2: 'საშუალო-მაღალი (~6.6%)', 3: 'მაღალი (≥11%)' };
     const level = score >= 3 ? 'critical' : (score === 2 ? 'high' : (score === 1 ? 'moderate' : 'low'));
-    const rec = score >= 2
-      ? 'განიხილეთ პრეოპ. ეკგ, საბაზისო ტროპონინი/BNP და კარდიოლოგის შეფასება (ESC 2022)'
-      : (score === 1 ? 'სტანდარტული კარდიოლოგიური მონიტორინგი და ჰემოდინამიკის კონტროლი' : 'დაბალი კარდიალური რისკი — სტანდარტული მართვა');
+    const rec = cardiacStep({ score })
+      ? 'კარდიოლოგის კონსულტაცია და DASI; ეკგ, BNP (კლინიკის ალგორითმი)'
+      : (score >= 1 ? 'სტანდარტული კარდიოლოგიური მონიტორინგი და ჰემოდინამიკის კონტროლი' : 'დაბალი კარდიალური რისკი — სტანდარტული მართვა');
     return {
       model: 'RCRI',
       version: 'Lee 1999',
@@ -5105,7 +5138,7 @@
   function calcDASI() {
     const base = { model: 'DASI', version: 'ფიზიკური ამტანობა, კლინიკის ვერსია', score: null, level: null, rec: '', usedFactors: [], missingFields: [] };
     if (!getScaleTriggers().dasi.active) {
-      return Object.assign(base, { status: 'not_indicated', label: 'რეკომენდებულია, თუ სტენტი ან დეფიბრილატორი აქვს, ან გულის რისკია და დატვირთვა უჭირს' });
+      return Object.assign(base, { status: 'not_indicated', label: 'რეკომენდებულია, თუ RCRI მაღალია, სტენტი ან დეფიბრილატორი აქვს, ან გულის რისკია და დატვირთვა უჭირს' });
     }
     const answered = DASI_ITEMS.filter(i => dasiAnswer(i.id)).length;
     if (answered < DASI_ITEMS.length) {
@@ -5119,7 +5152,7 @@
       status: 'complete',
       score,
       level: reduced ? 'moderate' : 'low',
-      rec: reduced ? 'განიხილეთ დამატებითი შეფასება (მაგ. BNP/NT-proBNP) ასაკისა და სხვა რისკების გათვალისწინებით' : '',
+      rec: reduced && cardiacAlgorithmApplies() ? 'კარდიოლოგის კონსულტაცია, ექო, BNP ± ტროპონინი (კლინიკის ალგორითმი)' : '',
       label: `DASI ${score} / 58.2 — ${reduced ? 'ფიზიკური ამტანობა დაქვეითებულია (≤34)' : '34-ზე მეტი'}`
     });
   }
@@ -5376,7 +5409,8 @@
   }
 
   // ==================== TESTS THIS PATIENT NEEDS (v0.62): selective, from the answers; nothing routine ====================
-  const TESTS_NOTE = 'ბოლო 4 თვის ნორმალური პასუხი საკმარისია, თუ მდგომარეობა არ შეცვლილა. კლინიკის სავალდებულო ანალიზები აქ არ შედის. ეკგ, BNP: ESC 2022, AHA/ACC 2024.';
+  const TESTS_NOTE = 'თუ მდგომარეობა არ შეცვლილა, საკმარისია ბოლო 4 თვის ნორმალური ანალიზი და კარდიოლოგის ან ექოს ბოლო 12 თვის დასკვნა. კლინიკის სავალდებულო ანალიზები აქ არ შედის. კარდიოლოგი, ექო, ტროპონინი: კლინიკის ალგორითმი; ეკგ, BNP: ESC 2022, AHA/ACC 2024.';
+  const testText = test => test.reasons.join(', ') + (test.then ? `. ${test.then}` : '');
   function suggestedTests() {
     const o = state.officialAnswers;
     const c = state.clinician;
@@ -5399,6 +5433,31 @@
     const lithium = med('lithium');
     const diabetic = yes('q26', 'დიაბეტი') || med('insulin', 'antidiab');
 
+    // The clinic's algorithm (v0.85): the cardiologist and echocardiography. Symptoms and valve stenosis count before any surgery
+    const ifNotLow = 'თუ ოპერაცია საშუალო ან მაღალი რისკისაა';
+    const heartSymptom = id => o[id] === 'yes' && ['_a', '_b', '_c'].some(x => o[id + x] === 'yes');
+    const symptoms = [
+      heartSymptom('q1') ? 'გულის ტკივილი (№1)' : (activeChip('m1_mets', 'chest_pain') ? 'გულმკერდის ტკივილი დატვირთვისას (A1)' : ''),
+      heartSymptom('q2') ? 'ქოშინი (№2)' : (activeChip('m1_mets', 'dyspnea') ? 'ქოშინი დატვირთვისას (A1)' : ''),
+      yes('q3', 'არითმია')
+    ].filter(Boolean);
+    const stenosis = valveStenosisReported() ? 'სარქვლის სტენოზი (№5)' : '';
+    const algorithm = cardiacAlgorithmApplies();
+    const rcri = calcRCRI();
+    const step = cardiacStep(rcri);
+    const dasi = calcDASI();
+    const lowDasi = algorithm && dasi.score !== null && dasi.score <= 34 ? `DASI ${dasi.score}` : '';
+    const lowDasiNow = lowDasi && !bigSurgery ? `${lowDasi}; ${ifNotLow}` : lowDasi;
+    const devices = c.vteSurgeryBand === 'minor' || state.modernAnswers.m2_cied !== 'yes' ? [] : [
+      ['stent', 'კორონარული სტენტი (A2)'], ['valve', 'ხელოვნური სარქველი (A2)'], ['pacemaker', 'კარდიოსტიმულატორი (A2)'], ['icd', 'დეფიბრილატორი (A2)']
+    ].filter(([chip]) => activeChip('m2_cied', chip)).map(x => x[1]);
+    if (c.vteSurgeryBand !== 'minor' && state.modernAnswers.m2_cied === 'yes' && !devices.length) devices.push('გულის მოწყობილობა, სტენტი ან სარქველი (A2)');
+    const planned = [step === 'yes' ? rcriPointsLabel(rcri) : '', lowDasi, ...devices].filter(Boolean);
+    if (planned.length && !symptoms.length && !stenosis && !bigSurgery) planned[planned.length - 1] += `; ${ifNotLow}`;
+    add('კარდიოლოგის კონსულტაცია', ...symptoms, stenosis, ...planned, step === 'ifHighRisk' ? `${rcriPointsLabel(rcri)}, თუ ოპერაცია მაღალი რისკისაა` : '');
+    add('ექოკარდიოგრაფია', stenosis, stenosis ? lowDasi : lowDasiNow,
+      step === 'yes' && dasi.score === null ? `შეავსეთ DASI (${rcriPointsLabel(rcri)}): ექო საჭიროა, თუ 34 ან ნაკლებია` : '');
+
     add('ჰემოგლობინი', anemiaOpen || (activeChip('m14_anemia', 'anemia') ? 'ანემია (A17)' : ''), yes('q17', 'შავი განავალი'), ...kidney,
       activeCancer() ? (cancerSaidActive() ? 'აქტიური ონკოლოგია (A11)' : 'ონკოლოგია, აქტიური ან გადატანილი (Caprini)') : '', bigSurgery, older);
     add('კრეატინინი', ...kidney, lithium, med('dabigatran', 'doac'), older); // the time of Pradaxa depends on eGFR
@@ -5407,17 +5466,9 @@
       anthro.status === 'complete' && anthro.bmiExact >= 40 ? `BMI ${anthro.bmi}` : '');
     add('INR, aPTT, თრომბოციტები', med('warfarin'), saysYes('m_liver_chronic') ? 'ღვიძლის დაავადება (A9)' : '', yes('q43', 'შედედების პრობლემა'));
     add('სისხლის ჯგუფი და ანტისხეულები', anemiaOpen || (activeChip('m14_anemia', 'transfusion') ? 'წინა გადასხმა (A17)' : ''), bigSurgery);
-    const confirmed = (field, reported) => typeof c[field] === 'boolean' ? c[field] : reported;
     const minor = c.vteSurgeryBand === 'minor';
     const child = age > 0 && age < 18;
-    const known = [ // known cardiovascular disease
-      yes('q5', 'გულ-სისხლძარღვთა დაავადება'),
-      ihdNow() ? 'იშემიური დაავადება' : '',
-      hfNow() ? 'გულის უკმარისობა' : '',
-      activeChip('m2_cied', 'valve') ? 'ხელოვნური სარქველი (A2)' : '',
-      activeChip('m2_cied', 'icd') ? 'დეფიბრილატორი (A2)' : '',
-      strokeNow() ? 'ინსულტი / TIA' : ''
-    ].filter(Boolean);
+    const known = knownHeartDisease();
     const dyspnea = yes('q2', 'ქოშინი') || (activeChip('m1_mets', 'dyspnea') ? 'ქოშინი დატვირთვისას (A1)' : '');
     // ECG: symptoms before any surgery; a known disease before surgery that is not minor (AHA/ACC 2024, class 2a)
     const ecg = [yes('q1', 'გულის ტკივილი'), activeChip('m1_mets', 'chest_pain') ? 'გულმკერდის ტკივილი დატვირთვისას (A1)' : '',
@@ -5425,13 +5476,10 @@
     const ecgKnown = minor || child ? [] : [...known, activeChip('m2_cied', 'pacemaker') ? 'კარდიოსტიმულატორი (A2)' : ''].filter(Boolean);
     if (ecgKnown.length && !ecg.length && !bigSurgery) ecgKnown[ecgKnown.length - 1] += '; თუ ოპერაცია საშუალო ან მაღალი რისკისაა';
     add('ეკგ', ...ecg, ...ecgKnown);
-    const rcri = calcRCRI();
-    const rcriPoints = rcri.score === null ? rcri.provisionalCount : rcri.score;
-    const dasi = calcDASI();
-    const poorReserve = !minor && !child && rcriPoints >= 2 && dasi.score !== null && dasi.score <= 34 ? `RCRI ${rcriPoints}${rcri.score === null ? '+' : ''} და DASI ${dasi.score}` : '';
     // BNP before surgery that is not minor: known cardiovascular disease, 65 and older, 45 and older with symptoms
-    // (AHA/ACC 2024, class 2a; within ESC 2022, class IIa)
+    // (AHA/ACC 2024, class 2a; within ESC 2022, class IIa), and a low DASI (the clinic's algorithm)
     const bnp = minor || child ? [] : [
+      lowDasi,
       ...known,
       age >= 65 ? `ასაკი ${age}` : '',
       ...(age >= 45 ? [
@@ -5441,7 +5489,9 @@
       ] : [])
     ].filter(Boolean);
     if (bnp.length && !bigSurgery) bnp[bnp.length - 1] += '; თუ ოპერაცია საშუალო ან მაღალი რისკისაა';
-    add(poorReserve ? 'BNP ან ტროპონინი' : 'BNP ან NT-proBNP', poorReserve, ...bnp);
+    add('BNP ან NT-proBNP', ...bnp);
+    if (bnp.length) list[list.length - 1].then = 'თუ მაღალია: კარდიოლოგი, ექო, მკურნალობის ოპტიმიზაცია ± ტროპონინი ოპერაციიდან 24 და 48 სთ-ში';
+    add('ტროპონინი (განიხილეთ)', lowDasiNow);
     if (state.patient.sex === 'female' && age >= 12 && age <= 52 && !pregnantNow() && !menopauseReported()) add('ორსულობის ტესტი', 'რეპროდუქციული ასაკი: შესთავაზეთ');
     return list;
   }
@@ -5480,10 +5530,10 @@
     const tests = suggestedTests();
     return `
       <div id="clinTests" class="p-2.5 rounded-xl bg-tint border border-row space-y-1">
-        <div class="text-xs font-bold text-muted">კვლევები ამ პაციენტის პასუხების მიხედვით</div>
+        <div class="text-xs font-bold text-muted">კონსულტაცია და კვლევები ამ პაციენტის პასუხების მიხედვით</div>
         ${tests.length ? `
           <ul class="text-[13px] text-ink space-y-1 list-disc pl-4">
-            ${tests.map(t => `<li><span class="font-semibold">${esc(t.name)}:</span> ${esc(t.reasons.join(', '))}</li>`).join('')}
+            ${tests.map(t => `<li><span class="font-semibold">${esc(t.name)}:</span> ${esc(testText(t))}</li>`).join('')}
           </ul>
         ` : `<p class="text-[13px] text-ink">${noTestsText()}</p>`}
         <div class="text-[11px] text-muted">${TESTS_NOTE}</div>
@@ -5720,7 +5770,7 @@
       verify.push('დადასტურებული OSA / CPAP (A5): გააფრთხილეთ პაციენტი CPAP აპარატის მოტანაზე და დაგეგმეთ პოსტოპ. SpO2/EtCO2 მონიტორინგი.');
     }
     if (state.officialAnswers.q3 === 'yes') {
-      verify.push('არითმია (№3): გადაამოწმეთ 12-განხრიანი ეკგ, რიტმის კონტროლი და ანტიკოაგულაციის სტატუსი.');
+      verify.push('არითმია (№3): კარდიოლოგის კონსულტაცია, 12-განხრიანი ეკგ, რიტმის კონტროლი და ანტიკოაგულაციის სტატუსი.');
     }
     if (state.officialAnswers.q9_a === 'yes') {
       verify.push('მერყევი კბილები (№9ა): ლარინგოსკოპიისას კბილის დაზიანების/ასპირაციის რისკი — დააფიქსირეთ დოკუმენტურად.');
@@ -5751,7 +5801,7 @@
     const exertion = [['q1', 'გულის ტკივილი დატვირთვისას (№1ა)', 'chest_pain'], ['q2', 'ქოშინი კიბეზე ასვლისას (№2ა)', 'dyspnea']]
       .filter(([id, , chip]) => ['', '_a'].every(x => state.officialAnswers[id + x] === 'yes') && !['_b', '_c'].some(x => state.officialAnswers[id + x] === 'yes') &&
         !(state.modernAnswers.m1_mets === 'no' && activeChip('m1_mets', chip))).map(x => x[1]);
-    if (exertion.length) verify.push(`${exertion.join(', ')}: განიხილეთ კარდიოპულმონური შეფასება.`);
+    if (exertion.length) verify.push(`${exertion.join(', ')}: კარდიოლოგის კონსულტაცია.`);
     if (activeChip('m10_diabetes_weight', 'steroids')) {
       const d = getChipLastDoseLabel('m10_diabetes_weight', 'steroids');
       verify.push(`ქრონიკული სტეროიდები ბოლო 3 თვეში (A14${d ? ', ბოლო: ' + d : ''}): გადაამოწმეთ დოზა/ხანგრძლივობა და ადრენალური სტრეს-დოზის საჭიროება.`);
@@ -7550,6 +7600,7 @@
   let serverCode = '';
   try { serverCode = (SERVER_URL && sessionStorage.getItem(SERVER_CODE_KEY)) || ''; } catch (e) {}
   const sendingNow = new Set();
+  const sendNext = new Set(); // corrected and finished again while the earlier version was still on its way
 
   async function callServer(method, path, { code, body, keepalive } = {}) {
     const stop = new AbortController();
@@ -7572,7 +7623,8 @@
   async function sendToServer(id) {
     const find = () => queueRecords.find(r => r.id === id);
     const rec = find();
-    if (!SERVER_URL || !rec || state.isDemo || sendingNow.has(id)) return;
+    if (!SERVER_URL || !rec || rec.isDemoRecord) return;
+    if (sendingNow.has(id)) { sendNext.add(id); return; }
     if (!rec.serverId) rec.serverId = newServerId();
     rec.savedAt = '';
     saveQueue();
@@ -7581,12 +7633,25 @@
     let saved = null;
     try { saved = await callServer('PUT', '/records/' + rec.serverId, { body: JSON.stringify(rec.data) }); } catch (e) { /* no connection */ }
     sendingNow.delete(id);
+    if (sendNext.delete(id)) return sendToServer(id);
     const now = find();
     if (now && saved && saved.savedAt) {
       now.savedAt = saved.savedAt;
       saveQueue();
     }
     showSendStatus();
+  }
+
+  // Forms finished on this device that have not reached the server go by themselves: after a reload (also a tab that was
+  // opened before the server existed), when the internet is back, when the page is looked at again
+  function sendUnsent() {
+    if (!SERVER_URL) return;
+    queueRecords.filter(r => r.id.startsWith('pt_') && r.data.patientCompleted && !r.savedAt && !sendingNow.has(r.id)).forEach(r => sendToServer(r.id));
+  }
+  if (SERVER_URL) {
+    window.addEventListener('online', sendUnsent);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sendUnsent(); });
+    sendUnsent();
   }
 
   // '' = this form is not sent anywhere
@@ -8418,9 +8483,9 @@
       lines.push(`  ${MED_SOURCE_NOTE}`);
     }
     lines.push('');
-    lines.push('კვლევები პასუხების მიხედვით:');
+    lines.push('კონსულტაცია და კვლევები პასუხების მიხედვით:');
     const tests = suggestedTests();
-    if (tests.length) tests.forEach(t => lines.push(`  - ${t.name}: ${t.reasons.join(', ')}`));
+    if (tests.length) tests.forEach(t => lines.push(`  - ${t.name}: ${testText(t)}`));
     else lines.push(`  - ${noTestsText()}`);
     lines.push('');
     lines.push('4. აქტიური კალკულატორები:');
@@ -8800,8 +8865,8 @@
         ` : ''}
 
         <div style="border:1px solid #64748b;padding:5px;margin-bottom:6px;font-size:9px;break-inside:avoid;">
-          <strong>კვლევები პასუხების მიხედვით:</strong>
-          ${tests.length ? `<ul style="margin:3px 0 0 14px;padding:0;">${tests.map(t => `<li><strong>${esc(t.name)}:</strong> ${esc(t.reasons.join(', '))}</li>`).join('')}</ul>` : noTestsText()}
+          <strong>კონსულტაცია და კვლევები პასუხების მიხედვით:</strong>
+          ${tests.length ? `<ul style="margin:3px 0 0 14px;padding:0;">${tests.map(t => `<li><strong>${esc(t.name)}:</strong> ${esc(testText(t))}</li>`).join('')}</ul>` : noTestsText()}
         </div>
 
         <div style="border:1px solid #64748b;padding:5px;font-size:9.5px;min-height:42px;">
@@ -9860,7 +9925,10 @@
 
   function openClinicianPanel() {
     document.getElementById('pinModal').classList.add('hidden');
-    if (hasSessionData(state) && !upsertCurrentPatientIntoQueue()) return false;
+    // On the clinician's own phone a stray tap in the questionnaire is not a patient
+    const p = state.patient;
+    const nobody = serverCode && !state.encounterId && !state.signature.valid && ![p.fullName, p.personalId, p.age, p.sex, p.weight, p.height, p.cardNumber].some(x => String(x || '').trim());
+    if (!nobody && hasSessionData(state) && !upsertCurrentPatientIntoQueue()) return false;
     state.mode = 'clinician';
     clinicianView = openClinicianTarget === 'detail' ? 'detail' : 'queue';
     openClinicianTarget = 'queue';

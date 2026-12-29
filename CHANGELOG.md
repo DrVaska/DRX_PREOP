@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.85` (2026-12-30) — The Clinic's Cardiac Algorithm
+
+- **"კონსულტაცია და კვლევები"** in the panel, the text report and the annex now begins with the cardiologist and echocardiography, each with its reason.
+- **Cardiologist:** RCRI ≥ 3; RCRI 2 with a cardiovascular disease or from the age of 65; any other RCRI 2 only before high-risk surgery; DASI ≤ 34; heart pain or dyspnea, arrhythmia, valve stenosis; stent, prosthetic valve, pacemaker, defibrillator. Before minor surgery only the symptoms and valve stenosis.
+- **Echocardiography:** DASI ≤ 34 or valve stenosis. When RCRI asks for DASI and it is empty, the line says to fill it in.
+- **BNP:** also with DASI ≤ 34; the line says what to do when it is high (cardiologist, echo, better treatment ± troponin at 24 and 48 hours after surgery). **Troponin** before surgery: "consider" with DASI ≤ 34.
+- **DASI** is offered to every patient whose RCRI passes the first step, also when they climb two floors. It is still optional.
+- **Test server:** a finished form that has not reached the server is sent by itself after a reload, when the internet is back or when the page is looked at again. This also covers a tab opened before `v0.84`. A form corrected while its first version is still being sent is sent again.
+- **Clinician's phone:** a stray tap in the questionnaire no longer makes a row "უსახელო პაციენტი" in the calendar opened with the server's code.
+- A cardiologist's or echo report of the last 12 months is enough when nothing has changed. Scores, ASA, ECG rule, calendar colours and the official form are unchanged.
+
 ## `v0.84` (2026-12-29) — Test Server
 
 - **preop.drx.ge only:** when a tester finishes the form, it is saved on a small test server (`server/`, Cloudflare Worker and D1 in the EU). The last screen says whether it was sent; without internet there is a button to send it again. A corrected form replaces the first one.
