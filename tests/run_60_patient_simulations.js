@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.89
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.90
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.89') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.90') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.89') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.90') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.89') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.90') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.89')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.89"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.90')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.90"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.89')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.90')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -4110,6 +4110,98 @@ addCase(254, 'v0.88 names of medicines: a misspelled blood thinner, a dose writt
   if (!api.recognizeMeds('დუოპლავინი75').found.some(x => x.group === 'clopidogrel')) issues.push('A combined pill with its dose');
   if (write('ბეტალოკ ზოკი 50').unknown) issues.push('Betaloc ZOK is one medicine: ' + write('ბეტალოკ ზოკი 50').unknown);
   if (!write('კონკორი და ზოკორი').unknown.includes('ზოკორი')) issues.push('Another name stays in the list');
+});
+
+// ==================== v0.90 AFTER CODEX'S AUDIT OF v0.88 (255–256) ====================
+addCase(255, 'v0.90 a newer answer of the patient counts over an older "no" of the clinician; a tick in Caprini and a "no" in RCRI from two devices', () => baseHealthy(50, 'female', 75, 178, 'P255'), (s, t, r, sum, issues) => {
+  const NO = { confirmedIHD: false, confirmedHF: false, confirmedCVA: false, confirmedInsulin: false, creatinineOver2: false, highRiskSurgery: false };
+  const form = change => { const y = baseHealthy(50, 'female', 75, 178, 'P255a'); change(y, (id, ...chips) => { y.modernAnswers[id] = 'yes'; y.modernChips[id] = chips; }); return y; };
+  const notes = data => JSON.parse(api.notesOf({ id: 'x', data, reviewStatus: 'new', savedAt: '1' }));
+  // The clinician denies it over the first form, the patient then sends the second one
+  const later = (field, first, second) => { const a = form(first); a.clinician[field] = false; const b = form(second); api.putNotes(b, notes(a)); return b.clinician[field]; };
+  const nothing = () => {};
+  const SAID = {
+    confirmedIHD: (y, yes) => yes('m2_cied', 'stent'),
+    confirmedCVA: (y, yes) => yes('m4_neuro', 'stroke_tia'),
+    confirmedInsulin: (y, yes) => yes('m10_diabetes_weight', 'insulin'),
+    confirmedPonvMotion: (y, yes) => yes('m11_prev_anesth', 'ponv'),
+    confirmedSnore: (y, yes) => yes('m5_osa', 'snore'),
+    confirmedTired: (y, yes) => yes('m5_osa', 'tired'),
+    confirmedApnea: (y, yes) => yes('m5_osa', 'cpap'),
+    confirmedDvtPe: (y, yes) => yes('m3_vte'),
+    confirmedVaricose: y => { y.officialAnswers.q25 = 'yes'; },
+    confirmedCopd: (y, yes) => yes('m_lung_chronic', 'copd'),
+    confirmedPregnant: y => { y.gyn.pregnant = 'yes'; },
+    confirmedEstrogen: y => { y.officialAnswers.q34 = 'yes'; y.texts.q34 = 'იარინა'; },
+    activeCancerConfirmed: (y, yes) => yes('m_cancer', 'past_cancer')
+  };
+  Object.keys(SAID).forEach(f => {
+    if (later(f, nothing, SAID[f]) !== null) issues.push(f + ': the newer answer does not count');
+    if (later(f, SAID[f], SAID[f]) !== false) issues.push(f + ': a "no" said over the same answer is lost');
+    if (later(f, SAID[f], nothing) !== false || later(f, nothing, nothing) !== false) issues.push(f + ': a "no" nobody contradicts is lost');
+  });
+  const lantus = y => { y.officialAnswers.q34 = 'yes'; y.texts.q34 = 'ლანტუსი 20'; };
+  if (later('confirmedInsulin', nothing, lantus) !== null) issues.push('Insulin written in №34');
+  if (later('confirmedCVA', SAID.confirmedCVA, (y, yes) => yes('m4_neuro', 'stroke_recent')) !== null) issues.push('A stroke in the last 3 months after an older one');
+  const before90 = form(SAID.confirmedInsulin); api.putNotes(before90, { clinician: { confirmedInsulin: false }, dasiSeen: {} });
+  if (before90.clinician.confirmedInsulin !== false) issues.push('Entries saved before v0.90 changed');
+
+  // The audit's case: "I do not know", the clinician denies insulin, then the patient names it
+  const first = form(y => { y.modernAnswers.m10_diabetes_weight = 'unknown'; }); Object.assign(first.clinician, NO);
+  const second = form(SAID.confirmedInsulin); api.putNotes(second, notes(first)); api.setState(second);
+  if (api.calcRCRI().score !== 1 || !api.buildClinicianSummary().immediate.some(x => x.includes('ინსულინ')) || !api.suggestedTests().some(x => x.name.includes('HbA1c'))) issues.push('Insulin: RCRI ' + api.calcRCRI().score);
+
+  // The same on one device: the patient corrects the form after the clinician has seen it
+  api.setQueueRecords([]); api.resetSession();
+  api.setState(form(y => { Object.assign(y.clinician, NO, { confirmedSnore: false }); }));
+  api.upsertCurrentPatientIntoQueue();
+  const open = api.getState(); open.modernAnswers.m2_cied = 'yes'; open.modernChips.m2_cied = ['stent'];
+  api.upsertCurrentPatientIntoQueue();
+  [api.getState(), api.getQueueRecords()[0].data].forEach((x, i) => { if (x.clinician.confirmedIHD !== null || x.clinician.confirmedInsulin !== false || x.clinician.confirmedSnore !== false) issues.push('One device ' + i + ': ' + JSON.stringify(x.clinician)); });
+  api.setQueueRecords([]); api.resetSession();
+
+  // Two devices: the tick in Caprini counts, whatever comes first
+  [['capMi', 'confirmedIHD'], ['capChf', 'confirmedHF'], ['capStroke', 'confirmedCVA']].forEach(([tick, same]) => {
+    const y = form(nothing); api.putNotes(y, { clinician: { ...NO, [tick]: true } });
+    if (y.clinician[tick] !== true || y.clinician[same] !== null) issues.push(tick + ' and "no": ' + y.clinician[same]);
+    api.setState(y);
+    if (api.calcRCRI().score !== 1) issues.push(tick + ': RCRI ' + api.calcRCRI().score);
+    if (tick === 'capMi' && (!api.buildClinicianSummary().immediate.some(x => x.startsWith('ინფარქტი <1 თვე')) || !api.suggestedTests().some(x => x.name === 'ეკგ'))) issues.push('Infarction: the red line or ECG is missing');
+    const z = form(nothing); api.putNotes(z, { clinician: { [tick]: true, [same]: true } });
+    if (z.clinician[same] !== true) issues.push(same + ': a "yes" is lost');
+  });
+});
+
+addCase(256, 'v0.90 valve stenosis: the denial of another stenosis before it, more ways to deny it', () => baseHealthy(50, 'male', 75, 178, 'P256'), (s, t, r, sum, issues) => {
+  const seen = text => { caseOf(y => { y.officialAnswers.q5 = 'yes'; y.texts.q5 = text; }); return api.buildClinicianSummary().immediate.some(x => x.startsWith('სარქვლის სტენოზი')); };
+  const all = (want, list) => list.trim().split('\n').map(x => x.trim()).forEach(x => { if (seen(x) !== want) issues.push(`${want ? 'missed' : 'false alarm'}: ${x}`); });
+  all(true, `არ მაქვს საძილე არტერიის სტენოზი და აორტის სტენოზი დამიდგინდა
+    არ მაქვს კორონარული სტენოზი და აორტის სტენოზი დამიდასტურდა
+    არ მაქვს საძილე არტერიის სტენოზი მაგრამ აორტის სტენოზი მაქვს
+    нет стеноза почечной артерии и аортальный стеноз подтверждён
+    отрицает стеноз сонной артерии но аортальный стеноз есть
+    no carotid stenosis and aortic stenosis confirmed by echo
+    აორტის სტენოზი აღინიშნება
+    აორტის სტენოზს არ უარყოფს
+    не отрицает аортальный стеноз
+    стеноз аортального клапана не лечили
+    ბარძაყის მოტეხილობა და აორტის სტენოზი
+    arterial hypertension and aortic stenosis
+    артериальная гипертензия и аортальный стеноз`);
+  all(false, `არ მაქვს საძილე არტერიის სტენოზი და აორტის სტენოზი
+    არ მაქვს საძილე არტერიის სტენოზი და აორტის სტენოზი არ დამიდგინდა
+    აორტის სტენოზი არ მაქვს მაგრამ საძილე არტერიის სტენოზი მაქვს
+    აორტის სტენოზი არ აღინიშნება
+    არ აღინიშნება აორტის სტენოზი
+    უარყოფს აორტის სტენოზს
+    стеноза аортального клапана нет
+    стеноз аортального клапана не выявлен
+    отрицает аортальный стеноз
+    denies any aortic stenosis
+    stenosis of the aortic valve not found
+    aortic aneurysm and iliac stenosis
+    aortic regurgitation and arterial stenosis
+    mitral regurgitation and subclavian stenosis`);
 });
 
 let passed = 0;

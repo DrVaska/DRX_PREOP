@@ -1,5 +1,11 @@
 # Changelog
 
+## `v0.90` (2026-12-30) — After Codex's Audit of `v0.88`
+
+- **An older "no" of the clinician and a newer answer of the patient:** when the patient corrects the form after that "no" and now names it (insulin, stent, stroke, thrombosis, COPD, snoring and the others the clinician confirms), the new answer counts, as in DASI. The clinician can deny it again. A "no" said after the patient's answer stays as it was.
+- **Two devices:** a recent infarction, heart failure or stroke ticked in Caprini on one device and "no" pressed in RCRI on another: the tick counts, so the red line, RCRI and ECG stay.
+- **Valve stenosis (№5):** "არ მაქვს საძილე არტერიის სტენოზი და აორტის სტენოზი დამიდგინდა" and the same in Russian and English are recognised. Not shown any more: "არ აღინიშნება", "უარყოფს", "стеноза аортального клапана нет", "отрицает", "denies any", and a valve disease beside the stenosis of an iliac, femoral or subclavian artery.
+
 ## `v0.89` (2026-12-30) — A New Look on Every Screen
 
 - **The owner chose "clean cards" out of three designs:** a light header, white cards with round corners and a soft shadow instead of frames, one navy main button on a page. Computer, tablet and phone; patient and clinician.

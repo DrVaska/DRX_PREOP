@@ -1098,7 +1098,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.89</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.90</span></span>
     </div>
   </main>
   </div>
@@ -1192,7 +1192,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.89';
+  const APP_VERSION = 'v0.90';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -4048,28 +4048,34 @@
     if (state.officialAnswers.q5 !== 'yes') return false;
     const valve = '(?:სარქვ|აორტ(?!ოკორონ)|მიტრალ|ტრიკუსპ|клапан|аорт(?!окорон)|митрал|трикусп|valv|aort(?!ocoron)|mitral|tricusp)';
     const stenosis = '(?:სტენოზ|стеноз|stenos)';
-    const near = new RegExp(`${valve}[^,;.\\n]{0,40}?${stenosis}\\p{L}*|${stenosis}[^,;.\\n]{0,40}?${valve}\\p{L}*`, 'giu');
+    const near = new RegExp(`${valve}[^,;.\\n]{0,40}?${stenosis}\\p{L}*|${stenosis}[^,;.\\n]{0,40}?${valve}\\p{L}*(?:\\s+(?:სარქვ|клапан|valv)\\p{L}*)?`, 'giu');
     // The stenosis of an artery or of the spine is left out together with the "and" after it, so that it is not joined with the
-    // valve named beside it: "carotid stenosis and aortic aneurysm", "стеноз сонной артерии и аортальный стеноз"
-    const elsewhere = /(?<!\p{L})(?:საძილე|კოროტიდ|კაროტიდ|კორონარ|არტერი(?!ულ)|სისხლძარღვ|თირკმ|ხერხემ|ზურგ|კისრ|არხ|ტრაქე|ურეთრ|сонн|каротид|коронар|артери(?!аль)|сосуд|почечн|позвон|спин|канал|трахе|уретр|carotid|coronar|arter(?!ial)|vascul|renal|spin|lumbar|cervical|canal|trache|urethr)/iu;
-    const text = String(state.texts.q5 || '').replace(/([^,;.\n]+?)(\s+(?:და|и|со?|and|with)\s+|\s*[+&/]\s*|(?=[,;.\n]|$))/giu, (all, part) => {
+    // valve named beside it: "carotid stenosis and aortic aneurysm", "стеноз сонной артерии и аортальный стеноз". LEFT_OUT stands in its place
+    const LEFT_OUT = '\u0001';
+    const elsewhere = /(?<!\p{L})(?:საძილე|კოროტიდ|კაროტიდ|კორონარ|არტერი(?!ულ)|არტერიულ\p{L}*(?=\s+სტენოზ)|თეძო|ბარძაყ|ლავიწქვეშ|სისხლძარღვ|თირკმ|ხერხემ|ზურგ|კისრ|არხ|ტრაქე|ურეთრ|сонн|каротид|коронар|артери(?!аль)|артериальн\p{L}*(?=\s+стеноз)|подвздош|бедрен|подключич|сосуд|почечн|позвон|спин|канал|трахе|уретр|carotid|coronar|arter(?!ial)|arterial(?=\s+stenos)|iliac|femoral|subclav|vascul|renal|spin|lumbar|cervical|canal|trache|urethr)/iu;
+    const text = String(state.texts.q5 || '').replace(/([^,;.\n]+?)(\s+(?:და|и|со?|and|with)\s+|\s*[+&/]\s*|(?=[,;.\n]|\s+(?:მაგრამ|ხოლო|но|а|but)\s|$))/giu, (all, part) => {
       const at = [part.search(elsewhere), part.search(new RegExp(stenosis, 'iu'))];
-      return Math.min(...at) < 0 || new RegExp(valve, 'iu').test(part) ? all : part.slice(0, Math.min(...at));
+      return Math.min(...at) < 0 || new RegExp(valve, 'iu').test(part) ? all : part.slice(0, Math.min(...at)) + LEFT_OUT;
     });
     // Only the diagnosis itself may be denied, beside its name, before or after it. A doubt ("not excluded"), other words between them
     // ("no severe stenosis") and what is said of its treatment or symptoms ("not treated") deny nothing: then the line is shown
-    const excluded = '(?:denied|denies(?: having)?|გამოირიცხა|გამორიცხეს|გამომირიცხეს|გამორიცხულია|გამორიცხული|უარყოფილია|исключ[её]н[ао]?|отсутствует|excluded|ruled out|absent)(?!\\p{L})';
-    const deniedBefore = new RegExp('(?:(?<!\\p{L})(?:არ|არა|არასდროს|არასოდეს|не|нет|без|no|not|never|without|(?:do|does|did)n[’\']?t)(?:\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|აღენიშნება|(?:და|დამი)(?:დგინდა|დასტურდა)|გამოვლინდა|გამომივლინდა|აღმოჩნდა|აღმომაჩნდა|აღმოაჩინეს|აღმომიჩინეს|(?:have|had)(?: any)?|been diagnosed with|было|выявлен[ао]?|обнаружен[ао]?|evidence of|signs? of|history of|признаков|данных за))?|' +
+    const excluded = '(?:denied|denies(?: having)?(?: any)?|უარყოფს|отрица(?:ет|ю)|გამოირიცხა|გამორიცხეს|გამომირიცხეს|გამორიცხულია|გამორიცხული|უარყოფილია|исключ[её]н[ао]?|отсутствует|excluded|ruled out|absent)(?!\\p{L})';
+    const deniedBefore = new RegExp('(?:(?<!\\p{L})(?:არ|არა|არასდროს|არასოდეს|не|нет|без|no|not|never|without|(?:do|does|did)n[’\']?t)(?:\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|აღენიშნება|აღმენიშნება|აღინიშნება|(?:და|დამი)(?:დგინდა|დასტურდა)|გამოვლინდა|გამომივლინდა|აღმოჩნდა|აღმომაჩნდა|აღმოაჩინეს|აღმომიჩინეს|(?:have|had)(?: any)?|been diagnosed with|было|выявлен[ао]?|обнаружен[ао]?|evidence of|signs? of|history of|признаков|данных за))?|' +
       '(?<!(?<!\\p{L})(?:არ|არ არის|не|not)\\s+)(?<!\\p{L})' + excluded + ')\\s*$', 'iu');
-    const verdict = '(?:დადასტურ|დაუდასტურ|დამიდასტურ|დამიდგინდ|დაუდგინდ|გამომივლინ|გამოუვლინ|გამოავლინ|აღმომაჩნდ|აღმომიჩინ|აღმოუჩინ|აღმოაჩინ|დამიფიქსირ|უპოვ|იპოვ|ნახეს|უნახეს|გამოვლინდ|გამოუვლინდ|გამოვლენილ|დადგინდ|დადგენილ|აღმოჩნდ|აღმოაჩნდ|აღმოჩენილ|დაფიქსირდ|ფიქსირდ|აღენიშნ|ჩანს|found|confirm|detect|identif|diagnos|present|seen|evident|выявл|обнаруж|подтвер|диагност|определя|установ)\\p{L}*(?!\\p{L})(?!\\s+(?:ჯერ|yet|ещ[её]))';
-    const end = '(?=\\s*(?:$|[,;.!?)\\n]|(?:და|and|и)(?!\\p{L})))';
+    const verdict = '(?:დადასტურ|დაუდასტურ|დამიდასტურ|დამიდგინდ|დაუდგინდ|გამომივლინ|გამოუვლინ|გამოავლინ|აღმომაჩნდ|აღმომიჩინ|აღმოუჩინ|აღმოაჩინ|დამიფიქსირ|უპოვ|იპოვ|ნახეს|უნახეს|გამოვლინდ|გამოუვლინდ|გამოვლენილ|დადგინდ|დადგენილ|აღმოჩნდ|აღმოაჩნდ|აღმოჩენილ|დაფიქსირდ|ფიქსირდ|აღენიშნ|აღმენიშნ|აღინიშნ|ჩანს|found|confirm|detect|identif|diagnos|present|seen|evident|выявл|обнаруж|подтвер|диагност|определя|установ)\\p{L}*(?!\\p{L})(?!\\s+(?:ჯერ|yet|ещ[её]))';
+    const end = '(?=\\s*(?:$|[,;.!?)\\n]|(?:და|and|и|მაგრამ|ხოლო|но|а|but)(?!\\p{L})))';
     const deniedAfter = new RegExp('^\\s*[-–—:]?\\s*(?:(?:is |was |has )?(?:არ|არა|არასდროს|არასოდეს|нет|не|никогда|no|not|never)(?!\\p{L})(?:\\s+(?:არ|не)(?!\\p{L}))?(?:' + end + '|\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|ჰქონდა|ყოფილა|არის|იყო|было|был)' + end +
       '|\\s+(?:არის |იყო |been |был[ао]? )?' + verdict + ')|(?:არის |is |was |has been )?' + excluded + '|გარეშე(?!\\p{L}))', 'iu');
     const treated = /^\s*(?:ნამკურ|ნაოპერ|გაკეთებულ|(?:is |was |been )?(?:treated|operated|repaired)|treatment|surgery|repair|operation|лечен|опер)/iu;
+    // "არ მაქვს საძილე არტერიის სტენოზი და აორტის სტენოზი დამიდგინდა": the denial belongs to the artery when the valve is confirmed
+    const confirmed = new RegExp('^\\s*(?:(?:is |was |has been |been |был[ао]? )?' + verdict + '|(?:მაქვს|აქვს|есть)(?!\\p{L}))', 'iu');
     const deniedInside = /(?<!\p{L})(?:no|without|без|нет)\s+(?:stenos|стеноз)/iu;
-    return [...text.matchAll(near)].some(m => !/საძილე|კოროტიდ|კაროტიდ|კორონარ|сонн|коронар|carotid|coronar/i.test(m[0]) &&
-      !deniedInside.test(m[0]) && !deniedAfter.test(text.slice(m.index + m[0].length)) &&
-      !(deniedBefore.test(text.slice(0, m.index)) && !treated.test(text.slice(m.index + m[0].length))));
+    return [...text.matchAll(near)].some(m => {
+      const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
+      const ofArtery = before.trimEnd().endsWith(LEFT_OUT) && confirmed.test(after);
+      return !/საძილე|კოროტიდ|კაროტიდ|კორონარ|сонн|коронар|carotid|coronar/i.test(m[0]) && !deniedInside.test(m[0]) && !deniedAfter.test(after) &&
+        !(deniedBefore.test(before.replaceAll(LEFT_OUT, '')) && !treated.test(after) && !ofArtery);
+    });
   }
 
   // A4: a stroke in the last 3 months counts in the scores as any other stroke
@@ -4152,6 +4158,33 @@
     if (knownClasses.some(k => hasChip('m10_diabetes_weight', k))) return false;
     // A recognised tablet for diabetes (metformin) answers the question too
     return !(state.modernChips.m10_diabetes_weight || []).some(c => String(c).startsWith('med:') && groupsForQuestions(c.slice(4)).includes('antidiab'));
+  }
+
+  // What the patient says about each thing the clinician can deny
+  const PATIENT_SAYS = {
+    confirmedIHD: ihdReported,
+    confirmedCVA: () => activeChip('m4_neuro', 'stroke_recent') ? 'recent' : strokeReported(),
+    confirmedInsulin: () => patientReportsInsulin() || detectHighRiskMedsInQ34(state.texts.m10_diabetes_weight).insulin.length > 0 ||
+      (state.officialAnswers.q34 === 'yes' && detectHighRiskMedsInQ34(state.texts.q34).insulin.length > 0),
+    confirmedPonvMotion: () => activeChip('m11_prev_anesth', 'ponv') || activeChip('m11_prev_anesth', 'motion_sickness'),
+    confirmedSnore: () => activeChip('m5_osa', 'snore'),
+    confirmedTired: () => activeChip('m5_osa', 'tired'),
+    confirmedApnea: () => activeChip('m5_osa', 'observed_apnea') || activeChip('m5_osa', 'cpap'),
+    confirmedDvtPe: () => saysYes('m3_vte'),
+    confirmedVaricose: () => state.officialAnswers.q25 === 'yes',
+    confirmedCopd: () => activeChip('m_lung_chronic', 'copd'),
+    confirmedPregnant: pregnancyReported,
+    confirmedEstrogen: () => estrogenMeds().length > 0,
+    activeCancerConfirmed: () => saysYes('m_cancer')
+  };
+  // The patient's answers beside every "no" of the clinician
+  function saidBesideNo(data) {
+    return withTempState(data, () => Object.fromEntries(Object.keys(PATIENT_SAYS).filter(f => data.clinician[f] === false).map(f => [f, PATIENT_SAYS[f]()])));
+  }
+  // The "no" that no longer counts: the patient has said yes since then. "seen" = what the patient said when the clinician denied it
+  function outdatedNo(data, seen) {
+    const now = saidBesideNo(data);
+    return Object.keys(now).filter(f => f in seen && now[f] && now[f] !== seen[f]);
   }
 
   // A7 unanswered, or "yes" without saying what
@@ -7760,6 +7793,8 @@
     const id = index < 0 ? newQueueId('pt') : state.encounterId;
     const snap = cloneJson({ ...state, ...changes, encounterId: id });
     const records = queueRecords.slice();
+    const outdated = index < 0 ? [] : outdatedNo(snap, saidBesideNo(records[index].data));
+    outdated.forEach(f => { snap.clinician[f] = null; });
     if (index < 0) {
       records.unshift(makeQueueRecord(id, snap));
     } else {
@@ -7773,6 +7808,7 @@
       return null;
     }
     Object.assign(state, changes, { encounterId: id });
+    outdated.forEach(f => { state.clinician[f] = null; });
     showVisitSaveError(false);
     return id;
   }
@@ -7883,7 +7919,8 @@
     return JSON.stringify({
       clinician: d.clinician,
       clinicianDasi: d.clinicianDasi,
-      dasiSeen: Object.fromEntries(Object.keys(d.clinicianDasi).map(id => [id, d.dasiAnswers[id] || ''])), // the patient's answer the clinician saw
+      // The patient's answers the clinician saw: to the items of DASI and to what the clinician denied
+      dasiSeen: { ...Object.fromEntries(Object.keys(d.clinicianDasi).map(id => [id, d.dasiAnswers[id] || ''])), ...saidBesideNo(d) },
       cardNumber: d.patient.cardNumber,
       wardNumber: d.patient.wardNumber,
       department: d.patient.department,
@@ -7908,7 +7945,7 @@
     return changedNotes(before, JSON.parse(notesOf(rec)));
   }
 
-  // Puts the clinician's entries over a form. A DASI answer the patient has changed since then is the patient's again
+  // Puts the clinician's entries over a form. A DASI answer or a "no" the patient has answered differently since then is the patient's again
   function putNotes(data, notes) {
     const over = (old, change) => {
       const out = isPlainObject(old) ? { ...old } : {};
@@ -7921,6 +7958,12 @@
     Object.keys(data.clinicianDasi).forEach(id => {
       const now = (data.dasiAnswers || {})[id];
       if (!data.clinicianDasi[id] || (now && id in seen && now !== seen[id])) delete data.clinicianDasi[id];
+    });
+    outdatedNo(data, seen).forEach(f => { data.clinician[f] = null; });
+    // One device cannot hold both (see setClinicianBool), two can: then the tick in Caprini counts, not the "no" in RCRI
+    Object.keys(CAPRINI_IN_RCRI).forEach(tick => {
+      const same = CAPRINI_IN_RCRI[tick];
+      if (data.clinician[tick] === true && data.clinician[same] === false) data.clinician[same] = null;
     });
     ['cardNumber', 'wardNumber', 'department'].forEach(k => { if (k in notes) data.patient[k] = notes[k]; });
   }
@@ -10486,6 +10529,7 @@
     getState: () => state,
     sendState,
     changedNotes,
+    notesOf,
     putNotes,
     reviewedNow,
     setState: (s) => { state = s; saveState(); render(false); },
