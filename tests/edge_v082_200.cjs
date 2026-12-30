@@ -3,7 +3,7 @@
 // --live verifies public response bytes before using the site. --write saves synthetic evidence.
 // --strict returns a failing status for any discrepancy, including clinical review prompts.
 // --replay needs the git history: it opens records saved by v0.81.
-// Expectations follow the rules of v0.83, agreed with the clinic: the clinician's last answer counts in both
+// Expectations follow the rules of v0.83 and v0.88, agreed with the clinic: the clinician's last answer counts in both
 // Caprini and RCRI, one combined pill has one last-dose time, a record begun before v0.82 keeps its time (E045-048).
 'use strict';
 const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
@@ -26,7 +26,7 @@ for(let k=0;k<3;k++){
   put([z,x,'!'+y],{RCRI:1,noSilentConflict:true,ticks:[z]});
   // The "no" takes the tick away, so the next press sets it again (and withdraws the "no"), the last one clears it.
   // IHD and heart failure are then unanswered; stroke is still known from the patient's own "no".
-  put([x,'!'+y,x,x],{RCRI:x==='capStroke'?0:null,rcriActive:true,ticks:[]});
+  put([x,'!'+y,x,x],{RCRI:0,rcriActive:true,ticks:[]}); // a tick taken back returns the "no" (v0.88)
   put([x,y,x],{RCRI:1,ticks:[]});
   put([x,'!'+y],{RCRI:0,noSilentConflict:true,ticks:[]},{yes:['q4']});
   put([x,'!'+y,'!'+y],{RCRI:1,ticks:[x]}); // a "no" taken back returns the tick
@@ -59,7 +59,7 @@ for(const [med,extra,chip] of [['Aspirin','Arixtra','lmwh'],['Warfarin','Heparin
 for(const [med,extra,chip,wanted] of [['Metformin','Tresiba','other_pills',null],['Forxiga','Insulin glargine','sglt2',null],
  ['Medrol','Lantus','steroids',null],['Ozempic','Humalog','glp1',null],['Metformin','Jardiance','other_pills',0],
  ['Glucophage','Rybelsus','other_pills',0],['Metformin','Lantus','other_pills',1],['Forxiga','Humalog','sglt2',0]])
-  add('free',{med,key:D,extra,chip,yes:['q26'],c:{...base,...(R.length>=74?{confirmedInsulin:!!wanted}:{})}},{RCRI:wanted,mentioned:true});
+  add('free',{med,key:D,extra,chip,yes:['q26'],c:{...base,...(R.length>=74?{confirmedInsulin:!!wanted}:{})}},{RCRI:wanted,mentioned:med!=='Forxiga'||wanted!==0}); // insulin the clinician denied leaves the red list (v0.88)
 // 077–100. Verify both local and systemic products per line.
 for(const [med,groups] of [
  ['Heparin (gel)',[]],['ჰეპარინი (გელი)',[]],['Гепарин (мазь)',[]],

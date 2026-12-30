@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.87)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.88)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.87` (`schemaVersion: 3`, 251/251 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.88` (`schemaVersion: 3`, 254/254 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 **Test server (`v0.84`, `server/`):** the owner asked for the simplest way: testers finish the form on preop.drx.ge, the server keeps it, the clinician sees it. No links for patients and no e-mail login yet, do not add them unasked. `callServer()` is the only place that uses the network and `SERVER_URL` is empty outside preop.drx.ge. Since `v0.85` `sendUnsent()` sends finished forms that have not arrived (reload, `online`, page visible again). Since `v0.87` the clinician's entries go as a difference (`changedNotes()`), the Worker puts them over the saved ones; `reviewedOf` = `savedAt` of the reviewed version; `dasiSeen` = the patient's DASI answer the clinician saw, a newer one of the patient counts; the Worker keeps `saved_at` when the same form comes again. Deploy the Worker before the page: the old one would replace all entries by the difference. The reading code is the Worker's secret `PANEL_CODE`: never write it into the repository. Before real patients: encryption, own logins, a log, retention and the clinic's consent. Deploy: `cd server && wrangler deploy`.
@@ -18,7 +18,7 @@
 **Audit of 150 invented patients (v0.80, ASA II / III / IV, 2026-12-29):** all scores were right; its five findings and two of ours are done in `v0.81` (see `CHANGELOG.md`). ASA IV that is written only in free text (EF 25%, severe stenosis, stent < 3 months, decompensated cirrhosis, irregular dialysis) and COPD on home oxygen stay III automatically: the clinician confirms the class. The rule "ASA rules unchanged" is lifted only for the additions named under ASA-PS, `v0.81`.
 
 **Codex audit of 150 invented patients (v0.81, 2026-12-29):** 13 of its 15 findings are done in `v0.82` (see `CHANGELOG.md`). Left as they are by the owner's decision, do not raise again: one time (6 h) for unfractionated heparin by any route and dose; PDE-5 inhibitors stopped 24 h before, also in pulmonary hypertension.
-- **Caprini and RCRI (`CAPRINI_IN_RCRI`, `ihdNow()`, `hfNow()`, `strokeNow()`):** infarction, heart failure or stroke (< 1 month) ticked in Caprini is the same fact in RCRI, ASA, the tests and the red list. The clinician's last word counts: the tick takes away an earlier "no" in RCRI (`setClinicianBool()`), a later "no" takes away the tick (`v0.83`, owner); a "no" taken back returns it.
+- **Caprini and RCRI (`CAPRINI_IN_RCRI`, `ihdNow()`, `hfNow()`, `strokeNow()`):** infarction, heart failure or stroke (< 1 month) ticked in Caprini is the same fact in RCRI, ASA, the tests and the red list. The clinician's last word counts: the tick takes away an earlier "no" in RCRI (`setClinicianBool()`), a later "no" takes away the tick (`v0.83`, owner); a "no" taken back returns it, and a tick taken back returns the "no" (`v0.88`).
 - **`state.q34Drugs`:** substances behind the buttons of A13 / A14, so that the time of the last dose goes away with another substance or form (Eliquis, then Pradaxa), not with a corrected spelling. Not part of the signature.
 - **A13 for the clinician (`chipText()`):** the name from №34 instead of the label of the button; the patient's screen is unchanged.
 - **Local forms (`quietLocalForms()`):** a gel, ointment or drops of heparin, NSAID or steroid go to "other medicines" without advice, ASA class or tests. Other groups are not touched: hormone gels and sprays act on the whole body.
@@ -28,6 +28,11 @@
 - **Forms:** each name joined in one row has its own form (`joinedParts()`); `formBeside()` reads several words in brackets if all are about the form.
 - **Valve stenosis:** only the diagnosis itself may be denied; any other words after "not" leave the line in the red list.
 - **Menopause:** a question mark or a word of doubt is not menopause.
+
+**Check of 1000 invented patients with heart disease (v0.87, 2026-12-30):** all scores, ASA classes and calendar colours were right. Five defects and three small ones are done in `v0.88` (see `CHANGELOG.md`).
+- **Insulin:** `confirmedInsulin` yes / no counts in RCRI, ASA, the tests, the red list and the medicines; a name the patient wrote in №34 stays in the list of medicines.
+- **Valve stenosis:** before the search, the stenosis of an artery or of the spine is taken out of the text together with the "and" after it.
+- **Names of medicines:** `registeredMedAt()` first looks for the name as it is written, then without the dose written on to it, then without the Georgian "-ს". In `nearestMed()` a blood thinner comes first among equally near names.
 
 ---
 
@@ -171,7 +176,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 251-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 254-case automated clinical, integrity, offline & print suite
     ├── edge_v082_200.cjs                       # 200 edge cases by Codex, expectations of v0.83. Run: AUDIT_PIN=<panel PIN> node tests/edge_v082_200.cjs --strict
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
@@ -181,7 +186,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 251-case clinical, integrity, offline & print simulation suite
+# 2. Run the 254-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

@@ -1,5 +1,15 @@
 # Changelog
 
+## `v0.88` (2026-12-30) — After the Check of 1000 Invented Patients with Heart Disease
+
+- **Infarction < 1 month** ticked in Caprini is named in the red list, the text report and the calendar, as stroke and sepsis are.
+- **Insulin:** the clinician's "yes" also suggests glucose and HbA1c; the "no" also takes away the red line, the contradiction with №26, the test and the line of A14 among the medicines.
+- **Caprini and RCRI:** a tick made by mistake and taken back returns the earlier "no" of RCRI.
+- **Valve stenosis (№5):** tricuspid stenosis in Russian and English; a stenosis named after "and" beside a carotid, coronary or spinal one. A valve or an aneurysm named beside the stenosis of an artery is no longer taken for a valve stenosis. More ways to deny it: "არასოდეს მქონია", "არ დამიდგინდა", "I don't have", "denies".
+- **Names of medicines:** "ვაფარინი" is taken for a misspelled warfarin, not for a heparin; a dose written on to the name ("კუმადინი5მგ"), "ვსვამ კუმადინს" and another vowel at the beginning ("აზემპიკი") are understood. "ბეტალოკ ზოკი" is one medicine.
+- **Height:** the note about Devine IBW says "< 152.4 სმ", the limit that is used.
+- **The file on a phone:** with large letters the header no longer makes the page wider than the screen; the note button gives way. The site is unchanged.
+
 ## `v0.87` (2026-12-30) — After Codex's Audit of `v0.86`
 
 - **№1 and №2:** heart pain or dyspnea "yes" with all three details "no" is named among the things to clear up: "კითხვა დასაზუსტებელია (№1)…". The list of tests is unchanged.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.87
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.88
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.87') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.88') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.87') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.88') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.87') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.88') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.87')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.87"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.88')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.88"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.87')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.88')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -4020,6 +4020,96 @@ addCase(251, 'v0.87 test server: only changed entries are sent, a review belongs
   caseOf(y => { y.clinicianDasi = { dasi5: 'yes', dasi6: 'yes' }; });
   api.answerTap('dasi', 'dasi5', 'no', 1000);
   same('one device', api.getState().clinicianDasi, { dasi6: 'yes' });
+});
+
+// ==================== v0.88 AFTER THE CHECK OF 1000 INVENTED PATIENTS WITH HEART DISEASE (252–254) ====================
+addCase(252, 'v0.88 a recent infarction is in the red list; the clinician\'s yes / no about insulin counts everywhere', () => baseHealthy(50, 'male', 75, 178, 'P252'), (s, t, r, sum, issues) => {
+  const red = () => api.buildClinicianSummary().immediate.join(' | ');
+  const row = () => api.computeTriageSummary(api.getState()).reasons.join(' | ');
+  const sugar = () => (api.suggestedTests().find(x => x.name.startsWith('გლუკოზა')) || { name: '', reasons: [] });
+  caseOf(y => { y.clinician.capMi = true; });
+  if (!red().includes('ინფარქტი <1 თვე (მონიშნა ექიმმა, Caprini)') || !row().includes('ინფარქტი < 1 თვე')) issues.push(`Infarction: ${red()} / ${row()}`);
+  if (!api.buildPlainTextReport().includes('ინფარქტი <1 თვე (მონიშნა')) issues.push('Infarction: not in the text report');
+  caseOf(() => {});
+  if (/ინფარქტი/.test(red())) issues.push('Infarction: nothing is ticked');
+
+  // The clinician says yes: №26 is "no", the patient does not know
+  caseOf(y => { y.modernAnswers.m10_diabetes_weight = 'unknown'; y.clinician.confirmedInsulin = true; });
+  if (sugar().name !== 'გლუკოზა, HbA1c' || sugar().reasons.join() !== 'ინსულინოთერაპია (ექიმი)') issues.push('Clinician yes: ' + JSON.stringify(sugar()));
+  // The clinician says no: ticked in A14, written in №34, both
+  [[y => { y.modernAnswers.m10_diabetes_weight = 'yes'; y.modernChips.m10_diabetes_weight = ['insulin']; }, 'A14'],
+    [y => { y.officialAnswers.q34 = 'yes'; y.texts.q34 = 'ლანტუსი 20'; }, '№34'],
+    [y => { y.officialAnswers.q34 = 'yes'; y.texts.q34 = 'ლანტუსი 20'; y.modernAnswers.m10_diabetes_weight = 'yes'; y.modernChips.m10_diabetes_weight = ['med:ლანტუსი 20']; }, 'A14 and №34']].forEach(([put, name]) => {
+    caseOf(put);
+    if (!/ინსულინ/.test(red()) || !sugar().name.includes('HbA1c')) issues.push(`${name}, not answered by the clinician: ${red()} / ${sugar().name}`);
+    caseOf(y => { put(y); y.clinician.confirmedInsulin = false; });
+    if (/ინსულინ/.test(red() + api.buildClinicianSummary().verify) || /ინსულინ/.test(row()) || sugar().name) issues.push(`${name}, clinician no: ${red()} / ${row()} / ${sugar().name}`);
+  });
+  caseOf(y => { y.officialAnswers.q26 = 'yes'; y.modernAnswers.m10_diabetes_weight = 'yes'; y.modernChips.m10_diabetes_weight = ['insulin']; y.clinician.confirmedInsulin = false; });
+  if (sugar().reasons.join() !== 'დიაბეტი (№26)' || api.medicationGuide().rows.length) issues.push('Diabetes without insulin: ' + JSON.stringify(sugar()));
+
+  // A tick made by mistake in Caprini and taken back returns the earlier "no"
+  [['capMi', 'confirmedIHD'], ['capChf', 'confirmedHF'], ['capStroke', 'confirmedCVA']].forEach(([cap, same]) => {
+    const x = caseOf(y => { y.clinician[same] = false; });
+    api.setClinicianBool(cap, true); api.setClinicianBool(cap, true);
+    if (x.clinician[cap] !== null || x.clinician[same] !== false) issues.push(`${cap} taken back: ${x.clinician[cap]}, ${x.clinician[same]}`);
+    api.setClinicianBool(cap, true); api.setClinicianBool(same, true); api.setClinicianBool(cap, true);
+    if (x.clinician[same] !== true) issues.push(`${cap} taken back after "yes": ${x.clinician[same]}`);
+    const z = caseOf(() => {});
+    api.setClinicianBool(cap, true); api.setClinicianBool(cap, true);
+    if (z.clinician[same] !== null) issues.push(`${cap}: a "no" nobody said`);
+  });
+  caseOf(y => { y.patient.height = '152'; });
+  if (!api.buildPlainTextReport().includes('სიმაღლე < 152.4 სმ')) issues.push('Height');
+});
+
+addCase(253, 'v0.88 valve stenosis beside another diagnosis, more ways to deny it', () => baseHealthy(50, 'male', 75, 178, 'P253'), (s, t, r, sum, issues) => {
+  const seen = text => { caseOf(y => { y.officialAnswers.q5 = 'yes'; y.texts.q5 = text; }); return api.buildClinicianSummary().immediate.some(x => x.startsWith('სარქვლის სტენოზი')); };
+  const all = (want, list) => list.trim().split('\n').map(x => x.trim()).forEach(x => { if (seen(x) !== want) issues.push(`${want ? 'missed' : 'false alarm'}: ${x}`); });
+  all(true, `tricuspid stenosis
+    трикуспидальный стеноз
+    стеноз сонной артерии и аортальный стеноз
+    stenosis of the carotid artery and aortic stenosis
+    სტენოზი კორონარულ არტერიაში და აორტის სტენოზი
+    საძილე არტერიის სტენოზი და აორტის სტენოზი
+    აორტის სტენოზი და კორონარული სტენოზი
+    აორტის და მიტრალური სარქვლის სტენოზი
+    აორტის სარქვლის ნაკლოვანება და სტენოზი
+    стеноз и недостаточность аортального клапана
+    არტერიული ჰიპერტენზია და აორტის სტენოზი
+    no carotid stenosis and severe aortic stenosis
+    აორტის სტენოზი ჯერ არ დადგენილა
+    aortic stenosis was never treated`);
+  all(false, `კორონარული არტერიის სტენოზი და აორტის სარქვლის ნაკლოვანება
+    საძილე არტერიის სტენოზი და აორტის ანევრიზმა
+    ხერხემლის არხის სტენოზი და აორტის ანევრიზმა
+    carotid stenosis and aortic aneurysm
+    аневризма аорты и стеноз сонной артерии
+    აორტის სტენოზი არასოდეს მქონია
+    არასოდეს მქონია აორტის სტენოზი
+    აორტის სტენოზი არ დამიდგინდა
+    აორტის სტენოზი არ აღმოაჩინეს
+    I don't have aortic stenosis
+    I do not have aortic stenosis
+    never had aortic stenosis
+    patient denies aortic stenosis
+    нет стеноза сонной артерии и аортального стеноза`);
+});
+
+addCase(254, 'v0.88 names of medicines: a misspelled blood thinner, a dose written on to the name', () => baseHealthy(50, 'male', 75, 178, 'P254'), (s, t, r, sum, issues) => {
+  const write = text => { caseOf(y => { y.officialAnswers.q34 = 'yes'; y.texts.q34 = text; }); return { red: api.buildClinicianSummary().immediate.join(' | '), unknown: api.medicationSections().unknown.join(' | '), tests: api.suggestedTests().map(x => x.name).join('|') }; };
+  [['ვაფარინი 5 მგ', 'ვარფარინი'], ['ვალფარინი', 'ვარფარინი'], ['Вафарин', 'ვარფარინი'], ['ვაფარინი5მგ', 'ვარფარინი'], ['სინგუმარი', 'სინკუმარი'], ['ილიქვისი', 'ელიქვისი']].forEach(([text, name]) => {
+    const { red, unknown } = write(text);
+    if (!red.includes(`შესაძლოა ${name}`) || !unknown.includes(`იქნებ „${name}“`)) issues.push(`${text}: ${red} / ${unknown}`);
+  });
+  if (!write('აზემპიკი').unknown.includes('ოზემპიკი')) issues.push('Another vowel at the beginning');
+  ['კუმადინი5მგ', 'კუმადინი 5 მგ', 'ვსვამ კუმადინს'].forEach(text => {
+    const { red, unknown, tests } = write(text);
+    if (!red.includes(text) || unknown || !tests.includes('INR')) issues.push(`${text}: ${red} / ${unknown} / ${tests}`);
+  });
+  if (!api.recognizeMeds('დუოპლავინი75').found.some(x => x.group === 'clopidogrel')) issues.push('A combined pill with its dose');
+  if (write('ბეტალოკ ზოკი 50').unknown) issues.push('Betaloc ZOK is one medicine: ' + write('ბეტალოკ ზოკი 50').unknown);
+  if (!write('კონკორი და ზოკორი').unknown.includes('ზოკორი')) issues.push('Another name stays in the list');
 });
 
 let passed = 0;

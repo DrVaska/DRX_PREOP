@@ -693,7 +693,7 @@
     /* Tablet: three icons in a row, with no word on one of them */
     .w-sm:not(.with-side) .max-w-2xl .hdr-label { display: none; }
     /* Small screens: the test banner already has the feedback link */
-    html:not(.w-sm) .is-hosted #btnFeedback { display: none; }
+    html:not(.w-sm) .is-hosted #btnFeedback, .no-note #btnFeedback { display: none; }
     .no-title .hdr-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .no-title .hdr-tools { flex: 1 1 auto; justify-content: flex-end; }
     .w-xs .ft-btn svg, .w-xs #progressWord { display: none; }
@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.87</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.88</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.87';
+  const APP_VERSION = 'v0.88';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3447,17 +3447,23 @@
     return medsIndex;
   }
 
-  // The registered medicine whose whole name stands at the beginning of the text
+  // The registered medicine whose whole name stands at the beginning of the text; if there is none, the name with the dose
+  // written on to it ("კუმადინი5მგ") or in another case ("ვსვამ კუმადინს")
   function registeredMedAt(text) {
     const { byKey, longest } = getMedsIndex();
-    const words = [...text.matchAll(/[\p{L}\p{N}]+/gu)];
-    if (!words.length || words[0].index !== 0) return null;
-    for (let n = Math.min(longest, words.length); n > 0; n--) {
-      const end = words[n - 1].index + words[n - 1][0].length;
-      const item = byKey.get(soundStem(soundKey(text.slice(0, end))));
-      if (item) return { item, length: end };
-    }
-    return null;
+    const find = (words, nameOf) => {
+      if (!words.length || words[0].index !== 0) return null;
+      for (let n = Math.min(longest, words.length); n > 0; n--) {
+        const end = words[n - 1].index + words[n - 1][0].length;
+        const name = nameOf(text.slice(0, end), text.slice(end));
+        const item = name && byKey.get(soundStem(soundKey(name)));
+        if (item) return { item, length: end };
+      }
+      return null;
+    };
+    return find([...text.matchAll(/[\p{L}\p{N}]+/gu)], x => x) ||
+      find([...text.matchAll(/\p{L}+|\p{N}+/gu)], (x, rest) => /\p{L}{4}$/u.test(x) && /^\p{N}/u.test(rest) ? x : '') ||
+      find([...text.matchAll(/[\p{L}\p{N}]+/gu)], x => /[ა-ჰ]{5}ს$/.test(x) ? x.slice(0, -1) : '');
   }
 
   // What the patient may mean: whole beginnings first, then other words of the name, the substance, one wrong letter
@@ -3517,24 +3523,27 @@
 
   // For the clinician: the registered name a misspelled one looks like ("ვარფრინი": "ვარფარინი"). Only shown, never counted
   function nearestMed(text) {
-    const words = medRowFromText(text).name.split(/\s+/);
+    const words = medRowFromText(text).name.replace(/(?<=\p{L}{4})\p{N}.*$/u, '').split(/\s+/); // the dose may be written on to the name
     for (const typed of words.length > 1 ? [words.join(' '), words[0]] : words) {
       const q = soundStem(soundKey(typed));
       if (q.length < 5) continue;
       const max = q.length >= 9 ? 2 : 1;
       let best = null;
-      const compare = (k, ka, sub) => {
+      const compare = (k, ka, sub, substance) => {
         const key = soundStem(k);
-        if (key[0] !== q[0] || Math.abs(key.length - q.length) > max) return;
+        // The first letter is the same, or another vowel ("აზემპიკი")
+        if ((key[0] !== q[0] && !/^[aeiou]{2}$/.test(key[0] + q[0])) || Math.abs(key.length - q.length) > max) return;
         const d = letterDistance(q, key);
         // Of equally near names the one with advice in the standard is shown; one word of several must be such a name
-        // Then the substance sold under more names: "ამლადიპინი" is amlodipine, not the brand "ამრადიპინი"
-        const rank = d * 2 + (sub.groups.length ? 0 : 1) - Math.min(sub.count, 99) / 100;
+        // Then a blood thinner, then the name of a substance ("ვაფარინი" is warfarin, not the brand "ვასპარინი"), then the substance
+        // sold under more names: "ამლადიპინი" is amlodipine, not the brand "ამრადიპინი"
+        const thinner = !sub.painkiller && sub.groups.some(g => REGISTERED_HIGH_RISK.anticoag[g]);
+        const rank = d * 8 + (sub.groups.length ? 0 : 4) + (thinner ? 0 : 2) + (substance ? 0 : 1) - Math.min(sub.count, 99) / 100;
         if (d <= max && (typed === words.join(' ') || sub.groups.length) && (!best || rank < best.rank)) best = { ka, sub, rank };
       };
       getMedsIndex().names.forEach(n => {
         [n.key, n.latKey, ...n.aliasKeys].forEach(k => compare(k, n.ka, n.sub));
-        n.sub.keys.forEach(k => compare(k, n.sub.ka, n.sub));
+        n.sub.keys.forEach(k => compare(k, n.sub.ka, n.sub, true));
       });
       if (best) return best;
     }
@@ -3566,7 +3575,7 @@
   }
 
   // Words beside a medicine that are not another medicine: form, time, reason, maker
-  const BESIDE_MED = stemList(`ტაბლეტ ტაბ ლოსიონ ემულსი პასტა კომპი კომბი პლუს მეტი კომბო სოლუ დეპო ოფტან კიდევ лосьон глаз нос ухо уши плюс комби plus combi comp solu depo biloba wort eye nose nasal აბი აბებ კაფსულ ხსნარ წვეთ სიროფ სუსპენზ ფხვნილ გრანულ გელი კრემ მალამო სპრეი ემულგელ სანთ პლასტირ ამპულ ინექცი ნემს შპრიც კალამ კალმ პომპ ინჰალ საინჰალაც საინექცი საინფუზ ნებულაიზ აეროზოლ დრაჟე შუშხუნ საღეჭ
+  const BESIDE_MED = stemList(`ტაბლეტ ტაბ ლოსიონ ემულსი პასტა ზოკი კომპი კომბი პლუს მეტი კომბო სოლუ დეპო ოფტან კიდევ лосьон глаз нос ухо уши плюс комби plus combi comp solu depo biloba wort eye nose nasal აბი აბებ კაფსულ ხსნარ წვეთ სიროფ სუსპენზ ფხვნილ გრანულ გელი კრემ მალამო სპრეი ემულგელ სანთ პლასტირ ამპულ ინექცი ნემს შპრიც კალამ კალმ პომპ ინჰალ საინჰალაც საინექცი საინფუზ ნებულაიზ აეროზოლ დრაჟე შუშხუნ საღეჭ
       აპკიან გარს დაფარულ შემოგარს მყარ რბილ ორალურ პერორალურ რექტალურ ვაგინალურ მისაღებ მოსამზადებ კონცენტრატ ნაყენ ლიმონ არომატ გემო კომპლექს ფორტე რეტარდ დუო მაქსი ექსტრა ინტენს კონტი სოლოსტარ სოლო სტარ ფლექს პენფილ კვიკპენ თვალ ყურ ცხვირ კანზე კანქვეშ
       დილ დღე საღამო ღამ ძილ შუადღ კვირ თვე წელ წლ საათ ერთ ორი ორჯერ სამ ოთხ ხუთ ექვს შვიდ რვა ცხრა ნახევ მეოთხედ მთელ ჯერ დოზ თითო დღიურ ყოველ ხოლმე ხანდახან ზოგჯერ იშვიათ ხშირ მუდმივ რეგულარ საჭირო უზმო ჭამ კვებ სადილ ვახშამ საუზმ უკვე ახლა აღარ არის იყო მხოლოდ მერე შემდეგ წინ ადრე გამოშვებ
       მიკროგრამ მილიგრამ გრამ მილილიტრ ერთეულ მილიონ ცალ კოლოფ წამალ წამლ ვსვამ ვიღებ მივიღ ვღებულ დავლიე ვლევ ვიკეთებ ვიყენებ ვიტან შევწყვიტ შეწყვეტ დავიწყ დამინიშნ დანიშნ ექიმ მიხედვით გამო მიზნ საწინააღმდეგ შემთხვევ როცა როდესაც მჭირდ სახელ მახსოვს ზუსტ დაახლოებით
@@ -3701,7 +3710,7 @@
     chip('m9_anticoag', 'doac', 'doac', ['xa', 'dabigatran']);
     chip('m9_anticoag', 'warfarin', 'warfarin');
     chip('m9_anticoag', 'lmwh', 'lmwh', ['lmwh', 'heparin', 'fondaparinux']);
-    chip('m10_diabetes_weight', 'insulin', 'insulin');
+    if (state.clinician.confirmedInsulin !== false) chip('m10_diabetes_weight', 'insulin', 'insulin');
     chip('m10_diabetes_weight', 'glp1', 'glp1', ['glp1', 'glp1Weekly', 'glp1Daily']);
     chip('m10_diabetes_weight', 'sglt2', 'sglt2');
     chip('m10_diabetes_weight', 'steroids', 'steroids');
@@ -3872,17 +3881,18 @@
 
   // Ticked in the Caprini card, a recent infarction, heart failure or stroke answers the same question of RCRI.
   // The clinician's last word counts in both cards: the tick takes away an earlier "no" in RCRI, a later "no" takes away the tick.
-  // A "no" pressed by mistake and taken back returns the tick
+  // What was pressed by mistake and taken back returns the earlier answer: a "no" the tick, a tick the "no"
   const CAPRINI_IN_RCRI = { capMi: 'confirmedIHD', capChf: 'confirmedHF', capStroke: 'confirmedCVA' };
-  const ticksTakenAway = new WeakMap(); // clinician's answers -> ticks a "no" has taken away
+  const answersTakenAway = new WeakMap(); // clinician's answers -> ticks a "no" has taken away, and "no" a tick has
   function setClinicianBool(field, value) {
     const c = state.clinician;
-    if (!ticksTakenAway.has(c)) ticksTakenAway.set(c, new Set());
-    const taken = ticksTakenAway.get(c);
+    if (!answersTakenAway.has(c)) answersTakenAway.set(c, new Set());
+    const taken = answersTakenAway.get(c);
     c[field] = c[field] === value ? null : value;
     taken.delete(field);
     const same = CAPRINI_IN_RCRI[field];
-    if (same && c[field] === true && c[same] === false) c[same] = null;
+    if (same && c[field] === true && c[same] === false) { c[same] = null; taken.add(same); }
+    else if (same && c[field] !== true && taken.delete(same)) c[same] = false;
     const tick = Object.keys(CAPRINI_IN_RCRI).find(x => CAPRINI_IN_RCRI[x] === field);
     if (tick && c[field] === false && c[tick] === true) { c[tick] = null; taken.add(tick); }
     else if (tick && c[field] !== false && taken.delete(tick)) c[tick] = true;
@@ -3891,18 +3901,24 @@
   // №5, free text: stenosis of a heart valve. Not of a carotid or coronary artery, and not "სტენოზი არ მაქვს"
   function valveStenosisReported() {
     if (state.officialAnswers.q5 !== 'yes') return false;
-    const valve = '(?:სარქვ|აორტ(?!ოკორონ)|მიტრალ|ტრიკუსპ|клапан|аорт(?!окорон)|митрал|valv|aort(?!ocoron)|mitral)';
+    const valve = '(?:სარქვ|აორტ(?!ოკორონ)|მიტრალ|ტრიკუსპ|клапан|аорт(?!окорон)|митрал|трикусп|valv|aort(?!ocoron)|mitral|tricusp)';
     const stenosis = '(?:სტენოზ|стеноз|stenos)';
     const near = new RegExp(`${valve}[^,;.\\n]{0,40}?${stenosis}\\p{L}*|${stenosis}[^,;.\\n]{0,40}?${valve}\\p{L}*`, 'giu');
-    const text = String(state.texts.q5 || '');
+    // The stenosis of an artery or of the spine is left out together with the "and" after it, so that it is not joined with the
+    // valve named beside it: "carotid stenosis and aortic aneurysm", "стеноз сонной артерии и аортальный стеноз"
+    const elsewhere = /(?<!\p{L})(?:საძილე|კოროტიდ|კაროტიდ|კორონარ|არტერი(?!ულ)|სისხლძარღვ|თირკმ|ხერხემ|ზურგ|კისრ|არხ|ტრაქე|ურეთრ|сонн|каротид|коронар|артери(?!аль)|сосуд|почечн|позвон|спин|канал|трахе|уретр|carotid|coronar|arter(?!ial)|vascul|renal|spin|lumbar|cervical|canal|trache|urethr)/iu;
+    const text = String(state.texts.q5 || '').replace(/([^,;.\n]+?)(\s+(?:და|и|со?|and|with)\s+|\s*[+&/]\s*|(?=[,;.\n]|$))/giu, (all, part) => {
+      const at = [part.search(elsewhere), part.search(new RegExp(stenosis, 'iu'))];
+      return Math.min(...at) < 0 || new RegExp(valve, 'iu').test(part) ? all : part.slice(0, Math.min(...at));
+    });
     // Only the diagnosis itself may be denied, beside its name, before or after it. A doubt ("not excluded"), other words between them
     // ("no severe stenosis") and what is said of its treatment or symptoms ("not treated") deny nothing: then the line is shown
-    const excluded = '(?:denied|გამოირიცხა|გამორიცხულია|გამორიცხული|უარყოფილია|исключ[её]н[ао]?|отсутствует|excluded|ruled out|absent)(?!\\p{L})';
-    const deniedBefore = new RegExp('(?:(?<!\\p{L})(?:არ|არა|არასდროს|не|нет|без|no|not|without)(?:\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|აღენიშნება|было|выявлен[ао]?|обнаружен[ао]?|evidence of|signs? of|history of|признаков|данных за))?|' +
+    const excluded = '(?:denied|denies(?: having)?|გამოირიცხა|გამორიცხეს|გამომირიცხეს|გამორიცხულია|გამორიცხული|უარყოფილია|исключ[её]н[ао]?|отсутствует|excluded|ruled out|absent)(?!\\p{L})';
+    const deniedBefore = new RegExp('(?:(?<!\\p{L})(?:არ|არა|არასდროს|არასოდეს|не|нет|без|no|not|never|without|(?:do|does|did)n[’\']?t)(?:\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|აღენიშნება|(?:და|დამი)(?:დგინდა|დასტურდა)|გამოვლინდა|გამომივლინდა|აღმოჩნდა|აღმომაჩნდა|აღმოაჩინეს|აღმომიჩინეს|(?:have|had)(?: any)?|been diagnosed with|было|выявлен[ао]?|обнаружен[ао]?|evidence of|signs? of|history of|признаков|данных за))?|' +
       '(?<!(?<!\\p{L})(?:არ|არ არის|не|not)\\s+)(?<!\\p{L})' + excluded + ')\\s*$', 'iu');
-    const verdict = '(?:დადასტურ|დაუდასტურ|გამოვლინდ|გამოუვლინდ|გამოვლენილ|დადგინდ|დადგენილ|აღმოჩნდ|აღმოაჩნდ|აღმოჩენილ|დაფიქსირდ|ფიქსირდ|აღენიშნ|ჩანს|found|confirm|detect|identif|diagnos|present|seen|evident|выявл|обнаруж|подтвер|диагност|определя|установ)\\p{L}*(?!\\p{L})(?!\\s+(?:ჯერ|yet|ещ[её]))';
+    const verdict = '(?:დადასტურ|დაუდასტურ|დამიდასტურ|დამიდგინდ|დაუდგინდ|გამომივლინ|გამოუვლინ|გამოავლინ|აღმომაჩნდ|აღმომიჩინ|აღმოუჩინ|აღმოაჩინ|დამიფიქსირ|უპოვ|იპოვ|ნახეს|უნახეს|გამოვლინდ|გამოუვლინდ|გამოვლენილ|დადგინდ|დადგენილ|აღმოჩნდ|აღმოაჩნდ|აღმოჩენილ|დაფიქსირდ|ფიქსირდ|აღენიშნ|ჩანს|found|confirm|detect|identif|diagnos|present|seen|evident|выявл|обнаруж|подтвер|диагност|определя|установ)\\p{L}*(?!\\p{L})(?!\\s+(?:ჯერ|yet|ещ[её]))';
     const end = '(?=\\s*(?:$|[,;.!?)\\n]|(?:და|and|и)(?!\\p{L})))';
-    const deniedAfter = new RegExp('^\\s*[-–—:]?\\s*(?:(?:is |was |has )?(?:არ|არა|არასდროს|нет|не|no|not)(?!\\p{L})(?:' + end + '|\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|ჰქონდა|ყოფილა|არის|იყო|было|был)' + end +
+    const deniedAfter = new RegExp('^\\s*[-–—:]?\\s*(?:(?:is |was |has )?(?:არ|არა|არასდროს|არასოდეს|нет|не|никогда|no|not|never)(?!\\p{L})(?:\\s+(?:არ|не)(?!\\p{L}))?(?:' + end + '|\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|ჰქონდა|ყოფილა|არის|იყო|было|был)' + end +
       '|\\s+(?:არის |იყო |been |был[ао]? )?' + verdict + ')|(?:არის |is |was |has been )?' + excluded + '|გარეშე(?!\\p{L}))', 'iu');
     const treated = /^\s*(?:ნამკურ|ნაოპერ|გაკეთებულ|(?:is |was |been )?(?:treated|operated|repaired)|treatment|surgery|repair|operation|лечен|опер)/iu;
     const deniedInside = /(?<!\p{L})(?:no|without|без|нет)\s+(?:stenos|стеноз)/iu;
@@ -4350,7 +4366,7 @@
     // Devine, Janmahasatian and AdjBW are formulas for adults
     const child = dv.ageValid && dv.age < 18;
     const ibwNotes = [];
-    if (h < 152.4 && !child) ibwNotes.push('სიმაღლე < 152 სმ — Devine IBW ქვედა ზღვარია');
+    if (h < 152.4 && !child) ibwNotes.push('სიმაღლე < 152.4 სმ — Devine IBW ქვედა ზღვარია');
     // The adult limit of 16 says nothing about a child: 15.9 is usual at the age of 8
     const underweight = Number(bmi.toFixed(6)) < 16 && !child; // 38.44 kg and 155 cm are exactly 16
     if (underweight) ibwNotes.push('BMI < 16 (მძიმე წონის დეფიციტი/კახექსია) — გადაამოწმეთ მედიკამენტების დოზირება და ელექტროლიტები');
@@ -5439,7 +5455,9 @@
     const anemiaOpen = state.modernAnswers.m14_anemia === 'yes' && !(state.modernChips.m14_anemia || []).length ? 'ანემია ან სისხლის გადასხმა (A17)' : '';
     const kidney = [yes('q19', 'თირკმლის დაავადება'), saysYes('m_hemodialysis') ? 'ჰემოდიალიზი (A10)' : ''];
     const lithium = med('lithium');
-    const diabetic = yes('q26', 'დიაბეტი') || med('insulin', 'antidiab');
+    // The clinician's yes / no about insulin comes before the patient's answer
+    const insulin = c.confirmedInsulin === false ? '' : med('insulin') || (c.confirmedInsulin === true ? 'ინსულინოთერაპია (ექიმი)' : '');
+    const diabetic = yes('q26', 'დიაბეტი') || [insulin, med('antidiab')].filter(Boolean).join(', ');
 
     // The clinic's algorithm (v0.85): the cardiologist and echocardiography. Symptoms and valve stenosis count before any surgery
     const ifNotLow = 'თუ ოპერაცია საშუალო ან მაღალი რისკისაა';
@@ -5551,6 +5569,7 @@
 
   // ==================== 4-GROUP CLINICIAN SUMMARY (NON-PRESCRIPTIVE) ====================
   function buildClinicianSummary() {
+    const insulinDenied = state.clinician.confirmedInsulin === false; // the clinician's "no" comes before the patient's answer
     const immediate = [];
     const verify = [];
     const positives = [];
@@ -5587,13 +5606,14 @@
         const d = getChipLastDoseLabel('m10_diabetes_weight', 'sglt2') || 'ბოლო მიღება უცნობია';
         immediate.push(`SGLT-2 ინჰიბიტორი (A14): გადაამოწმეთ ბოლო მიღების თარიღი (${d}) და კეტოაციდოზის რისკი.`);
       }
-      if (hasChip('m10_diabetes_weight', 'insulin')) {
+      if (hasChip('m10_diabetes_weight', 'insulin') && !insulinDenied) {
         const d = getChipLastDoseLabel('m10_diabetes_weight', 'insulin') || 'ბოლო მიღება უცნობია';
         immediate.push(`ინსულინოთერაპია (A14): გადაამოწმეთ ბოლო მიღება (${d}) და პერიოპერაციული გლიკემიის გეგმა.`);
       }
       const hasKnownClass = ['glp1', 'sglt2', 'insulin', 'steroids'].some(k => rawChips.includes(k));
       const plainTablet = med => { const g = groupsForQuestions(med); return g.length > 0 && !g.some(x => REGISTERED_HIGH_RISK.glp1[x] || REGISTERED_HIGH_RISK.sglt2[x] || REGISTERED_HIGH_RISK.insulin[x]); };
-      const medChips = rawChips.filter(k => typeof k === 'string' && k.startsWith('med:')).map(k => k.slice(4)).filter(med => !plainTablet(med));
+      const medChips = rawChips.filter(k => typeof k === 'string' && k.startsWith('med:')).map(k => k.slice(4))
+        .filter(med => !plainTablet(med) && !(insulinDenied && groupsForQuestions(med).join() === 'insulin'));
       if (medChips.length > 0) {
         const d = getEffectiveLastDoseText(m10) || 'ბოლო მიღება უცნობია';
         immediate.push(`დიაბეტის / წონის კლების პრეპარატი — კლასი დასაზუსტებელია (A14 — ${medChips.join(', ')}): გადაამოწმეთ ხომ არ არის GLP-1 / SGLT-2 / ინსულინი და ბოლო დოზა (${d}).`);
@@ -5625,7 +5645,7 @@
         immediate.push(`№34: „${name}“, შესაძლოა ${near.ka} (${near.sub.groups.map(g => MED_GUIDE[g].label).join(', ')}): გადაამოწმეთ სახელი და ბოლო მიღების დრო.`);
       });
       ['glp1', 'sglt2', 'insulin', 'steroids'].forEach(cls => {
-        if (detected[cls].length && !activeChip('m10_diabetes_weight', cls)) {
+        if (detected[cls].length && !activeChip('m10_diabetes_weight', cls) && !(cls === 'insulin' && insulinDenied)) {
           immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${detected[cls].join(', ')} (${describeMismatch(diabetesAns, 'A14')}) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
         }
       });
@@ -5634,7 +5654,7 @@
     if (state.modernAnswers.m10_diabetes_weight === 'yes') {
       const written = detectHighRiskMedsInQ34(state.texts.m10_diabetes_weight);
       const listed = detectHighRiskMedsInQ34(state.officialAnswers.q34 !== 'no' ? state.texts.q34 : '');
-      ['glp1', 'sglt2', 'insulin'].filter(cls => written[cls].length && !listed[cls].length && !activeChip('m10_diabetes_weight', cls)).forEach(cls => {
+      ['glp1', 'sglt2', 'insulin'].filter(cls => written[cls].length && !listed[cls].length && !activeChip('m10_diabetes_weight', cls) && !(cls === 'insulin' && insulinDenied)).forEach(cls => {
         immediate.push(`A14-ის ტექსტში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${written[cls].join(', ')} — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
       });
     }
@@ -5706,6 +5726,9 @@
     if (state.clinician.capStroke === true && strokeNow() && !recentStrokeOpen()) {
       immediate.push('ინსულტი <1 თვე (მონიშნა ექიმმა, Caprini): გეგმიური ოპერაცია სტანდარტით სულ მცირე 90 დღით გადაიდება.');
     }
+    if (state.clinician.capMi === true && ihdNow()) {
+      immediate.push('ინფარქტი <1 თვე (მონიშნა ექიმმა, Caprini): დააზუსტეთ თარიღი და გადაწყვიტეთ ოპერაციის დრო.');
+    }
     if (activeChip('m4_neuro', 'neuromuscular')) {
       immediate.push('ნეიროკუნთოვანი დაავადება / მიასთენია (A4): გაითვალისწინეთ მიორელაქსანტებისადმი მაღალი მგრძნობელობა და NMT მონიტორინგი.');
     }
@@ -5764,7 +5787,7 @@
       const o = state.officialAnswers;
       if (o[id] === 'yes' && ['_a', '_b', '_c'].every(x => o[id + x] === 'no')) verify.push(`კითხვა დასაზუსტებელია (№${id.slice(1)}): ${text}.`);
     });
-    if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'insulin')) {
+    if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'insulin') && !insulinDenied) {
       verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A14-ში მონიშნულია ინსულინი.');
     }
     if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'sglt2')) {
@@ -7216,6 +7239,7 @@
     }
     if (raw.startsWith('ინსულტი / TIA')) return 'ინსულტი < 3 თვე';
     if (raw.startsWith('ინსულტი <1 თვე')) return 'ინსულტი < 1 თვე';
+    if (raw.startsWith('ინფარქტი <1 თვე')) return 'ინფარქტი < 1 თვე';
     if (raw.startsWith('ავთვისებიანი ჰიპერთერმია')) return 'MH';
     if (raw.startsWith('სეფსისი')) return 'სეფსისი';
     if (raw.startsWith('სარქვლის სტენოზი')) return 'სარქვლის სტენოზი';
@@ -9227,6 +9251,8 @@
     const bar = Math.min(16 * k, 20);
     root.classList.toggle('no-title', root.clientWidth / bar < 25.5);
     root.classList.toggle('no-lang', root.clientWidth / bar < 20.5);
+    // The file on a phone: the note button has no room beside the others (on the site it is in the test banner)
+    root.classList.toggle('no-note', root.clientWidth / bar < (state.mode === 'clinician' ? 17 : 22.3));
     root.classList.toggle('h-low', root.clientHeight / bar < 29);
     // Desktop: the clinician gets two columns, the patient gets the steps with their names on the left
     root.classList.toggle('w-lg', root.clientWidth / k >= 1180);
