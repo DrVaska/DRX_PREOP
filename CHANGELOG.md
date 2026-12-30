@@ -1,5 +1,14 @@
 # Changelog
 
+## `v0.87` (2026-12-30) — After Codex's Audit of `v0.86`
+
+- **№1 and №2:** heart pain or dyspnea "yes" with all three details "no" is named among the things to clear up: "კითხვა დასაზუსტებელია (№1)…". The list of tests is unchanged.
+- **RCRI card:** it no longer names ECG and BNP, which the list of tests sometimes did not have. The list alone names the tests; no rule is changed.
+- **"გადახედილია" (test server)** belongs to the version of the form that was reviewed. An entry typed in an old open window no longer marks a corrected form as reviewed, and the same form sent twice does not become new.
+- **DASI:** when the patient answers an item later or differently, the new answer counts in place of the clinician's older one. The clinician can change it again.
+- **Two devices:** only the changed entries are sent, so what was typed on another device at the same time stays.
+- **Calendar:** a visit deleted on one device leaves the calendar of the other with the next refresh. A form opened from the server and corrected here without internet is sent by itself later, and a refresh does not replace it.
+
 ## `v0.86` (2026-12-30) — Plain Words for the Operation
 
 - **"ოპერაცია"** at the top of the clinician's panel: "მცირე, 45 წთ-მდე", "დიდი, 45 წთ-ზე მეტი", "ართროსკოპია", "ბარძაყის ან მუხლის ართროპლასტიკა". The points of Caprini are shown only in its card.

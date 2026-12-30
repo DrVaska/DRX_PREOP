@@ -953,7 +953,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.86</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.87</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1047,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.86';
+  const APP_VERSION = 'v0.87';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -4144,6 +4144,7 @@
       return true;
     }
     map[id] = val;
+    if (type === 'dasi') delete state.clinicianDasi[id]; // the patient's newer answer counts
     clearDependentData(type, id, val);
     const back = takenBack[id];
     if (back && back.val === val && back.patient === state.patient) {
@@ -4584,7 +4585,7 @@
     const riskMap = { 0: 'დაბალი (~0.4%)', 1: 'დაბალი-საშუალო (~0.9%)', 2: 'საშუალო-მაღალი (~6.6%)', 3: 'მაღალი (≥11%)' };
     const level = score >= 3 ? 'critical' : (score === 2 ? 'high' : (score === 1 ? 'moderate' : 'low'));
     const rec = cardiacStep({ score })
-      ? 'კარდიოლოგის კონსულტაცია და DASI; ეკგ, BNP (კლინიკის ალგორითმი)'
+      ? 'კარდიოლოგის კონსულტაცია და DASI (კლინიკის ალგორითმი)'
       : (score >= 1 ? 'სტანდარტული კარდიოლოგიური მონიტორინგი და ჰემოდინამიკის კონტროლი' : 'დაბალი კარდიალური რისკი — სტანდარტული მართვა');
     return {
       model: 'RCRI',
@@ -5758,6 +5759,11 @@
       });
     }
     // Conflict checks
+    [['q1', 'გულის არეში ტკივილი აქვს, მაგრამ არც დატვირთვისას, არც მოსვენებისას, არც ღამით'],
+      ['q2', 'ქოშინი აქვს, მაგრამ არც კიბეზე ასვლისას, არც მოსვენებისას, არც ღამით']].forEach(([id, text]) => {
+      const o = state.officialAnswers;
+      if (o[id] === 'yes' && ['_a', '_b', '_c'].every(x => o[id + x] === 'no')) verify.push(`კითხვა დასაზუსტებელია (№${id.slice(1)}): ${text}.`);
+    });
     if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'insulin')) {
       verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A14-ში მონიშნულია ინსულინი.');
     }
@@ -7640,13 +7646,16 @@
     saveQueue();
     sendingNow.add(id);
     showSendStatus();
+    const notes = notesOf(rec); // they go inside the form
+    const body = JSON.stringify(sanitizeV3State(cloneJson(rec.data))); // the same text before and after a reload: the server knows a form that comes twice
     let saved = null;
-    try { saved = await callServer('PUT', '/records/' + rec.serverId, { body: JSON.stringify(rec.data) }); } catch (e) { /* no connection */ }
+    try { saved = await callServer('PUT', '/records/' + rec.serverId, { body }); } catch (e) { /* no connection */ }
     sendingNow.delete(id);
     if (sendNext.delete(id)) return sendToServer(id);
     const now = find();
     if (now && saved && saved.savedAt) {
       now.savedAt = saved.savedAt;
+      if (!now.notesSent) now.notesSent = notes;
       saveQueue();
     }
     showSendStatus();
@@ -7656,7 +7665,7 @@
   // opened before the server existed), when the internet is back, when the page is looked at again
   function sendUnsent() {
     if (!SERVER_URL) return;
-    queueRecords.filter(r => r.id.startsWith('pt_') && r.data.patientCompleted && !r.savedAt && !sendingNow.has(r.id)).forEach(r => sendToServer(r.id));
+    queueRecords.filter(r => (r.id.startsWith('pt_') || r.serverId) && r.data.patientCompleted && !r.savedAt && !sendingNow.has(r.id)).forEach(r => sendToServer(r.id));
   }
   if (SERVER_URL) {
     window.addEventListener('online', sendUnsent);
@@ -7697,11 +7706,58 @@
   }
 
   // The clinician's own entries are saved on the server apart from the tester's form: a corrected form does not touch them
-  const isOpenVisit = rec => state.mode === 'clinician' && clinicianView === 'detail' && state.encounterId === rec.id;
+  function isOpenVisit(rec) { // a function: sendUnsent() above needs it while the page is still loading
+    return state.mode === 'clinician' && clinicianView === 'detail' && state.encounterId === rec.id;
+  }
   function notesOf(rec) {
     const d = isOpenVisit(rec) ? state : rec.data;
-    return JSON.stringify({ clinician: d.clinician, clinicianDasi: d.clinicianDasi, cardNumber: d.patient.cardNumber, wardNumber: d.patient.wardNumber, department: d.patient.department, reviewStatus: rec.reviewStatus });
+    return JSON.stringify({
+      clinician: d.clinician,
+      clinicianDasi: d.clinicianDasi,
+      dasiSeen: Object.fromEntries(Object.keys(d.clinicianDasi).map(id => [id, d.dasiAnswers[id] || ''])), // the patient's answer the clinician saw
+      cardNumber: d.patient.cardNumber,
+      wardNumber: d.patient.wardNumber,
+      department: d.patient.department,
+      reviewStatus: rec.reviewStatus,
+      reviewedOf: rec.reviewStatus === 'reviewed' ? rec.savedAt : '' // the version of the form that was reviewed
+    });
   }
+
+  // Only the entries changed on this device are sent, so that those made on another one at the same time stay
+  function changedNotes(before, after) {
+    const out = {};
+    Object.keys(after).forEach(k => {
+      if (isPlainObject(after[k])) out[k] = changedNotes(isPlainObject(before[k]) ? before[k] : {}, after[k]);
+      else if (after[k] !== before[k]) out[k] = after[k];
+    });
+    Object.keys(before).forEach(k => { if (!(k in after)) out[k] = null; }); // a DASI answer taken back
+    return out;
+  }
+  function unsentNotes(rec) {
+    let before = {};
+    try { before = JSON.parse(rec.notesSent); } catch (e) { /* nothing sent yet */ }
+    return changedNotes(before, JSON.parse(notesOf(rec)));
+  }
+
+  // Puts the clinician's entries over a form. A DASI answer the patient has changed since then is the patient's again
+  function putNotes(data, notes) {
+    const over = (old, change) => {
+      const out = isPlainObject(old) ? { ...old } : {};
+      Object.keys(isPlainObject(change) ? change : {}).forEach(k => { out[k] = isPlainObject(change[k]) ? over(out[k], change[k]) : change[k]; });
+      return out;
+    };
+    data.clinician = over(data.clinician, notes.clinician);
+    data.clinicianDasi = over(data.clinicianDasi, notes.clinicianDasi);
+    const seen = notes.dasiSeen || {};
+    Object.keys(data.clinicianDasi).forEach(id => {
+      const now = (data.dasiAnswers || {})[id];
+      if (!data.clinicianDasi[id] || (now && id in seen && now !== seen[id])) delete data.clinicianDasi[id];
+    });
+    ['cardNumber', 'wardNumber', 'department'].forEach(k => { if (k in notes) data.patient[k] = notes[k]; });
+  }
+  // A form sent after the review is new again (before v0.87 only the times were kept)
+  const reviewedNow = (notes, row) => notes.reviewStatus === 'reviewed' && ('reviewedOf' in notes ? notes.reviewedOf === row.savedAt : row.notesAt >= row.savedAt);
+
   const unsavedNotes = () => serverCode ? queueRecords.find(r => r.serverId && r.savedAt && notesOf(r) !== r.notesSent) : null;
   let notesTimer = 0;
   let notesBusy = false;
@@ -7727,13 +7783,15 @@
     const sent = notesOf(rec);
     notesBusy = true;
     let result = null;
-    try { result = await callServer('PUT', `/records/${rec.serverId}/notes`, { code: serverCode, body: sent, keepalive: leaving === true }); } catch (e) { /* no connection */ }
+    try { result = await callServer('PUT', `/records/${rec.serverId}/notes`, { code: serverCode, body: JSON.stringify(unsentNotes(rec)), keepalive: leaving === true }); } catch (e) { /* no connection */ }
     notesBusy = false;
     const now = queueRecords.find(r => r.id === id);
     const gone = Boolean(result) && result.status === 404; // deleted from another device
     notesFailed = !gone && !(result && result.notesAt);
     if (now && !notesFailed) {
-      Object.assign(now, gone ? { serverId: '' } : { notesSent: sent, notesAt: result.notesAt });
+      // Another device has saved in between: its entries come with the next refresh
+      const alone = result.before === (now.notesAt || '');
+      Object.assign(now, gone ? { serverId: '' } : { notesSent: sent, notesAt: alone ? result.notesAt : '' });
       saveQueue();
     }
     saveNotesSoon();
@@ -7755,32 +7813,33 @@
   }
 
   // The server's forms join the calendar, with the clinician's entries. Entries not saved yet on this device are kept.
-  function showServerRecords(rows) {
-    const list = queueRecords.filter(r => !r.isDemoRecord);
+  // "all" = the server has no other forms: what is missing was deleted on another device
+  function showServerRecords(rows, all) {
+    const list = queueRecords.filter(r => !r.isDemoRecord && !(all && r.serverId && r.savedAt && !rows.some(row => row.id === r.serverId)));
     let added = 0, broken = 0;
     [...rows].reverse().forEach(row => {
       const i = list.findIndex(r => r.serverId === row.id);
       const old = list[i];
+      if (old && !old.savedAt) return; // corrected on this device, not sent yet
       if (old && old.savedAt === row.savedAt && (old.notesAt || '') === row.notesAt) return;
       try {
         if (!validateImportedPayload(row.data).ok) throw new Error('invalid');
-        const unsaved = Boolean(old && old.notesSent && notesOf(old) !== old.notesSent);
-        const notes = unsaved ? JSON.parse(notesOf(old)) : row.notes;
+        const unsent = old && old.notesSent && notesOf(old) !== old.notesSent ? unsentNotes(old) : null;
         const raw = cloneJson(row.data);
-        if (notes) {
-          Object.assign(raw, { clinician: notes.clinician, clinicianDasi: notes.clinicianDasi });
-          Object.assign(raw.patient, { cardNumber: notes.cardNumber, wardNumber: notes.wardNumber, department: notes.department });
-        }
+        if (row.notes) putNotes(raw, row.notes);
         const data = migrateV2toV3(raw);
         data.isDemo = false;
         computeTriageSummary(data); // throws if the record is unusable
         const day = new Date(row.savedAt);
         const pad = n => String(n).padStart(2, '0');
         const rec = makeQueueRecord(old ? old.id : 'srv_' + row.id, data, `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`);
-        // A form sent after the review is new again
-        if (notes && notes.reviewStatus === 'reviewed' && row.notesAt >= row.savedAt) rec.reviewStatus = 'reviewed';
+        if (row.notes && reviewedNow(row.notes, row)) rec.reviewStatus = 'reviewed';
         Object.assign(rec, { serverId: row.id, savedAt: row.savedAt, notesAt: row.notesAt });
-        rec.notesSent = unsaved ? 'unsaved' : notesOf(rec);
+        rec.notesSent = notesOf(rec);
+        if (unsent) {
+          putNotes(rec.data, unsent);
+          if (unsent.reviewStatus) rec.reviewStatus = reviewedNow(unsent, row) ? 'reviewed' : 'new';
+        }
         if (old) list[i] = rec; else list.unshift(rec);
         if (!old || old.savedAt !== row.savedAt) added += 1;
       } catch (e) {
@@ -7803,7 +7862,7 @@
     let result = null;
     try { result = await fetchServerRecords(serverCode); } catch (e) { /* no connection */ }
     if (state.mode !== 'clinician' || clinicianView !== 'queue') return;
-    if (result && result.records) return showServerRecords(result.records);
+    if (result && result.records) return showServerRecords(result.records, result.all);
     if (btn) btn.disabled = false;
     showToast('სერვერთან დაკავშირება ვერ მოხერხდა');
   }
@@ -9966,7 +10025,7 @@
       serverCode = code;
       try { sessionStorage.setItem(SERVER_CODE_KEY, code); } catch (e) {}
       openClinicianTarget = 'queue';
-      if (openClinicianPanel()) showServerRecords(result.records);
+      if (openClinicianPanel()) showServerRecords(result.records, result.all);
     }
   }
   document.getElementById('confirmPin').onclick = submitPin;
@@ -10253,6 +10312,9 @@
   window.__TODUA_PREOP_V3__ = {
     getState: () => state,
     sendState,
+    changedNotes,
+    putNotes,
+    reviewedNow,
     setState: (s) => { state = s; saveState(); render(false); },
     APP_VERSION,
     FEEDBACK_FORM_BASE,

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.86
+ * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.87
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.86') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.87') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.86') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.87') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.86') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.87') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.86')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.86"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.87')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.87"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.86')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.87')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -3971,6 +3971,55 @@ addCase(248, 'v0.86 an arthroscopy is a choice of its own: +2 in Caprini, as min
   if (!/კარდიოლოგ/.test(dyspnea) || !/ეკგ/.test(dyspnea)) issues.push('Dyspnea: ' + dyspnea);
   const back = api.migrateV2toV3(JSON.parse(JSON.stringify(Object.assign(api.defaultState(), { clinician: { ...api.defaultState().clinician, vteSurgeryBand: 'arthroscopy' } }))));
   if (back.clinician.vteSurgeryBand !== 'arthroscopy') issues.push('Not kept in the saved form');
+});
+
+// ==================== v0.87 AFTER THE AUDIT OF v0.86 BY CODEX (249–251) ====================
+addCase(249, 'v0.87 №1 or №2 "yes" and three times "no" below: the question is to be cleared up', () => baseHealthy(50, 'male', 75, 178, 'P249'), (s, t, r, sum, issues) => {
+  const say = (id, main, ...subs) => {
+    caseOf(y => { y.officialAnswers[id] = main; ['_a', '_b', '_c'].forEach((x, i) => { if (subs[i]) y.officialAnswers[id + x] = subs[i]; else delete y.officialAnswers[id + x]; }); }, { age: 50 });
+    return api.buildClinicianSummary().verify.filter(x => x.startsWith('კითხვა დასაზუსტებელია')).join('|');
+  };
+  [['q1', '№1', 'ტკივილი'], ['q2', '№2', 'ქოშინი']].forEach(([id, num, word]) => {
+    const got = say(id, 'yes', 'no', 'no', 'no');
+    if (!got.includes(`(${num})`) || !got.toLowerCase().includes(word) || got.includes('|')) issues.push(`${id}: ${got || '-'}`);
+    const tests = api.suggestedTests().map(x => x.name).join('|');
+    if (/კარდიოლოგ/.test(tests) || !/ეკგ/.test(tests)) issues.push(`${id}, the tests stay as they were: ${tests}`);
+    api.buildPrintArea('full');
+    [api.renderClinicianDashboard(), api.buildPlainTextReport(), els.printArea.innerHTML].forEach((place, i) => { if (!place.includes(`კითხვა დასაზუსტებელია (${num})`)) issues.push(`${id} not shown in place ${i}`); });
+    [['yes', 'yes', 'no', 'no'], ['yes', 'no', 'no', 'yes'], ['no'], ['yes', 'no', 'no']].forEach(a => { if (say(id, ...a)) issues.push(`${id} ${a}: ${say(id, ...a)}`); });
+  });
+});
+
+addCase(250, 'v0.87 the RCRI card names no test that the list does not have', () => baseHealthy(50, 'male', 75, 178, 'P250'), (s, t, r, sum, issues) => {
+  const fields = ['confirmedIHD', 'confirmedHF', 'confirmedCVA', 'confirmedInsulin', 'creatinineOver2', 'highRiskSurgery'];
+  [50, 70].forEach(age => { for (let mask = 0; mask < 64; mask++) {
+    caseOf(y => { fields.forEach((f, i) => { y.clinician[f] = Boolean(mask & (1 << i)); }); y.clinician.vteSurgeryBand = 'major45'; }, { age });
+    const rec = api.calcRCRI().rec, list = api.suggestedTests().map(x => x.name).join('|');
+    if (/ეკგ|BNP|ექო/.test(rec) || rec.includes('კონსულტაცია') !== list.includes('კარდიოლოგის კონსულტაცია')) issues.push(`${age}, ${mask}: ${rec} / ${list}`);
+  } });
+});
+
+addCase(251, 'v0.87 test server: only changed entries are sent, a review belongs to one version, a newer DASI answer of the patient counts', () => baseHealthy(50, 'male', 75, 178, 'P251'), (s, t, r, sum, issues) => {
+  const same = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) issues.push(`${what}: ${JSON.stringify(got)}`); };
+  const before = { clinician: { confirmedIHD: null, notes: '', manualScales: {} }, clinicianDasi: { dasi1: 'yes' }, cardNumber: 'A', wardNumber: '' };
+  same('one field', api.changedNotes(before, { ...before, wardNumber: '7' }), { clinician: { manualScales: {} }, clinicianDasi: {}, wardNumber: '7' });
+  same('an answer taken back', api.changedNotes(before, { ...before, clinicianDasi: {} }).clinicianDasi, { dasi1: null });
+  same('back to empty', api.changedNotes({ ...before, clinician: { confirmedIHD: true } }, before).clinician.confirmedIHD, null);
+  same('nothing sent yet', api.changedNotes({}, before), before);
+  const form = () => ({ patient: { cardNumber: 'A' }, clinician: { vteSurgeryBand: 'minor', confirmedIHD: null }, dasiAnswers: { dasi5: 'no', dasi6: 'no' }, clinicianDasi: {} });
+  const put = notes => { const f = form(); api.putNotes(f, notes); return f; };
+  same('over the form', [put({ clinician: { confirmedIHD: true }, wardNumber: '7' }).clinician, put({ clinician: {}, wardNumber: '7' }).patient], [{ vteSurgeryBand: 'minor', confirmedIHD: true }, { cardNumber: 'A', wardNumber: '7' }]);
+  same('cleared by the clinician', put({ clinician: { vteSurgeryBand: null } }).clinician.vteSurgeryBand, null);
+  const dasi = seen => put({ clinician: {}, clinicianDasi: { dasi5: 'yes', dasi7: 'yes', dasi8: null }, ...(seen ? { dasiSeen: seen } : {}) }).clinicianDasi;
+  same('DASI: the patient answered later', dasi({ dasi5: '', dasi7: '' }), { dasi7: 'yes' });
+  same('DASI: the patient answered the same as before', dasi({ dasi5: 'no', dasi7: 'no' }), { dasi5: 'yes', dasi7: 'yes' });
+  same('DASI: saved before v0.87', dasi(), { dasi5: 'yes', dasi7: 'yes' });
+  const row = { savedAt: '2026-12-30T10:00:00.000Z', notesAt: '2026-12-30T11:00:00.000Z' };
+  same('review', [{ reviewStatus: 'reviewed', reviewedOf: row.savedAt }, { reviewStatus: 'reviewed', reviewedOf: '2026-12-30T09:00:00.000Z' }, { reviewStatus: 'new', reviewedOf: '' }, { reviewStatus: 'reviewed' }].map(n => api.reviewedNow(n, row)), [true, false, false, true]);
+  // On one device: the patient answers after the clinician
+  caseOf(y => { y.clinicianDasi = { dasi5: 'yes', dasi6: 'yes' }; });
+  api.answerTap('dasi', 'dasi5', 'no', 1000);
+  same('one device', api.getState().clinicianDasi, { dasi6: 'yes' });
 });
 
 let passed = 0;

@@ -1,11 +1,11 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.86)
+# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.87)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.86` (`schemaVersion: 3`, 248/248 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.87` (`schemaVersion: 3`, 251/251 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
-**Test server (`v0.84`, `server/`):** the owner asked for the simplest way: testers finish the form on preop.drx.ge, the server keeps it, the clinician sees it. No links for patients and no e-mail login yet, do not add them unasked. `callServer()` is the only place that uses the network and `SERVER_URL` is empty outside preop.drx.ge. Since `v0.85` `sendUnsent()` sends finished forms that have not arrived (reload, `online`, page visible again). The reading code is the Worker's secret `PANEL_CODE`: never write it into the repository. Before real patients: encryption, own logins, a log, retention and the clinic's consent. Deploy: `cd server && wrangler deploy`.
+**Test server (`v0.84`, `server/`):** the owner asked for the simplest way: testers finish the form on preop.drx.ge, the server keeps it, the clinician sees it. No links for patients and no e-mail login yet, do not add them unasked. `callServer()` is the only place that uses the network and `SERVER_URL` is empty outside preop.drx.ge. Since `v0.85` `sendUnsent()` sends finished forms that have not arrived (reload, `online`, page visible again). Since `v0.87` the clinician's entries go as a difference (`changedNotes()`), the Worker puts them over the saved ones; `reviewedOf` = `savedAt` of the reviewed version; `dasiSeen` = the patient's DASI answer the clinician saw, a newer one of the patient counts; the Worker keeps `saved_at` when the same form comes again. Deploy the Worker before the page: the old one would replace all entries by the difference. The reading code is the Worker's secret `PANEL_CODE`: never write it into the repository. Before real patients: encryption, own logins, a log, retention and the clinic's consent. Deploy: `cd server && wrangler deploy`.
 
 **v0.74 clinical audit:** what was fixed in `v0.75` and what the owner left as it is, see [the table](#clinical-audit-v074).
 
@@ -171,7 +171,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 248-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 251-case automated clinical, integrity, offline & print suite
     ├── edge_v082_200.cjs                       # 200 edge cases by Codex, expectations of v0.83. Run: AUDIT_PIN=<panel PIN> node tests/edge_v082_200.cjs --strict
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
@@ -181,7 +181,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 248-case clinical, integrity, offline & print simulation suite
+# 2. Run the 251-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)

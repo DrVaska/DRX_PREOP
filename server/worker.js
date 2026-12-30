@@ -1,7 +1,7 @@
 // Test server of preop.drx.ge: keeps the forms finished by testers and shows them to the clinician.
 // PUT    /records/<uuid>  a tester's browser saves its own form (again after a correction)
 // GET    /records         the clinician's panel reads the forms, newest first
-// PUT    /records/<uuid>/notes  the clinician's own entries for a form (scores, card number, reviewed)
+// PUT    /records/<uuid>/notes  the clinician's own entries for a form (scores, card number, reviewed): only the changed ones come
 // DELETE /records/<uuid>  the clinician removes one
 // Everything but the first needs the secret PANEL_CODE (wrangler secret put PANEL_CODE). Fictional patients only.
 const MAX_BYTES = 400_000; // one form with a signature is 8-15 KB
@@ -13,6 +13,13 @@ const digest = async text => new Uint8Array(await crypto.subtle.digest('SHA-256'
 async function sameCode(given, wanted) {
   const [a, b] = await Promise.all([digest(given), digest(wanted)]);
   return a.reduce((diff, x, i) => diff | (x ^ b[i]), 0) === 0;
+}
+
+const isObject = x => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
+function over(old, change) {
+  const out = isObject(old) ? { ...old } : {};
+  for (const k of Object.keys(change)) out[k] = isObject(change[k]) ? over(out[k], change[k]) : change[k];
+  return out;
 }
 
 export default {
@@ -42,14 +49,15 @@ export default {
         let data;
         try { data = JSON.parse(text); } catch (e) { return reply(400); }
         if (!data || data.schemaVersion !== 3 || !data.patient || !data.officialAnswers) return reply(400);
-        const savedAt = new Date().toISOString();
-        // A new form is refused when the test database is full; a correction of a saved one always passes
-        const { meta } = await env.DB.prepare(
+        // A new form is refused when the test database is full; a correction of a saved one always passes.
+        // The same form sent again (its receipt was lost) keeps its time, so it does not look new after the review
+        const { results } = await env.DB.prepare(
           `INSERT INTO records (id, saved_at, data) SELECT ?1, ?2, ?3
            WHERE EXISTS (SELECT 1 FROM records WHERE id = ?1) OR (SELECT COUNT(*) FROM records) < ?4
-           ON CONFLICT (id) DO UPDATE SET saved_at = excluded.saved_at, data = excluded.data`
-        ).bind(id, savedAt, text, MAX_RECORDS).run();
-        return meta.changes ? reply(200, { savedAt }) : reply(507);
+           ON CONFLICT (id) DO UPDATE SET saved_at = CASE WHEN data = excluded.data THEN saved_at ELSE excluded.saved_at END, data = excluded.data
+           RETURNING saved_at`
+        ).bind(id, new Date().toISOString(), text, MAX_RECORDS).all();
+        return results.length ? reply(200, { savedAt: results[0].saved_at }) : reply(507);
       }
 
       if ((request.method === 'GET' && pathname === '/records') || (request.method === 'DELETE' && id && !notes) || (request.method === 'PUT' && notes)) {
@@ -59,17 +67,26 @@ export default {
         if (notes) {
           const text = await request.text();
           if (text.length > MAX_BYTES) return reply(413);
-          try { if (!JSON.parse(text).clinician) return reply(400); } catch (e) { return reply(400); }
-          const notesAt = new Date().toISOString();
-          const { meta } = await env.DB.prepare('UPDATE records SET notes = ?2, notes_at = ?3 WHERE id = ?1').bind(id, text, notesAt).run();
-          return meta.changes ? reply(200, { notesAt }) : reply(404);
+          let change;
+          try { change = JSON.parse(text); } catch (e) { return reply(400); }
+          if (!change || !isObject(change.clinician)) return reply(400);
+          // The changed entries go over the saved ones; once more if another device has saved in between
+          for (let i = 0; i < 5; i++) {
+            const { results: [old] } = await env.DB.prepare('SELECT notes, notes_at FROM records WHERE id = ?').bind(id).all();
+            if (!old) return reply(404);
+            const notesAt = new Date().toISOString();
+            const { meta } = await env.DB.prepare('UPDATE records SET notes = ?2, notes_at = ?3 WHERE id = ?1 AND notes IS ?4')
+              .bind(id, JSON.stringify(over(JSON.parse(old.notes), change)), notesAt, old.notes).run();
+            if (meta.changes) return reply(200, { notesAt, before: old.notes_at || '' });
+          }
+          return reply(500);
         }
         if (id) {
           await env.DB.prepare('DELETE FROM records WHERE id = ?').bind(id).run();
           return reply(200);
         }
         const { results } = await env.DB.prepare('SELECT id, saved_at, data, notes, notes_at FROM records ORDER BY saved_at DESC LIMIT ?').bind(LIST).all();
-        return reply(200, { records: results.map(r => ({ id: r.id, savedAt: r.saved_at, data: JSON.parse(r.data), notes: r.notes ? JSON.parse(r.notes) : null, notesAt: r.notes_at || '' })) });
+        return reply(200, { all: results.length < LIST, records: results.map(r => ({ id: r.id, savedAt: r.saved_at, data: JSON.parse(r.data), notes: r.notes ? JSON.parse(r.notes) : null, notesAt: r.notes_at || '' })) });
       }
       return reply(404);
     } catch (e) {
