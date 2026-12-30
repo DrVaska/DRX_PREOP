@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Todua Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.90
+ * Preop Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.91
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.90') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.91') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.90') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.91') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.90') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.91') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.90')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.90"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.91')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.91"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.90')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.91')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -2219,7 +2219,7 @@ addCase(165, 'v0.57 Russian (RU) complete coverage, passport ID & hash invarianc
   const s8 = api.renderPrepRules();
   if (!s8.includes('Еда и напитки') || !s8.includes('(8–6–2)') || !s8.includes('Сохранить как картинку')) issues.push('RU Step 8 missing Russian prep text');
   const sheet = api.buildPatientSheet();
-  if (!sheet.includes('Как подготовиться к операции') || !sheet.includes('Клиника Тодуа')) issues.push('RU buildPatientSheet() not translated');
+  if (!sheet.includes('Как подготовиться к операции') || !sheet.includes('Клиника «Преоп»')) issues.push('RU buildPatientSheet() not translated');
   api.setLang('ka');
 });
 
@@ -2236,7 +2236,7 @@ addCase(166, 'v0.57 Russian patient keeps official print, EMR & clinician panel 
   if (off.includes('Предоперационная анкета') || off.includes('☑ Да')) issues.push('Official Form leaked Russian strings');
 
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('თოდუას კლინიკა') && !rep.includes('პაციენტი')) issues.push('EMR plain text report must stay Georgian');
+  if (!rep.includes('პრეოპ კლინიკა') && !rep.includes('პაციენტი')) issues.push('EMR plain text report must stay Georgian');
   if (rep.includes('Предоперационная')) issues.push('EMR plain text report leaked Russian');
 
   const dash = api.renderClinicianDashboard();
@@ -2384,7 +2384,7 @@ addCase(169, 'v0.58 English patient keeps official print, EMR & clinician panel 
   if (off.includes('Preoperative Questionnaire') || off.includes('☑ Yes')) issues.push('Official Form leaked English strings');
 
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('თოდუას კლინიკა') && !rep.includes('პაციენტი')) issues.push('EMR plain text report must stay Georgian');
+  if (!rep.includes('პრეოპ კლინიკა') && !rep.includes('პაციენტი')) issues.push('EMR plain text report must stay Georgian');
   if (rep.includes('Preoperative Questionnaire')) issues.push('EMR plain text report leaked English');
 
   const dash = api.renderClinicianDashboard();
@@ -2397,7 +2397,7 @@ addCase(169, 'v0.58 English patient keeps official print, EMR & clinician panel 
 
   api.buildPrintArea('sheet');
   const sheet = els.printArea.innerHTML;
-  if (!sheet.includes('How to Prepare for Surgery') || !sheet.includes('Todua Clinic')) issues.push('Patient sheet print should use patient language (EN)');
+  if (!sheet.includes('How to Prepare for Surgery') || !sheet.includes('Preop Clinic')) issues.push('Patient sheet print should use patient language (EN)');
 });
 
 addCase(170, 'v0.59 patient texts in the chosen language: open items, bold words, question marks', () => {
@@ -4202,6 +4202,72 @@ addCase(256, 'v0.90 valve stenosis: the denial of another stenosis before it, mo
     aortic aneurysm and iliac stenosis
     aortic regurgitation and arterial stenosis
     mitral regurgitation and subclavian stenosis`);
+});
+
+// ==================== v0.91 AFTER THE AUDITS OF v0.90 (257) ====================
+addCase(257, 'v0.91 a refresh renews the visit opened last; a "no" returns after a tick of another device; valve stenosis beside another denial; the name of the clinic', () => baseHealthy(50, 'male', 75, 178, 'P257'), (s, t, r, sum, issues) => {
+  // The clinician has looked at the form, the patient corrects it, the list is refreshed, then the patient mode and back
+  const row = (savedAt, age, stent) => {
+    const data = baseHealthy(age, 'male', 75, 178, 'P257a');
+    if (stent) { data.modernAnswers.m2_cied = 'yes'; data.modernChips.m2_cied = ['stent']; }
+    return { id: 'srv257', savedAt, data, notes: null, notesAt: '' };
+  };
+  api.setQueueRecords([]); api.resetSession();
+  api.setState(Object.assign(api.getState(), { mode: 'clinician' }));
+  api.showServerRecords([row('2026-12-30T08:00:00.000Z', 66, false)], true);
+  const rec = api.getQueueRecords()[0];
+  api.setState(Object.assign(JSON.parse(JSON.stringify(rec.data)), { encounterId: rec.id, mode: 'clinician' }));
+  api.showServerRecords([row('2026-12-30T09:00:00.000Z', 67, true)], true);
+  api.upsertCurrentPatientIntoQueue(); // what the return from the patient mode does
+  [api.getState(), api.getQueueRecords()[0].data].forEach((x, i) => { if (String(x.patient.age) !== '67' || !(x.modernChips.m2_cied || []).includes('stent')) issues.push('Old answers after a refresh ' + i + ': ' + x.patient.age); });
+  if (api.getState().mode !== 'clinician' || api.getState().encounterId !== rec.id) issues.push('The visit opened last lost its link');
+  api.setQueueRecords([]); api.resetSession();
+
+  // Two devices: "no" in RCRI on one, a tick in Caprini on the other; the tick is taken off after a refresh and a reload
+  const copy = x => JSON.parse(JSON.stringify(x));
+  const sent = data => JSON.parse(api.notesOf({ id: 'x', data, reviewStatus: 'new', savedAt: '1' })).clinician;
+  [['capMi', 'confirmedIHD'], ['capChf', 'confirmedHF'], ['capStroke', 'confirmedCVA']].forEach(([tick, same]) => {
+    const server = { clinician: { [tick]: true, [same]: false } };
+    const open = () => { const y = baseHealthy(50, 'male', 75, 178, 'P257b'); api.putNotes(y, server); return copy(y); };
+    let y = open(); api.setState(y);
+    if (y.clinician[same] !== null || 'deniedBeside' in sent(y)) issues.push(tick + ': the tick does not count, or the mark is sent');
+    api.setClinicianBool(tick, true);
+    if (y.clinician[tick] !== null || y.clinician[same] !== false || y.clinician.deniedBeside) issues.push(`${tick} taken off: ${y.clinician[same]}`);
+    y = open(); api.setState(y); api.setClinicianBool(same, true);
+    y = copy(y); api.setState(y); api.setClinicianBool(tick, true);
+    if (y.clinician[same] !== true) issues.push(same + ': a later "yes" is lost');
+    // Taken off on this device before the "no" of the other one was seen here
+    y = open(); api.putNotes(y, { clinician: { [tick]: null } });
+    if (y.clinician[same] !== false || y.clinician.deniedBeside) issues.push(tick + ': taken off, not sent yet');
+  });
+
+  const seen = text => { caseOf(y => { y.officialAnswers.q5 = 'yes'; y.texts.q5 = text; }); return api.buildClinicianSummary().immediate.some(x => x.startsWith('სარქვლის სტენოზი')); };
+  const all = (want, list) => list.trim().split('\n').map(x => x.trim()).forEach(x => { if (seen(x) !== want) issues.push(`${want ? 'missed' : 'false alarm'}: ${x}`); });
+  all(true, `პაციენტი აორტის სტენოზით უარყოფს ქოშინს
+    პაციენტი მიტრალური სტენოზით უარყოფს ტკივილს
+    Пациент с аортальным стенозом отрицает боль в груди
+    Пациент с аортальным стенозом отрицает одышку
+    Patient with aortic stenosis denies chest pain
+    Patient with aortic stenosis denies any chest pain
+    нет стеноза сонной артерии и выявлен аортальный стеноз
+    нет стеноза сонной артерии и обнаружен митральный стеноз
+    არა საძილე არტერიის სტენოზი და დამიდგინდა აორტის სტენოზი
+    without carotid stenosis and evidence of aortic stenosis
+    no carotid stenosis and history of aortic stenosis`);
+  all(false, `აორტის სტენოზს უარყოფს
+    აორტის სტენოზს უარყოფს, ქოშინი აქვს
+    аортальный стеноз отрицает
+    aortic stenosis denies
+    აორტის სტენოზი უარყოფილია ექოთი
+    aortic stenosis excluded by echo
+    нет стеноза сонной артерии и не выявлен аортальный стеноз
+    нет стеноза сонной артерии и признаков аортального стеноза
+    არ მაქვს საძილე არტერიის სტენოზი და არ დამიდგინდა აორტის სტენოზი
+    no carotid stenosis and no evidence of aortic stenosis`);
+
+  // The storage keys and file names keep the old word: records already saved would be lost otherwise
+  if (/თოდუა|Тодуа|Todua/.test(html)) issues.push('The old name of the clinic is still shown');
+  if (!html.includes('<h1 id="headerTitle" class="hdr-title">პრეოპ კლინიკა</h1>') || !html.includes('Клиника «Преоп»') || !html.includes("clinicName: 'Preop Clinic'")) issues.push('The new name of the clinic is missing');
 });
 
 let passed = 0;

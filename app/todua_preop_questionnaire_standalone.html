@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (თოდუას კლინიკა)</title>
+  <title>პაციენტის წინასაოპერაციო კითხვარი — ფორმა №IV-300-7/ა (პრეოპ კლინიკა)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='27' fill='%23111111'/%3E%3Cg stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none' transform='translate(60,60) scale(1.1) translate(-60,-60)'%3E%3Cpath d='M50.1 69.9 L30 90' stroke='%23FFFFFF'/%3E%3Cpath d='M69.9 69.9 L90 90' stroke='%23FFFFFF'/%3E%3Cpath d='M30 30 L60 60 L90 30' stroke='%23C8102E'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* ===== Offline Tailwind v3.4 Preflight & Utility Subset (Zero CDN) ===== */
@@ -1047,7 +1047,7 @@
           </g></svg>
         </span>
         <div class="hdr-text">
-          <h1 id="headerTitle" class="hdr-title">თოდუას კლინიკა</h1>
+          <h1 id="headerTitle" class="hdr-title">პრეოპ კლინიკა</h1>
           <p id="headerSubtitle" class="hdr-sub truncate">წინასაოპერაციო კითხვარი<span class="hdr-form"> • ფორმა №IV-300-7/ა</span></p>
         </div>
         <div class="hdr-tools">
@@ -1098,7 +1098,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.90</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.91</span></span>
     </div>
   </main>
   </div>
@@ -1192,15 +1192,15 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.90';
+  const APP_VERSION = 'v0.91';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
   const SUPPORTED_LANGS = ['ka', 'ru', 'en'];
   const LANG_META = {
-    ka: { short: 'ქარ', full: 'ქართული', clinicName: 'თოდუას კლინიკა', clinicianBadge: 'ქარ', annexName: 'ქართული', zoomLetter: 'ა' },
-    ru: { short: 'РУ', full: 'Русский', clinicName: 'Клиника Тодуа', clinicianBadge: 'РУ', annexName: 'რუსული', zoomLetter: 'А' },
-    en: { short: 'EN', full: 'English', clinicName: 'Todua Clinic', clinicianBadge: 'EN', annexName: 'ინგლისური', zoomLetter: 'A' }
+    ka: { short: 'ქარ', full: 'ქართული', clinicName: 'პრეოპ კლინიკა', clinicianBadge: 'ქარ', annexName: 'ქართული', zoomLetter: 'ა' },
+    ru: { short: 'РУ', full: 'Русский', clinicName: 'Клиника «Преоп»', clinicianBadge: 'РУ', annexName: 'რუსული', zoomLetter: 'А' },
+    en: { short: 'EN', full: 'English', clinicName: 'Preop Clinic', clinicianBadge: 'EN', annexName: 'ინგლისური', zoomLetter: 'A' }
   };
   const CLINICIAN_PIN = '1234';
   const FEEDBACK_FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLSeWbPEG6rq4QgUAijkKmWiuSSFuFZehvugEe9h49Vlwfw243A/viewform';
@@ -1420,7 +1420,7 @@
     { id: 'q43', num: '43', step: 5, text: 'გაქვთ თუ არა სისხლის შედედების პრობლემები' }
   ];
 
-  // Todua Clinic Official SNAQ Box (strictly Yes/No)
+  // Preop Clinic Official SNAQ Box (strictly Yes/No)
   const SNAQ_ITEMS = [
     { id: 'snaq1', num: '1', pts: 3, text: 'უნებლიეთ ხომ არ დაგიკლიათ წონაში 6 კილოზე მეტი ბოლო 6 თვეში' },
     { id: 'snaq2', num: '2', pts: 2, text: 'უნებლიეთ ხომ არ დაგიკლიათ წონაში 3 კილოზე მეტი ბოლო თვეში' },
@@ -1674,7 +1674,7 @@
         errWeight: 'Введите только число от 20 до 300 кг, например 72,5.',
         errHeight: 'Укажите рост в см (100–230 см, напр. 170)',
         snaqTitle: 'Краткая оценка питания SNAQ',
-        snaqSub: 'Скрининг питания Клиники Тодуа (для пациентов до 65 лет)',
+        snaqSub: 'Скрининг питания клиники «Преоп» (для пациентов до 65 лет)',
         gynTitle: 'Гинекологическая часть (для женщин)',
         gynCycle: '1. Последняя менструация (когда ожидается)',
         gynCyclePh: 'Напр.: 10.12.2026 / менопауза',
@@ -2027,7 +2027,7 @@
         errWeight: 'Enter a number from 20 to 300 kg, for example 72.5.',
         errHeight: 'Enter height in cm (100–230 cm, e.g. 170)',
         snaqTitle: 'Short Nutritional Assessment (SNAQ)',
-        snaqSub: 'Todua Clinic nutrition screening (patients under 65)',
+        snaqSub: 'Preop Clinic nutrition screening (patients under 65)',
         gynTitle: 'Gynecological Section (female patients)',
         gynCycle: '1. Last menstrual period (when expected)',
         gynCyclePh: 'e.g.: 10.12.2026 / menopause',
@@ -4029,9 +4029,11 @@
   // What was pressed by mistake and taken back returns the earlier answer: a "no" the tick, a tick the "no"
   const CAPRINI_IN_RCRI = { capMi: 'confirmedIHD', capChf: 'confirmedHF', capStroke: 'confirmedCVA' };
   const answersTakenAway = new WeakMap(); // clinician's answers -> ticks a "no" has taken away, and "no" a tick has
+  // Answers of RCRI denied on another device beside a tick of this kind (see putNotes). Kept on this device only
+  const deniedBeside = c => String((c && c.deniedBeside) || '').split(',').filter(Boolean);
   function setClinicianBool(field, value) {
     const c = state.clinician;
-    if (!answersTakenAway.has(c)) answersTakenAway.set(c, new Set());
+    if (!answersTakenAway.has(c)) answersTakenAway.set(c, new Set(deniedBeside(c)));
     const taken = answersTakenAway.get(c);
     c[field] = c[field] === value ? null : value;
     taken.delete(field);
@@ -4041,6 +4043,7 @@
     const tick = Object.keys(CAPRINI_IN_RCRI).find(x => CAPRINI_IN_RCRI[x] === field);
     if (tick && c[field] === false && c[tick] === true) { c[tick] = null; taken.add(tick); }
     else if (tick && c[field] !== false && taken.delete(tick)) c[tick] = true;
+    if (c.deniedBeside) c.deniedBeside = deniedBeside(c).filter(f => taken.has(f)).join(',');
   }
 
   // №5, free text: stenosis of a heart valve. Not of a carotid or coronary artery, and not "სტენოზი არ მაქვს"
@@ -4057,24 +4060,29 @@
       const at = [part.search(elsewhere), part.search(new RegExp(stenosis, 'iu'))];
       return Math.min(...at) < 0 || new RegExp(valve, 'iu').test(part) ? all : part.slice(0, Math.min(...at)) + LEFT_OUT;
     });
+    // After it, "denies" must end the phrase: in "with aortic stenosis denies chest pain" the pain is denied.
     // Only the diagnosis itself may be denied, beside its name, before or after it. A doubt ("not excluded"), other words between them
     // ("no severe stenosis") and what is said of its treatment or symptoms ("not treated") deny nothing: then the line is shown
-    const excluded = '(?:denied|denies(?: having)?(?: any)?|უარყოფს|отрица(?:ет|ю)|გამოირიცხა|გამორიცხეს|გამომირიცხეს|გამორიცხულია|გამორიცხული|უარყოფილია|исключ[её]н[ао]?|отсутствует|excluded|ruled out|absent)(?!\\p{L})';
+    const denies = '(?:denies(?: having)?(?: any)?|უარყოფს|отрица(?:ет|ю))(?!\\p{L})';
+    const excluded = '(?:denied|გამოირიცხა|გამორიცხეს|გამომირიცხეს|გამორიცხულია|გამორიცხული|უარყოფილია|исключ[её]н[ао]?|отсутствует|excluded|ruled out|absent)(?!\\p{L})';
     const deniedBefore = new RegExp('(?:(?<!\\p{L})(?:არ|არა|არასდროს|არასოდეს|не|нет|без|no|not|never|without|(?:do|does|did)n[’\']?t)(?:\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|აღენიშნება|აღმენიშნება|აღინიშნება|(?:და|დამი)(?:დგინდა|დასტურდა)|გამოვლინდა|გამომივლინდა|აღმოჩნდა|აღმომაჩნდა|აღმოაჩინეს|აღმომიჩინეს|(?:have|had)(?: any)?|been diagnosed with|было|выявлен[ао]?|обнаружен[ао]?|evidence of|signs? of|history of|признаков|данных за))?|' +
-      '(?<!(?<!\\p{L})(?:არ|არ არის|не|not)\\s+)(?<!\\p{L})' + excluded + ')\\s*$', 'iu');
+      '(?<!(?<!\\p{L})(?:არ|არ არის|не|not)\\s+)(?<!\\p{L})(?:' + excluded + '|' + denies + '))\\s*$', 'iu');
     const verdict = '(?:დადასტურ|დაუდასტურ|დამიდასტურ|დამიდგინდ|დაუდგინდ|გამომივლინ|გამოუვლინ|გამოავლინ|აღმომაჩნდ|აღმომიჩინ|აღმოუჩინ|აღმოაჩინ|დამიფიქსირ|უპოვ|იპოვ|ნახეს|უნახეს|გამოვლინდ|გამოუვლინდ|გამოვლენილ|დადგინდ|დადგენილ|აღმოჩნდ|აღმოაჩნდ|აღმოჩენილ|დაფიქსირდ|ფიქსირდ|აღენიშნ|აღმენიშნ|აღინიშნ|ჩანს|found|confirm|detect|identif|diagnos|present|seen|evident|выявл|обнаруж|подтвер|диагност|определя|установ)\\p{L}*(?!\\p{L})(?!\\s+(?:ჯერ|yet|ещ[её]))';
     const end = '(?=\\s*(?:$|[,;.!?)\\n]|(?:და|and|и|მაგრამ|ხოლო|но|а|but)(?!\\p{L})))';
     const deniedAfter = new RegExp('^\\s*[-–—:]?\\s*(?:(?:is |was |has )?(?:არ|არა|არასდროს|არასოდეს|нет|не|никогда|no|not|never)(?!\\p{L})(?:\\s+(?:არ|не)(?!\\p{L}))?(?:' + end + '|\\s+(?:მაქვს|აქვს|მქონია|ჰქონია|მქონდა|ჰქონდა|ყოფილა|არის|იყო|было|был)' + end +
-      '|\\s+(?:არის |იყო |been |был[ао]? )?' + verdict + ')|(?:არის |is |was |has been )?' + excluded + '|გარეშე(?!\\p{L}))', 'iu');
+      '|\\s+(?:არის |იყო |been |был[ао]? )?' + verdict + ')|(?:არის |is |was |has been )?' + excluded + '|' + denies + end + '|გარეშე(?!\\p{L}))', 'iu');
     const treated = /^\s*(?:ნამკურ|ნაოპერ|გაკეთებულ|(?:is |was |been )?(?:treated|operated|repaired)|treatment|surgery|repair|operation|лечен|опер)/iu;
     // "არ მაქვს საძილე არტერიის სტენოზი და აორტის სტენოზი დამიდგინდა": the denial belongs to the artery when the valve is confirmed
     const confirmed = new RegExp('^\\s*(?:(?:is |was |has been |been |был[ао]? )?' + verdict + '|(?:მაქვს|აქვს|есть)(?!\\p{L}))', 'iu');
     const deniedInside = /(?<!\p{L})(?:no|without|без|нет)\s+(?:stenos|стеноз)/iu;
     return [...text.matchAll(near)].some(m => {
       const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
+      // "нет стеноза сонной артерии и выявлен аортальный стеноз": the words after the artery speak of the valve, unless they go on denying
+      const own = before.slice(before.lastIndexOf(LEFT_OUT) + 1);
+      const said = own.trim() && !/^\s*(?:признаков|данных за|having|any)\s*$/iu.test(own) ? own : before.replaceAll(LEFT_OUT, '');
       const ofArtery = before.trimEnd().endsWith(LEFT_OUT) && confirmed.test(after);
       return !/საძილე|კოროტიდ|კაროტიდ|კორონარ|сонн|коронар|carotid|coronar/i.test(m[0]) && !deniedInside.test(m[0]) && !deniedAfter.test(after) &&
-        !(deniedBefore.test(before.replaceAll(LEFT_OUT, '')) && !treated.test(after) && !ofArtery);
+        !(deniedBefore.test(said) && !treated.test(after) && !ofArtery);
     });
   }
 
@@ -6604,7 +6612,7 @@
       html += `
         <div class="snaq-box border-dashed">
           <h2 class="sec-title caps">${esc(tr('snaqTitle', 'მოკლე ნუტრიციული შეფასება SNAQ'))}</h2>
-          <p class="sec-sub">${esc(tr('snaqSub', 'თოდუას კლინიკის კვებითი სკრინინგი (65 წლამდე პაციენტებში)'))}</p>
+          <p class="sec-sub">${esc(tr('snaqSub', 'პრეოპ კლინიკის კვებითი სკრინინგი (65 წლამდე პაციენტებში)'))}</p>
           ${SNAQ_ITEMS.map(item => renderQuestionRow('snaq', item.id, item.num, tSnaq(item), state.snaqAnswers[item.id] || '')).join('')}
         </div>
       `;
@@ -7917,7 +7925,7 @@
   function notesOf(rec) {
     const d = isOpenVisit(rec) ? state : rec.data;
     return JSON.stringify({
-      clinician: d.clinician,
+      clinician: { ...d.clinician, deniedBeside: undefined },
       clinicianDasi: d.clinicianDasi,
       // The patient's answers the clinician saw: to the items of DASI and to what the clinician denied
       dasiSeen: { ...Object.fromEntries(Object.keys(d.clinicianDasi).map(id => [id, d.dasiAnswers[id] || ''])), ...saidBesideNo(d) },
@@ -7952,6 +7960,9 @@
       Object.keys(isPlainObject(change) ? change : {}).forEach(k => { out[k] = isPlainObject(change[k]) ? over(out[k], change[k]) : change[k]; });
       return out;
     };
+    data.clinician = over(data.clinician, null);
+    deniedBeside(data.clinician).forEach(f => { if (data.clinician[f] === null) data.clinician[f] = false; });
+    delete data.clinician.deniedBeside;
     data.clinician = over(data.clinician, notes.clinician);
     data.clinicianDasi = over(data.clinicianDasi, notes.clinicianDasi);
     const seen = notes.dasiSeen || {};
@@ -7960,11 +7971,11 @@
       if (!data.clinicianDasi[id] || (now && id in seen && now !== seen[id])) delete data.clinicianDasi[id];
     });
     outdatedNo(data, seen).forEach(f => { data.clinician[f] = null; });
-    // One device cannot hold both (see setClinicianBool), two can: then the tick in Caprini counts, not the "no" in RCRI
-    Object.keys(CAPRINI_IN_RCRI).forEach(tick => {
-      const same = CAPRINI_IN_RCRI[tick];
-      if (data.clinician[tick] === true && data.clinician[same] === false) data.clinician[same] = null;
-    });
+    // One device cannot hold both (see setClinicianBool), two can: then the tick in Caprini counts, not the "no" in RCRI.
+    // The "no" stays on the server and returns when the tick is taken off
+    const denied = Object.keys(CAPRINI_IN_RCRI).filter(tick => data.clinician[tick] === true && data.clinician[CAPRINI_IN_RCRI[tick]] === false).map(tick => CAPRINI_IN_RCRI[tick]);
+    denied.forEach(f => { data.clinician[f] = null; });
+    if (denied.length) data.clinician.deniedBeside = denied.join(',');
     ['cardNumber', 'wardNumber', 'department'].forEach(k => { if (k in notes) data.patient[k] = notes[k]; });
   }
   // A form sent after the review is new again (before v0.87 only the times were kept)
@@ -8060,6 +8071,12 @@
     });
     queueRecords = list;
     saveQueue();
+    // The visit opened last is still in memory: without its newer version, a return from the patient mode would put the old answers back
+    const last = state.mode === 'clinician' && clinicianView === 'queue' && list.find(r => r.id === state.encounterId);
+    if (last) {
+      state = { ...cloneJson(last.data), encounterId: last.id, mode: 'clinician' };
+      saveState();
+    }
     selectedDate = 'all';
     queueRiskFilter = 'all';
     queueSearch = '';
@@ -8910,7 +8927,7 @@
       <div style="text-align:center;margin-bottom:8px;">
         <div style="font-size:9px;color:#334155;">დამტკიცებულია საქართველოს შრომის, ჯანმრთელობისა და სოციალური დაცვის მინისტრის 2009 წლის 19 მარტის N108/ნ ბრძანებით</div>
         <div style="font-size:13px;font-weight:bold;margin-top:2px;">სამედიცინო დოკუმენტაციის ფორმა №IV-300-7/ა</div>
-        <div style="font-size:11px;font-weight:bold;">პაციენტის წინასაოპერაციო კითხვარი — თოდუას კლინიკა</div>
+        <div style="font-size:11px;font-weight:bold;">პაციენტის წინასაოპერაციო კითხვარი — პრეოპ კლინიკა</div>
         <div style="margin-top:4px;font-size:8.8px;line-height:1.35;border:1px solid #94a3b8;background:#f8fafc;padding:4px 6px;">
           <div style="font-weight:bold;">პაციენტის საყურადღებოდ</div>
           <div>თქვენს მიერ ექიმისთვის მიწოდებულმა არასწორმა ინფორმაციამ შესაძლებელია საფრთხე შეუქმნას ოპერაციის შედეგს და თქვენს ჯანმრთელობას.</div>
@@ -9560,7 +9577,7 @@
     if (isClinician) {
       if (modeBadge) modeBadge.title = clinicianView === 'queue' ? 'DrX — ანესთეზიოლოგის კალენდარი' : 'DrX — ანესთეზიოლოგის პანელი';
       headerTitle.textContent = clinicianView === 'queue' ? 'დღის სია და კალენდარი' : 'ექიმის პანელი';
-      headerSubtitle.textContent = 'თოდუას კლინიკა • DrX';
+      headerSubtitle.textContent = 'პრეოპ კლინიკა • DrX';
       btnModeLabel.textContent = 'პაციენტი';
       patientProgressWrap.classList.add('hidden');
       patientFooter.classList.add('hidden');
@@ -10531,6 +10548,7 @@
     changedNotes,
     notesOf,
     putNotes,
+    showServerRecords,
     reviewedNow,
     setState: (s) => { state = s; saveState(); render(false); },
     APP_VERSION,

@@ -1,5 +1,12 @@
 # Changelog
 
+## `v0.91` (2026-12-30) — After Two Audits of `v0.90`
+
+- **Name:** the clinic is called "პრეოპ კლინიკა" / "Клиника «Преоп»" / "Preop Clinic" on every screen, in the saved picture and on the printed papers. Storage keys and file names are unchanged, so saved records stay.
+- **Refresh of the calendar:** the visit opened last is renewed too. Before, a return from the patient mode could put the patient's old answers back and "გადახედილია" went to a version nobody had seen.
+- **Two devices:** "no" in RCRI on one device and a recent infarction, heart failure or stroke ticked in Caprini on another: when the tick is taken off, the "no" returns on both, so RCRI is the same.
+- **Valve stenosis (№5):** recognised when something else is denied after it ("აორტის სტენოზით უარყოფს ქოშინს", also in Russian and English) and when a confirming word stands before it ("нет стеноза сонной артерии и выявлен аортальный стеноз").
+
 ## `v0.90` (2026-12-30) — After Codex's Audit of `v0.88`
 
 - **An older "no" of the clinician and a newer answer of the patient:** when the patient corrects the form after that "no" and now names it (insulin, stent, stroke, thrombosis, COPD, snoring and the others the clinician confirms), the new answer counts, as in DASI. The clinician can deny it again. A "no" said after the patient's answer stays as it was.

@@ -1,8 +1,8 @@
-# Todua Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.90)
+# Preop Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.91)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.90` (`schemaVersion: 3`, 256/256 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.91` (`schemaVersion: 3`, 257/257 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 **Test server (`v0.84`, `server/`):** the owner asked for the simplest way: testers finish the form on preop.drx.ge, the server keeps it, the clinician sees it. No links for patients and no e-mail login yet, do not add them unasked. `callServer()` is the only place that uses the network and `SERVER_URL` is empty outside preop.drx.ge. Since `v0.85` `sendUnsent()` sends finished forms that have not arrived (reload, `online`, page visible again). Since `v0.87` the clinician's entries go as a difference (`changedNotes()`), the Worker puts them over the saved ones; `reviewedOf` = `savedAt` of the reviewed version; `dasiSeen` = the patient's answers the clinician saw, to the items of DASI and since `v0.90` to everything the clinician denied (`PATIENT_SAYS`): a newer "yes" of the patient counts; a tick in Caprini and a "no" in RCRI saved from two devices: the tick counts; the Worker keeps `saved_at` when the same form comes again. Deploy the Worker before the page: the old one would replace all entries by the difference. The reading code is the Worker's secret `PANEL_CODE`: never write it into the repository. Before real patients: encryption, own logins, a log, retention and the clinic's consent. Deploy: `cd server && wrangler deploy`.
@@ -43,7 +43,7 @@
    - **Zero items may be removed, merged, or reworded** from the official form:
      - `43` numbered items (`q1`–`q43`)
      - `17` sub-questions (`q1`×3, `q2`×3, `q6`×4, `q8`×2, `q9`×3, `q12`×2)
-     - `4` Todua Clinic SNAQ items (`snaq1`–`snaq4`, printed right after №31)
+     - `4` Preop Clinic SNAQ items (`snaq1`–`snaq4`, printed right after №31)
      - `2` Gynecology items (`lastCycle`, `pregnant`)
      - Separate metadata fields for `ბარათის ნომერი` (`cardNumber`) and `პალატის ნომერი` (`wardNumber`); since `v0.45` staff enter them (with `department`) in the clinician panel, they stay in both prints
      - Official header, confidentiality notice, and patient signature line.
@@ -177,7 +177,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 256-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 257-case automated clinical, integrity, offline & print suite
     ├── edge_v082_200.cjs                       # 200 edge cases by Codex, expectations of v0.83. Run: AUDIT_PIN=<panel PIN> node tests/edge_v082_200.cjs --strict
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
@@ -187,7 +187,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 256-case clinical, integrity, offline & print simulation suite
+# 2. Run the 257-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)
