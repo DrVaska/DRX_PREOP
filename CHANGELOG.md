@@ -1,5 +1,13 @@
 # Changelog
 
+## `v0.89` (2026-12-30) — A New Look on Every Screen
+
+- **The owner chose "clean cards" out of three designs:** a light header, white cards with round corners and a soft shadow instead of frames, one navy main button on a page. Computer, tablet and phone; patient and clinician.
+- **Patient:** question numbers in circles, a thin line between sections instead of dots, finished steps in light blue, the present step in navy. On a computer the steps stand in a white card on the left.
+- **Clinician:** the dark band at the top is a white card; "მონიშნე გადახედილად" is the main button; the calendar has no frames; a row of the list is filled with the colour of its risk; long titles of the calculators are no longer cut.
+- **Demo line:** its letters stop growing at 14px, so the largest text size no longer makes the page of a phone wider than the screen.
+- **Unchanged:** colours, texts, order of questions, scores and rules, size of the yes/no buttons, printed papers and the saved picture.
+
 ## `v0.88` (2026-12-30) — After the Check of 1000 Invented Patients with Heart Disease
 
 - **Infarction < 1 month** ticked in Caprini is named in the red list, the text report and the calendar, as stroke and sepsis are.

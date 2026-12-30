@@ -633,7 +633,7 @@
     .whitespace-nowrap { white-space: nowrap; }
 
     /* Header and footer: sized in em and capped at 20px, so large text never fills a small screen with bars */
-    #reviewBanner { font-size: min(0.75rem, 14px); }
+    #reviewBanner, #demoBanner { font-size: min(0.75rem, 14px); }
     .bar { font-size: min(1rem, 20px); line-height: 1.25; }
     .bar .py-2 { padding-top: 0.5em; padding-bottom: 0.5em; }
     .bar .mt-2 { margin-top: 0.5em; }
@@ -842,6 +842,151 @@
     /* A frame drawn inside: the button keeps its size */
     .line-btn { box-shadow: inset 0 0 0 1px currentColor; }
     .open-btn:hover { background-color: var(--open-bg); }
+    /* ===== The look of v0.89 (owner's choice), on every screen: light header, white cards with round corners and a soft shadow
+       instead of frames, one navy button on a page. First what all screens share, then the sizes of a tablet (.w-sm) and of a
+       computer (.desk, a window from 1000px wide). Print and high contrast keep the plain look above ===== */
+    @media screen and (forced-colors: none) {
+      :root { --row: #DCE3EE; --line: #8393AD; --btn: var(--page); --btn-over: #E1E8F2; --card-r: 1rem; --in-r: 0.75rem; --low: #EFFAF5; --risk-bg: #FDF2F4;
+        --card: 0 1px 2px rgba(10, 35, 66, 0.05), 0 10px 28px -12px rgba(10, 35, 66, 0.16); }
+      /* Header */
+      :root #appHeader { background-color: #ffffff; color: var(--navy); box-shadow: 0 1px 0 var(--row); }
+      :root #appHeader .hdr-logo { --drx-red: var(--risk); }
+      :root #appHeader .hdr-sub { color: var(--muted); }
+      :root #appHeader .hdr-btn, :root #appHeader .zoom-btn, :root #appHeader .lang-btn { color: var(--ink); }
+      :root #appHeader .hdr-btn, :root #appHeader .zoom-ctl, :root #appHeader .lang-ctl { border-color: transparent; background-color: var(--btn); }
+      :root #appHeader .zoom-ctl, :root #appHeader .lang-ctl { border-radius: 0.5em; }
+      :root #appHeader .hdr-btn { border-radius: calc(0.5em / 0.8125); }
+      :root #appHeader .zoom-btn + .zoom-btn, :root #appHeader .lang-btn + .lang-btn { border-left-color: transparent; }
+      :root #appHeader .hdr-btn:hover, :root #appHeader .zoom-btn:hover, :root #appHeader .lang-btn:hover { background-color: var(--btn-over); }
+      :root #appHeader .lang-btn[aria-pressed="true"] { border-radius: calc(0.45em / 0.8125); background-color: var(--navy); color: #ffffff; }
+      :root #appHeader .zoom-btn:disabled { background-color: transparent; color: #8A98AF; }
+      :root #appHeader :focus-visible, :root #sideNav :focus-visible, :root .space-y-4 > .bg-navy :focus-visible { outline-color: var(--navy); }
+      /* Steps: a row of numbers in the header, on a computer a list on the left */
+      :root .hdr-meta { color: var(--muted); }
+      :root .hdr-meta .text-white { color: var(--navy); }
+      :root .hdr-track { border-radius: 99px; background-color: var(--btn-over); }
+      :root #progressBar { border-radius: 99px; }
+      :root .step-btn { border-color: transparent; background-color: var(--btn); color: var(--muted); }
+      :root .step-btn:hover { border-color: transparent; background-color: var(--btn-over); }
+      :root .step-btn[data-done="yes"] { border-color: transparent; background-color: #CFDBEC; color: var(--navy); }
+      :root .step-btn[aria-current="step"] { border-color: transparent; background-color: var(--navy); color: #ffffff; }
+      /* The sheet and the questions */
+      :root.pt:not(.w-sm) #mainWrap { padding-top: 0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+      :root .sheet { --pad: 0.75rem; --out: 0.375rem; border: 0; border-radius: var(--card-r); box-shadow: var(--card); overflow: clip; }
+      :root .cover { margin-top: 0; border-radius: var(--card-r) var(--card-r) 0 0; }
+      :root .step-head { border-bottom: 1px solid var(--row); }
+      :root .sec { border-top: 1px solid var(--row); }
+      :root .sec-first { border-top: 0; }
+      :root .sec-title { padding-left: 0; border-left: 0; }
+      :root .q-item { border-radius: 0.75rem; }
+      :root.num-col .q-item { padding-left: calc(2.125rem + var(--out)); }
+      :root.num-col .q-item .q-num { width: 1.7rem; height: 1.7rem; margin: -0.15rem 0 0 -2.125rem; border-radius: 50%; background-color: var(--page); font-size: 0.75rem; line-height: 1.7rem; text-align: center; }
+      :root .field { border: 1px solid var(--line); }
+      :root .field:focus { border-color: var(--navy); }
+      :root .box, :root .snaq-box, :root .take-home, :root .tick-row, :root .open-note { border-radius: var(--in-r); }
+      :root .box { border-width: 1px; overflow: clip; }
+      :root .take-home { border: 0; background-color: var(--tint); }
+      :root .when { border-radius: 0.375rem; }
+      /* The bottom bar */
+      :root #patientFooter { border-top: 0; box-shadow: 0 -8px 24px -16px rgba(10, 35, 66, 0.3); }
+      :root .ft-btn { border-radius: 0.625em; }
+      :root .modal > div { border-radius: var(--card-r); }
+      /* Clinician: the band at the top becomes a white card */
+      :root .space-y-4 > .bg-navy { border-radius: var(--card-r); background-color: #ffffff; color: var(--navy); box-shadow: var(--card); }
+      :root .space-y-4 > .bg-navy .text-on-navy { color: var(--muted); }
+      :root .space-y-4 > .bg-navy strong { color: var(--navy); }
+      :root .space-y-4 > .bg-navy .drx-tile { display: none; }
+      :root .space-y-4 > .bg-navy .text-lg { font-size: 1.25rem; }
+      :root .space-y-4 > .bg-navy .border-track { border-color: var(--row); }
+      :root .tb-btn { border-color: transparent; border-radius: 0.625rem; background-color: var(--btn); color: var(--ink); }
+      :root .tb-btn:hover { background-color: var(--btn-over); }
+      :root .tb-btn.tb-green { background-color: #d1fae5; color: #065f46; }
+      :root #btnToggleReviewed:not(.tb-green), :root #btnReturnPatientFromQueue { background-color: var(--navy); color: #ffffff; }
+      :root #btnToggleReviewed:not(.tb-green):hover, :root #btnReturnPatientFromQueue:hover { background-color: var(--navy-2); }
+      :root .tb-btn.tb-quiet { background-color: transparent; color: var(--muted); }
+      :root .tb-btn.tb-quiet:hover { color: var(--navy); }
+      :root .tb-btn.tb-delete { background-color: var(--risk-bg); color: var(--risk); }
+      :root .tb-btn.tb-delete:hover { background-color: var(--risk); color: #ffffff; }
+      /* Clinician: cards */
+      :root .clin-stack > *, :root .cols-queue > *, :root .cols-detail > .bg-white { border: 0; border-radius: var(--card-r); box-shadow: var(--card); }
+      :root #mainWrap div.rounded-xl, :root #mainWrap div.rounded-lg { border-radius: var(--in-r); }
+      :root #mainWrap .strip { gap: 0.5rem; border: 0; background-color: transparent; }
+      :root .strip > div { border-radius: 0.625rem; background-color: var(--tint); }
+      :root .strip .text-red-600 { color: var(--risk); }
+      :root #clinRiskGrid { gap: 0.5rem; }
+      :root #clinRiskGrid > div, :root [id^="calc_"], :root [id^="calc_"] > .bg-white { border-color: transparent; }
+      :root #clinRiskGrid .truncate { white-space: normal; }
+      :root .clin-btn { border-color: var(--line); }
+      :root #clinLeft .bg-red-50, :root #clinLeft .bg-amber-50 { border-color: transparent; }
+      /* Clinician: the calendar and the list. The colour of the risk fills the row */
+      :root #clinCalendarCard .grid button { border-color: transparent; border-radius: 0.625rem; }
+      :root #clinQueueList > .hidden { border-color: transparent; background-color: transparent; }
+      :root [data-open-queue-id] { border-width: 1px; border-color: transparent; border-radius: var(--in-r); }
+      :root [data-open-queue-id][class*="emerald"] { background-color: var(--low); }
+      :root [data-open-queue-id]:hover { box-shadow: 0 0 0 2px var(--navy-2); }
+      :root [data-open-queue-id] .text-sm { font-size: 1rem; }
+      :root [data-open-queue-id] .font-mono { font-family: inherit; font-size: 1rem; }
+      :root #queueSearchInput { border-color: transparent; background-color: var(--page); }
+
+      /* Tablet and computer */
+      .w-sm { --card-r: 1.125rem; --in-r: 0.875rem; }
+      .w-sm .sheet { --pad: 1.5rem; --out: 0.75rem; padding-bottom: 1.5rem; }
+      .w-sm .step-title { font-size: 1.25rem; }
+      .w-sm .space-y-4 > .bg-navy .text-lg { font-size: 1.5rem; }
+      .w-sm .space-y-4 > .bg-navy .text-base { font-size: 1.25rem; line-height: 1.35; }
+
+      /* Computer */
+      .desk #headerInner { padding-top: 0.75em; padding-bottom: 0.75em; }
+      .desk #appHeader .lang-btn { padding: 0 0.6em; }
+      .desk .hdr-track { height: 0.5rem; }
+      .desk .step-btn { border-radius: 0.75em; }
+      .desk.with-side #pageWrap, .desk.with-side #headerInner { max-width: 72rem; }
+      .desk.with-side #pageWrap { gap: 0.5rem; padding-top: 0.75rem; }
+      .desk.with-side #sideNav { top: 5.5em; width: 17.5rem; padding: 1.25em; border-radius: var(--card-r); background-color: #ffffff; box-shadow: var(--card); }
+      .desk.with-side .hdr-track { margin-top: 0.35em; }
+      .desk.with-side .stepper { gap: 0.15em; margin-top: 1em; }
+      .desk.with-side .step-btn { min-height: 2.7em; padding: 0 0.55em; font-weight: 500; }
+      .desk.with-side .step-btn:not([aria-current="step"]) { background-color: transparent; }
+      .desk.with-side .step-btn[data-done="yes"]:not([aria-current="step"]) { color: var(--ink); }
+      .desk.with-side .step-btn:not([aria-current="step"]):hover { background-color: var(--tint); }
+      .desk.with-side .step-btn[aria-current="step"] { font-weight: 600; }
+      .desk.with-side .step-num { width: 2em; height: 2em; border-radius: 50%; background-color: var(--page); font-size: 0.86em; line-height: 2em; }
+      .desk.with-side .step-btn[aria-current="step"] .step-num { background-color: var(--yellow); color: var(--navy); }
+      .desk .sheet { --pad: 2rem; --r: 0.625rem; max-width: none; padding-bottom: 1.75rem; }
+      .desk .cover { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+      .desk .cover h2, .desk .step-title { font-size: 1.5rem; }
+      .desk .step-head { padding: 1.5rem 0 1rem; }
+      .desk .step-sub { margin-top: 0.3rem; font-size: 0.875rem; }
+      .desk .sec-title { font-size: 1.125rem; }
+      .desk .q-item { padding-top: 1.05rem; padding-bottom: 1.05rem; }
+      .desk .q-item:hover { background-color: var(--tint); }
+      .desk.num-col .q-item { padding-left: calc(2.75rem + var(--out)); }
+      .desk.num-col .q-item .q-num { width: 1.8rem; height: 1.8rem; margin: -0.2rem 0 0 -2.75rem; font-size: 0.8125rem; line-height: 1.8rem; }
+      .desk .save-btn { border-radius: 0.625rem; }
+      .desk .ft-btn { border-radius: 0.75em; }
+      .desk.with-side .ft-row { max-width: 70rem; padding-left: 19rem; }
+      .desk .space-y-4 > .bg-navy { padding: 1.25rem 1.5rem; }
+      .desk .space-y-4 > .bg-navy .text-lg { font-size: 1.625rem; }
+      .desk .space-y-4 > .bg-navy .text-base { font-size: 1.375rem; }
+      .desk .tb-main { align-items: center; gap: 0.75rem; }
+      .desk .tb-btn { border-radius: 0.75rem; }
+      .desk .tb-fill { gap: 0.25rem; }
+      .desk .tb-fill > .tb-btn { padding: 0.375rem 0.5rem; font-size: 0.8125rem; }
+      .desk .tb-quiet ~ .tb-delete { margin-left: auto; }
+      .desk .clin-cols { gap: 1.25rem; }
+      .desk .clin-stack > *, .desk .cols-queue > * { padding: 1.25rem; }
+      .desk #clinQueueList, .desk .cols-detail > .bg-white { padding: 1.5rem; }
+      .desk #stepContainer .clin-cols h2, .desk #stepContainer .clin-cols h3 { font-size: 1rem; line-height: 1.4; }
+      .desk .strip > div { padding: 0.625rem 0.75rem; border-radius: 0.75rem; }
+      .desk .strip .text-base { font-size: 1.25rem; }
+      .desk #clinRiskGrid { gap: 0.625rem; }
+      .desk #clinRiskGrid > div { padding: 0.875rem; }
+      .desk [id^="calc_"] { padding: 1.125rem; }
+      .desk [id^="calc_"] > .bg-white { padding: 0.625rem 1rem; }
+      .desk #clinCalendarCard .grid button { min-height: 2.6rem; border-radius: 0.75rem; }
+      .desk #clinQueueList > .hidden { padding-top: 0; padding-bottom: 0; }
+      .desk [data-open-queue-id] { padding: 0.875rem 1rem; }
+    }
     /* Windows high contrast: the chosen answer and the current step stay visible */
     @media (forced-colors: active) {
       .yn-btn:not([data-active=""]), .chip-btn[data-selected="true"], .clin-btn:not([data-active=""]), .step-btn[aria-current="step"], .lang-pill[aria-pressed="true"], .lang-btn[aria-pressed="true"], .mc-btn[aria-pressed="true"], #progressBar { forced-color-adjust: none; border-color: Highlight; background-color: Highlight; color: HighlightText; }
@@ -953,7 +1098,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.88</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.89</span></span>
     </div>
   </main>
   </div>
@@ -1047,7 +1192,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.88';
+  const APP_VERSION = 'v0.89';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -8300,7 +8445,7 @@
             </div>
             <div class="text-lg font-bold leading-snug">${esc(state.patient.fullName || 'პაციენტი არ არის შეყვანილი')}</div>
             <div class="text-[13px] text-on-navy">
-              ${detailVisitLbl ? `ვიზიტი: <strong class="text-white">${esc(detailVisitLbl)}</strong> • ` : ''}ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • შევსება: ${comp.pct}%
+              ${detailVisitLbl ? `ვიზიტი: <strong class="text-white">${esc(detailVisitLbl)}</strong> • ` : ''}ასაკი: ${esc(state.patient.age || '—')} • სქესი: ${state.patient.sex === 'female' ? 'მდედრ.' : (state.patient.sex === 'male' ? 'მამრ.' : '—')} • შევსება:&nbsp;${comp.pct}%
             </div>
           </div>
 
@@ -9256,6 +9401,8 @@
     root.classList.toggle('h-low', root.clientHeight / bar < 29);
     // Desktop: the clinician gets two columns, the patient gets the steps with their names on the left
     root.classList.toggle('w-lg', root.clientWidth / k >= 1180);
+    // The sizes of a computer (more air, larger headings), also with large letters. Below this width: those of a tablet or a phone
+    root.classList.toggle('desk', root.clientWidth >= 1000 && root.clientWidth / k >= 640);
     root.classList.toggle('prep-page', isPrepPage());
     root.classList.toggle('pt', isPrepPage() || state.mode !== 'clinician');
     // A tablet or a computer, whatever the text size: here the QR code makes sense

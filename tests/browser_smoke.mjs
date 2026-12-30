@@ -722,6 +722,11 @@ for (const engine of engines) {
           return { heights: set(seen, e => Math.round(e.getBoundingClientRect().height * 2) / 2), frames: set(seen.filter(e => !e.matches('.step-btn')), e => getComputedStyle(e).borderTopColor + getComputedStyle(e).borderTopWidth + Math.round(parseFloat(getComputedStyle(e).borderTopLeftRadius))), text: set(words, e => getComputedStyle(e).fontSize + getComputedStyle(e).fontWeight) };
         });
         check(`${lang}: header buttons are alike at ${width} px`, looks.heights.length === 1 && looks.heights[0] <= 30 && looks.frames.length === 1 && looks.text.length === 1, looks);
+        const card = await p.evaluate(() => {
+          const head = getComputedStyle(document.getElementById('appHeader')), sheet = getComputedStyle(document.querySelector('.sheet'));
+          return [head.backgroundColor, parseFloat(sheet.borderTopLeftRadius) >= 12, sheet.borderTopWidth, sheet.boxShadow !== 'none', document.documentElement.scrollWidth <= document.documentElement.clientWidth];
+        });
+        check(`${lang}: light header, one round white card at ${width} px`, card.join() === 'rgb(255, 255, 255),true,0px,true,true', card);
       }
       await p.setViewportSize({ width: 390, height: 844 });
       for (let step = 0; step <= 5; step++) {
