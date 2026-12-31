@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Preop Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.91
+ * Preop Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.92
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.91') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.92') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.91') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.92') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.91') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.92') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.91')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.91"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.92')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.92"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.91')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.92')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -4230,15 +4230,15 @@ addCase(257, 'v0.91 a refresh renews the visit opened last; a "no" returns after
     const server = { clinician: { [tick]: true, [same]: false } };
     const open = () => { const y = baseHealthy(50, 'male', 75, 178, 'P257b'); api.putNotes(y, server); return copy(y); };
     let y = open(); api.setState(y);
-    if (y.clinician[same] !== null || 'deniedBeside' in sent(y)) issues.push(tick + ': the tick does not count, or the mark is sent');
+    if (y.clinician[same] !== null || 'takenAway' in sent(y)) issues.push(tick + ': the tick does not count, or the mark is sent');
     api.setClinicianBool(tick, true);
-    if (y.clinician[tick] !== null || y.clinician[same] !== false || y.clinician.deniedBeside) issues.push(`${tick} taken off: ${y.clinician[same]}`);
+    if (y.clinician[tick] !== null || y.clinician[same] !== false || y.clinician.takenAway) issues.push(`${tick} taken off: ${y.clinician[same]}`);
     y = open(); api.setState(y); api.setClinicianBool(same, true);
     y = copy(y); api.setState(y); api.setClinicianBool(tick, true);
     if (y.clinician[same] !== true) issues.push(same + ': a later "yes" is lost');
     // Taken off on this device before the "no" of the other one was seen here
     y = open(); api.putNotes(y, { clinician: { [tick]: null } });
-    if (y.clinician[same] !== false || y.clinician.deniedBeside) issues.push(tick + ': taken off, not sent yet');
+    if (y.clinician[same] !== false || y.clinician.takenAway) issues.push(tick + ': taken off, not sent yet');
   });
 
   const seen = text => { caseOf(y => { y.officialAnswers.q5 = 'yes'; y.texts.q5 = text; }); return api.buildClinicianSummary().immediate.some(x => x.startsWith('სარქვლის სტენოზი')); };
@@ -4268,6 +4268,61 @@ addCase(257, 'v0.91 a refresh renews the visit opened last; a "no" returns after
   // The storage keys and file names keep the old word: records already saved would be lost otherwise
   if (/თოდუა|Тодуа|Todua/.test(html)) issues.push('The old name of the clinic is still shown');
   if (!html.includes('<h1 id="headerTitle" class="hdr-title">პრეოპ კლინიკა</h1>') || !html.includes('Клиника «Преоп»') || !html.includes("clinicName: 'Preop Clinic'")) issues.push('The new name of the clinic is missing');
+});
+
+// ==================== v0.92 AFTER THE REGRESSION TEST OF v0.91 (258) ====================
+addCase(258, 'v0.92 a visit deleted on another device leaves the calendar; "no" and tick return after the visit was opened again; the time of signing for the server', () => baseHealthy(50, 'male', 75, 178, 'P258'), (s, t, r, sum, issues) => {
+  const copy = x => JSON.parse(JSON.stringify(x));
+  const record = (id, more) => Object.assign({ id, reviewStatus: 'new', visitDate: '2026-12-31', data: Object.assign(baseHealthy(50, 'male', 75, 178, id), { encounterId: id }) }, more);
+  const ids = () => api.getQueueRecords().map(x => x.id).sort().join();
+
+  // Another device deleted the visit while its entries were being saved here: saveNotes() empties serverId
+  [true, false].forEach(all => {
+    api.setQueueRecords([record('gone', { serverId: '', savedAt: '2026-12-31T08:00:00.000Z' }), record('notSent', { savedAt: '' }), record('imported')]);
+    api.showServerRecords([], all);
+    if (ids() !== 'imported,notSent') issues.push(`Deleted on another device (${all}): ${ids()}`);
+  });
+  api.setQueueRecords([]); api.resetSession();
+
+  const open = () => { const y = api.migrateV2toV3(copy(api.getState())); api.setState(y); return y.clinician; }; // closed, the page loaded again, opened
+  [['capMi', 'confirmedIHD'], ['capChf', 'confirmedHF'], ['capStroke', 'confirmedCVA']].forEach(([tick, same]) => {
+    caseOf(y => { y.clinician[same] = false; });
+    api.setClinicianBool(tick, true); open();
+    api.setClinicianBool(tick, true);
+    let c = open();
+    if (c[tick] !== null || c[same] !== false || c.takenAway) issues.push(`${tick} taken off after opening: ${c[same]}`);
+    caseOf(y => { y.clinician[tick] = true; });
+    api.setClinicianBool(same, false); open();
+    api.setClinicianBool(same, false);
+    c = open();
+    if (c[tick] !== true || c[same] !== null || c.takenAway) issues.push(`"no" to ${same} taken back after opening: ${c[tick]}`);
+    caseOf(y => { y.clinician[same] = false; });
+    api.setClinicianBool(tick, true); open();
+    api.setClinicianBool(same, true); open();
+    api.setClinicianBool(tick, true);
+    if (api.getState().clinician[same] !== true) issues.push(`${same}: a later "yes" is lost after opening`);
+  });
+
+  // The patient corrects the form after that: the old "no" does not come back over the new answer
+  const rec = record('corrected');
+  rec.data.clinician.confirmedIHD = false;
+  api.setQueueRecords([rec]); api.setState(copy(rec.data));
+  api.setClinicianBool('capMi', true);
+  api.upsertCurrentPatientIntoQueue();
+  if (!api.getState().clinician.takenAway) issues.push('An unchanged form drops the "no"');
+  const y = api.getState();
+  y.modernAnswers.m2_cied = 'yes'; y.modernChips.m2_cied = ['stent'];
+  api.upsertCurrentPatientIntoQueue();
+  api.setClinicianBool('capMi', true);
+  if (api.getState().clinician.confirmedIHD !== null) issues.push('The old "no" is back over a newer answer of the patient');
+  api.setQueueRecords([]); api.resetSession();
+
+  const z = baseHealthy(50, 'male', 75, 178, 'P258');
+  z.signature = { dataUrl: s.signature.dataUrl, strokeLengthPx: 200, strokePoints: 50, signedAt: '', signedPayloadHash: '', valid: false, invalidatedReason: '' };
+  api.setState(z);
+  if (!api.confirmSignature() || Math.abs(Date.now() - Date.parse(api.getState().signature.signedUtc)) > 60000) issues.push('No time of signing: ' + api.getState().signature.signedUtc);
+  z.patient.age = '51'; api.invalidateSignatureIfEdited();
+  if (api.getState().signature.signedUtc) issues.push('The time stays after the signature is gone');
 });
 
 let passed = 0;

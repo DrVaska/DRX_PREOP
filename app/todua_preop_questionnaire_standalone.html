@@ -1098,7 +1098,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.91</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.92</span></span>
     </div>
   </main>
   </div>
@@ -1192,7 +1192,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.91';
+  const APP_VERSION = 'v0.92';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -2674,6 +2674,7 @@
     sigObj.strokeLengthPx = 0;
     sigObj.strokePoints = 0;
     sigObj.signedAt = '';
+    delete sigObj.signedUtc;
     sigObj.signedPayloadHash = '';
     sigObj.valid = false;
     sigObj.invalidatedReason = reason || '';
@@ -4028,13 +4029,12 @@
   // The clinician's last word counts in both cards: the tick takes away an earlier "no" in RCRI, a later "no" takes away the tick.
   // What was pressed by mistake and taken back returns the earlier answer: a "no" the tick, a tick the "no"
   const CAPRINI_IN_RCRI = { capMi: 'confirmedIHD', capChf: 'confirmedHF', capStroke: 'confirmedCVA' };
-  const answersTakenAway = new WeakMap(); // clinician's answers -> ticks a "no" has taken away, and "no" a tick has
-  // Answers of RCRI denied on another device beside a tick of this kind (see putNotes). Kept on this device only
-  const deniedBeside = c => String((c && c.deniedBeside) || '').split(',').filter(Boolean);
+  // also after the visit was closed and opened again. takenAway: ticks a "no" has taken away and "no" a tick has, also one said
+  // on another device (see putNotes). Kept on this device only, until the patient corrects the form
+  const takenAway = c => String((c && c.takenAway) || '').split(',').filter(Boolean);
   function setClinicianBool(field, value) {
     const c = state.clinician;
-    if (!answersTakenAway.has(c)) answersTakenAway.set(c, new Set(deniedBeside(c)));
-    const taken = answersTakenAway.get(c);
+    const taken = new Set(takenAway(c));
     c[field] = c[field] === value ? null : value;
     taken.delete(field);
     const same = CAPRINI_IN_RCRI[field];
@@ -4043,7 +4043,8 @@
     const tick = Object.keys(CAPRINI_IN_RCRI).find(x => CAPRINI_IN_RCRI[x] === field);
     if (tick && c[field] === false && c[tick] === true) { c[tick] = null; taken.add(tick); }
     else if (tick && c[field] !== false && taken.delete(tick)) c[tick] = true;
-    if (c.deniedBeside) c.deniedBeside = deniedBeside(c).filter(f => taken.has(f)).join(',');
+    if (taken.size) c.takenAway = [...taken].join(',');
+    else delete c.takenAway;
   }
 
   // №5, free text: stenosis of a heart valve. Not of a carotid or coronary artery, and not "სტენოზი არ მაქვს"
@@ -7807,8 +7808,9 @@
       records.unshift(makeQueueRecord(id, snap));
     } else {
       const old = records[index];
-      const reviewStatus = computePayloadHash(old.data) === computePayloadHash(snap) ? old.reviewStatus : 'new';
-      records[index] = { ...old, data: snap, reviewStatus };
+      const changed = computePayloadHash(old.data) !== computePayloadHash(snap);
+      if (changed) [snap, state].forEach(x => { delete x.clinician.takenAway; });
+      records[index] = { ...old, data: snap, reviewStatus: changed ? 'new' : old.reviewStatus };
     }
 
     if (!saveVisitAndQueue(snap, records)) {
@@ -7925,7 +7927,7 @@
   function notesOf(rec) {
     const d = isOpenVisit(rec) ? state : rec.data;
     return JSON.stringify({
-      clinician: { ...d.clinician, deniedBeside: undefined },
+      clinician: { ...d.clinician, takenAway: undefined },
       clinicianDasi: d.clinicianDasi,
       // The patient's answers the clinician saw: to the items of DASI and to what the clinician denied
       dasiSeen: { ...Object.fromEntries(Object.keys(d.clinicianDasi).map(id => [id, d.dasiAnswers[id] || ''])), ...saidBesideNo(d) },
@@ -7961,8 +7963,8 @@
       return out;
     };
     data.clinician = over(data.clinician, null);
-    deniedBeside(data.clinician).forEach(f => { if (data.clinician[f] === null) data.clinician[f] = false; });
-    delete data.clinician.deniedBeside;
+    takenAway(data.clinician).forEach(f => { if (!(f in CAPRINI_IN_RCRI) && data.clinician[f] === null) data.clinician[f] = false; });
+    delete data.clinician.takenAway;
     data.clinician = over(data.clinician, notes.clinician);
     data.clinicianDasi = over(data.clinicianDasi, notes.clinicianDasi);
     const seen = notes.dasiSeen || {};
@@ -7975,7 +7977,7 @@
     // The "no" stays on the server and returns when the tick is taken off
     const denied = Object.keys(CAPRINI_IN_RCRI).filter(tick => data.clinician[tick] === true && data.clinician[CAPRINI_IN_RCRI[tick]] === false).map(tick => CAPRINI_IN_RCRI[tick]);
     denied.forEach(f => { data.clinician[f] = null; });
-    if (denied.length) data.clinician.deniedBeside = denied.join(',');
+    if (denied.length) data.clinician.takenAway = denied.join(',');
     ['cardNumber', 'wardNumber', 'department'].forEach(k => { if (k in notes) data.patient[k] = notes[k]; });
   }
   // A form sent after the review is new again (before v0.87 only the times were kept)
@@ -8036,9 +8038,9 @@
   }
 
   // The server's forms join the calendar, with the clinician's entries. Entries not saved yet on this device are kept.
-  // "all" = the server has no other forms: what is missing was deleted on another device
+  // "all" = the server has no other forms: what is missing was deleted on another device. So was a sent form without serverId (saveNotes)
   function showServerRecords(rows, all) {
-    const list = queueRecords.filter(r => !r.isDemoRecord && !(all && r.serverId && r.savedAt && !rows.some(row => row.id === r.serverId)));
+    const list = queueRecords.filter(r => !r.isDemoRecord && !(r.savedAt && (!r.serverId || (all && !rows.some(row => row.id === r.serverId)))));
     let added = 0, broken = 0;
     [...rows].reverse().forEach(row => {
       const i = list.findIndex(r => r.serverId === row.id);
@@ -9191,6 +9193,7 @@
     const now = new Date();
     const pad = n => String(n).padStart(2, '0');
     state.signature.signedAt = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    state.signature.signedUtc = now.toISOString(); // for the server: of two copies of a form the one signed last counts
     state.signature.signedPayloadHash = computePayloadHash(state);
     state.signature.valid = true;
     state.signature.invalidatedReason = '';

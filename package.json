@@ -1,10 +1,10 @@
 {
   "name": "drx-preop",
-  "version": "0.91.0",
+  "version": "0.92.0",
   "private": true,
   "description": "Preop Clinic Preoperative Questionnaire (Form IV-300-7/a) — 100% offline two-mode pilot prototype",
   "scripts": {
-    "test": "node tests/run_60_patient_simulations.js",
+    "test": "node tests/run_60_patient_simulations.js && node tests/server_test.mjs",
     "build": "python scripts/build_standalone.py",
     "test:browser": "node tests/browser_smoke.mjs"
   },

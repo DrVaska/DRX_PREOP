@@ -1,5 +1,12 @@
 # Changelog
 
+## `v0.92` (2026-12-31) — After the Regression Test of `v0.91`
+
+- **A late offline form (server):** when the same visit was corrected on two devices, the form signed last stays. Before, an older copy that arrived later replaced the newer answers.
+- **A deleted visit (server):** an older correction that was still waiting on the patient's device does not bring it back. A form signed after the deletion does. Only the id and the time of deletion stay on the server.
+- **Calendar:** a visit deleted on another device leaves the list at the next refresh, also when it was open here and an entry was being saved.
+- **RCRI and Caprini:** the "no" in RCRI taken away by a tick of a recent infarction, heart failure or stroke returns when the tick is taken off, also after the visit was closed and opened again. The same the other way round. When the patient has corrected the form in between, the clinician answers anew.
+
 ## `v0.91` (2026-12-30) — After Two Audits of `v0.90`
 
 - **Name:** the clinic is called "პრეოპ კლინიკა" / "Клиника «Преоп»" / "Preop Clinic" on every screen, in the saved picture and on the printed papers. Storage keys and file names are unchanged, so saved records stay.

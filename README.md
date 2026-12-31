@@ -1,4 +1,4 @@
-# პრეოპ კლინიკა — წინასაოპერაციო კითხვარი (ფორმა №IV-300-7/ა) • `v0.91`
+# პრეოპ კლინიკა — წინასაოპერაციო კითხვარი (ფორმა №IV-300-7/ა) • `v0.92`
 
 **Preop Clinic Preoperative Questionnaire (Form №IV-300-7/a)** — ორრეჟიმიანი (პაციენტი + ანესთეზიოლოგი), **100% ოფლაინ** ერთფაილიანი ვებ-აპლიკაციის საპილოტე პროტოტიპი (`schemaVersion: 3`, **254/254** ავტომატური ტესტი).
 
@@ -7,7 +7,7 @@
 - **ტექსტის ზომა:** ზედა ზოლის ღილაკები **ა−** / **ა+** (100–175%), პაციენტისა და ექიმისთვის ცალ-ცალკე; ბეჭდვაზე არ მოქმედებს.
 - **კოლეგების უკუკავშირი:** ზედა ზოლის წითელი ღილაკი (ტელეფონზე — ბმული **„შენიშვნის დატოვება“**) ხსნის Google Form-ს მიმდინარე ვერსიისა და ეკრანის ავტომატური მითითებით.
 
-> **საპილოტე პროტოტიპის შენიშვნა:** `v0.91` (ეტაპი 1/2) მუშაობს ლოკალურად ბრაუზერში (`sessionStorage`, სტატიკური პროტოტიპის PIN: `1234`) დემო კალენდრით (9 პაციენტი 3 დღეზე). preop.drx.ge-ზე დასრულებული კითხვარი სატესტო სერვერზეც ინახება (`server/`), მხოლოდ გამოგონილი პაციენტებისთვის. ეტაპი 2-ში მიერთდება დაცულ სერვერულ ბაზას რეალური ავტორიზაციით (იხ. [HANDOFF_INSTRUCTIONS.md](HANDOFF_INSTRUCTIONS.md)).
+> **საპილოტე პროტოტიპის შენიშვნა:** `v0.92` (ეტაპი 1/2) მუშაობს ლოკალურად ბრაუზერში (`sessionStorage`, სტატიკური პროტოტიპის PIN: `1234`) დემო კალენდრით (9 პაციენტი 3 დღეზე). preop.drx.ge-ზე დასრულებული კითხვარი სატესტო სერვერზეც ინახება (`server/`), მხოლოდ გამოგონილი პაციენტებისთვის. ეტაპი 2-ში მიერთდება დაცულ სერვერულ ბაზას რეალური ავტორიზაციით (იხ. [HANDOFF_INSTRUCTIONS.md](HANDOFF_INSTRUCTIONS.md)).
 
 ---
 
@@ -78,7 +78,7 @@ DRX_PREOP/
 │   └── cfs_figures.mjs                            # Source of the nine CFS pictures
 ├── server/                                        # Test server (Cloudflare Worker + D1): forms of the testers
 ├── tests/
-│   ├── run_60_patient_simulations.js              # 257-case clinical & integrity test suite
+│   ├── run_60_patient_simulations.js              # 258-case clinical & integrity test suite
 │   └── browser_smoke.mjs                          # Real-browser test (Chromium, Firefox, WebKit)
 ├── .github/workflows/
 │   ├── ci.yml                                     # GitHub Actions CI
@@ -103,7 +103,7 @@ pip install -r requirements.txt
 # 2. Standalone HTML-ის აწყობა (ამოწმებს 0 CDN ბმულს, 0 გამოტოვებულ CSS კლასს/SVG იკონს)
 python scripts/build_standalone.py
 
-# 3. 257 ავტომატური ტესტის გაშვება
+# 3. 258 ავტომატური ტესტის გაშვება
 npm test
 # ან პირდაპირ:
 node tests/run_60_patient_simulations.js
