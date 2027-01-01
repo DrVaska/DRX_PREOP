@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.93` (2027-01-01) — After 1000 New Invented Patients and an Independent Check
+
+- **Respiratory infection (A8):** the clinician's "yes" stands in the red list too, not only in ARISCAT.
+- **Small children:** under 18 the weight is taken from 5 kg and the height from 50 cm. Before, a child under 20 kg could not leave the first page. An adult keeps 20–300 kg and 100–230 cm. The hint follows the age.
+- **HIT ticked in Caprini:** a red line (no heparin, no low-molecular-weight heparin), a name in the calendar, and "HIT: ჰეპარინის გარეშე" beside the advice about thromboprophylaxis. Before, it only added 3 points.
+- **MAO inhibitors:** tramadol is named among the medicines to avoid. Written together with an MAO inhibitor, tramadol (also Zaldiar) stands under "გადაწყვიტოს ექიმმა" as contraindicated, not under "გაგრძელდეს". Moclobemide is reversible: 24 hours, not 14 days (UKCPA Handbook of Perioperative Medicines).
+- **A misspelled warfarin or Pradaxa** ("ვარფრინი") asks for INR or creatinine too. It is still a guess, so it has no line among the medicines.
+- **RCRI:** epilepsy or a neuromuscular disease alone in A4 answers the question about a stroke. "დიახ" without a button, or with the patient's own words, still asks.
+- **Low capacity (A1)** because of chest pain or dyspnea is written once, in the red list.
+- **Soliqua** is called a combined injection, not a pill.
+
 ## `v0.92` (2026-12-31) — After the Regression Test of `v0.91`
 
 - **A late offline form (server):** when the same visit was corrected on two devices, the form signed last stays. Before, an older copy that arrived later replaced the newer answers.

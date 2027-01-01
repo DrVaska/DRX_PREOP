@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Preop Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.92
+ * Preop Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.93
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.92') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.93') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.92') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.93') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.92') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.93') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.92')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.92"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.93')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.93"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.92')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.93')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -1964,9 +1964,9 @@ addCase(157, 'v0.50 no automatic ASA I with these answers', () => baseHealthy(40
 
 addCase(158, 'v0.50 high calculator results are named in the calendar and make the row at least yellow', () => baseHealthy(40, 'female', 64, 165, 'P158'), (s, t, r, sum, issues) => {
   const row = change => api.computeTriageSummary(caseOf(change));
-  const ariscat67 = { spo2Band: '91_95', respInfection30d: true, preopHbUnder10: true, incisionSite: 'upper_abd', surgeryDuration: '2_3h', emergency: false };
+  const ariscat50 = { spo2Band: '91_95', respInfection30d: false, preopHbUnder10: true, incisionSite: 'upper_abd', surgeryDuration: '2_3h', emergency: false };
   const rows = [
-    ['ARISCAT 67', x => { Object.assign(x.clinician, ariscat67); }],
+    ['ARISCAT 50', x => { Object.assign(x.clinician, ariscat50); }],
     ['Caprini 6', x => { x.clinician.vteSurgeryBand = 'arthroplasty'; x.clinician.confirmedVaricose = true; }],
     ['RCRI 2/6', x => { Object.assign(x.clinician, { confirmedIHD: false, confirmedHF: false, creatinineOver2: true, highRiskSurgery: true, confirmedCVA: false, confirmedInsulin: false }); }],
     ['CFS 5/9', x => { x.clinician.cfsConfirmed = 5; }],
@@ -4323,6 +4323,82 @@ addCase(258, 'v0.92 a visit deleted on another device leaves the calendar; "no" 
   if (!api.confirmSignature() || Math.abs(Date.now() - Date.parse(api.getState().signature.signedUtc)) > 60000) issues.push('No time of signing: ' + api.getState().signature.signedUtc);
   z.patient.age = '51'; api.invalidateSignatureIfEdited();
   if (api.getState().signature.signedUtc) issues.push('The time stays after the signature is gone');
+});
+
+// ==================== v0.93 AFTER 1000 NEW INVENTED PATIENTS AND AN INDEPENDENT CHECK (259) ====================
+addCase(259, 'v0.93 infection confirmed by the clinician, a small child, HIT, MAO inhibitor with tramadol, misspelled warfarin, epilepsy alone, one line for low capacity, Soliqua', () => baseHealthy(50, 'male', 75, 178, 'P259'), (s, t, r, sum, issues) => {
+  const run = (change, base = baseHealthy(50, 'male', 75, 178, 'P259x')) => {
+    change(base); api.setState(base);
+    const b = api.buildClinicianSummary(), m = api.medicationSections();
+    return {
+      red: b.immediate, verify: b.verify, level: api.computeTriageSummary(base).level, reasons: api.computeTriageSummary(base).reasons,
+      tests: Object.fromEntries(api.suggestedTests().map(x => [x.name, x.reasons.join('; ')])), report: api.buildPlainTextReport(),
+      med: name => { for (const a of m.sections) { const row = a.rows.find(x => x.drug.includes(name)); if (row) return `${a.title}: ${row.label}: ${row.text.join('; ')}`; } return ''; }
+    };
+  };
+  const names = (x, text) => { x.officialAnswers.q34 = 'yes'; x.texts.q34 = text; };
+  const has = (list, word) => list.some(x => x.includes(word));
+
+  // The clinician's "yes" about an infection stands in the red list, the "no" takes the patient's "yes" away
+  let x = run(y => { y.clinician.respInfection30d = true; });
+  if (!has(x.red, 'რესპირატორული ინფექცია') || x.level !== 'high') issues.push('A8 yes of the clinician: ' + x.red);
+  x = run(y => { y.modernAnswers.m_resp_infection = 'yes'; y.clinician.respInfection30d = false; });
+  if (has(x.red, 'რესპირატორული ინფექცია')) issues.push('A8 no of the clinician is ignored');
+
+  // A small child; the narrow limits of an adult stay, also while the age is empty
+  const ok = (age, weight, height) => { const v = api.validateDemographics({ age, weight, height }); return v.weightValid && v.heightValid; };
+  [['1', '8', '72'], ['4', '16.5', '105'], ['17', '45', '160']].forEach(a => { if (!ok(...a)) issues.push('Child refused: ' + a); });
+  [['4', '4.9', '105'], ['4', '16', '49'], ['4', '301', '105'], ['18', '19', '170'], ['40', '75', '99'], ['', '16.5', '105'], ['4', '16', '1.05']].forEach(a => { if (ok(...a)) issues.push('Wrong number accepted: ' + a); });
+  [['ka', '(5–300 კგ)', '(50–230 სმ)'], ['ru', 'от 5 до 300', '50–230'], ['en', 'from 5 to 300', '50–230']].forEach(([l, kg, cm]) => {
+    const v = api.validateDemographics({ age: '3', weight: '2', height: '20' }, l);
+    if (!v.weightError.includes(kg) || !v.heightError.includes(cm)) issues.push(`Hint for a child (${l}): ${v.weightError} ${v.heightError}`);
+  });
+  const child = baseHealthy(4, 'male', 16.5, 105, 'P259c');
+  x = run(() => {}, child);
+  if (api.calcAnthropometrics().bmi !== 15 || api.getMissingItems().some(m => ['p_weight', 'p_height'].includes(m.id)) || api.calcASA().score === null) issues.push('A child of 16.5 kg is still incomplete');
+
+  // HIT: the red list, the calendar and the Caprini advice
+  x = run(y => { y.clinician.capHit = true; y.clinician.vteSurgeryBand = 'arthroplasty'; });
+  if (!has(x.red, 'ჰეპარინი და დაბალმოლეკულური ჰეპარინი') || !has(x.reasons, 'HIT') || !api.calcVTEScreen().rec.endsWith('HIT: ჰეპარინის გარეშე')) issues.push('HIT: ' + x.red + api.calcVTEScreen().rec);
+  x = run(y => { y.clinician.vteSurgeryBand = 'arthroplasty'; });
+  if (x.report.includes('HIT')) issues.push('HIT without the tick');
+
+  // Tramadol with an MAO inhibitor; tramadol alone and another opioid stay as they were
+  ['აზილექტი 1 მგ, ტრამადოლი 50', 'ზალდიარი, მოკლობემიდი 150', 'трамадол, разагилин'].forEach(text => {
+    x = run(y => names(y, text));
+    const row = x.med(text.split(', ').find(n => /ტრამ|ზალდ|трам/.test(n)));
+    if (!row.startsWith('გადაწყვიტოს ექიმმა') || !row.includes('უკუნაჩვენებია')) issues.push(text + ': ' + row);
+  });
+  x = run(y => names(y, 'ტრამადოლი 50, კონკორი 5'));
+  if (!x.med('ტრამადოლი').startsWith('გაგრძელდეს')) issues.push('Tramadol alone: ' + x.med('ტრამადოლი'));
+  x = run(y => names(y, 'აზილექტი 1 მგ, მორფინი'));
+  if (!x.med('მორფინი').startsWith('გაგრძელდეს') || !x.med('აზილექტი').includes('14 დღით') || !x.med('აზილექტი').includes('ტრამადოლისა')) issues.push('MAO-B: ' + x.med('აზილექტი') + x.med('მორფინი'));
+  x = run(y => names(y, 'აურორიქსი 150, ფენელზინი'));
+  if (!x.med('აურორიქსი').includes('შეწყდეს 24 სთ-ით ადრე') || x.med('აურორიქსი').includes('14') || !x.med('ფენელზინი').includes('14 დღით')) issues.push('Reversible MAO-A: ' + x.med('აურორიქსი'));
+
+  // A guess is not a recognised medicine, but its test is asked for
+  x = run(y => names(y, 'ვარფრინი 5'));
+  if (!(x.tests['INR, aPTT, თრომბოციტები'] || '').includes('შესაძლოა ვარფარინი') || x.med('ვარფრინი')) issues.push('Misspelled warfarin: ' + JSON.stringify(x.tests));
+  x = run(y => names(y, 'პლავქსი, ომეპრაზო'));
+  if (x.tests['INR, aPTT, თრომბოციტები'] || x.tests['კრეატინინი']) issues.push('A test for another misspelled name: ' + JSON.stringify(x.tests));
+
+  // A4: epilepsy alone answers the question about a stroke; "yes" without a button or with the patient's own words does not
+  const stroke = change => { run(y => { y.modernAnswers.m4_neuro = 'yes'; Object.assign(y.clinician, { confirmedIHD: false, confirmedHF: false, creatinineOver2: false, highRiskSurgery: false }); change(y); }); return api.calcRCRI(); };
+  if (stroke(y => { y.modernChips.m4_neuro = ['epilepsy']; }).score !== 0) issues.push('Epilepsy keeps RCRI open');
+  if (stroke(() => {}).score !== null || stroke(y => { y.modernChips.m4_neuro = ['epilepsy']; y.texts.m4_neuro = 'ინსულტი 2010'; }).score !== null) issues.push('An open A4 closes RCRI');
+  if (stroke(y => { y.modernChips.m4_neuro = ['epilepsy', 'stroke_tia']; }).score !== 1) issues.push('Stroke beside epilepsy');
+
+  // Low capacity is written once
+  ['dyspnea', 'chest_pain'].forEach(chip => {
+    x = run(y => { y.modernAnswers.m1_mets = 'no'; y.modernChips.m1_mets = [chip]; });
+    if (!has(x.red, '<4 METs') || has(x.verify, '<4 METs')) issues.push(`Low capacity, ${chip}: ${x.verify}`);
+  });
+  x = run(y => { y.modernAnswers.m1_mets = 'no'; y.modernChips.m1_mets = ['joint_leg']; });
+  if (has(x.red, '<4 METs') || !has(x.verify, '<4 METs')) issues.push('Low capacity because of the joints');
+
+  // Soliqua is an injection, Synjardy a pill
+  x = run(y => names(y, 'სოლიქვა, სინჯარდი 5/1000'));
+  if (!x.med('სოლიქვა').includes('კომბინირებული ინექცია') || x.med('სოლიქვა').includes('აბი') || !x.med('სინჯარდი').includes('კომბინირებული აბი')) issues.push('Combined: ' + x.med('სოლიქვა') + x.med('სინჯარდი'));
 });
 
 let passed = 0;

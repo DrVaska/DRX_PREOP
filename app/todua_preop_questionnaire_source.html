@@ -1098,7 +1098,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.92</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.93</span></span>
     </div>
   </main>
   </div>
@@ -1192,7 +1192,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.92';
+  const APP_VERSION = 'v0.93';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3475,8 +3475,10 @@
     cox2: { action: 'decide', label: 'COX-2 ინჰიბიტორი', text: ['UpToDate: შეწყდეს ოპერაციამდე', 'მილერი: გაგრძელდეს, თუ ქირურგი ძვლის შეხორცების გამო წინააღმდეგი არ არის'], stems: stemList('ცელეკოქსიბ celecoxib целекоксиб ცელებრექს celebrex целебрекс ეტორიკოქსიბ etoricoxib эторикоксиб არკოქსია arcoxia аркоксия') },
     antipsychotic: { action: 'decide', label: 'ანტიფსიქოზური', text: ['QT ნორმალურია: გაგრძელდეს', 'QT გახანგრძლივებულია: შეწყდეს ფსიქიატრთან შეთანხმებით'], stems: stemList(`ქვეტიაპინ quetiapine кветиапин სეროქველ seroquel сероквель ოლანზაპინ olanzapine оланзапин ზიპრექსა zyprexa зипрекса რისპერიდონ risperidone рисперидон რისპოლეპტ rispolept рисполепт
       ჰალოპერიდოლ haloperidol галоперидол არიპიპრაზოლ aripiprazole арипипразол აბილიფაი abilify абилифай კლოზაპინ clozapine клозапин აზალეპტინ azaleptin азалептин სულპირიდ sulpiride сульпирид ეგლონილ eglonyl эглонил ქლორპრომაზინ chlorpromazine хлорпромазин ამინაზინ aminazin аминазин`) },
-    maoi: { action: 'decide', label: 'MAO-ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ფსიქიატრთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინისა და ეფედრინის გარეშე)'], stems: stemList('მოკლობემიდ moclobemide моклобемид აურორიქს aurorix аурорикс ფენელზინ phenelzine фенелзин ტრანილციპრომინ tranylcypromine транилципромин') },
-    maoiB: { action: 'decide', label: 'MAO-B ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ნევროლოგთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინისა და ეფედრინის გარეშე)'], stems: stemList('სელეგილინ selegiline селегилин რასაგილინ rasagiline разагилин აზილექტ azilect азилект საფინამიდ safinamide сафинамид') },
+    maoi: { action: 'decide', label: 'MAO-ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ფსიქიატრთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინის, ტრამადოლისა და ეფედრინის გარეშე)'], stems: stemList('ფენელზინ phenelzine фенелзин ტრანილციპრომინ tranylcypromine транилципромин') },
+    // Reversible, gone in a day: UKCPA Handbook of Perioperative Medicines, last dose 24 hours before
+    maoiA: { action: 'decide', label: 'MAO-A ინჰიბიტორი, შექცევადი', text: ['შეწყდეს 24 სთ-ით ადრე, ფსიქიატრთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინის, ტრამადოლისა და ეფედრინის გარეშე)'], stems: stemList('მოკლობემიდ moclobemide моклобемид აურორიქს aurorix аурорикс') },
+    maoiB: { action: 'decide', label: 'MAO-B ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ნევროლოგთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინის, ტრამადოლისა და ეფედრინის გარეშე)'], stems: stemList('სელეგილინ selegiline селегилин რასაგილინ rasagiline разагилин აზილექტ azilect азилект საფინამიდ safinamide сафинамид') },
     naltrexone: { action: 'decide', label: 'ოპიოიდური ანტაგონისტი', text: ['შეწყდეს 48–72 სთ-ით ადრე', 'დაიგეგმოს მულტიმოდალური ანალგეზია'], stems: stemList('ნალტრექსონ naltrexone налтрексон ვივიტროლ vivitrol вивитрол') },
     tamoxifen: { action: 'decide', label: 'SERM', text: ['კიბოს მკურნალობა: გაგრძელდეს, ონკოლოგთან შეთანხმებით', 'პროფილაქტიკა და VTE-ს მაღალი რისკი: შეწყდეს 14 დღით ადრე'], stems: stemList('ტამოქსიფენ tamoxifen тамоксифен ნოლვადექს nolvadex нолвадекс') },
     raloxifene: { action: 'decide', label: 'SERM', text: ['VTE-ს მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე', 'სხვა შემთხვევაში: გაგრძელდეს'], stems: stemList('რალოქსიფენ raloxifene ралоксифен ევისტა evista эвиста') },
@@ -3865,6 +3867,12 @@
     return { rows, other: listed.other, unknown };
   }
 
+  // Names in №34 that are not recognised but look like a blood thinner ("ვარფრინი")
+  function maybeThinners() {
+    return medicationGuide().unknown.map(name => ({ name, near: nearestMed(name) }))
+      .filter(({ near }) => near && !near.sub.painkiller && near.sub.groups.some(g => REGISTERED_HIGH_RISK.anticoag[g]));
+  }
+
   // With a stent in A2 what concerns the stent comes first; aspirin then has no other line
   function medText(r) {
     const { text } = MED_GUIDE[r.group];
@@ -3895,11 +3903,17 @@
     return { action: has('fibrate') ? 'morning' : 'keep', text: ['მთლიანად'] };
   }
 
+  const TRAMADOL = /ტრამადოლ|ტრამალ|ტრამოსელ|ზალდიარ|tramadol|tramal|tramosel|zaldiar|трамадол|трамал|трамосел|залдиар/i;
   function combinedPills(rows) {
     const done = new Set();
+    const withMao = rows.some(x => ['maoi', 'maoiA', 'maoiB'].includes(x.group));
     const actionOf = x => MED_GUIDE[x.group].action;
     return rows.flatMap(r => {
       const { action, label } = MED_GUIDE[r.group];
+      // Tramadol is contraindicated with every MAO inhibitor (labels of both): it cannot stand under "continue"
+      if (withMao && r.group === 'opioid' && TRAMADOL.test(r.drug)) {
+        return [{ drug: r.drug, action: 'decide', label, text: ['MAO-ინჰიბიტორთან ერთად უკუნაჩვენებია'] }];
+      }
       if (!r.combo) return [{ drug: r.drug, action, label, text: medText(r) }];
       if (done.has(r.drug)) return [];
       const parts = rows.filter(x => x.combo && x.drug === r.drug);
@@ -3913,7 +3927,8 @@
       done.add(r.drug);
       const strict = ['blood', 'before', 'decide', 'morning'].find(x => parts.some(y => actionOf(y) === x));
       const main = parts.filter(x => actionOf(x) !== 'keep');
-      return [{ drug: r.drug, action: strict, label: main.map(x => MED_GUIDE[x.group].label).join(' + ') + ', კომბინირებული აბი', text: [...new Set(main.flatMap(medText))] }];
+      const form = parts.some(x => x.group === 'insulin') ? 'კომბინირებული ინექცია' : 'კომბინირებული აბი';
+      return [{ drug: r.drug, action: strict, label: main.map(x => MED_GUIDE[x.group].label).join(' + ') + ', ' + form, text: [...new Set(main.flatMap(medText))] }];
     });
   }
 
@@ -3950,8 +3965,11 @@
     }
     check('age', /^\d+$/, 1, 120, messages.errAge || 'ასაკი მიუთითეთ მთელი რიცხვით (1–120 წელი).');
     const decimal = /^\d+(?:[.,]\d+)?$/;
-    check('weight', decimal, 20, 300, messages.errWeight || 'ჩაწერეთ მხოლოდ რიცხვი (20–300 კგ), მაგალითად 72,5.');
-    check('height', decimal, 100, 230, messages.errHeight || 'სიმაღლე ჩაწერეთ სანტიმეტრებში (100–230 სმ), მაგალითად 170.');
+    // A child of one year weighs less than 10 kg; an adult keeps the narrow limits, they catch "7" written for "70"
+    const child = result.age !== null && result.age < 18;
+    const [minKg, minCm] = child ? [5, 50] : [20, 100];
+    check('weight', decimal, minKg, 300, (messages.errWeight || 'ჩაწერეთ მხოლოდ რიცხვი (20–300 კგ), მაგალითად 72,5.').replace('20', minKg));
+    check('height', decimal, minCm, 230, (messages.errHeight || 'სიმაღლე ჩაწერეთ სანტიმეტრებში (100–230 სმ), მაგალითად 170.').replace('100', minCm));
     return result;
   }
 
@@ -4133,6 +4151,11 @@
     return activeChip('m4_neuro', 'stroke_tia') || activeChip('m4_neuro', 'stroke_recent');
   }
 
+  // Open: no answer in A4, "არ ვიცი", or "დიახ" without a button or with words of the patient's own. Epilepsy alone is an answer
+  function strokeStatusUnresolved() {
+    const ans = state.modernAnswers.m4_neuro;
+    return ans !== 'no' && !(ans === 'yes' && (state.modernChips.m4_neuro || []).length && !String(state.texts.m4_neuro || '').trim());
+  }
   // The clinician's yes / no comes before the patient's answer
   function strokeNow() {
     const c = state.clinician.confirmedCVA;
@@ -4752,7 +4775,7 @@
 
     if (strokeNow()) {
       used.push('ინსულტი / TIA');
-    } else if (c.confirmedCVA === null && state.modernAnswers.m4_neuro !== 'no') {
+    } else if (c.confirmedCVA === null && strokeStatusUnresolved()) {
       missing.push('ინსულტი/TIA დადასტურება');
     }
 
@@ -5276,9 +5299,9 @@
         ? 'საშუალო VTE რისკი (3–4)'
         : 'დაბალი VTE რისკი (0–2)');
     const level = pts >= 5 ? 'critical' : (pts >= 3 ? 'moderate' : 'low');
-    const rec = pts >= 5
+    const rec = (pts >= 5
       ? 'განიხილეთ მექანიკური და ფარმაკოლოგიური თრომბოპროფილაქტიკა კლინიკის პროტოკოლით'
-      : (pts >= 3 ? 'განიხილეთ ფარმაკოლოგიური ან მექანიკური თრომბოპროფილაქტიკა სისხლდენის რისკის გათვალისწინებით' : 'განიხილეთ ადრეული მობილიზაცია და საბაზისო პროფილაქტიკა');
+      : (pts >= 3 ? 'განიხილეთ ფარმაკოლოგიური ან მექანიკური თრომბოპროფილაქტიკა სისხლდენის რისკის გათვალისწინებით' : 'განიხილეთ ადრეული მობილიზაცია და საბაზისო პროფილაქტიკა')) + (c.capHit === true ? '; HIT: ჰეპარინის გარეშე' : '');
     return {
       model: 'Caprini (VTE)',
       version: '2005, სრული',
@@ -5642,6 +5665,7 @@
     const anemiaOpen = state.modernAnswers.m14_anemia === 'yes' && !(state.modernChips.m14_anemia || []).length ? 'ანემია ან სისხლის გადასხმა (A17)' : '';
     const kidney = [yes('q19', 'თირკმლის დაავადება'), saysYes('m_hemodialysis') ? 'ჰემოდიალიზი (A10)' : ''];
     const lithium = med('lithium');
+    const maybe = group => maybeThinners().filter(x => x.near.sub.groups.includes(group)).map(x => `შესაძლოა ${x.near.ka} („${x.name}“)`).join(', ');
     // The clinician's yes / no about insulin comes before the patient's answer
     const insulin = c.confirmedInsulin === false ? '' : med('insulin') || (c.confirmedInsulin === true ? 'ინსულინოთერაპია (ექიმი)' : '');
     const diabetic = yes('q26', 'დიაბეტი') || [insulin, med('antidiab')].filter(Boolean).join(', ');
@@ -5673,11 +5697,11 @@
 
     add('ჰემოგლობინი', anemiaOpen || (activeChip('m14_anemia', 'anemia') ? 'ანემია (A17)' : ''), yes('q17', 'შავი განავალი'), ...kidney,
       activeCancer() ? (cancerSaidActive() ? 'აქტიური ონკოლოგია (A11)' : 'ონკოლოგია, აქტიური ან გადატანილი (Caprini)') : '', bigSurgery, older);
-    add('კრეატინინი', ...kidney, lithium, med('dabigatran', 'doac'), older); // the time of Pradaxa depends on eGFR
+    add('კრეატინინი', ...kidney, lithium, med('dabigatran', 'doac') || maybe('dabigatran'), older); // the time of Pradaxa depends on eGFR
     add('ელექტროლიტები', ...kidney, med('diuretic', 'acei'), lithium, anthro.underweight ? `BMI ${anthro.bmi}` : '');
     add(diabetic ? 'გლუკოზა, HbA1c' : 'გლუკოზა', diabetic, med('steroids'),
       anthro.status === 'complete' && anthro.bmiExact >= 40 ? `BMI ${anthro.bmi}` : '');
-    add('INR, aPTT, თრომბოციტები', med('warfarin'), saysYes('m_liver_chronic') ? 'ღვიძლის დაავადება (A9)' : '', yes('q43', 'შედედების პრობლემა'));
+    add('INR, aPTT, თრომბოციტები', med('warfarin') || maybe('warfarin'), saysYes('m_liver_chronic') ? 'ღვიძლის დაავადება (A9)' : '', yes('q43', 'შედედების პრობლემა'));
     add('სისხლის ჯგუფი და ანტისხეულები', anemiaOpen || (activeChip('m14_anemia', 'transfusion') ? 'წინა გადასხმა (A17)' : ''), bigSurgery);
     const minor = minorSurgery();
     const child = age > 0 && age < 18;
@@ -5825,9 +5849,7 @@
         immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${openAnticoag.join(', ')} (${describeMismatch(anticoagAns, 'A13')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
       }
       // A name that is not recognised but looks like a blood thinner ("ვარფრინი")
-      medicationGuide().unknown.forEach(name => {
-        const near = nearestMed(name);
-        if (!near || near.sub.painkiller || !near.sub.groups.some(g => REGISTERED_HIGH_RISK.anticoag[g])) return;
+      maybeThinners().forEach(({ name, near }) => {
         if (anticoagAns === 'yes' && anticoagCoveredInA9(near.ka)) return;
         immediate.push(`№34: „${name}“, შესაძლოა ${near.ka} (${near.sub.groups.map(g => MED_GUIDE[g].label).join(', ')}): გადაამოწმეთ სახელი და ბოლო მიღების დრო.`);
       });
@@ -5865,6 +5887,9 @@
     }
     if (state.clinician.capSepsis === true) {
       immediate.push('სეფსისი <1 თვე (მონიშნა ექიმმა, Caprini): შეაფასეთ ჰემოდინამიკა, ლაქტატი და ინფექციის კერა.');
+    }
+    if (state.clinician.capHit === true) {
+      immediate.push('HIT, ჰეპარინით გამოწვეული თრომბოციტოპენია (მონიშნა ექიმმა, Caprini): ჰეპარინი და დაბალმოლეკულური ჰეპარინი (კლექსანი, ფრაქსიპარინი) არ დაინიშნოს.');
     }
     const paNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
     if (valveStenosisReported()) {
@@ -5925,7 +5950,7 @@
     if (activeChip('m_lung_chronic', 'home_o2')) {
       immediate.push('ჟანგბადოთერაპია სახლში (A7): გადაამოწმეთ საბაზისო SpO2, რესპირატორული სტატუსი და პოსტოპერაციული მონიტორინგი.');
     }
-    if (saysYes('m_resp_infection') && state.clinician.respInfection30d !== false) {
+    if (state.clinician.respInfection30d === true || (saysYes('m_resp_infection') && state.clinician.respInfection30d !== false)) {
       immediate.push('რესპირატორული ინფექცია ბოლო 4 კვირაში (A8): დააზუსტეთ მიმდინარე სიმპტომები, ცხელება და ARISCAT რისკი.');
     }
     if (state.officialAnswers.q12 === 'yes' && state.officialAnswers.q12_a === 'yes') {
@@ -6013,7 +6038,9 @@
     if (state.modernAnswers.m3_vte === 'yes' && state.clinician.confirmedDvtPe !== false) {
       verify.push('DVT / PE ანამნეზი (A3): დააზუსტეთ ეპიზოდის თარიღი და მიმდინარე ანტიკოაგულაცია.');
     }
-    if (state.modernAnswers.m1_mets === 'no' || state.modernAnswers.m1_mets === 'unknown') {
+    // Stopped by chest pain or dyspnea it is already in the red list
+    const redMets = state.modernAnswers.m1_mets === 'no' && (activeChip('m1_mets', 'chest_pain') || activeChip('m1_mets', 'dyspnea'));
+    if (!redMets && (state.modernAnswers.m1_mets === 'no' || state.modernAnswers.m1_mets === 'unknown')) {
       const m1 = mById('m1_mets');
       const reasons = (state.modernChips.m1_mets || []).map(cid => formatChipLabel(m1, cid)).join(', ');
       const txt = state.texts.m1_mets ? ` (${state.texts.m1_mets})` : '';
@@ -7429,6 +7456,7 @@
     if (raw.startsWith('ინფარქტი <1 თვე')) return 'ინფარქტი < 1 თვე';
     if (raw.startsWith('ავთვისებიანი ჰიპერთერმია')) return 'MH';
     if (raw.startsWith('სეფსისი')) return 'სეფსისი';
+    if (raw.startsWith('HIT')) return 'HIT';
     if (raw.startsWith('სარქვლის სტენოზი')) return 'სარქვლის სტენოზი';
     const maybe = raw.match(/^№34: „.*“, (შესაძლოა .+?) \(/);
     if (maybe) return maybe[1];
@@ -9760,13 +9788,17 @@
         if (pb) pb.style.width = `${Math.max(8, comp.pct)}%`;
         if (key === 'age' || key === 'weight' || key === 'height') {
           const dv = validateDemographics(state.patient, curLang());
-          const error = dv[key + 'Error'];
-          inp.setAttribute('aria-invalid', String(Boolean(error)));
-          const errEl = document.getElementById('err_' + key);
-          if (errEl) {
-            errEl.textContent = error;
-            errEl.classList.toggle('hidden', !error);
-          }
+          // The age changes the limits of the weight and the height too
+          (key === 'age' ? ['age', 'weight', 'height'] : [key]).forEach(k => {
+            const error = dv[k + 'Error'];
+            const field = k === key ? inp : document.getElementById('p_' + k);
+            if (field) field.setAttribute('aria-invalid', String(Boolean(error)));
+            const errEl = document.getElementById('err_' + k);
+            if (errEl) {
+              errEl.textContent = error;
+              errEl.classList.toggle('hidden', !error);
+            }
+          });
         }
       };
       inp.oninput = handlePatientField;

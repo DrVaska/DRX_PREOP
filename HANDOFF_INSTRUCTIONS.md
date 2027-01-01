@@ -1,8 +1,8 @@
-# Preop Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.92)
+# Preop Clinic Preoperative Questionnaire (Form №IV-300-7/ა) — Antigravity Handoff Guide (v0.93)
 
 **Project Owner:** Dr. Vasil Khachiashvili — Chief of Anesthesiology & Operation Theatres, Todua Clinic (Tbilisi, Georgia)  
 **Scope:** Elective and semi-elective surgeries at Todua Clinic  
-**Current Version:** `v0.92` (`schemaVersion: 3`, 258/258 automated clinical, integrity, offline & print tests passing)
+**Current Version:** `v0.93` (`schemaVersion: 3`, 259/259 automated clinical, integrity, offline & print tests passing)
 **Core Philosophy:** **Minimal Patient Input — Maximum Clinical Value** (and Minimal Clinician Clicks)
 
 **Test server (`v0.84`, `server/`):** the owner asked for the simplest way: testers finish the form on preop.drx.ge, the server keeps it, the clinician sees it. No links for patients and no e-mail login yet, do not add them unasked. `callServer()` is the only place that uses the network and `SERVER_URL` is empty outside preop.drx.ge. Since `v0.85` `sendUnsent()` sends finished forms that have not arrived (reload, `online`, page visible again). Since `v0.87` the clinician's entries go as a difference (`changedNotes()`), the Worker puts them over the saved ones; `reviewedOf` = `savedAt` of the reviewed version; `dasiSeen` = the patient's answers the clinician saw, to the items of DASI and since `v0.90` to everything the clinician denied (`PATIENT_SAYS`): a newer "yes" of the patient counts; a tick in Caprini and a "no" in RCRI saved from two devices: the tick counts; the Worker keeps `saved_at` when the same form comes again. Since `v0.92` the form signed last counts, not the one that arrives last (`signature.signedUtc`; a refused older form gets a `savedAt` of its own, so the next refresh brings the newer one), and a deleted visit leaves `{}` with the time of deletion, so an older copy does not bring it back; a form signed after that does. This relies on the clocks of the devices. `tests/server_test.mjs` checks the Worker on an in-memory SQLite. Deploy the Worker before the page: the old one would replace all entries by the difference. The reading code is the Worker's secret `PANEL_CODE`: never write it into the repository. Before real patients: encryption, own logins, a log, retention and the clinic's consent. Deploy: `cd server && wrangler deploy`.
@@ -95,7 +95,8 @@
      - **The clinic's cardiac algorithm (`v0.85`, the clinic's own recommendation, details decided by the owner, do not raise again):** step 1 (`cardiacStep()`) = RCRI ≥ 3, or RCRI 2 with a cardiovascular disease (`knownHeartDisease()`, hypertension alone does not count) or from the age of 65, or any other RCRI 2 only when `highRiskSurgery` is yes ("ifHighRisk" while it is not answered). Age ≥ 65 alone is not enough. Step 1 or DASI ≤ 34 alone = cardiologist; DASI ≤ 34 = echo, BNP and "consider" troponin; step 1 with an empty DASI = "fill in DASI", never an automatic echo. High BNP is only a text, without a field for the result. Exertional symptoms, arrhythmia, stent, valve, pacemaker and ICD = cardiologist whatever the scores are; №7 (syncope) alone is not. Before minor surgery (`vteSurgeryBand === 'minor'`) only symptoms and valve stenosis count. Nothing of it applies under 18. The picture says DASI < 34; the program keeps ≤ 34 (AHA/ACC 2024).
      - **ECG (`v0.70`, owner's request):** the same known diseases as for BNP plus a pacemaker, not before minor surgery; symptoms (№1, №2, №3, №7, A1) before any surgery; never for age alone.
      - **Menopause (`v0.70`):** `menopauseReported()` reads the field for the last cycle; it removes the pregnancy test and the breast-feeding question (`lactationAsked()`).
-     - **`maoiB` (`v0.70`)** is a group of its own only because of the word "ნევროლოგთან"; the times are those of `maoi`.
+     - **`maoiB` (`v0.70`)** is a group of its own only because of the word "ნევროლოგთან"; the times are those of `maoi`. **`maoiA` (`v0.93`)** is moclobemide alone: reversible, 24 hours (UKCPA). Tramadol beside any of the three moves from "keep" to "decide" (`combinedPills()`).
+     - **`maybeThinners()` (`v0.93`):** names in №34 that only look like a blood thinner. They give the red line and the test (INR, creatinine), never a line of advice: a guess is not a recognised medicine.
      - **Child's BMI (`v0.69`):** `calcAnthropometrics().underweight` (BMI < 16) is for adults only; use it, not `bmiExact < 16`.
      - **Visit identity (`v0.73`):** only an explicit local `encounterId` links a form to an existing record. Never merge on name, personal ID, age, sex or date. Reopening a calendar row, reloading the tab and restarting answers keep the link. A new patient or JSON import gets a fresh link. A legacy form without a link creates a separate record on its next save.
      - **Contraceptives (`v0.68`):** `contraceptive` (with estrogen; UpToDate, Miller) and `progestogen` (without; US MEC 2024, CDC: surgery is category 1) are separate groups. Do not merge them: the advice about stopping is only for estrogen.
@@ -143,7 +144,7 @@
   - **Patient Mode:** 8 steps, plus `6+` for selected patients; `visibleSteps()` gives the steps of the current patient (Demographics with live progress, no BMI shown → Cardio/Neuro with `A1` METs limitation reasons + `"ვერ ვცდი"` → Airway/Sleep → Organs (№15–30) → Allergies/Meds/Past illnesses (№31–38) and earlier anesthesia with №34 medication chip reuse & per-drug-group last doses including oral GLP-1 → Habits (№39–43)/SNAQ/Gyn + dedicated `A16` blood refusal and `A17` anemia / earlier transfusion → Pre-Sign Review, incomplete-form modal & Signature → Preparation rules with the 8–6–2 fasting card) + Calm Completion Screen (no red flags shown to patient). The official questions keep the numbers and the order of the paper form through all the steps (owner's request, `v0.67`); test 180 checks this.
   - **Clinician Mode (PIN `1234`):** 4-Group Summary + `"კოპირება EMR-ში"` plain-text report:
     1. *Immediate Preop Verification* (always shown even when `<20%` complete, alongside an incomplete warning banner; includes invalid signature, allergies with Georgian labels, anticoagulants + last dose, GLP-1/SGLT-2/insulin + per-chip last dose, unclassified reused `med:` chips on `A14`, CIED, MH/difficult intubation, AV fistula/lymphedema, blood refusal, pregnancy, rest angina/dyspnea, myasthenia, limited neck/mouth, `home_o2`, `recent_uri`, hemoptysis, melena).
-    2. *Preop Verification & Conflicts* (`"არ ვიცი"`/`"ვერ ვცდი"` answers, `legacyUnverified`, contradictions `q26` vs insulin/SGLT-2, `q34` vs anticoag/A14, `q9` vs denture, `q43`, `DVT/PE`, `<4 METs` with reason, chronic steroids, prolonged wake, cirrhosis/liver, `"yes"` without chips).
+    2. *Preop Verification & Conflicts* (`"არ ვიცი"`/`"ვერ ვცდი"` answers, `legacyUnverified`, contradictions `q26` vs insulin/SGLT-2, `q34` vs anticoag/A14, `q9` vs denture, `q43`, `DVT/PE`, `<4 METs` with reason (chest pain or dyspnea: only in the red list since `v0.93`), chronic steroids, prolonged wake, cirrhosis/liver, `"yes"` without chips).
     3. *Patient Positives, Meds & SNAQ* (mandatory and scored across all ages, with explicit `65+` / missing-age applicability note).
     4. *Two-Tier Inline Calculators (with clinician override toggles for `"არ ვიცი"` & false-positive patient entries):*
        - **Always On:** `IBW/LBW/AdjBW` (0 clicks), `ASA-PS` (1 click), `Apfel PONV` (3/4 auto-filled, 1 click).
@@ -177,7 +178,7 @@ todua_preop_handoff/
 │   ├── build_standalone.py                     # Rebuilds standalone HTML + offline/icon/CSS checks
 │   └── cfs_figures.mjs                         # Source of the nine CFS pictures (prints CFS_FIGURES)
 └── tests/
-    ├── run_60_patient_simulations.js           # 258-case automated clinical, integrity, offline & print suite
+    ├── run_60_patient_simulations.js           # 259-case automated clinical, integrity, offline & print suite
     ├── edge_v082_200.cjs                       # 200 edge cases by Codex, expectations of v0.83. Run: AUDIT_PIN=<panel PIN> node tests/edge_v082_200.cjs --strict
     └── browser_smoke.mjs                       # Real-browser test: Chromium, Firefox, WebKit
 ```
@@ -187,7 +188,7 @@ todua_preop_handoff/
 # 1. Rebuild standalone HTML (verifies 0 external CDNs, 0 missing icons/classes, zoom unlocked)
 python3 scripts/build_standalone.py
 
-# 2. Run the 258-case clinical, integrity, offline & print simulation suite
+# 2. Run the 259-case clinical, integrity, offline & print simulation suite
 node tests/run_60_patient_simulations.js
 
 # 3. Real-browser test (first time: npm ci && npx playwright install chromium firefox webkit)
@@ -273,7 +274,7 @@ Line numbers refer to `app/todua_preop_questionnaire_source.html` at commit `4ff
 - Prints `summary.verify` as its own amber block in the Anesthesiology Annex only (never on Official Form №IV-300-7/ა).
 
 **F6. FIXED (`v0.36`, Case 114) — Implausible values and unbound signatures are accepted [run]** — `validateDemographics()`, `getMissingItems()`, `computeCompletion()`, `migrateV2toV3()`
-- Validates age `1–120`, weight `20–300 kg`, and height `100–230 cm` in one shared helper with aligned Step 0 HTML bounds and live inline amber hints; v3 imports require both a matching non-empty `signedPayloadHash` and a valid PNG `dataUrl`.
+- Validates age `1–120`, weight `20–300 kg`, and height `100–230 cm` (`v0.93`: under 18 from `5 kg` and `50 cm`; without an age the adult limits) in one shared helper with aligned Step 0 HTML bounds and live inline amber hints; v3 imports require both a matching non-empty `signedPayloadHash` and a valid PNG `dataUrl`.
 
 **F7. FIXED (`v0.36`, Case 115) — Import and demo overwrite the current patient without confirmation [read]** — `validateImportedPayload()`, `hasSessionData()`, `requestLoadDemo()`, `#overwriteModal`
 - Rejects unrecognizable JSON payloads (e.g. `{}`) and opens `#overwriteModal` before overwriting a populated session.
