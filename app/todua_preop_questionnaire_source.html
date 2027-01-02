@@ -1098,7 +1098,7 @@
         </g>
         <path d="M98 30 L128 60 L158 30" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
-      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.93</span></span>
+      <span>Created By Dr.Vasil Khachiashvili · <span id="footerVersion">v0.94</span></span>
     </div>
   </main>
   </div>
@@ -1192,7 +1192,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = 'v0.93';
+  const APP_VERSION = 'v0.94';
   const SCHEMA_VERSION = 3;
   const STORAGE_KEY = 'todua_preop_iv300_7a_v3';
   const QUEUE_STORAGE_KEY = 'todua_preop_queue_v1';
@@ -3411,7 +3411,7 @@
   const MED_GUIDE = {
     // --- blood thinners
     aspirin: { action: 'blood', label: 'ასპირინი', text: ['შეწყდეს 72 სთ-ით ადრე', 'სტენტი, გიდ-ის მძიმე ფორმა ან ცერებროვასკულური დაავადება: გაგრძელდეს'],
-      stems: [...ANTICOAG_GROUPS.aspirin, ...stemList('ციტრამონ citramon цитрамон ასკოფენ ascophen аскофен')] },
+      stems: [...ANTICOAG_GROUPS.aspirin, ...stemList('ციტრამონ citramon цитрамон ასკოფენ ascophen аскофен ასპირინ_კარდიო ასპირინ_კორდიო aspirin_cardio аспирин_кардио')] },
     clopidogrel: { action: 'blood', label: 'კლოპიდოგრელი', text: ['შეწყდეს 5 დღით ადრე', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5–7 დღით ადრე', 'სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'],
       stems: ANTICOAG_GROUPS.clopidogrel.filter(x => !isTicagrelor(x) && !isPrasugrel(x)) },
     ticagrelor: { action: 'blood', label: 'ტიკაგრელორი', text: ['შეწყდეს 72 სთ-ით ადრე', 'ნეიროაქსიალური ბლოკი: შეწყდეს 5–7 დღით ადრე', 'სტენტი: არ შეწყდეს კარდიოლოგის გარეშე'], stems: ANTICOAG_GROUPS.clopidogrel.filter(isTicagrelor) },
@@ -3447,7 +3447,7 @@
     glp1: { action: 'before', label: 'GLP-1', text: [GLP1_LOW_RISK, 'ყოველკვირეული: განიხილეთ შეჩერება 7 დღით ადრე', 'ყოველდღიური: გამოტოვოს ოპერაციის დღეს', 'ბოლო 24 სთ: მხოლოდ თხევადი დიეტა', 'კუჭის ულტრაბგერითი შეფასება'], stems: HIGH_RISK_Q34_DRUGS.glp1.patterns.filter(isGlp1Either) },
     valerian: { action: 'before', label: 'მცენარეული (ვალერიანა)', text: ['თანდათან შემცირდეს და შეწყდეს რამდენიმე კვირით ადრე'], stems: stemList('ვალერიან valerian валериан პერსენ persen персен ნოვოპასიტ novopassit novo-passit новопассит') },
     herbal: { action: 'before', label: 'მცენარეული / დანამატი', text: ['შეწყდეს 7 დღით ადრე'], stems: stemList(`მცენარეულ herbal травян растительн საკვები_დანამატ ბიოდანამატ supplement бады биодобавк გინკგო გინგკო ginkgo гинкго ბილობილ bilobil билобил ტანაკან tanakan танакан მემოპლანტ memoplant мемоплант
-      ჟენშენ ginseng женьшень ნიორ garlic чеснок კრაზანა hypericum зверобой st_john დეპრიმ deprim деприм ექინაცეა ეხინაცეა echinacea эхинаце იმუნალ immunal иммунал ეფედრა ephedra эфедра კავა_კავა kava кава_кава კურკუმ curcum turmeric куркум ჯანჯაფილ ginger имбир`) },
+      ჟენშენ ginseng женьшень ნიორ ნივრ garlic чеснок კრაზანა hypericum зверобой st_john დეპრიმ deprim деприм ექინაცეა ეხინაცეა echinacea эхинаце იმუნალ immunal иммунал ეფედრა ephedra эфедра კავა_კავა kava кава_кава კურკუმ curcum turmeric куркум ჯანჯაფილ ginger имбир`) },
     fibrate: { action: 'before', label: 'ფიბრატი / ეზეტიმიბი / ნიაცინი', text: ['შეწყდეს 24 სთ-ით ადრე'], stems: stemList('ფენოფიბრატ fenofibrate фенофибрат ტრაიკორ tricor трайкор ლიპანტილ lipanthyl липантил გემფიბროზილ gemfibrozil гемфиброзил ეზეტიმიბ ezetimibe эзетимиб ეზეტროლ ezetrol эзетрол ნიაცინ niacin ниацин') },
     theophylline: { action: 'before', label: 'თეოფილინი', text: ['შეწყდეს 12 სთ-ით ადრე (წინა საღამოს)'], stems: stemList('თეოფილინ theophylline теофиллин ეუფილინ euphyllin эуфиллин ამინოფილინ aminophylline аминофиллин ტეოპეკ teopec теопэк') },
     pde5: { action: 'before', label: 'PDE-5 ინჰიბიტორი', text: ['შეწყდეს 24 სთ-ით ადრე'], stems: stemList('სილდენაფილ sildenafil силденафил ვიაგრა viagra виагра ტადალაფილ tadalafil тадалафил სიალის cialis сиалис ვარდენაფილ vardenafil варденафил ლევიტრა levitra левитра') },
@@ -3478,7 +3478,7 @@
     maoi: { action: 'decide', label: 'MAO-ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ფსიქიატრთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინის, ტრამადოლისა და ეფედრინის გარეშე)'], stems: stemList('ფენელზინ phenelzine фенелзин ტრანილციპრომინ tranylcypromine транилципромин') },
     // Reversible, gone in a day: UKCPA Handbook of Perioperative Medicines, last dose 24 hours before
     maoiA: { action: 'decide', label: 'MAO-A ინჰიბიტორი, შექცევადი', text: ['შეწყდეს 24 სთ-ით ადრე, ფსიქიატრთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინის, ტრამადოლისა და ეფედრინის გარეშე)'], stems: stemList('მოკლობემიდ moclobemide моклобемид აურორიქს aurorix аурорикс') },
-    maoiB: { action: 'decide', label: 'MAO-B ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ნევროლოგთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინის, ტრამადოლისა და ეფედრინის გარეშე)'], stems: stemList('სელეგილინ selegiline селегилин რასაგილინ rasagiline разагилин აზილექტ azilect азилект საფინამიდ safinamide сафинамид') },
+    maoiB: { action: 'decide', label: 'MAO-B ინჰიბიტორი', text: ['შეწყდეს 14 დღით ადრე, ნევროლოგთან შეთანხმებით', 'ან გაგრძელდეს MAO-უსაფრთხო ანესთეზიით (მეპერიდინის, ტრამადოლისა და ეფედრინის გარეშე)'], stems: stemList('სელეგილინ selegiline селегилин რასაგილინ რაზაგილინ rasagiline разагилин აზილექტ azilect азилект საფინამიდ safinamide сафинамид') },
     naltrexone: { action: 'decide', label: 'ოპიოიდური ანტაგონისტი', text: ['შეწყდეს 48–72 სთ-ით ადრე', 'დაიგეგმოს მულტიმოდალური ანალგეზია'], stems: stemList('ნალტრექსონ naltrexone налтрексон ვივიტროლ vivitrol вивитрол') },
     tamoxifen: { action: 'decide', label: 'SERM', text: ['კიბოს მკურნალობა: გაგრძელდეს, ონკოლოგთან შეთანხმებით', 'პროფილაქტიკა და VTE-ს მაღალი რისკი: შეწყდეს 14 დღით ადრე'], stems: stemList('ტამოქსიფენ tamoxifen тамоксифен ნოლვადექს nolvadex нолвадекс') },
     raloxifene: { action: 'decide', label: 'SERM', text: ['VTE-ს მაღალი რისკი: შეწყდეს 72 სთ-ით ადრე', 'სხვა შემთხვევაში: გაგრძელდეს'], stems: stemList('რალოქსიფენ raloxifene ралоксифен ევისტა evista эвиста') },
@@ -3513,7 +3513,7 @@
     opioid: { action: 'keep', label: 'ოპიოიდი', text: ['გაითვალისწინეთ ტკივილის გეგმაში'], stems: stemList('ტრამადოლ tramadol трамадол ტრამალ tramal трамал ზალდიარ zaldiar залдиар მორფინ morphine морфин ფენტანილ fentanyl фентанил დუროგეზიკ durogesic дюрогезик ოქსიკოდონ oxycodone оксикодон ტაპენტადოლ tapentadol тапентадол კოდეინ codeine кодеин მეთადონ methadone метадон ბუპრენორფინ buprenorphine бупренорфин სუბოქსონ suboxone субоксон') },
     steroids: { action: 'keep', label: 'სტეროიდი', text: ['განიხილეთ სტრეს-დოზის საჭიროება'], stems: HIGH_RISK_Q34_DRUGS.steroids.patterns },
     gout: { action: 'keep', label: 'პოდაგრის წამალი', text: [], stems: stemList('ალოპურინოლ allopurinol аллопуринол') },
-    alpha: { action: 'keep', label: 'ალფა-1 ბლოკერი', text: ['კატარაქტის ოპერაცია: გააფრთხილეთ ქირურგი'], stems: stemList('ტამსულოზინ tamsulosin тамсулозин ომნიკ omnic омник დოქსაზოსინ doxazosin доксазозин კარდურა cardura кардура ტერაზოსინ terazosin теразозин ალფუზოსინ alfuzosin алфузозин სილოდოსინ silodosin силодозин') },
+    alpha: { action: 'keep', label: 'ალფა-1 ბლოკერი', text: ['კატარაქტის ოპერაცია: გააფრთხილეთ ქირურგი'], stems: stemList('ტამსულოზინ tamsulosin тамсулозин ომნიკ omnic омник დოქსაზოსინ დოქსაზოზინ doxazosin доксазозин კარდურა cardura кардура ტერაზოსინ terazosin теразозин ალფუზოსინ alfuzosin алфузозин სილოდოსინ silodosin силодозин') },
     contraceptive: { action: 'keep', label: 'ჩასახვის საწინააღმდეგო', text: ['თრომბოპროფილაქტიკა რისკის მიხედვით', 'VTE-ს მაღალი რისკი: განიხილეთ შეჩერება 28 დღით ადრე და სხვა კონტრაცეფცია', 'სუგამადექსის შემდეგ: 7 დღე დამატებითი არაჰორმონული კონტრაცეფცია'], stems: stemList(`ჩასახვის_საწინააღმდეგ კონტრაცეპტ contracept контрацеп противозачаточ იარინა yarina ярина იასმინ yasmin ясмин რეგულონ regulon регулон ნოვინეტ novynette новинет ლოგესტ logest логест
       ჟანინ jeanine janine жанин დიანე diane диане ლინდინეტ lindynette линдинет მარველონ marvelon марвелон ეთინილესტრადიოლ ethinylestradiol этинилэстрадиол`) },
     // Without estrogen no higher risk of thrombosis with surgery: US MEC 2024 (CDC), category 1
@@ -3658,35 +3658,50 @@
     return Math.min(...prev.slice(Math.max(0, q.length - max))) <= max;
   }
 
-  // Letters to change, add or drop to make one key from the other
+  // Letters to change, add, drop or swap with the next one ("niefdipine") to make one key from the other
   function letterDistance(a, b) {
+    let before = [];
     let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
     for (let i = 1; i <= a.length; i++) {
       const row = [i];
-      for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+      }
+      before = prev;
       prev = row;
     }
     return prev[b.length];
   }
 
   // For the clinician: the registered name a misspelled one looks like ("ვარფრინი": "ვარფარინი"). Only shown, never counted
+  const nearestFound = new Map();
   function nearestMed(text) {
+    if (!nearestFound.has(text)) nearestFound.set(text, findNearestMed(text));
+    return nearestFound.get(text);
+  }
+  function findNearestMed(text) {
     const words = medRowFromText(text).name.replace(/(?<=\p{L}{4})\p{N}.*$/u, '').split(/\s+/); // the dose may be written on to the name
     for (const typed of words.length > 1 ? [words.join(' '), words[0]] : words) {
       const q = soundStem(soundKey(typed));
-      if (q.length < 5) continue;
+      if (q.length < 5 || /^(?:კალიუმი?|ვიტამინები)$/.test(typed)) continue; // whole words, not a misspelled calcium or vitamin A
       const max = q.length >= 9 ? 2 : 1;
+      const twice = typed.toLowerCase().match(/(\p{L})\1/u); // "traadol": a letter pressed twice may stand for another one
+      const spelled = twice ? [q, soundStem(soundKey(typed.slice(0, twice.index + 1)) + soundKey(typed.slice(twice.index + 1)))] : [q];
+      const end = soundKey(typed).slice(-1);
       let best = null;
       const compare = (k, ka, sub, substance) => {
-        const key = soundStem(k);
+        const name = k.replace(/ retardi?$/, '');
+        const key = soundStem(name);
         // The first letter is the same, or another vowel ("აზემპიკი")
-        if ((key[0] !== q[0] && !/^[aeiou]{2}$/.test(key[0] + q[0])) || Math.abs(key.length - q.length) > max) return;
-        const d = letterDistance(q, key);
+        if ((key[0] !== q[0] && !/^[aeiou]{2}$/.test(key[0] + q[0])) || !spelled.some(x => Math.abs(key.length - x.length) <= max)) return;
+        const d = Math.min(...spelled.map(x => letterDistance(x, key)));
         // Of equally near names the one with advice in the standard is shown; one word of several must be such a name
         // Then a blood thinner, then the name of a substance ("ვაფარინი" is warfarin, not the brand "ვასპარინი"), then the substance
         // sold under more names: "ამლადიპინი" is amlodipine, not the brand "ამრადიპინი"
         const thinner = !sub.painkiller && sub.groups.some(g => REGISTERED_HIGH_RISK.anticoag[g]);
-        const rank = d * 8 + (sub.groups.length ? 0 : 4) + (thinner ? 0 : 2) + (substance ? 0 : 1) - Math.min(sub.count, 99) / 100;
+        // and the one with the same last letter: "ранека" is Ranexa, not "რანექსი"
+        const rank = d * 8 + (sub.groups.length ? 0 : 4) + (thinner ? 0 : 2) + (substance ? 0 : 1) + (name.slice(-1) === end ? 0 : 1) - Math.min(sub.count, 99) / 100;
         if (d <= max && (typed === words.join(' ') || sub.groups.length) && (!best || rank < best.rank)) best = { ka, sub, rank };
       };
       getMedsIndex().names.forEach(n => {
@@ -3699,7 +3714,7 @@
   }
 
   function unknownMedText(text) {
-    const near = nearestMed(text);
+    const near = isThinnerInWords(text) ? null : nearestMed(text);
     if (!near) return text;
     const what = near.sub.groups.length ? near.sub.groups.map(g => MED_GUIDE[g].label).join(', ') : near.sub.ka;
     return `${text} (იქნებ „${near.ka}“${soundKey(near.ka).includes(soundStem(soundKey(what))) ? '' : `, ${what}`}?)`;
@@ -3723,19 +3738,50 @@
   }
 
   // Words beside a medicine that are not another medicine: form, time, reason, maker
-  const BESIDE_MED = stemList(`ტაბლეტ ტაბ ლოსიონ ემულსი პასტა ზოკი კომპი კომბი პლუს მეტი კომბო სოლუ დეპო ოფტან კიდევ лосьон глаз нос ухо уши плюс комби plus combi comp solu depo biloba wort eye nose nasal აბი აბებ კაფსულ ხსნარ წვეთ სიროფ სუსპენზ ფხვნილ გრანულ გელი კრემ მალამო სპრეი ემულგელ სანთ პლასტირ ამპულ ინექცი ნემს შპრიც კალამ კალმ პომპ ინჰალ საინჰალაც საინექცი საინფუზ ნებულაიზ აეროზოლ დრაჟე შუშხუნ საღეჭ
+  const BESIDE_MED = stemList(`ქრონო ვენაშ შესხურ ნაცვლად ტაბლეტ ტაბ ლოსიონ ემულსი პასტა ზოკი კომპი კომბი პლუს მეტი კომბო სოლუ დეპო ოფტან კიდევ лосьон глаз нос ухо уши плюс комби plus combi comp solu depo biloba wort eye nose nasal აბი აბებ კაფსულ ხსნარ წვეთ სიროფ სუსპენზ ფხვნილ გრანულ გელი კრემ მალამო სპრეი ემულგელ სანთ პლასტირ ამპულ ინექცი ნემს შპრიც კალამ კალმ პომპ ინჰალ საინჰალაც საინექცი საინფუზ ნებულაიზ აეროზოლ დრაჟე შუშხუნ საღეჭ
       აპკიან გარს დაფარულ შემოგარს მყარ რბილ ორალურ პერორალურ რექტალურ ვაგინალურ მისაღებ მოსამზადებ კონცენტრატ ნაყენ ლიმონ არომატ გემო კომპლექს ფორტე რეტარდ დუო მაქსი ექსტრა ინტენს კონტი სოლოსტარ სოლო სტარ ფლექს პენფილ კვიკპენ თვალ ყურ ცხვირ კანზე კანქვეშ
       დილ დღე საღამო ღამ ძილ შუადღ კვირ თვე წელ წლ საათ ერთ ორი ორჯერ სამ ოთხ ხუთ ექვს შვიდ რვა ცხრა ნახევ მეოთხედ მთელ ჯერ დოზ თითო დღიურ ყოველ ხოლმე ხანდახან ზოგჯერ იშვიათ ხშირ მუდმივ რეგულარ საჭირო უზმო ჭამ კვებ სადილ ვახშამ საუზმ უკვე ახლა აღარ არის იყო მხოლოდ მერე შემდეგ წინ ადრე გამოშვებ
       მიკროგრამ მილიგრამ გრამ მილილიტრ ერთეულ მილიონ ცალ კოლოფ წამალ წამლ ვსვამ ვიღებ მივიღ ვღებულ დავლიე ვლევ ვიკეთებ ვიყენებ ვიტან შევწყვიტ შეწყვეტ დავიწყ დამინიშნ დანიშნ ექიმ მიხედვით გამო მიზნ საწინააღმდეგ შემთხვევ როცა როდესაც მჭირდ სახელ მახსოვს ზუსტ დაახლოებით
       წნევ გულ შაქრ დიაბეტ სისხლ ქოლესტერ კუჭ ტკივილ ფარისებრ ნერვ ძილისთ ალერგი ასთმ თირკმ ღვიძლ სახსრ ხერხემ თავის ტკივ ინსულტ ინფარქტ სტენტ არითმი ეპილეფს დეპრეს ანემი პროსტატ პოდაგრ ოსტეოპოროზ ჰიპერტ სიცხ გრიპ გაციებ ხველ მკურნალ პროფილაქტ
-      ჰიდროქლორიდ ქლორიდ ნატრიუმ კალიუმ კალციუმ მაგნიუმ სულფატ ფოსფატ ციტრატ მალეატ ტარტრატ ფუმარატ ბესილატ სუქცინატ აცეტატ ნიტრატ მჟავა ვიტამინ მიკრო გასტრო
+      ჰიდროქლორიდ ქლორიდ ნატრიუმ კალიუმ კალციუმ მაგნიუმ სულფატ ფოსფატ ციტრატ კარბონატ მალეატ ტარტრატ ფუმარატ ბესილატ სუქცინატ აცეტატ ნიტრატ მჟავა ვიტამინ მიკრო გასტრო
       ნორმონ სტადა შტადა სოფარმა რომფარმ აკორდ დენკ გრინდექს სლავია ბიოგარან ფარმოზ ბერლინ ჰემი ალკალოიდ აურობინდო ფარმა ბენე გენერის ჯენერის არისტო ბიოინდუსტრია ფარმი ალდო უნიონ ნორმოგენ კალცექს ორიონ აუროვიტას ოლფა ოლაინფარმ გობენს პენტაფარმა ნიკომედ როვი რიხტერ გედეონ ტევა სანდოზ რატიოფარმ ზენტივა კრკა პფაიზერ ბაიერ ნოვარტის სერვიე აბდი ავერს ჯეპეი ჯიემპი ვეგაფარმ დარნიცა ზდოროვ არტერიუმ ბორისოვ ფარმაკ აპო მილან კოცაკ ქართულ თურქულ გერმანულ რუსულ უკრაინულ ფრანგულ
-      доз помп вдох таб капс капл раств сироп порош суспенз мазь мази гель крем спрей свеч пластыр ампул инъек укол шприц ручк ингал форте ретард утр веч ноч день дня дней днем недел месяц раз два три один одну одна пол полов четверт кажд иногда редко часто постоян натощак еды едой сейчас только потом после перед при для мг мкг мл ед принима пью пил назнач врач доктор давлен серд сахар диабет кров холестер желуд боли болей щитовид нерв сна аллерг астм почек печен сустав голов натрия калия кальция магния гидрохлорид кислот витамин
-      pump puff dose unit tab caps solut syrup powder susp inject pen drop oint cream spray patch inhal film coat oral retard forte mono morning evening night noon daily day dail week month once twice three times every each half quarter sometimes needed before after with without food take taking took took stopped since from blood pressure heart sugar diabet cholest stomach pain thyroid sleep allerg asthma hydrochlor sodium potassium calcium magnes sulfat phosphat acid vitamin
+      хроно вместо необходим доз помп вдох таб капс капл раств сироп порош суспенз мазь мази гель крем спрей свеч пластыр ампул инъек укол шприц ручк ингал форте ретард утр веч ноч день дня дней днем недел месяц раз два три один одну одна пол полов четверт кажд иногда редко часто постоян натощак еды едой сейчас только потом после перед при для мг мкг мл ед принима пью пил назнач врач доктор давлен серд сахар диабет кров холестер желуд боли болей щитовид нерв сна аллерг астм почек печен сустав голов натрия калия кальция магния гидрохлорид карбонат кислот витамин
+      chrono instead when pump puff dose unit tab caps solut syrup powder susp inject pen drop oint cream spray patch inhal film coat oral retard forte mono morning evening night noon daily day dail week month once twice three times every each half quarter sometimes needed before after with without food take taking took took stopped since from blood pressure heart sugar diabet cholest stomach pain thyroid sleep allerg asthma hydrochlor carbonat sodium potassium calcium magnes sulfat phosphat acid vitamin
       normon stada sopharma rompharm denk accord grindeks biogaran slavia farmoz berlin chemie alkaloid aurobindo pharma generis aristo teva sandoz ratiopharm zentiva krka pfizer bayer novartis servier mylan richter gedeon actavis nycomed никомед topical ophthalm офтальм местн наружн ადგილობრივ გარეგან ოფთალმ`).map(foldMed);
 
-  // Names in a recognised row that nothing is known about: "კონკორი და კუმადინი"
-  function leftNames(token, folded, taken) {
+  // A dose: a number that is no date, no time of day and no "3 times": "20 mg", "49/51", "110"
+  const DOSE_NUMBER = '(?<![\\p{L}\\p{N}.,:/-])\\d+(?:[.,/+]\\d+)*(?:\\s*(?:მგ|მკგ|გრ|მლ|mg|mcg|µg|ml|iu|мг|мкг|гр|мл|ед|%)|(?!\\d|[:.,/]\\d)(?!\\s*[-–]\\s*\\p{L})' +
+    '(?!\\s*(?:-?ჯერ|დღ|კვირ|თვ|წელ|წლ|წუთ|საათ|სთ|იანვ|თებ|მარტ|აპრ|მაის|ივნ|ივლ|აგვ|სექტ|ოქტ|ნოემ|დეკ|day|week|month|year|hour|time|am(?!\\p{L})|pm(?!\\p{L})|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|' +
+    'дн|день|нед|мес|год|лет|час|раз|янв|фев|мар|апр|мая|май|июн|июл|авг|сен|окт|ноя|дек)))';
+  // Among several doses any registered name; beside one medicine only a name with advice ("восемь лет" is no medicine)
+  const looksLikeMed = (word, severalDoses) => {
+    const near = nearestMed(word);
+    return Boolean(near && (severalDoses || near.sub.groups.length));
+  };
+  const isNameWord = w => w.length > 3 && !BESIDE_MED.some(b => foldMed(w).startsWith(b));
+  // Medicines written one after another without commas: "Synthroid 88 mcg Toprol 50 mg". Where each begins: a word with its own dose
+  // in a row of several doses, a word that looks like a registered name, the only word between two known medicines
+  function nameStarts(text, severalDoses, betweenKnown) {
+    const words = [...text.matchAll(/\p{L}+/gu)].filter(m => isNameWord(m[0]));
+    const withDose = new RegExp('^(?:[\\s.(]+(\\p{L}+))?(?:[\\s.(]+(\\p{L}+))?[\\s.(:-]*' + DOSE_NUMBER, 'iu');
+    return words.filter(m => {
+      const dose = severalDoses && text.slice(m.index + m[0].length).match(withDose);
+      return (dose && ![dose[1], dose[2]].some(w => w && isNameWord(w))) || (betweenKnown && words.length === 1) || looksLikeMed(m[0], severalDoses);
+    }).map(m => m.index);
+  }
+  const severalDoses = token => (token.match(new RegExp(DOSE_NUMBER, 'giu')) || []).length > 1;
+  const trimName = x => x.replace(/^[\s.,:/()\p{N}-]+|[\s.,:/(-]+$/gu, '');
+  // A row in which nothing is recognised, divided the same way
+  function dividedNames(token) {
+    const starts = severalDoses(token) ? nameStarts(token, true, false) : [];
+    return starts.length > 1 ? starts.map((from, n) => trimName(token.slice(n ? from : 0, starts[n + 1]))) : [token];
+  }
+
+  // "სისხლის გამათხელებელი", "blood thinner": a blood thinner without its name. What thins the sputum is not one
+  const isThinnerInWords = text => /გამათხელ|გასათხელ|разжиж|blood[\s-]*thin|thin\p{L}*\s+(?:\p{L}+\s+)?blood/iu.test(text) && !/ნახველ|ხველ|мокрот|каш[ел]|sputum|mucus|phlegm|cough/iu.test(text);
+
+  // Names in a recognised row that nothing is known about: "კონკორი და კუმადინი". named = a medicine of its own, not a remark
+  function leftNames(token, folded, taken, hits) {
     const chars = [...token];
     if (chars.length !== folded.length) return [];
     taken.forEach(([from, to]) => {
@@ -3743,8 +3789,29 @@
       if (/[-–‑]/.test(chars[to] || '') && /\p{L}/u.test(folded[to + 1] || '')) { to++; while (to < folded.length && /[\p{L}\p{N}]/u.test(folded[to])) to++; } // "ბისოპროლოლი-ტევა"
       for (let i = from; i < to; i++) chars[i] = '\n';
     });
-    return chars.join('').split(/\n+/).flatMap(x => x.split(MED_JOIN)).map(x => x.replace(/^[\s.,:/()\p{N}-]+|[\s.,:/(-]+$/gu, ''))
-      .filter(x => (foldMed(x).match(/\p{L}+/gu) || []).some(w => w.length > 3 && !BESIDE_MED.some(b => w.startsWith(b))));
+    const out = [];
+    const thinnerKnown = hits.some(h => h.groups.some(g => REGISTERED_HIGH_RISK.anticoag[g]));
+    const several = severalDoses(token);
+    let at = 0;
+    chars.join('').split(/(\n+)/).forEach(run => {
+      let from = at;
+      at += run.length;
+      if (run.startsWith('\n')) return;
+      run.split(MED_JOIN).forEach(part => {
+        from = token.indexOf(part, from);
+        const add = (a, b, named) => { if ((part.slice(a, b).match(/\p{L}+/gu) || []).some(isNameWord)) out.push({ from: from + a, to: from + b, text: trimName(part.slice(a, b)), named }); };
+        if (isThinnerInWords(part)) {
+          if (!thinnerKnown) add(0, part.length, true); // "ასპირინი, სისხლის გამათხელებელი": said of the aspirin
+        } else {
+          const between = hits.some(h => h.at < from) && hits.some(h => h.at > from);
+          const starts = nameStarts(part, several, between);
+          add(0, starts.length ? starts[0] : part.length, false);
+          starts.forEach((start, n) => add(start, n + 1 < starts.length ? starts[n + 1] : part.length, true));
+        }
+        from += part.length;
+      });
+    });
+    return out;
   }
 
   // Groups whose advice is for the whole body: a gel, an ointment or drops of them get none (A13 / A14 leave them out too)
@@ -3779,6 +3846,7 @@
     const found = [];
     const other = [];
     const unknown = [];
+    const named = []; // of the unknown: medicines of their own beside a recognised one
     const noName = new Set(foldMed('დილით დილას საღამოს ღამით დღეში დღე ერთხელ ორჯერ სამჯერ ჯერ აბი აბები ტაბ მგ მკგ მლ утром вечером раз раза в день таб мг мкг morning evening daily once twice a day tab tablet mg mcg ml').split(' '));
     String(rawText || '').split(/[;\n+]|,(?!\d)/).map(x => x.trim()).filter(Boolean).forEach(token => {
       const folded = foldMed(token);
@@ -3818,22 +3886,37 @@
         if (words.some(w => w.length > 2 && !noName.has(w))) unknown.push(token);
         return;
       }
-      unknown.push(...leftNames(token, folded, taken));
+      const left = leftNames(token, folded, taken, hits);
+      const apart = left.filter(x => x.named);
+      unknown.push(...left.map(x => x.text));
+      named.push(...apart.map(x => x.text));
       hits = quietLocalForms(hits, partAt);
       hits.forEach((h, n) => {
-        const drug = token.slice(n ? h.at : 0, hits[n + 1] ? hits[n + 1].at : token.length).replace(/^[\s.,/()-]+|(?:[\s.,/(-]|\s(?:და|и|and)(?=\s*$))+$/g, '');
+        // The advice stands beside the recognised name and its dose only; another medicine of the row is listed apart
+        const [from, to] = [n ? h.at : 0, hits[n + 1] ? hits[n + 1].at : token.length];
+        const drug = tidyDrug(apart.reduce((txt, x) => x.from >= from && x.to <= to ? txt.slice(0, x.from - from) + ' '.repeat(x.to - x.from) + txt.slice(x.to - from) : txt, token.slice(from, to)));
         h.groups.forEach(group => found.push(Object.assign({ drug, group, combo: h.combo }, h.sub && h.sub.painkiller ? { painkiller: true } : {})));
         if (!h.groups.length) other.push({ drug, substance: h.sub ? h.sub.ka || h.sub.lat : '', lat: h.sub ? h.sub.lat : '' });
       });
     });
-    return { found, other, unknown };
+    return { found, other, unknown, named };
+  }
+
+  function tidyDrug(text) {
+    let out = text.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ');
+    for (let before = ''; before !== out;) {
+      before = out;
+      out = out.replace(/^[\s.,/()-]+|(?:[\s.,/(-]|\s(?:და|и|and)(?=\s*$))+$/g, '').replace(/^(?:და|и|and)\s+/, '');
+    }
+    return out;
   }
 
   // Words of the dose field that name no medicine: "50 მკგ უზმოზე". One that looks like a registered name stays in the list of unknown ones
   function doseNotes() {
     return medRows().filter(r => r.name && r.dose).flatMap(r => {
       const names = recognizeMeds(r.name).unknown;
-      return recognizeMeds(joinMeds([r])).unknown.filter(x => !names.some(n => x.startsWith(n)) && !nearestMed(x));
+      const { unknown, named } = recognizeMeds(joinMeds([r]));
+      return unknown.filter(x => !named.includes(x) && !names.some(n => x.startsWith(n)) && !nearestMed(x));
     });
   }
 
@@ -3841,6 +3924,15 @@
   function medicationGuide() {
     const none = { rows: [], other: [], unknown: [] };
     const listed = state.officialAnswers.q34 !== 'no' ? recognizeMeds(state.texts.q34) : { found: [], other: [], unknown: [] };
+    const notes = doseNotes();
+    const unknown = listed.unknown.filter(x => !notes.includes(x));
+    // What is listed as unknown does not stand in the row of a recognised medicine too: "ნივრის წვენი და ომეგა 3"
+    const alone = x => {
+      const drug = tidyDrug(unknown.reduce((txt, u) => txt.replace(new RegExp('(?<!\\p{L})' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\p{L})', 'u'), ' '), x.drug));
+      return { ...x, drug: drug || x.drug };
+    };
+    listed.found = listed.found.map(alone);
+    listed.other = listed.other.map(alone);
     const rows = [];
     const add = r => { if (!rows.some(x => x.drug === r.drug && x.group === r.group)) rows.push(r); };
     listed.found.forEach(add);
@@ -3862,14 +3954,13 @@
     chip('m10_diabetes_weight', 'glp1', 'glp1', ['glp1', 'glp1Weekly', 'glp1Daily']);
     chip('m10_diabetes_weight', 'sglt2', 'sglt2');
     chip('m10_diabetes_weight', 'steroids', 'steroids');
-    const unknown = listed.unknown.filter(x => !doseNotes().includes(x));
     if (!rows.length && !listed.other.length && !unknown.length) return none;
-    return { rows, other: listed.other, unknown };
+    return { rows, other: listed.other, unknown: unknown.flatMap(dividedNames) };
   }
 
   // Names in №34 that are not recognised but look like a blood thinner ("ვარფრინი")
   function maybeThinners() {
-    return medicationGuide().unknown.map(name => ({ name, near: nearestMed(name) }))
+    return medicationGuide().unknown.filter(name => !isThinnerInWords(name)).map(name => ({ name, near: nearestMed(name) }))
       .filter(({ near }) => near && !near.sub.painkiller && near.sub.groups.some(g => REGISTERED_HIGH_RISK.anticoag[g]));
   }
 
@@ -3913,6 +4004,10 @@
       // Tramadol is contraindicated with every MAO inhibitor (labels of both): it cannot stand under "continue"
       if (withMao && r.group === 'opioid' && TRAMADOL.test(r.drug)) {
         return [{ drug: r.drug, action: 'decide', label, text: ['MAO-ინჰიბიტორთან ერთად უკუნაჩვენებია'] }];
+      }
+      // The last dose was more than 7 days ago: there is nothing to continue, the stress dose is still to be thought of
+      if (r.group === 'steroids' && activeChip('m10_diabetes_weight', 'steroids') && state.modernChipLastDose?.['m10_diabetes_weight:steroids'] === 'gt_7_days') {
+        return [{ drug: r.drug, action: 'decide', label, text: medText(r) }];
       }
       if (!r.combo) return [{ drug: r.drug, action, label, text: medText(r) }];
       if (done.has(r.drug)) return [];
@@ -4069,12 +4164,12 @@
   function valveStenosisReported() {
     if (state.officialAnswers.q5 !== 'yes') return false;
     const valve = '(?:სარქვ|აორტ(?!ოკორონ)|მიტრალ|ტრიკუსპ|клапан|аорт(?!окорон)|митрал|трикусп|valv|aort(?!ocoron)|mitral|tricusp)';
-    const stenosis = '(?:სტენოზ|стеноз|stenos)';
+    const stenosis = '(?:სტენოზ|(?:შე|და)?ვიწრო|стеноз|суж[ае]|сузи|узк|stenos|narrow)';
     const near = new RegExp(`${valve}[^,;.\\n]{0,40}?${stenosis}\\p{L}*|${stenosis}[^,;.\\n]{0,40}?${valve}\\p{L}*(?:\\s+(?:სარქვ|клапан|valv)\\p{L}*)?`, 'giu');
     // The stenosis of an artery or of the spine is left out together with the "and" after it, so that it is not joined with the
     // valve named beside it: "carotid stenosis and aortic aneurysm", "стеноз сонной артерии и аортальный стеноз". LEFT_OUT stands in its place
     const LEFT_OUT = '\u0001';
-    const elsewhere = /(?<!\p{L})(?:საძილე|კოროტიდ|კაროტიდ|კორონარ|არტერი(?!ულ)|არტერიულ\p{L}*(?=\s+სტენოზ)|თეძო|ბარძაყ|ლავიწქვეშ|სისხლძარღვ|თირკმ|ხერხემ|ზურგ|კისრ|არხ|ტრაქე|ურეთრ|сонн|каротид|коронар|артери(?!аль)|артериальн\p{L}*(?=\s+стеноз)|подвздош|бедрен|подключич|сосуд|почечн|позвон|спин|канал|трахе|уретр|carotid|coronar|arter(?!ial)|arterial(?=\s+stenos)|iliac|femoral|subclav|vascul|renal|spin|lumbar|cervical|canal|trache|urethr)/iu;
+    const elsewhere = /(?<!\p{L})(?:საძილე|კოროტიდ|კაროტიდ|კორონარ|არტერი(?!ულ)|არტერიულ\p{L}*(?=\s+(?:სტენოზ|შევიწრო))|თეძო|ბარძაყ|ლავიწქვეშ|სისხლძარღვ|თირკმ|ხერხემ|ზურგ|კისრ|არხ|ტრაქე|ურეთრ|сонн|каротид|коронар|артери(?!аль)|артериальн\p{L}*(?=\s+стеноз)|подвздош|бедрен|подключич|сосуд|почечн|позвон|спин|канал|трахе|уретр|carotid|coronar|arter(?!ial)|arterial(?=\s+stenos)|iliac|femoral|subclav|vascul|renal|spin|lumbar|cervical|canal|trache|urethr)/iu;
     const text = String(state.texts.q5 || '').replace(/([^,;.\n]+?)(\s+(?:და|и|со?|and|with)\s+|\s*[+&/]\s*|(?=[,;.\n]|\s+(?:მაგრამ|ხოლო|но|а|but)\s|$))/giu, (all, part) => {
       const at = [part.search(elsewhere), part.search(new RegExp(stenosis, 'iu'))];
       return Math.min(...at) < 0 || new RegExp(valve, 'iu').test(part) ? all : part.slice(0, Math.min(...at)) + LEFT_OUT;
@@ -4093,7 +4188,7 @@
     const treated = /^\s*(?:ნამკურ|ნაოპერ|გაკეთებულ|(?:is |was |been )?(?:treated|operated|repaired)|treatment|surgery|repair|operation|лечен|опер)/iu;
     // "არ მაქვს საძილე არტერიის სტენოზი და აორტის სტენოზი დამიდგინდა": the denial belongs to the artery when the valve is confirmed
     const confirmed = new RegExp('^\\s*(?:(?:is |was |has been |been |был[ао]? )?' + verdict + '|(?:მაქვს|აქვს|есть)(?!\\p{L}))', 'iu');
-    const deniedInside = /(?<!\p{L})(?:no|without|без|нет)\s+(?:stenos|стеноз)/iu;
+    const deniedInside = /(?<!\p{L})(?:no|without|без|нет)\s+(?:stenos|стеноз|narrow|сужен)/iu;
     return [...text.matchAll(near)].some(m => {
       const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
       // "нет стеноза сонной артерии и выявлен аортальный стеноз": the words after the artery speak of the valve, unless they go on denying
@@ -5666,6 +5761,10 @@
     const kidney = [yes('q19', 'თირკმლის დაავადება'), saysYes('m_hemodialysis') ? 'ჰემოდიალიზი (A10)' : ''];
     const lithium = med('lithium');
     const maybe = group => maybeThinners().filter(x => x.near.sub.groups.includes(group)).map(x => `შესაძლოა ${x.near.ka} („${x.name}“)`).join(', ');
+    // An artificial valve and a blood thinner whose name is not known (Previscan): it may be a vitamin K antagonist
+    const valveThinner = activeChip('m2_cied', 'valve') && ['yes', 'unknown'].includes(state.modernAnswers.m9_anticoag) &&
+      !med('warfarin', 'xa', 'dabigatran', 'doac', 'lmwh', 'heparin', 'fondaparinux') && medicationGuide().unknown.some(x => isThinnerInWords(x) || !nearestMed(x))
+      ? 'ხელოვნური სარქველი (A2), სისხლის გამათხელებლის სახელი დასაზუსტებელია' : '';
     // The clinician's yes / no about insulin comes before the patient's answer
     const insulin = c.confirmedInsulin === false ? '' : med('insulin') || (c.confirmedInsulin === true ? 'ინსულინოთერაპია (ექიმი)' : '');
     const diabetic = yes('q26', 'დიაბეტი') || [insulin, med('antidiab')].filter(Boolean).join(', ');
@@ -5701,7 +5800,7 @@
     add('ელექტროლიტები', ...kidney, med('diuretic', 'acei'), lithium, anthro.underweight ? `BMI ${anthro.bmi}` : '');
     add(diabetic ? 'გლუკოზა, HbA1c' : 'გლუკოზა', diabetic, med('steroids'),
       anthro.status === 'complete' && anthro.bmiExact >= 40 ? `BMI ${anthro.bmi}` : '');
-    add('INR, aPTT, თრომბოციტები', med('warfarin') || maybe('warfarin'), saysYes('m_liver_chronic') ? 'ღვიძლის დაავადება (A9)' : '', yes('q43', 'შედედების პრობლემა'));
+    add('INR, aPTT, თრომბოციტები', med('warfarin') || maybe('warfarin') || valveThinner, saysYes('m_liver_chronic') ? 'ღვიძლის დაავადება (A9)' : '', yes('q43', 'შედედების პრობლემა'));
     add('სისხლის ჯგუფი და ანტისხეულები', anemiaOpen || (activeChip('m14_anemia', 'transfusion') ? 'წინა გადასხმა (A17)' : ''), bigSurgery);
     const minor = minorSurgery();
     const child = age > 0 && age < 18;
@@ -5844,9 +5943,15 @@
         if (!ans) return `${missingLabel} არ არის შევსებული`;
         return `${missingLabel}-ში შესაბამისი ჯგუფი არ არის მონიშნული`;
       };
-      const openAnticoag = anticoagAns === 'yes' ? detected.anticoag.filter(d => !anticoagCoveredInA9(d)) : detected.anticoag;
+      // Of a row with several medicines only those that the line is about
+      const ofClass = (cls, rows) => [...new Set(rows.flatMap(row => {
+        const drugs = recognizeMeds(row).found.filter(x => REGISTERED_HIGH_RISK[cls][x.group]).map(x => x.drug);
+        return drugs.length ? drugs : [row];
+      }))].join(', ');
+      // "სისხლის გამათხელებელი" without a name: the same line; with "დიახ" in A13 its line already asks for the name and the time
+      const openAnticoag = anticoagAns === 'yes' ? detected.anticoag.filter(d => !anticoagCoveredInA9(d)) : [...detected.anticoag, ...medicationGuide().unknown.filter(isThinnerInWords)];
       if (openAnticoag.length) {
-        immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${openAnticoag.join(', ')} (${describeMismatch(anticoagAns, 'A13')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
+        immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS.anticoag.label}: ${ofClass('anticoag', openAnticoag)} (${describeMismatch(anticoagAns, 'A13')}) — გადაამოწმეთ ბოლო მიღების დრო და ნეიროაქსიალური ბლოკის უსაფრთხოება.`);
       }
       // A name that is not recognised but looks like a blood thinner ("ვარფრინი")
       maybeThinners().forEach(({ name, near }) => {
@@ -5855,7 +5960,7 @@
       });
       ['glp1', 'sglt2', 'insulin', 'steroids'].forEach(cls => {
         if (detected[cls].length && !activeChip('m10_diabetes_weight', cls) && !(cls === 'insulin' && insulinDenied)) {
-          immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${detected[cls].join(', ')} (${describeMismatch(diabetesAns, 'A14')}) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
+          immediate.push(`№34-ში ამოიცნო ${HIGH_RISK_Q34_DRUGS[cls].label}: ${ofClass(cls, detected[cls])} (${describeMismatch(diabetesAns, 'A14')}) — გადაამოწმეთ ბოლო მიღების დრო და პერიოპერაციული გეგმა.`);
         }
       });
     }
@@ -5983,7 +6088,8 @@
       verify.push(`პედიატრიული / მოზარდი პაციენტი (ასაკი ${ageNum} წ. < 18): მოზრდილთა შკალები (RCRI, Caprini, STOP-Bang, adult Apfel) არ არის ვალიდირებული — გამოიყენეთ პედიატრიული პროტოკოლი.`);
     }
     MODERN_ITEMS.forEach(item => {
-      if (item.id !== 'm1_mets' && state.modernAnswers[item.id] === 'unknown') {
+      const answered = item.id === 'm3_vte' && typeof state.clinician.confirmedDvtPe === 'boolean'; // by the clinician
+      if (item.id !== 'm1_mets' && state.modernAnswers[item.id] === 'unknown' && !answered) {
         const lbl = item.unknownLabel || 'არ ვიცი';
         verify.push(`პაციენტმა მონიშნა „${lbl}“ — ${item.num}: ${item.text}`);
       }
@@ -6002,7 +6108,7 @@
     if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'insulin') && !insulinDenied) {
       verify.push('წინააღმდეგობა: №26 დიაბეტი = „არა“, მაგრამ A14-ში მონიშნულია ინსულინი.');
     }
-    if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'sglt2')) {
+    if (state.officialAnswers.q26 === 'no' && activeChip('m10_diabetes_weight', 'sglt2') && !hfNow()) {
       verify.push('დასაზუსტებელია SGLT-2 ჩვენება (№26 დიაბეტი = „არა“): მიღებულია გულის უკმარისობის/CKD-სთვის თუ დიაბეტისთვის?');
     }
     if (state.officialAnswers.q34 === 'no' && (state.modernAnswers.m9_anticoag === 'yes' || state.modernAnswers.m10_diabetes_weight === 'yes')) {
@@ -6035,7 +6141,7 @@
     if (state.officialAnswers.q40 === 'yes') {
       verify.push('ალკოჰოლის მოხმარება (№40): შეაფასეთ აბსტინენციისა და ღვიძლის ფუნქციის რისკი.');
     }
-    if (state.modernAnswers.m3_vte === 'yes' && state.clinician.confirmedDvtPe !== false) {
+    if ((state.modernAnswers.m3_vte === 'yes' && state.clinician.confirmedDvtPe !== false) || (state.modernAnswers.m3_vte === 'unknown' && state.clinician.confirmedDvtPe === true)) {
       verify.push('DVT / PE ანამნეზი (A3): დააზუსტეთ ეპიზოდის თარიღი და მიმდინარე ანტიკოაგულაცია.');
     }
     // Stopped by chest pain or dyspnea it is already in the red list
@@ -6060,6 +6166,11 @@
       const pwNote = state.texts.m11_prev_anesth ? ` (${state.texts.m11_prev_anesth})` : '';
       verify.push(`გახანგრძლივებული გამოღვიძება ანესთეზიის შემდეგ, პირადი ან ოჯახში (A15)${pwNote}: დააზუსტეთ შესაძლო მიზეზები.`);
     }
+    // Shown as written, unless a line above already holds these words
+    const paText = state.modernAnswers.m11_prev_anesth === 'yes' ? String(state.texts.m11_prev_anesth || '').trim() : '';
+    if (paText && (state.modernChips.m11_prev_anesth || []).length && !['mh_history', 'difficult_intubation', 'prolonged_wake'].some(x => activeChip('m11_prev_anesth', x))) {
+      verify.push(`წინა ანესთეზია, პაციენტის სიტყვებით (A15): „${paText}“.`);
+    }
     if (saysYes('m_liver_chronic')) {
       verify.push('ღვიძლის ქრონიკული დაავადება / ციროზი (A9): გადაამოწმეთ INR, თრომბოციტები და მედიკამენტების მეტაბოლიზმი.');
     }
@@ -6068,7 +6179,7 @@
     }
     MODERN_ITEMS.forEach(item => {
       if (item.chips && !item.safeYes && state.modernAnswers[item.id] === 'yes' && (!state.modernChips[item.id] || state.modernChips[item.id].length === 0)) {
-        verify.push(`პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (${item.num}): დააზუსტეთ დეტალები.`);
+        verify.push(`პაციენტმა მონიშნა „დიახ“ ქვეპუნქტის არჩევის გარეშე (${item.num})${item.id === 'm11_prev_anesth' && paText ? `: „${paText}“.` : ':'} დააზუსტეთ დეტალები.`);
       }
     });
 

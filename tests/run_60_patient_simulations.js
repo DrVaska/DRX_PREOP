@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 202-Patient Automated Clinical, Integrity, Offline & Print Simulation Suite
- * Preop Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.93
+ * Preop Clinic Preoperative Questionnaire (Form IV-300-7/a) v0.94
  * Usage: node tests/run_60_patient_simulations.js
  */
 const fs = require('fs');
@@ -535,7 +535,7 @@ addCase(78, 'buildPlainTextReport() outputs Georgian EMR summary', () => {
   return s;
 }, (s, t, r, sum, issues) => {
   const rep = api.buildPlainTextReport();
-  if (!rep.includes('v0.93') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
+  if (!rep.includes('v0.94') || !rep.includes('კეფზოლი') || !rep.includes('ელიქვისი') || !rep.includes('SNAQ') || !rep.includes('ASA-PS')) issues.push('EMR report missing key sections or v0.40');
 });
 
 addCase(79, 'Offline & accessibility audit on standalone HTML', () => baseHealthy(30, 'female', 60, 165, 'P79'), (s, t, r, sum, issues) => {
@@ -1079,11 +1079,11 @@ addCase(116, 'v0.37 buildFeedbackUrl() pre-fills version & screen context + UI h
     issues.push(`Invalid feedback form URL: ${pUrl}`);
   }
   const pDec = decodeURIComponent(pUrl);
-  if (!pDec.includes('v0.93') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
+  if (!pDec.includes('v0.94') || !pDec.includes('ნაბიჯი 4/8')) issues.push(`Patient feedback context wrong: ${pDec}`);
   s.mode = 'clinician';
   api.setState(s);
   const cDec = decodeURIComponent(api.buildFeedbackUrl());
-  if (!cDec.includes('v0.93') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
+  if (!cDec.includes('v0.94') || !cDec.includes('ანესთეზიოლოგის პანელი')) issues.push(`Clinician feedback context wrong: ${cDec}`);
   if (!html.includes('id="btnFeedback"') || !html.includes('id="reviewBanner"') || !html.includes('id="reviewBannerFeedback"')) {
     issues.push('Missing #btnFeedback or #reviewBanner in standalone HTML');
   }
@@ -1146,8 +1146,8 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Clinician toolbar missing inverted DrX lockup SVG');
   }
   const attrMatch = html.match(/id="brandAttribution"[\s\S]{0,900}<\/div>/);
-  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.93')) {
-    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.93"');
+  if (!attrMatch || !attrMatch[0].includes('Created By Dr.Vasil Khachiashvili ·') || !attrMatch[0].includes('v0.94')) {
+    issues.push('Missing exact #brandAttribution text "Created By Dr.Vasil Khachiashvili · v0.94"');
   }
   const ynMatch = html.match(/\.yn-btn\[data-active="yes"\]\s*\{([^}]+)\}/);
   if (!ynMatch || !ynMatch[1].includes('var(--navy)') || /#dc2626|#C8102E/i.test(ynMatch[1])) {
@@ -1158,7 +1158,7 @@ addCase(118, 'v0.39 DrX brand SVG logo, offline favicon, calm navy patient butto
     issues.push('Official Form IV-300-7/a print MUST NOT contain DrX attribution line');
   }
   api.buildPrintArea('full');
-  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.93')) {
+  if (!els.printArea.innerHTML.includes('Created By Dr.Vasil Khachiashvili · v0.94')) {
     issues.push('Full Annex print missing subtle DrX attribution line');
   }
 });
@@ -4399,6 +4399,102 @@ addCase(259, 'v0.93 infection confirmed by the clinician, a small child, HIT, MA
   // Soliqua is an injection, Synjardy a pill
   x = run(y => names(y, 'სოლიქვა, სინჯარდი 5/1000'));
   if (!x.med('სოლიქვა').includes('კომბინირებული ინექცია') || x.med('სოლიქვა').includes('აბი') || !x.med('სინჯარდი').includes('კომბინირებული აბი')) issues.push('Combined: ' + x.med('სოლიქვა') + x.med('სინჯარდი'));
+});
+
+// ==================== v0.94 AFTER 2000 INVENTED PATIENTS, FROM THEIR STORY TO THE CLINICIAN (260) ====================
+addCase(260, 'v0.94 medicines without commas, a narrowed valve, a blood thinner without its name, INR beside an artificial valve, A15 in the patient\'s words, a finished steroid, answered questions, names', () => baseHealthy(50, 'male', 75, 178, 'P260'), (s, t, r, sum, issues) => {
+  const run = change => {
+    const base = baseHealthy(50, 'male', 75, 178, 'P260x');
+    change(base); api.setState(base);
+    const b = api.buildClinicianSummary(), m = api.medicationSections();
+    return {
+      red: b.immediate, verify: b.verify, others: m.others, unknown: m.unknown,
+      tests: Object.fromEntries(api.suggestedTests().map(x => [x.name, x.reasons.join('; ')])),
+      rows: m.sections.flatMap(a => a.rows.map(x => `${a.title} | ${x.drug}`)),
+      med: name => { for (const a of m.sections) { const row = a.rows.find(x => x.drug.includes(name)); if (row) return `${a.title}: ${row.drug}: ${row.text.join('; ')}`; } return ''; }
+    };
+  };
+  const names = (x, text) => { x.officialAnswers.q34 = 'yes'; x.texts.q34 = text; };
+  const has = (list, word) => list.some(x => x.includes(word));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const INR = 'INR, aPTT, თრომბოციტები';
+
+  // 1. Medicines without commas: the advice stands beside the recognised name and its dose, every other name is listed apart
+  [['პრადაქხა 110 კონკორდი 5 ფუროსემი 40', ['კონკორდი 5'], ['პრადაქხა 110', 'ფუროსემი 40']],
+    ['Eliquis 5 mg twice Synthroid 88 mcg Toprol 50 mg Crestor 10 mg Prilosec 20 mg', ['Eliquis 5 mg twice', 'Crestor 10 mg'], ['Synthroid 88 mcg', 'Toprol 50 mg', 'Prilosec 20 mg']],
+    ['კონკორი 5მგ ვარფორინი 5მგ კრესტორი 20მგ', ['კონკორი 5მგ', 'კრესტორი 20მგ'], ['ვარფორინი 5მგ']],
+    ['კორასპინი 100 ბელოკი 50 გლიფორი 1000 ორჯერ დელიქსი 5', ['კორასპინი 100', 'გლიფორი 1000 ორჯერ'], ['ბელოკი 50', 'დელიქსი 5']],
+    ['კარვედილოლი 12.5 მგ ენტრესტა 49/51 და ელიქვისი 5', ['კარვედილოლი 12.5 მგ', 'ელიქვისი 5'], ['ენტრესტა 49/51']],
+    ['Concor Synthroid Crestor', ['Concor', 'Crestor'], ['Synthroid']],
+    ['ვარფორინი 5მგ ბისოპრალოლი 5მგ', [], ['ვარფორინი 5მგ', 'ბისოპრალოლი 5მგ']],
+    // remarks and dates stay with their medicine
+    ['მედროლი 16 მგ შემდეგ 8 მგ', ['მედროლი 16 მგ შემდეგ 8 მგ'], []],
+    ['ოზემპიკი კვირაობით 1 მგ აპრილიდან ბოლოს 27 დეკემბერს', ['ოზემპიკი კვირაობით 1 მგ აპრილიდან ბოლოს 27 დეკემბერს'], []]
+  ].forEach(([text, known, unknown]) => {
+    const x = run(y => { names(y, text); y.medRows = [{ name: text.split(' ')[0], dose: text.split(' ').slice(1).join(' ') }]; });
+    if (!same(x.rows.map(z => z.split(' | ')[1]).sort(), [...known].sort())) issues.push(`${text}: known ${x.rows}`);
+    if (!same(x.unknown.map(z => z.replace(/ \(იქნებ.*/, '')), unknown)) issues.push(`${text}: unknown ${x.unknown}`);
+  });
+  // and the red lines name only the medicine they are about
+  let x = run(y => names(y, 'Eliquis 5 mg twice Synthroid 88 mcg Ozempic 1 mg Crestor 10 mg, ასპირინი და პლავიქსი'));
+  if (!has(x.red, '(A13): Eliquis 5 mg twice, ასპირინი, პლავიქსი (') || !has(x.red, ': Ozempic 1 mg (')) issues.push('Red lines of a row without commas: ' + x.red);
+  x = run(y => names(y, 'კონკორი 5მგ ვარფორინი 5მგ კრესტორი 20მგ'));
+  if (!has(x.red, 'შესაძლოა ვარფარინი') || !x.tests[INR]) issues.push('Misspelled warfarin between two medicines: ' + x.red);
+  x = run(y => { names(y, 'ტრამადოლი თავის ტკივილზე მეზობელმა მომცა'); y.medRows = [{ name: 'ტრამადოლი', dose: 'თავის ტკივილზე მეზობელმა მომცა' }]; });
+  if (!x.med('ტრამადოლი').includes('მეზობელმა მომცა') || x.unknown.length) issues.push('A remark of the patient is taken for a medicine: ' + x.unknown);
+
+  // 2. A narrowed valve is stenosis; an artery, a canal and a denial are not
+  const stenosis = text => has(run(y => { y.officialAnswers.q5 = 'yes'; y.texts.q5 = text; }).red, 'სარქვლის სტენოზი');
+  ['აორტის სარქვლის შევიწროება', 'სარქველი შევიწროებული მაქვს', 'აორტის სარქველი ძლიერად ვიწრო მაქვს', 'сужение аортального клапана', 'аортальный клапан сужен', 'My aortic valve is narrowed',
+    'საძილე არტერიის შევიწროება და აორტის სარქვლის შევიწროება'].forEach(text => { if (!stenosis(text)) issues.push('Narrowed valve is missed: ' + text); });
+  ['სარქვლის შევიწროება არ მაქვს', 'საძილე არტერიის შევიწროება', 'сужение сосудов сердца', 'coronary arteries are narrowed', 'ხერხემლის არხის შევიწროება და სარქვლის პროლაფსი', 'no narrowing of the aortic valve',
+    'კორონარული არტერიის შევიწროება, სარქვლის უკმარისობა'].forEach(text => { if (stenosis(text)) issues.push('Not a narrowed valve: ' + text); });
+
+  // 3. A blood thinner without its name; what thins the sputum is none, aspirin beside these words has its name
+  ['სისხლის გამათხელებელი', 'სისხლის გასათხელებელი აბი', 'таблетки для разжижения крови', 'a blood thinner'].forEach(text => {
+    x = run(y => { names(y, text); y.modernAnswers.m9_anticoag = 'unknown'; });
+    if (!has(x.red, `(A13): ${text} (A13 = „არ ვიცი“)`) || !same(x.unknown, [text])) issues.push(`${text}: ${x.red} / ${x.unknown}`);
+    x = run(y => { names(y, text); y.modernAnswers.m9_anticoag = 'yes'; });
+    if (x.red.filter(z => z.includes('A13')).length !== 1) issues.push(`${text}, A13 yes: ${x.red}`);
+  });
+  ['ნახველის გასათხელებელი', 'таблетки для разжижения мокроты'].forEach(text => { x = run(y => names(y, text)); if (has(x.red, 'A13')) issues.push(text + ': ' + x.red); });
+  x = run(y => { names(y, 'ასპირინი სისხლის გამათხელებელი'); y.modernAnswers.m9_anticoag = 'no'; });
+  if (x.unknown.length || x.red.filter(z => z.includes('A13')).length !== 1) issues.push('Aspirin, a blood thinner: ' + x.unknown + x.red);
+
+  // 4. An artificial valve and a thinner whose name is not known: INR. Not with a known one, a guessed other medicine or without the valve
+  const inr = (text, a13 = 'yes', chips = ['valve']) => Boolean(run(y => { names(y, text); y.modernAnswers.m2_cied = 'yes'; y.modernChips.m2_cied = chips; y.modernAnswers.m9_anticoag = a13; }).tests[INR]);
+  if (!inr('Previscan 20 mg') || !inr('სისხლის გამათხელებელი', 'unknown') || !inr('ვარფარინი 5')) issues.push('INR beside an artificial valve');
+  if (inr('ელიქვისი 5, Previscan') || inr('ასპირინი კარდიო 100, ბისოპრალოლი 5') || inr('Previscan 20 mg', 'no') || inr('Previscan 20 mg', 'yes', ['stent'])) issues.push('INR without a reason');
+
+  // 5. A15 in the patient's own words, once
+  const a15 = (chips, text) => { const z = run(y => { y.modernAnswers.m11_prev_anesth = 'yes'; y.modernChips.m11_prev_anesth = chips; y.texts.m11_prev_anesth = text; }); return [...z.red, ...z.verify].filter(l => l.includes(text || 'A15')); };
+  [[], ['ponv'], ['mh_history'], ['difficult_intubation'], ['prolonged_wake', 'ponv']].forEach(chips => {
+    if (a15(chips, 'ძმა ნარკოზზე ხესავით გაშეშდა').length !== 1) issues.push('A15 text, buttons ' + chips);
+  });
+  if (a15(['ponv'], '').length || !a15([], '')[0].endsWith('(A15): დააზუსტეთ დეტალები.')) issues.push('A15 without text');
+
+  // 6. A steroid whose last dose was more than 7 days ago is not continued
+  const steroid = dose => run(y => { names(y, 'მედროლი 16 მგ'); y.modernAnswers.m10_diabetes_weight = 'yes'; y.modernChips.m10_diabetes_weight = ['steroids']; y.modernChipLastDose = { 'm10_diabetes_weight:steroids': dose }; }).med('მედროლი');
+  if (!steroid('gt_7_days').startsWith('გადაწყვიტოს ექიმმა') || !steroid('gt_7_days').includes('სტრეს-დოზის')) issues.push('Finished steroid: ' + steroid('gt_7_days'));
+  if (!steroid('today').startsWith('გაგრძელდეს') || !steroid('').startsWith('გაგრძელდეს')) issues.push('Steroid of today: ' + steroid('today'));
+
+  // 7. What the clinician has answered is not asked any more
+  const sglt2 = hf => has(run(y => { y.officialAnswers.q26 = 'no'; y.modernAnswers.m10_diabetes_weight = 'yes'; y.modernChips.m10_diabetes_weight = ['sglt2']; y.clinician.confirmedHF = hf; }).verify, 'SGLT-2 ჩვენება');
+  if (!sglt2(null) || !sglt2(false) || sglt2(true)) issues.push('The question about the SGLT-2 inhibitor');
+  const a3 = v => run(y => { y.modernAnswers.m3_vte = 'unknown'; y.clinician.confirmedDvtPe = v; }).verify.filter(l => l.includes('A3')).map(l => l.includes('არ ვიცი') ? 'unknown' : 'history').join();
+  if (a3(null) !== 'unknown' || a3(true) !== 'history' || a3(false) !== '') issues.push(`A3: ${a3(null)} / ${a3(true)} / ${a3(false)}`);
+
+  // 8, 9. Names
+  ['ასპირინ კარდიო', 'ასპირინი კარდიო 100', 'Аспирин кардио', 'Aspirin Cardio'].forEach(text => {
+    x = run(y => names(y, text));
+    if (x.unknown.length || !x.med(text).startsWith('სისხლის გამათხელებელი')) issues.push(text + ': ' + x.unknown);
+  });
+  ['ნივრის კაფსულები', 'ნივრის აბი', 'რაზაგილინი 1', 'დოქსაზოზინი 4'].forEach(text => { x = run(y => names(y, text)); if (x.unknown.length || !x.med(text)) issues.push('Not recognised: ' + text); });
+  [['traadol', 'ტრამადოლი'], ['ранека', 'რანექსა'], ['арифан', 'არიფონ რეტარდი'], ['ვარრფაირნი', 'ვარფარინი'], ['ვაფარინი', 'ვარფარინი'], ['ამლადიპინი', 'ამლოდიპინი']].forEach(([typed, name]) => {
+    x = run(y => names(y, typed));
+    if (!x.unknown[0] || !x.unknown[0].includes(`იქნებ „${name}“`)) issues.push(`${typed}: ${x.unknown}`);
+  });
+  ['კალიუმი', 'ვიტამინები'].forEach(text => { x = run(y => names(y, text)); if (!same(x.unknown, [text])) issues.push(`${text}: ${x.unknown}`); });
 });
 
 let passed = 0;

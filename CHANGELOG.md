@@ -1,5 +1,16 @@
 # Changelog
 
+## `v0.94` (2027-01-02) — After 2000 Invented Patients, from Their Story to the Clinician
+
+- **Medicines typed without commas:** the advice stands beside the recognised name and its dose only. Every other name of the row goes to "ჯგუფი ვერ ამოიცნო" by itself. The red lines about A13 and A14 name only their own medicine too. Before, an unrecognised Pradaxa could stand under "გაგრძელდეს" with its neighbour.
+- **A narrowed valve** ("შევიწროება", "сужение", "narrowed") counts as stenosis in №5. An artery, a canal and a denial do not, as before.
+- **"სისხლის გამათხელებელი" without a name** in №34: the red line of A13, and no guess ("სიალისი").
+- **Artificial valve (A2)** and a blood thinner whose name is not known: INR is proposed.
+- **A15:** the patient's own words stand in the yellow list, unless a red or yellow line already holds them.
+- **A steroid course that ended more than 7 days ago** stands under "გადაწყვიტოს ექიმმა", not under "გაგრძელდეს". The stress dose is still named.
+- **Answered questions:** the line about the reason for an SGLT-2 inhibitor goes when the clinician confirms heart failure. "არ ვიცი" in A3 goes when the clinician answers about DVT / PE; after a "yes" the line about the episode stands instead.
+- **Names:** "ასპირინ კარდიო" is one medicine; "ნივრის", "რაზაგილინი" and "დოქსაზოზინი" are recognised. Guesses are closer: two letters swapped, a letter pressed twice and the last letter count ("traadol" is tramadol, "ранека" Ranexa, "арифан" Arifon). "კალიუმი" and "ვიტამინები" are not guessed.
+
 ## `v0.93` (2027-01-01) — After 1000 New Invented Patients and an Independent Check
 
 - **Respiratory infection (A8):** the clinician's "yes" stands in the red list too, not only in ARISCAT.
